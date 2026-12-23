@@ -15,9 +15,20 @@
 - [x] CI GitHub Actions (vérification des scripts + ISO core)
 - [ ] Premier build complet validé sur machine réelle
 
+## v1.0 — Design « Djolof »
+- [x] Logo TérangaOS (icônes, À propos, connexion, démarrage, installateur)
+- [x] Fonds d'écran originaux baobab (4K)
+- [x] Look Ubuntu : Yaru, police Ubuntu, dock à gauche, icônes du bureau
+- [x] Barre du haut et dock bruns, accent orange
+- [x] Application Accueil (À propos / Fonctionnalités / Licence)
+- [x] fastfetch avec baobab ASCII
+- [x] GNOME Logiciels + Flathub
+- [ ] Widgets système (CPU, mémoire, réseau) sur le bureau
+- [ ] Logo + nom « TerangaOS » dans la barre du haut (ArcMenu)
+
 ## v1.1 — Stabilisation
-- [ ] Thème GRUB et écran de démarrage (Plymouth) TérangaOS
-- [ ] Logo et diaporama Calamares propres à TérangaOS
+- [ ] Thème GRUB du menu de démarrage de l'ISO
+- [ ] Diaporama Calamares propre à TérangaOS
 - [ ] Miroirs Debian figés (snapshot.debian.org) pour des builds reproductibles
 - [ ] Documentation hors ligne complète
 - [ ] Volatility 3 et autres outils forensics hors Debian

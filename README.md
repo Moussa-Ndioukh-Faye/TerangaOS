@@ -70,9 +70,9 @@ Session live : utilisateur **`teranga`**, mot de passe **`live`**, connexion aut
 | Raccourci | Action |
 | :--- | :--- |
 | `SUPER` | Vue d'ensemble GNOME, recherche d'applications (dont « Installer TérangaOS ») |
-| `SUPER + Entrée` | Terminal |
+| `CTRL + ALT + T` | Terminal |
 | `SUPER + ALT + S` | Services sénégalais |
-| `SUPER + F1` | Documentation hors ligne |
+| `SUPER + F1` | Application Accueil (À propos, Fonctionnalités, Licence) |
 
 Dans un terminal : `teranga-check` vérifie que les outils de la variante sont bien présents.
 
@@ -91,6 +91,16 @@ config/
 docs/                     Charte graphique et présentation
 experimental/from-scratch Pipeline « Linux from scratch » (non fonctionnel, voir son README)
 ```
+
+## 🎨 Design
+
+- **Look Ubuntu** : thème Yaru, police Ubuntu, dock à gauche sur toute la hauteur, icônes sur le bureau, menus « Applications » et « Emplacements » dans la barre du haut.
+- **Couleurs TérangaOS** : barre du haut, dock et menus brun « terre de Djolof », accent orange (thème GNOME Shell `TerangaOS`).
+- **Fonds d'écran originaux** : baobab au coucher du soleil, avec ou sans le logo (`tools/branding/wallpaper.py` les régénère en 4K).
+- **Application Accueil** : À propos, Fonctionnalités et Licence, ouverte au premier démarrage et depuis le dock.
+- **Logo partout** : « À propos » de GNOME, écran de connexion, écran de démarrage (Plymouth), installateur Calamares.
+- **Terminal** : `fastfetch` (ou `neofetch`) affiche un baobab en ASCII.
+- **Logiciels** : GNOME Logiciels avec Flathub.
 
 Le thème suit l'heure : **Djolof** (clair, accent or) le jour, **Harmattan** (sombre, accent orange) le soir.
 

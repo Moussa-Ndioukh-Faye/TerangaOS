@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Accueil
+Name[fr]=Accueil
+GenericName=Bienvenue dans TérangaOS
+Comment=Découvrir TérangaOS : à propos, fonctionnalités, licence
+Exec=teranga-welcome
+Icon=terangaos-logo
+Terminal=false
+Categories=System;GTK;
+StartupNotify=true

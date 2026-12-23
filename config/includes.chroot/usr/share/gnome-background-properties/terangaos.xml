@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>TérangaOS — Baobab (signé)</name>
+    <filename>/usr/share/backgrounds/terangaos/terangaos-baobab-signe.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/terangaos/terangaos-baobab-signe.jpg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#2a1408</pcolor>
+    <scolor>#2a1408</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>TérangaOS — Baobab</name>
+    <filename>/usr/share/backgrounds/terangaos/terangaos-baobab.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/terangaos/terangaos-baobab.jpg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#2a1408</pcolor>
+    <scolor>#2a1408</scolor>
+  </wallpaper>
+</wallpapers>
