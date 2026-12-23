@@ -14,6 +14,8 @@ else
     PROMPT='%F{yellow}%n@%m%f:%F{208}%~%f %# '
 fi
 
+alias neofetch=fastfetch
+
 [ -f /etc/profile.d/terangaos-ai.sh ] && source /etc/profile.d/terangaos-ai.sh
 
 alias ll='ls -la --color=auto'

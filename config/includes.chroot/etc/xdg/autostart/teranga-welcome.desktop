@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Accueil TérangaOS (premier démarrage)
+Exec=teranga-welcome --first-run
+OnlyShowIn=GNOME;
+NoDisplay=true
+X-GNOME-Autostart-Delay=8

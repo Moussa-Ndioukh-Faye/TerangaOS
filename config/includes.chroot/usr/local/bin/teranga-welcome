@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+"""TérangaOS — application Accueil (À propos, Fonctionnalités, Licence).
+
+Ouverte depuis le dock (« Accueil »), avec SUPER + F1, et une seule fois
+automatiquement à la première ouverture de session (--first-run).
+"""
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, Gio, Gtk  # noqa: E402
+
+APP_ID = "org.terangaos.Welcome"
+BRANDING = Path("/usr/share/terangaos/branding")
+PROJECT_URL = "https://github.com/Moussa-Ndioukh-Faye/TerangaOS"
+MARKER = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "terangaos" / "welcome-done"
+
+CSS = """
+.teranga-title { font-size: 26pt; font-weight: 800; }
+.teranga-subtitle { font-size: 13pt; }
+.teranga-tagline { color: alpha(currentColor, 0.7); font-size: 12pt; }
+.teranga-feature-icon { color: #c8641a; }
+.teranga-button { padding: 8px 26px; font-weight: bold; }
+"""
+
+
+def os_release():
+    info = {}
+    try:
+        for line in Path("/etc/os-release").read_text(encoding="utf-8").splitlines():
+            if "=" in line:
+                key, value = line.split("=", 1)
+                info[key] = value.strip().strip('"')
+    except OSError:
+        pass
+    return info
+
+
+def variant():
+    try:
+        return Path("/etc/terangaos/variant").read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+
+
+def feature_row(icon, title, subtitle=None):
+    row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+    img = Gtk.Image.new_from_icon_name(icon)
+    img.set_pixel_size(24)
+    img.add_css_class("teranga-feature-icon")
+    row.append(img)
+    labels = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+    t = Gtk.Label(label=title, xalign=0)
+    t.add_css_class("heading" if subtitle else "body")
+    labels.append(t)
+    if subtitle:
+        s = Gtk.Label(label=subtitle, xalign=0, wrap=True)
+        s.add_css_class("dim-label")
+        labels.append(s)
+    row.append(labels)
+    return row
+
+
+class WelcomeWindow(Adw.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="Accueil — TérangaOS")
+        self.set_default_size(980, 560)
+        self.set_icon_name("terangaos-logo")
+
+        stack = Adw.ViewStack()
+        stack.add_titled_with_icon(self.page_about(), "about", "À propos", "help-about-symbolic")
+        stack.add_titled_with_icon(self.page_features(), "features", "Fonctionnalités", "starred-symbolic")
+        stack.add_titled_with_icon(self.page_license(), "license", "Licence", "text-x-generic-symbolic")
+
+        header = Adw.HeaderBar()
+        switcher = Adw.ViewSwitcher(stack=stack, policy=Adw.ViewSwitcherPolicy.WIDE)
+        header.set_title_widget(switcher)
+
+        view = Adw.ToolbarView()
+        view.add_top_bar(header)
+        view.set_content(stack)
+        self.set_content(view)
+
+    # -- Pages -------------------------------------------------------------------
+    def page_about(self):
+        info = os_release()
+        name = info.get("NAME", "TérangaOS")
+        version = info.get("VERSION_ID", "1.0")
+
+        root = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=36)
+        root.set_margin_top(28)
+        root.set_margin_bottom(28)
+        root.set_margin_start(40)
+        root.set_margin_end(40)
+
+        # Colonne gauche : logo + devise
+        left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER)
+        logo_file = BRANDING / "terangaos-logo-full.png"
+        if Adw.StyleManager.get_default().get_dark():
+            logo_file = BRANDING / "terangaos-logo-full-light.png"
+        if logo_file.exists():
+            pic = Gtk.Picture.new_for_filename(str(logo_file))
+            pic.set_content_fit(Gtk.ContentFit.CONTAIN)
+            pic.set_size_request(360, 260)
+            left.append(pic)
+        motto = Gtk.Label(label="Notre Linux, notre fierté")
+        motto.add_css_class("teranga-tagline")
+        left.append(motto)
+        root.append(left)
+        root.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+
+        # Colonne droite : texte, points forts, boutons
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
+                        valign=Gtk.Align.CENTER, hexpand=True)
+        title = Gtk.Label(label=f"{name} {version}", xalign=0)
+        title.add_css_class("teranga-title")
+        right.append(title)
+        sub = Gtk.Label(label="Une distribution Linux africaine, pensée pour vous.", xalign=0, wrap=True)
+        sub.add_css_class("teranga-subtitle")
+        right.append(sub)
+        desc = Gtk.Label(
+            label="TérangaOS allie performance, simplicité et identité africaine "
+                  "pour une expérience numérique souveraine.",
+            xalign=0, wrap=True)
+        desc.add_css_class("dim-label")
+        right.append(desc)
+
+        features = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin_top=6)
+        for icon, text in (("power-profile-performance-symbolic", "Performances optimales"),
+                           ("security-high-symbolic", "Sécurité renforcée"),
+                           ("applications-graphics-symbolic", "Personnalisation avancée"),
+                           ("system-users-symbolic", "Communauté active")):
+            features.append(feature_row(icon, text))
+        right.append(features)
+
+        buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10, margin_top=12)
+        more = Gtk.Button(label="Découvrir plus →")
+        more.add_css_class("suggested-action")
+        more.add_css_class("pill")
+        more.add_css_class("teranga-button")
+        more.connect("clicked", lambda *_: self.open_uri(PROJECT_URL))
+        buttons.append(more)
+        installer = shutil.which("install-debian") or shutil.which("calamares")
+        if installer and Path("/run/live").exists():
+            inst = Gtk.Button(label="Installer TérangaOS")
+            inst.add_css_class("pill")
+            inst.connect("clicked", lambda *_: subprocess.Popen([installer]))
+            buttons.append(inst)
+        right.append(buttons)
+
+        root.append(right)
+        return root
+
+    def page_features(self):
+        page = Adw.PreferencesPage()
+        group = Adw.PreferencesGroup(title="Les piliers de TérangaOS",
+                                     description=f"Variante installée : {variant() or 'inconnue'}")
+        rows = (
+            ("utilities-terminal-symbolic", "Développement",
+             "Python, Node.js, Git et Docker prêts à l'emploi."),
+            ("security-high-symbolic", "Cybersécurité",
+             "nmap, Wireshark, hashcat, sqlmap, Metasploit (variantes cyber et full)."),
+            ("applications-science-symbolic", "Intelligence artificielle",
+             "Ollama pour les modèles locaux, Jupyter et PyTorch (variante full)."),
+            ("mark-location-symbolic", "Services sénégalais",
+             "Accès rapide aux services publics : SUPER + ALT + S."),
+            ("network-cellular-signal-weak-symbolic", "Économie de données",
+             "Marque la connexion comme limitée pour stopper les téléchargements en arrière-plan."),
+            ("weather-clear-symbolic", "Thème Djolof / Harmattan",
+             "Clair le jour, sombre le soir, et les jours fériés du Sénégal."),
+        )
+        for icon, title, subtitle in rows:
+            row = Adw.ActionRow(title=title, subtitle=subtitle)
+            row.add_prefix(Gtk.Image.new_from_icon_name(icon))
+            group.add(row)
+        page.add(group)
+
+        tools = Adw.PreferencesGroup(title="Raccourcis")
+        for title, cmd in (("Services Sénégal", ["teranga-services"]),
+                           ("Vérifier le système", ["kgx", "--", "sh", "-c", "teranga-check; exec $SHELL"]),
+                           ("Logiciels", ["gnome-software"])):
+            row = Adw.ActionRow(title=title, activatable=True)
+            row.add_suffix(Gtk.Image.new_from_icon_name("go-next-symbolic"))
+            row.connect("activated", lambda _r, c=cmd: self.spawn(c))
+            tools.add(row)
+        page.add(tools)
+        return page
+
+    def page_license(self):
+        page = Adw.PreferencesPage()
+        group = Adw.PreferencesGroup(title="Licence")
+        text = Gtk.Label(
+            label="TérangaOS est un logiciel libre distribué sous licence GNU GPL version 3. "
+                  "Il est basé sur Debian GNU/Linux et intègre de nombreux logiciels libres, "
+                  "chacun sous sa propre licence (voir /usr/share/doc/*/copyright).\n\n"
+                  "Le logo de TérangaOS reprend Tux, la mascotte de Linux créée par Larry Ewing "
+                  "avec The GIMP.",
+            wrap=True, xalign=0)
+        text.set_margin_top(6)
+        group.add(text)
+        page.add(group)
+        links = Adw.PreferencesGroup()
+        for title, uri in (("Texte de la licence GPL-3.0", "https://www.gnu.org/licenses/gpl-3.0.fr.html"),
+                           ("Code source de TérangaOS", PROJECT_URL)):
+            row = Adw.ActionRow(title=title, activatable=True)
+            row.add_suffix(Gtk.Image.new_from_icon_name("go-next-symbolic"))
+            row.connect("activated", lambda _r, u=uri: self.open_uri(u))
+            links.add(row)
+        page.add(links)
+        return page
+
+    # -- Utilitaires ---------------------------------------------------------------
+    def open_uri(self, uri):
+        Gtk.UriLauncher.new(uri).launch(self, None, None, None)
+
+    @staticmethod
+    def spawn(cmd):
+        try:
+            subprocess.Popen(cmd)
+        except OSError:
+            pass
+
+
+class WelcomeApp(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+
+    def do_startup(self):
+        Adw.Application.do_startup(self)
+        provider = Gtk.CssProvider()
+        if hasattr(provider, "load_from_string"):
+            provider.load_from_string(CSS)
+        else:
+            provider.load_from_data(CSS.encode())
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+    def do_activate(self):
+        win = self.props.active_window or WelcomeWindow(self)
+        win.present()
+
+
+def main():
+    if "--first-run" in sys.argv:
+        if MARKER.exists():
+            return 0
+        MARKER.parent.mkdir(parents=True, exist_ok=True)
+        MARKER.touch()
+    return WelcomeApp().run([sys.argv[0]])
+
+
+if __name__ == "__main__":
+    sys.exit(main())
