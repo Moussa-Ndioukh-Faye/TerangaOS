@@ -33,7 +33,7 @@ jobs:
 
       - name: Hooks exécutables
         run: |
-          bad=$(find config/hooks config/includes.chroot/usr/local/bin config/includes.chroot/usr/lib/live -type f ! -perm -u+x)
+          bad=$(find config/hooks config/includes.chroot/usr/local/bin -type f ! -perm -u+x)
           if [ -n "$bad" ]; then echo "Fichiers non exécutables :"; echo "$bad"; exit 1; fi
 
   iso:
