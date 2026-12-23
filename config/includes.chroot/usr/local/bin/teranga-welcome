@@ -101,17 +101,14 @@ class WelcomeWindow(Adw.ApplicationWindow):
 
         # Colonne gauche : logo + devise
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER)
-        logo_file = BRANDING / "terangaos-logo-full.png"
+        logo_file = BRANDING / "terangaos-logo-fierte.png"
         if Adw.StyleManager.get_default().get_dark():
-            logo_file = BRANDING / "terangaos-logo-full-light.png"
+            logo_file = BRANDING / "terangaos-logo-fierte-light.png"
         if logo_file.exists():
             pic = Gtk.Picture.new_for_filename(str(logo_file))
             pic.set_content_fit(Gtk.ContentFit.CONTAIN)
-            pic.set_size_request(360, 260)
+            pic.set_size_request(360, 330)
             left.append(pic)
-        motto = Gtk.Label(label="Notre Linux, notre fierté")
-        motto.add_css_class("teranga-tagline")
-        left.append(motto)
         root.append(left)
         root.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
 

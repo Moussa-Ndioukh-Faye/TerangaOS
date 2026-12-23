@@ -1,0 +1,8 @@
+{
+  "uuid": "terangaos-shell@terangaos.org",
+  "name": "TérangaOS Shell",
+  "description": "Interface TérangaOS : logo et menus dans la barre du haut, date complète, dock avec libellés, widgets Système et Réseau sur le bureau.",
+  "shell-version": ["46", "47", "48"],
+  "url": "https://github.com/Moussa-Ndioukh-Faye/TerangaOS",
+  "version": 1
+}
