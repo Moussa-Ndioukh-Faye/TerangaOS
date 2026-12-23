@@ -23,7 +23,14 @@ Cybersécurité · Développement · Intelligence artificielle
 
 TérangaOS est une distribution GNU/Linux basée sur **Debian 13**, avec un bureau **GNOME 48** façon Ubuntu aux couleurs de la terre de Djolof : brun profond, orange coucher de soleil, baobabs.
 
+<p align="center"><img src="docs/images/capture-bureau.jpg" alt="Bureau TérangaOS" width="100%"><br>
+<sub><b>Le bureau TérangaOS</b> — logo et menus dans la barre du haut, date complète, dock avec libellés, widgets Système et Réseau</sub></p>
+
 <table>
+<tr>
+<td width="50%"><img src="docs/images/capture-menu-systeme.jpg" alt="Menu Système"><br><sub><b>Menu Système</b></sub></td>
+<td width="50%"><img src="docs/images/capture-calendrier.jpg" alt="Calendrier et notifications"><br><sub><b>Calendrier et notifications</b></sub></td>
+</tr>
 <tr>
 <td width="50%"><img src="docs/images/fond-savane.jpg" alt="Fond d'écran Savane"><br><sub><b>Savane</b> — fond par défaut</sub></td>
 <td width="50%"><img src="docs/images/fond-baobab.jpg" alt="Fond d'écran Baobab"><br><sub><b>Baobab au bord de l'eau</b></sub></td>
@@ -34,13 +41,15 @@ TérangaOS est une distribution GNU/Linux basée sur **Debian 13**, avec un bure
 </tr>
 </table>
 
-<sub>Les fonds d'écran sont des créations originales du projet, générées par code (<code>tools/branding/</code>) : ils peuvent être redistribués librement avec TérangaOS.</sub>
+<sub>Captures faites dans un vrai GNOME Shell de test (les icônes de certaines applications y sont des icônes de remplacement). Les fonds d'écran et le logo sont des créations originales du projet, générées par code (<code>tools/branding/</code>) : ils peuvent être redistribués librement avec TérangaOS.</sub>
 
 ### Ce qui fait TérangaOS
 
 | | |
 | :--- | :--- |
-| 🎨 **Design « Djolof »** | Thème Yaru et police Ubuntu, dock brun à gauche, barre du haut et menus bruns avec accent orange, icônes sur le bureau, logo à l'écran de démarrage et de connexion. |
+| 🎨 **Design « Djolof »** | Thème Yaru et police Ubuntu, barre du haut brune avec le logo et les menus **Applications / Raccourcis / Système**, date complète (« Sam. 27 Déc. 2025 • 14:32 »), accent orange, logo au démarrage et à la connexion. |
+| 🧭 **Dock TérangaOS** | Dock vertical à gauche avec le nom sous chaque icône : Accueil, Navigateur, Fichiers, Terminal, Paramètres, Logiciels, Aide. |
+| 📊 **Widgets du bureau** | Système (CPU, mémoire, disque) et Réseau (débit montant/descendant avec courbe), mis à jour en direct. |
 | 🏠 **Application Accueil** | À propos, fonctionnalités et licence ; elle s'ouvre au premier démarrage, depuis le dock ou avec `SUPER + F1`. |
 | 🌗 **Thème Djolof / Harmattan** | Clair le jour, sombre le soir, avec une notification les jours fériés du Sénégal. |
 | 🇸🇳 **Services sénégalais** | Service Public, Teledac, Senelec, Sen'Eau, Wave, ESP/UCAD, RTS en un clic (`SUPER + ALT + S`). |
@@ -140,7 +149,8 @@ config/
   hooks/cyber/              … variantes cyber et full (Metasploit)
   hooks/full/               … variante full (Ollama, pile IA)
   includes.chroot/          Fichiers copiés tels quels : réglages GNOME, thème, logo,
-                            fonds d'écran, application Accueil, scripts teranga-*
+                            fonds d'écran, extension GNOME « TérangaOS Shell »,
+                            application Accueil, scripts teranga-*
 docs/                       Images du README, charte graphique, logo source
 tools/branding/             Génération des fonds d'écran et détourage du logo
 experimental/from-scratch/  Pipeline « Linux from scratch » (non fonctionnel)

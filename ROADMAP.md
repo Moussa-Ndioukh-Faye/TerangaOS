@@ -16,15 +16,15 @@
 - [ ] Premier build complet validé sur machine réelle
 
 ## v1.0 — Design « Djolof »
-- [x] Logo TérangaOS (icônes, À propos, connexion, démarrage, installateur)
+- [x] Logo TérangaOS « croissant et baobab » en vectoriel (icônes, À propos, connexion, démarrage, installateur)
 - [x] Fonds d'écran originaux « Baobab » et « Savane » (4K)
-- [x] Look Ubuntu : Yaru, police Ubuntu, dock à gauche, icônes du bureau
+- [x] Look Ubuntu : Yaru, police Ubuntu
+- [x] Extension « TérangaOS Shell » : logo + menus Applications / Raccourcis / Système, date complète, dock avec libellés
 - [x] Barre du haut et dock bruns, accent orange
 - [x] Application Accueil (À propos / Fonctionnalités / Licence)
 - [x] fastfetch avec baobab ASCII
 - [x] GNOME Logiciels + Flathub
-- [ ] Widgets système (CPU, mémoire, réseau) sur le bureau
-- [ ] Logo + nom « TerangaOS » dans la barre du haut (ArcMenu)
+- [x] Widgets Système (CPU, mémoire, disque) et Réseau sur le bureau
 
 ## v1.1 — Stabilisation
 - [ ] Thème GRUB du menu de démarrage de l'ISO
