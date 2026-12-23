@@ -17,7 +17,7 @@
 
 ## v1.0 — Design « Djolof »
 - [x] Logo TérangaOS (icônes, À propos, connexion, démarrage, installateur)
-- [x] Fonds d'écran originaux baobab (4K)
+- [x] Fonds d'écran originaux « Baobab » et « Savane » (4K)
 - [x] Look Ubuntu : Yaru, police Ubuntu, dock à gauche, icônes du bureau
 - [x] Barre du haut et dock bruns, accent orange
 - [x] Application Accueil (À propos / Fonctionnalités / Licence)

@@ -1,40 +1,84 @@
-# 🌍 TérangaOS 1.0 — « Djolof »
+<div align="center">
 
-Distribution GNU/Linux basée sur **Debian 13 (trixie)**, avec le bureau **GNOME 48**, pensée pour l'Afrique de l'Ouest autour de trois piliers : 🔒 cybersécurité, ⚡ développement et 🤖 intelligence artificielle.
+<img src="docs/images/banner.jpg" alt="TérangaOS — Innover. Partager. Avancer." width="100%">
 
-*Projet ESP / UCAD · Dakar, Sénégal — « Dalal ak diam »*
+# TérangaOS 1.0 « Djolof »
+
+**La distribution Linux africaine, pensée au Sénégal.**
+Cybersécurité · Développement · Intelligence artificielle
+
+[![Vérification](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/actions/workflows/build-iso.yml/badge.svg)](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/actions/workflows/build-iso.yml)
+![Debian 13](https://img.shields.io/badge/base-Debian%2013%20trixie-A81D33?logo=debian&logoColor=white)
+![GNOME 48](https://img.shields.io/badge/bureau-GNOME%2048-4A86CF?logo=gnome&logoColor=white)
+![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-E07A1F)
+![Fait au Sénégal](https://img.shields.io/badge/fait%20au-S%C3%A9n%C3%A9gal%20%F0%9F%87%B8%F0%9F%87%B3-2A1408)
+
+[Aperçu](#-aperçu) · [Variantes](#-variantes) · [Construire l'ISO](#-construire-liso) · [Tester](#-tester-liso) · [Organisation](#-organisation-du-dépôt) · [Feuille de route](ROADMAP.md)
+
+</div>
+
+---
+
+## 🌍 Aperçu
+
+TérangaOS est une distribution GNU/Linux basée sur **Debian 13**, avec un bureau **GNOME 48** façon Ubuntu aux couleurs de la terre de Djolof : brun profond, orange coucher de soleil, baobabs.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/fond-savane.jpg" alt="Fond d'écran Savane"><br><sub><b>Savane</b> — fond par défaut</sub></td>
+<td width="50%"><img src="docs/images/fond-baobab.jpg" alt="Fond d'écran Baobab"><br><sub><b>Baobab au bord de l'eau</b></sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/accueil-a-propos.png" alt="Application Accueil — À propos"><br><sub><b>Accueil</b> — À propos</sub></td>
+<td><img src="docs/images/accueil-fonctionnalites.png" alt="Application Accueil — Fonctionnalités"><br><sub><b>Accueil</b> — Fonctionnalités</sub></td>
+</tr>
+</table>
+
+<sub>Les fonds d'écran sont des créations originales du projet, générées par code (<code>tools/branding/</code>) : ils peuvent être redistribués librement avec TérangaOS.</sub>
+
+### Ce qui fait TérangaOS
+
+| | |
+| :--- | :--- |
+| 🎨 **Design « Djolof »** | Thème Yaru et police Ubuntu, dock brun à gauche, barre du haut et menus bruns avec accent orange, icônes sur le bureau, logo à l'écran de démarrage et de connexion. |
+| 🏠 **Application Accueil** | À propos, fonctionnalités et licence ; elle s'ouvre au premier démarrage, depuis le dock ou avec `SUPER + F1`. |
+| 🌗 **Thème Djolof / Harmattan** | Clair le jour, sombre le soir, avec une notification les jours fériés du Sénégal. |
+| 🇸🇳 **Services sénégalais** | Service Public, Teledac, Senelec, Sen'Eau, Wave, ESP/UCAD, RTS en un clic (`SUPER + ALT + S`). |
+| 📡 **Économie de données** | Marque la connexion comme « limitée » pour stopper les téléchargements en arrière-plan. |
+| 🛍️ **Logiciels** | GNOME Logiciels avec Flathub : Firefox, LibreOffice, VLC, GIMP, VS Code… |
+| 💻 **Terminal** | zsh + Oh My Zsh, et `fastfetch` (ou `neofetch`) qui affiche un baobab en ASCII. |
+| 🔐 **Installation simple** | Session d'essai sans mot de passe ; à l'installation, chacun crée son compte et son mot de passe avec Calamares. |
 
 ## 🎭 Variantes
 
 | Variante | Contenu | ISO (environ) | Build (environ) |
-| :--- | :--- | :--- | :--- |
-| `core` | GNOME 48, Firefox, Python, Node.js, Docker, installateur Calamares | 3 Go | 30–45 min |
+| :--- | :--- | :---: | :---: |
+| `core` | Bureau GNOME, Firefox, Python, Node.js, Git, Docker, installateur | 3 Go | 30–45 min |
 | `cyber` | `core` + nmap, Wireshark, hashcat, sqlmap, hydra, Metasploit… | 4,5 Go | 45–60 min |
-| `full` (défaut) | `cyber` + Ollama, PyTorch (CPU), Jupyter, Transformers, LangChain | 7 Go | 60–120 min |
+| `full` | `cyber` + Ollama, PyTorch (CPU), Jupyter, Transformers, LangChain | 7 Go | 60–120 min |
 
-Les durées dépendent surtout de la connexion Internet : tous les paquets sont téléchargés pendant le build.
+La durée dépend surtout de la connexion Internet : tous les paquets sont téléchargés pendant le build.
 
 ## 🚀 Construire l'ISO
 
-### Sur Ubuntu (dual boot) — recommandé
+### Sur Ubuntu (recommandé)
 
-Le paquet `live-build` d'Ubuntu est trop ancien pour Debian 13 : `build-docker.sh` lance donc le build dans un conteneur Debian.
+Le `live-build` d'Ubuntu est trop ancien pour Debian 13 : `build-docker.sh` construit donc dans un conteneur Debian.
 
 ```bash
-# 1. Installer Docker (une seule fois, puis se déconnecter/reconnecter)
+# 1. Docker (une seule fois, puis se déconnecter / se reconnecter)
 sudo apt install docker.io git
 sudo usermod -aG docker $USER
 
-# 2. Cloner dans votre dossier personnel Ubuntu (PAS sur la partition Windows)
-cd ~
-git clone https://github.com/Moussa-Ndioukh-Faye/TerangaOS.git
+# 2. Cloner dans le dossier personnel (pas sur une partition Windows)
+cd ~ && git clone https://github.com/Moussa-Ndioukh-Faye/TerangaOS.git
 cd TerangaOS
 
-# 3. Commencer par la variante la plus légère
+# 3. Construire la variante la plus légère
 ./build-docker.sh --variant core
 ```
 
-L'ISO arrive dans `build/terangaos-1.0-core-amd64.iso` (avec son `.sha256`).
+L'ISO arrive dans `build/terangaos-1.0-core-amd64.iso`, avec son fichier `.sha256`.
 Prévoyez **25 Go libres** pour `core` et **40 Go** pour `full`.
 
 ### Sur Debian 13
@@ -45,16 +89,21 @@ sudo apt install live-build debootstrap xorriso squashfs-tools isolinux \
 sudo ./build.sh --variant core
 ```
 
-### Commandes utiles
+<details>
+<summary><b>Commandes utiles</b></summary>
 
 ```bash
 ./build.sh help                         # toutes les options
 sudo ./build.sh check                   # vérifier la machine
 sudo ./build.sh clean --variant core    # supprimer un build
 sudo ./clean.sh                         # tout supprimer, cache compris
+GPG_KEY=<id> sudo -E ./build.sh         # signer l'ISO
 ```
 
-> ⚠️ Ne lancez pas le build depuis WSL ou un dossier Windows/OneDrive : ces systèmes de fichiers cassent `debootstrap` (erreur « tar failed »). `build.sh` refuse désormais de démarrer dans ce cas.
+</details>
+
+> [!WARNING]
+> Ne construisez pas depuis WSL ou un dossier Windows/OneDrive : ces systèmes de fichiers cassent `debootstrap` (erreur « tar failed »). `build.sh` refuse de démarrer dans ce cas.
 
 ## 🧪 Tester l'ISO
 
@@ -63,53 +112,63 @@ sudo apt install qemu-system-x86 ovmf
 qemu-system-x86_64 -enable-kvm -m 4G -smp 2 -cdrom build/terangaos-1.0-core-amd64.iso
 ```
 
-Ou créez une machine virtuelle VirtualBox/VMware (4 Go de RAM minimum), ou copiez l'ISO sur une clé USB avec `sudo dd if=build/terangaos-1.0-core-amd64.iso of=/dev/sdX bs=4M status=progress` (vérifiez bien `/dev/sdX` !).
+Vous pouvez aussi utiliser VirtualBox ou VMware (4 Go de RAM minimum), ou une clé USB :
+`sudo dd if=build/terangaos-1.0-core-amd64.iso of=/dev/sdX bs=4M status=progress` (vérifiez bien `/dev/sdX`).
 
-Session live : utilisateur **`teranga`**, mot de passe **`live`**, connexion automatique.
+La session d'essai s'ouvre directement (utilisateur `teranga`, mot de passe `live` si demandé). Pour installer, cliquez sur **Installer TérangaOS** dans le dock.
+
+### Raccourcis
 
 | Raccourci | Action |
 | :--- | :--- |
-| `SUPER` | Vue d'ensemble GNOME, recherche d'applications (dont « Installer TérangaOS ») |
+| `SUPER` | Vue d'ensemble et recherche d'applications |
 | `CTRL + ALT + T` | Terminal |
 | `SUPER + ALT + S` | Services sénégalais |
-| `SUPER + F1` | Application Accueil (À propos, Fonctionnalités, Licence) |
+| `SUPER + F1` | Application Accueil |
 
-Dans un terminal : `teranga-check` vérifie que les outils de la variante sont bien présents.
+Dans un terminal, `teranga-check` vérifie que les outils de la variante sont présents.
 
 ## 🏗️ Organisation du dépôt
 
 ```
-build.sh                  Build principal (live-build, Debian 13)
-build-docker.sh           Build depuis Ubuntu ou toute machine avec Docker
-clean.sh                  Nettoyage des builds
+build.sh                    Build principal (live-build, Debian 13)
+build-docker.sh             Build depuis Ubuntu ou toute machine avec Docker
+clean.sh                    Nettoyage des builds
 config/
-  package-lists/          Paquets Debian par domaine (base, desktop, dev, cybersec, ai…)
-  hooks/common/           Scripts exécutés dans l'image, toutes variantes
-  hooks/cyber/            … variantes cyber et full (Metasploit)
-  hooks/full/             … variante full (Ollama, pile IA)
-  includes.chroot/        Fichiers copiés tels quels dans l'image (réglages GNOME, scripts teranga-*)
-docs/                     Charte graphique et présentation
-experimental/from-scratch Pipeline « Linux from scratch » (non fonctionnel, voir son README)
+  package-lists/            Paquets Debian par domaine (base, desktop, dev, cybersec, ai…)
+  hooks/common/             Scripts exécutés dans l'image, toutes variantes (base, design, installateur)
+  hooks/cyber/              … variantes cyber et full (Metasploit)
+  hooks/full/               … variante full (Ollama, pile IA)
+  includes.chroot/          Fichiers copiés tels quels : réglages GNOME, thème, logo,
+                            fonds d'écran, application Accueil, scripts teranga-*
+docs/                       Images du README, charte graphique, logo source
+tools/branding/             Génération des fonds d'écran et détourage du logo
+experimental/from-scratch/  Pipeline « Linux from scratch » (non fonctionnel)
 ```
 
-## 🎨 Design
-
-- **Look Ubuntu** : thème Yaru, police Ubuntu, dock à gauche sur toute la hauteur, icônes sur le bureau, menus « Applications » et « Emplacements » dans la barre du haut.
-- **Couleurs TérangaOS** : barre du haut, dock et menus brun « terre de Djolof », accent orange (thème GNOME Shell `TerangaOS`).
-- **Fonds d'écran originaux** : baobab au coucher du soleil, avec ou sans le logo (`tools/branding/wallpaper.py` les régénère en 4K).
-- **Application Accueil** : À propos, Fonctionnalités et Licence, ouverte au premier démarrage et depuis le dock.
-- **Logo partout** : « À propos » de GNOME, écran de connexion, écran de démarrage (Plymouth), installateur Calamares.
-- **Terminal** : `fastfetch` (ou `neofetch`) affiche un baobab en ASCII.
-- **Logiciels** : GNOME Logiciels avec Flathub.
-
-Le thème suit l'heure : **Djolof** (clair, accent or) le jour, **Harmattan** (sombre, accent orange) le soir.
-
-Les paquets absents de Debian sont signalés et ignorés au moment du build ; seuls quelques paquets indispensables (GNOME, GDM, Calamares…) arrêtent le build s'ils manquent.
+Un paquet absent de Debian est signalé et ignoré au moment du build. Seuls quelques paquets indispensables (GNOME, GDM, Calamares…) arrêtent le build s'ils manquent.
 
 ## 🛡️ Sécurité
 
 - Les paquets viennent des dépôts Debian signés.
-- Metasploit (dépôt Rapid7), Ollama et les paquets Python IA viennent de sources externes : leur échec n'empêche pas la création de l'ISO, il est signalé dans le journal.
-- Chaque ISO contient l'inventaire de ses paquets dans `/etc/terangaos-sbom.json` et est livrée avec un fichier SHA256. Signature GPG possible : `GPG_KEY=<id> sudo -E ./build.sh`.
+- Metasploit (dépôt Rapid7), Ollama et les paquets Python IA viennent de sources externes : un échec n'empêche pas la création de l'ISO et il est signalé dans le journal.
+- Chaque ISO contient l'inventaire de ses paquets (`/etc/terangaos-sbom.json`) et est livrée avec un fichier SHA256.
 
-Voir [SECURITY.md](SECURITY.md), [ROADMAP.md](ROADMAP.md) et [CONTRIBUTING.md](CONTRIBUTING.md).
+Voir [SECURITY.md](SECURITY.md).
+
+## 🤝 Contribuer
+
+Les contributions sont les bienvenues. Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour les conventions (listes de paquets, hooks, fichiers de l'image) et [ROADMAP.md](ROADMAP.md) pour les prochaines étapes.
+
+## 📜 Licence et crédits
+
+- TérangaOS est distribué sous licence **GNU GPL v3** ([LICENSE](LICENSE)).
+- Basé sur **Debian GNU/Linux** et le bureau **GNOME** ; thème **Yaru** du projet Ubuntu.
+- Le logo reprend **Tux**, la mascotte de Linux créée par Larry Ewing avec The GIMP.
+
+<div align="center">
+
+**Projet ESP / UCAD · Dakar, Sénégal**
+*« Dalal ak diam » — Bienvenue en paix* 🌍
+
+</div>
