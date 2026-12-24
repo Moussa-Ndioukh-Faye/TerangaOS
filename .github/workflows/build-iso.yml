@@ -113,8 +113,10 @@ jobs:
 
       - name: Libérer de l'espace disque
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-          sudo docker image prune -af
+          echo "Suppression des gros dossiers préinstallés..."
+          sudo timeout 180 rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          echo "Nettoyage des images Docker..."
+          sudo timeout 60 docker image prune -af || true
           df -h /
 
       - name: Construire l'ISO
