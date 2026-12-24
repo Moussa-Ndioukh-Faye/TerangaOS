@@ -65,7 +65,8 @@ qemu-system-x86_64 -enable-kvm -m 4G -smp 2 -cdrom build/terangaos-1.0-core-amd6
 
 Ou créez une machine virtuelle VirtualBox/VMware (4 Go de RAM minimum), ou copiez l'ISO sur une clé USB avec `sudo dd if=build/terangaos-1.0-core-amd64.iso of=/dev/sdX bs=4M status=progress` (vérifiez bien `/dev/sdX` !).
 
-Session live : utilisateur **`teranga`**, mot de passe **`live`**, connexion automatique.
+Session live : utilisez uniquement le compte temporaire créé par Debian pour essayer le système.
+À l'installation, Calamares demande à l'utilisateur son nom complet, son nom de compte et son mot de passe.
 
 | Raccourci | Action |
 | :--- | :--- |
@@ -75,6 +76,7 @@ Session live : utilisateur **`teranga`**, mot de passe **`live`**, connexion aut
 | `SUPER + F1` | Documentation hors ligne |
 
 Dans un terminal : `teranga-check` vérifie que les outils de la variante sont bien présents.
+L'application « À propos de TérangaOS » affiche les informations réelles du système depuis le menu GNOME.
 
 ## 🏗️ Organisation du dépôt
 
@@ -92,7 +94,7 @@ docs/                     Charte graphique et présentation
 experimental/from-scratch Pipeline « Linux from scratch » (non fonctionnel, voir son README)
 ```
 
-Le thème suit l'heure : **Djolof** (clair, accent or) le jour, **Harmattan** (sombre, accent orange) le soir.
+L'apparence GNOME reprend les repères d'Ubuntu : thème clair, accent orange, dock à gauche, barre supérieure compacte et commandes de fenêtre Ubuntu. Le fond d'écran reprend l'identité TérangaOS avec ses tons sable, le baobab et le portrait du Sénégal. TérangaOS reste une distribution Debian 13 avec sa propre identité et ses outils spécifiques.
 
 Les paquets absents de Debian sont signalés et ignorés au moment du build ; seuls quelques paquets indispensables (GNOME, GDM, Calamares…) arrêtent le build s'ils manquent.
 

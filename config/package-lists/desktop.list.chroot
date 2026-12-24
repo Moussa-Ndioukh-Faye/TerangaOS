@@ -4,6 +4,6 @@ gnome-tweaks gnome-shell-extensions gnome-shell-extension-manager
 gnome-shell-extension-dashtodock gnome-shell-extension-appindicator
 gnome-console gnome-text-editor nautilus loupe evince file-roller
 xdg-desktop-portal-gnome xdg-desktop-portal-gtk
-dconf-cli zenity
+dconf-cli zenity python3-gi gir1.2-gtk-4.0 gir1.2-adw-1
 mpv pavucontrol
 adwaita-icon-theme papirus-icon-theme gnome-themes-extra

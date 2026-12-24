@@ -1,18 +1,12 @@
 #!/bin/bash
-# TérangaOS — thème dynamique Djolof (jour) / Harmattan (nuit) pour GNOME
+# TérangaOS — apparence GNOME inspirée d'Ubuntu
 # Lancé à l'ouverture de session (/etc/xdg/autostart/teranga-theme-engine.desktop)
 
-HEURE=$(date +%-H)
-
-if [ "$HEURE" -ge 6 ] && [ "$HEURE" -lt 18 ]; then
-    gsettings set org.gnome.desktop.interface color-scheme 'default'
-    gsettings set org.gnome.desktop.interface accent-color 'yellow' 2>/dev/null || true
-    MODE="Djolof (jour)"
-else
-    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
-    gsettings set org.gnome.desktop.interface accent-color 'orange' 2>/dev/null || true
-    MODE="Harmattan (nuit)"
-fi
+gsettings set org.gnome.desktop.interface color-scheme 'default'
+gsettings set org.gnome.desktop.interface accent-color 'orange' 2>/dev/null || true
+gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark' 2>/dev/null || true
+gsettings set org.gnome.shell.extensions.dash-to-dock dock-position 'LEFT' 2>/dev/null || true
+MODE="Ubuntu GNOME"
 
 FERIE=$(teranga-calendar)
 if [ "$FERIE" != "Dakar, Sénégal" ]; then

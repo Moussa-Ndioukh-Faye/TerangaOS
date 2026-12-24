@@ -26,6 +26,10 @@ jobs:
             bash -n "$f" && echo "OK $f"
           done
 
+      - name: Syntaxe Python
+        run: |
+          python3 -m py_compile config/includes.chroot/usr/lib/terangaos/*.py
+
       - name: ShellCheck
         run: |
           shellcheck -S warning build.sh build-docker.sh clean.sh \

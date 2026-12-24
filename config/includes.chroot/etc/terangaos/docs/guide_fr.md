@@ -3,7 +3,8 @@
 Bienvenue dans la documentation hors-ligne de TérangaOS. Ce guide vous aidera à maîtriser votre système même sans connexion internet.
 
 ## 1. 🇸🇳 Services Sénégal
-Pour accéder aux services locaux, utilisez le raccourci `SUPER + ALT + S` ou l’icône « Services Sénégal » du dock. 
+Pour accéder aux services locaux, utilisez le raccourci `SUPER + ALT + S` ou l’icône « Services Sénégal » du dock.
+L’application présente les liens par catégorie et les ouvre dans votre navigateur.
 Cela ouvre un menu interactif pour :
 - Payer vos factures (Senelec, Sen'Eau)
 - Accéder aux portails administratifs (Gouv.sn, Télédac)
@@ -50,7 +51,8 @@ Mode économie de données : application **Économie de données** (marque la co
 
 ## 7. 💾 Installer sur le disque
 Cliquez sur **Installer TérangaOS** dans le dock (ou cherchez-le avec la touche `SUPER`).
-Dans la session live, l'utilisateur est `teranga` et le mot de passe `live`.
+La session live utilise un compte temporaire. À l'installation, choisissez vous-même votre nom complet,
+votre nom de compte et votre mot de passe dans Calamares.
 
 ## 8. ✅ Vérifier le système
 ```bash

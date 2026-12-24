@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Thème TérangaOS
-Comment=Thème Djolof (jour) / Harmattan (nuit) et jours fériés
+Comment=Thème GNOME inspiré d'Ubuntu et jours fériés
 Exec=teranga-theme-engine --quiet
 OnlyShowIn=GNOME;
 NoDisplay=true

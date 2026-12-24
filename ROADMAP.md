@@ -10,7 +10,7 @@
 - [x] Cybersécurité (nmap, Wireshark, hashcat, sqlmap, Metasploit…)
 - [x] IA locale (Ollama, PyTorch CPU, Jupyter) dans un environnement isolé
 - [x] Services Sénégal, calendrier, mode économie de données
-- [x] Thème dynamique Djolof / Harmattan
+- [x] Apparence GNOME inspirée d'Ubuntu
 - [x] SBOM JSON + SHA256, signature GPG optionnelle
 - [x] CI GitHub Actions (vérification des scripts + ISO core)
 - [ ] Premier build complet validé sur machine réelle

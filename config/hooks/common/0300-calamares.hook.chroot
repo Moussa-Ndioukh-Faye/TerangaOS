@@ -41,6 +41,17 @@ if [ -f /etc/calamares/modules/users.conf ]; then
     else
         echo 'userShell: /bin/zsh' >> /etc/calamares/modules/users.conf
     fi
+
+    sed -i \
+        -e '/^defaultUsername:/d' \
+        -e '/^defaultFullname:/d' \
+        -e '/^doAutologin:/d' \
+        -e '/^setRootPassword:/d' \
+        /etc/calamares/modules/users.conf
+    cat >> /etc/calamares/modules/users.conf <<EOF
+doAutologin: false
+setRootPassword: false
+EOF
 fi
 
 # Lanceur "Installer TérangaOS" (menu des applications et dock GNOME)

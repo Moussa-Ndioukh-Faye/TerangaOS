@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=À propos de TérangaOS
+Comment=Afficher les informations du système TérangaOS
+Exec=teranga-about
+Icon=terangaos
+Terminal=false
+Categories=X-TerangaOS;System;
+Keywords=system;about;information;terangaos;
