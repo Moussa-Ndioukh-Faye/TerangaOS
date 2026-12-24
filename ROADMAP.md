@@ -7,12 +7,12 @@
 - [x] Bureau GNOME 48 (Dash to Dock, AppIndicator) aux couleurs TérangaOS
 - [ ] Hyprland en option (disponible dans trixie-backports)
 - [x] Installateur graphique Calamares aux couleurs TérangaOS
-- [x] Cybersécurité (nmap, Wireshark, hashcat, sqlmap, Metasploit…)
+- [x] Cybersécurité (nmap, Wireshark, hashcat, sqlmap… ; Metasploit optionnel, compatibilité trixie à valider)
 - [x] IA locale (Ollama, PyTorch CPU, Jupyter) dans un environnement isolé
 - [x] Services Sénégal, calendrier, mode économie de données
 - [x] Thème dynamique Djolof / Harmattan
 - [x] SBOM JSON + SHA256, signature GPG optionnelle
-- [x] CI GitHub Actions (vérification des scripts + ISO core)
+- [x] CI GitHub Actions (vérification des scripts, tests de cohérence, ISO) et protection de `main`
 - [ ] Premier build complet validé sur machine réelle
 
 ## v1.0 — Design « Djolof »
