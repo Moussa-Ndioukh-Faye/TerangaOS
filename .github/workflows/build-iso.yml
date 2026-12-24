@@ -19,6 +19,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Tests de cohérence du dépôt
+        run: ./tests/test-repo.sh
+
+      - name: Installer desktop-file-utils
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq desktop-file-utils
+
       - name: Syntaxe bash
         run: |
           for f in build.sh build-docker.sh clean.sh config/hooks/*/*.hook.chroot \
@@ -26,14 +34,57 @@ jobs:
             bash -n "$f" && echo "OK $f"
           done
 
-      - name: Syntaxe Python (application Accueil)
-        run: python3 -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" config/includes.chroot/usr/local/bin/teranga-welcome
+      - name: Syntaxe Python
+        run: |
+          files=()
+          if [ -d config/includes.chroot/usr/lib/terangaos ]; then
+            files+=(config/includes.chroot/usr/lib/terangaos/*.py)
+          fi
+          for f in config/includes.chroot/usr/local/bin/teranga-*; do
+            if head -n 1 "$f" | grep -q python; then
+              files+=("$f")
+            fi
+          done
+          if [ ${#files[@]} -gt 0 ]; then
+            python3 -c "import ast, sys; [ast.parse(open(p, encoding='utf-8').read(), filename=p) for p in sys.argv[1:]]; print('OK', *sys.argv[1:])" "${files[@]}"
+          fi
 
       - name: Extension GNOME « TérangaOS Shell »
         run: |
           ext=config/includes.chroot/usr/share/gnome-shell/extensions/terangaos-shell@terangaos.org
           python3 -c "import json, sys; json.load(open(sys.argv[1]))" "$ext/metadata.json"
           cp "$ext/extension.js" /tmp/extension.mjs && node --check /tmp/extension.mjs
+
+      - name: Fichiers .desktop
+        run: |
+          for f in config/includes.chroot/usr/share/applications/*.desktop; do
+            desktop-file-validate "$f"
+            echo "OK $f"
+          done
+
+      - name: Cibles Exec des lanceurs
+        run: |
+          missing=0
+          for f in config/includes.chroot/usr/share/applications/*.desktop; do
+            cmd=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f" | head -n 1)
+            case "$cmd" in
+              /*)
+                if [ ! -x "config/includes.chroot$cmd" ] && [ ! -x "$cmd" ]; then
+                  echo "Cible Exec introuvable pour $f : $cmd"
+                  missing=1
+                fi
+                ;;
+              *)
+                if [ ! -x "config/includes.chroot/usr/local/bin/$cmd" ] \
+                   && [ ! -x "config/includes.chroot/usr/bin/$cmd" ] \
+                   && ! command -v "$cmd" >/dev/null 2>&1; then
+                  echo "Cible Exec introuvable pour $f : $cmd"
+                  missing=1
+                fi
+                ;;
+            esac
+          done
+          exit "$missing"
 
       - name: ShellCheck
         run: |
