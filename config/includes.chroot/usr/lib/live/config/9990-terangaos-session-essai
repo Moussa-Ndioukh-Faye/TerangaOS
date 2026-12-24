@@ -1,0 +1,21 @@
+#!/bin/sh
+# TérangaOS — session d'essai (live) sans mot de passe.
+# Lancé par live-config au démarrage de l'ISO uniquement : si la session se
+# ferme ou si l'écran se verrouille, il suffit d'appuyer sur Entrée.
+# Le système installé n'est pas concerné : chacun y crée son mot de passe.
+
+grep -qw 'boot=live' /proc/cmdline || exit 0
+
+USER_LIVE="${LIVE_USERNAME:-teranga}"
+id "$USER_LIVE" >/dev/null 2>&1 || USER_LIVE=$(getent passwd 1000 | cut -d: -f1)
+[ -n "$USER_LIVE" ] || exit 0
+
+passwd -d "$USER_LIVE" >/dev/null 2>&1 || true
+
+# Connexion automatique (au cas où un autre script aurait réécrit le réglage)
+GDM_CONF=/etc/gdm3/daemon.conf
+if [ -f "$GDM_CONF" ]; then
+    sed -i -e '/^#\? *AutomaticLoginEnable *=/d' -e '/^#\? *AutomaticLogin *=/d' "$GDM_CONF"
+    sed -i "/^\[daemon\]/a AutomaticLogin=$USER_LIVE" "$GDM_CONF"
+    sed -i '/^\[daemon\]/a AutomaticLoginEnable=true' "$GDM_CONF"
+fi
