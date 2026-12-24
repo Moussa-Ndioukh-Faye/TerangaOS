@@ -12,6 +12,10 @@ on:
         options: [core, cyber, full]
         default: core
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     name: Vérification des scripts
