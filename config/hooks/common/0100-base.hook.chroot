@@ -41,12 +41,35 @@ if [ -f /etc/default/useradd ]; then
 fi
 
 # --- Oh My Zsh dans /etc/skel (facultatif : le build continue sans) ---------
-if git clone --depth 1 https://github.com/ohmyzsh/ohmyzsh.git /etc/skel/.oh-my-zsh; then
-    git clone --depth 1 https://github.com/zsh-users/zsh-autosuggestions \
-        /etc/skel/.oh-my-zsh/custom/plugins/zsh-autosuggestions || true
-    git clone --depth 1 https://github.com/zsh-users/zsh-syntax-highlighting \
-        /etc/skel/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting || true
-    rm -rf /etc/skel/.oh-my-zsh/.git
+# Versions épinglées pour rendre les builds reproductibles.
+OMZ_COMMIT=85eb471f60886ff4344dc7ede65b247640ccb287
+ZSH_AUTOSUGGESTIONS_COMMIT=85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5
+ZSH_SYNTAX_HIGHLIGHTING_COMMIT=0c549153c86faeac6078497c9c34a4abb11da001
+
+clone_pinned() {
+    local url="$1" dest="$2" commit="$3"
+    rm -rf "$dest"
+    mkdir -p "$dest"
+    if git -C "$dest" init -q \
+       && git -C "$dest" remote add origin "$url" \
+       && git -C "$dest" fetch -q --depth 1 origin "$commit" \
+       && git -C "$dest" checkout -q FETCH_HEAD; then
+        rm -rf "$dest/.git"
+        return 0
+    fi
+    rm -rf "$dest"
+    return 1
+}
+
+if clone_pinned "https://github.com/ohmyzsh/ohmyzsh.git" \
+    /etc/skel/.oh-my-zsh "$OMZ_COMMIT"; then
+    clone_pinned "https://github.com/zsh-users/zsh-autosuggestions.git" \
+        /etc/skel/.oh-my-zsh/custom/plugins/zsh-autosuggestions \
+        "$ZSH_AUTOSUGGESTIONS_COMMIT" || true
+    clone_pinned "https://github.com/zsh-users/zsh-syntax-highlighting.git" \
+        /etc/skel/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting \
+        "$ZSH_SYNTAX_HIGHLIGHTING_COMMIT" || true
+    echo "[OK] Oh My Zsh installé (commits épinglés)"
 else
     echo "[WARN] Oh My Zsh non téléchargé : zsh restera en configuration simple"
 fi
