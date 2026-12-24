@@ -2,6 +2,12 @@
 
 Toutes les dates sont au format AAAA-MM-JJ.
 
+## [Non publié]
+
+### Ajouté
+- Projet ouvert aux contributions : code de conduite, guide de contribution détaillé, gouvernance, support, modèles de tickets (bug, idée, test matériel) et de pull request, `CODEOWNERS`, Dependabot pour les actions GitHub.
+- Plan qualité « niveau Ubuntu » (`docs/QUALITE.md`) et décisions d'architecture (`docs/decisions/`).
+
 ## [1.0 « Djolof »] — 2026-12-24
 
 ### Ajouté

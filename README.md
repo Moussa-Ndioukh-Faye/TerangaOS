@@ -12,8 +12,9 @@ Cybersécurité · Développement · Intelligence artificielle
 ![GNOME 48](https://img.shields.io/badge/bureau-GNOME%2048-4A86CF?logo=gnome&logoColor=white)
 ![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-E07A1F)
 ![Fait au Sénégal](https://img.shields.io/badge/fait%20au-S%C3%A9n%C3%A9gal%20%F0%9F%87%B8%F0%9F%87%B3-2A1408)
+[![Contributions bienvenues](https://img.shields.io/badge/contributions-bienvenues-00853F)](CONTRIBUTING.md)
 
-[Démarrage rapide](#-démarrage-rapide) · [Aperçu](#-aperçu) · [Variantes](#-variantes) · [Construire](#-construire-liso) · [Tester](#-tester-liso) · [Dépannage](#-dépannage) · [Feuille de route](ROADMAP.md) · [Changelog](CHANGELOG.md)
+[Démarrage rapide](#-démarrage-rapide) · [Aperçu](#-aperçu) · [Variantes](#-variantes) · [Construire](#-construire-liso) · [Tester](#-tester-liso) · [Dépannage](#-dépannage) · [Contribuer](#-contribuer) · [Feuille de route](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -251,13 +252,18 @@ Voir [SECURITY.md](SECURITY.md).
 
 ## 🤝 Contribuer
 
-Les contributions sont les bienvenues :
+TérangaOS est un **projet libre et communautaire** : tout le monde peut y contribuer, même sans être expert (tests, traduction, documentation, design, scripts, empaquetage).
 
-1. Forkez le dépôt et créez une branche (`git checkout -b feat/ma-fonctionnalite`).
-2. Faites vos changements, puis vérifiez-les : `bash -n` et `shellcheck` sur les scripts modifiés.
-3. Ouvrez une pull request vers `main` : la vérification automatique doit passer.
+| Pour… | Lire |
+| :--- | :--- |
+| Faire une première contribution, pas à pas | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Savoir qui décide et comment | [GOVERNANCE.md](GOVERNANCE.md) |
+| Connaître les règles de la communauté | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
+| Voir où va le projet | [ROADMAP.md](ROADMAP.md) et [plan qualité](docs/QUALITE.md) |
+| Comprendre les choix techniques | [Décisions d'architecture](docs/decisions/) |
+| Obtenir de l'aide | [SUPPORT.md](SUPPORT.md) |
 
-Les conventions (listes de paquets, hooks, fichiers de l'image) sont dans [CONTRIBUTING.md](CONTRIBUTING.md), les prochaines étapes dans [ROADMAP.md](ROADMAP.md) et l'historique des versions dans [CHANGELOG.md](CHANGELOG.md).
+En bref : **forkez** le dépôt, créez une branche, faites vos changements, puis ouvrez une **pull request** vers `main`. La branche `main` est protégée : les vérifications automatiques doivent passer, et le mainteneur principal relit et fusionne chaque contribution. Les tickets [`good first issue`](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/labels/good%20first%20issue) sont parfaits pour commencer.
 
 ## 📜 Licence et crédits
 

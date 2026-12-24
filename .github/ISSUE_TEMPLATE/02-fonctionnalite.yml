@@ -1,0 +1,33 @@
+name: Proposer une fonctionnalité
+description: Une idée pour améliorer TérangaOS
+title: "[Idée] "
+labels: ["enhancement", "à trier"]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Quel besoin ou quel problème ?
+      description: Expliquez pour qui et pourquoi cette fonctionnalité serait utile.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solution proposée
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Autres solutions envisagées
+  - type: dropdown
+    id: domaine
+    attributes:
+      label: Domaine
+      options: [Build, Bureau et design, Applications TérangaOS, Installateur, Cybersécurité, Intelligence artificielle, Documentation, Traduction, Autre]
+  - type: checkboxes
+    id: aide
+    attributes:
+      label: Participation
+      options:
+        - label: Je peux aider à réaliser cette fonctionnalité

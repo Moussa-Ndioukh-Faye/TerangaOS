@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question ou discussion
+    url: https://github.com/Moussa-Ndioukh-Faye/TerangaOS/discussions
+    about: Posez vos questions et partagez vos idées dans l'onglet Discussions.
+  - name: Faille de sécurité
+    url: https://github.com/Moussa-Ndioukh-Faye/TerangaOS/security/advisories/new
+    about: Signalez une faille en privé, jamais dans un ticket public.
