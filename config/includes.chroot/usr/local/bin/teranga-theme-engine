@@ -6,17 +6,18 @@ HEURE=$(date +%-H)
 
 if [ "$HEURE" -ge 6 ] && [ "$HEURE" -lt 18 ]; then
     gsettings set org.gnome.desktop.interface color-scheme 'default'
-    gsettings set org.gnome.desktop.interface accent-color 'yellow' 2>/dev/null || true
+    gsettings set org.gnome.desktop.interface gtk-theme 'Yaru'
     MODE="Djolof (jour)"
 else
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
-    gsettings set org.gnome.desktop.interface accent-color 'orange' 2>/dev/null || true
+    gsettings set org.gnome.desktop.interface gtk-theme 'Yaru-dark'
     MODE="Harmattan (nuit)"
 fi
+gsettings set org.gnome.desktop.interface accent-color 'orange' 2>/dev/null || true
 
 FERIE=$(teranga-calendar)
 if [ "$FERIE" != "Dakar, Sénégal" ]; then
-    notify-send -i calendar "TérangaOS" "$FERIE"
+    notify-send -i terangaos-logo "TérangaOS" "$FERIE"
 fi
 
-[ "${1:-}" = "--quiet" ] || notify-send -i preferences-desktop-theme "TérangaOS" "Mode $MODE activé"
+[ "${1:-}" = "--quiet" ] || notify-send -i terangaos-logo "TérangaOS" "Mode $MODE activé"

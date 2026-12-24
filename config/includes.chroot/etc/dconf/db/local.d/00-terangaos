@@ -1,36 +1,77 @@
 # TérangaOS — réglages GNOME par défaut (modifiables par chaque utilisateur)
 
 [org/gnome/desktop/background]
-picture-uri='file:///usr/share/backgrounds/terangaos/teranga-wallpaper.png'
-picture-uri-dark='file:///usr/share/backgrounds/terangaos/teranga-wallpaper.png'
+picture-uri='file:///usr/share/backgrounds/terangaos/terangaos-savane-signe.jpg'
+picture-uri-dark='file:///usr/share/backgrounds/terangaos/terangaos-savane-signe.jpg'
 picture-options='zoom'
+primary-color='#2a1408'
 
 [org/gnome/desktop/screensaver]
-picture-uri='file:///usr/share/backgrounds/terangaos/teranga-wallpaper.png'
+picture-uri='file:///usr/share/backgrounds/terangaos/terangaos-login.jpg'
+primary-color='#2a1408'
 
 [org/gnome/desktop/interface]
-color-scheme='prefer-dark'
-accent-color='yellow'
-icon-theme='Papirus-Dark'
-font-name='Noto Sans 11'
-monospace-font-name='JetBrains Mono 11'
+color-scheme='default'
+accent-color='orange'
+gtk-theme='Yaru'
+icon-theme='Yaru'
+cursor-theme='Yaru'
+font-name='Ubuntu 11'
+document-font-name='Ubuntu 11'
+monospace-font-name='Ubuntu Mono 13'
+clock-show-date=true
 clock-show-weekday=true
+show-battery-percentage=true
+enable-hot-corners=false
+
+[org/gnome/desktop/sound]
+theme-name='Yaru'
 
 [org/gnome/desktop/input-sources]
 sources=[('xkb', 'fr')]
 
 [org/gnome/desktop/wm/preferences]
-button-layout='appmenu:minimize,maximize,close'
+button-layout=':minimize,maximize,close'
+titlebar-font='Ubuntu Bold 11'
+
+[org/gnome/mutter]
+center-new-windows=true
 
 [org/gnome/shell]
-favorite-apps=['firefox-esr.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Console.desktop', 'org.gnome.TextEditor.desktop', 'teranga-services.desktop', 'install-terangaos.desktop']
-enabled-extensions=['dash-to-dock@micxgx.gmail.com', 'ubuntu-appindicators@ubuntu.com']
+favorite-apps=['teranga-welcome.desktop', 'firefox-esr.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Console.desktop', 'org.gnome.Settings.desktop', 'org.gnome.Software.desktop', 'yelp.desktop', 'install-terangaos.desktop']
+enabled-extensions=['user-theme@gnome-shell-extensions.gcampax.github.com', 'terangaos-shell@terangaos.org', 'ubuntu-appindicators@ubuntu.com']
+disable-user-extensions=false
+
+[org/gnome/shell/extensions/user-theme]
+name='TerangaOS'
 
 [org/gnome/shell/extensions/dash-to-dock]
-dock-position='BOTTOM'
-extend-height=false
-dash-max-icon-size=40
-show-trash=false
+dock-position='LEFT'
+extend-height=true
+dock-fixed=true
+autohide=false
+intellihide=false
+show-apps-at-top=false
+dash-max-icon-size=44
+custom-theme-shrink=true
+apply-custom-theme=false
+custom-background-color=true
+background-color='#2b160a'
+transparency-mode='FIXED'
+background-opacity=0.88
+running-indicator-style='DOTS'
+custom-theme-customize-running-dots=true
+custom-theme-running-dots-color='#f28a1e'
+show-trash=true
+show-mounts=false
+click-action='focus-minimize-or-previews'
+
+[org/gnome/shell/extensions/ding]
+show-home=true
+show-trash=true
+show-volumes=true
+icon-size='standard'
+start-corner='top-left'
 
 [org/gnome/settings-daemon/plugins/media-keys]
 custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom2/']
@@ -38,7 +79,7 @@ custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybin
 [org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0]
 name='Terminal'
 command='kgx'
-binding='<Super>Return'
+binding='<Primary><Alt>t'
 
 [org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1]
 name='Services Sénégal'
@@ -46,6 +87,6 @@ command='teranga-services'
 binding='<Super><Alt>s'
 
 [org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom2]
-name='Documentation TérangaOS'
-command='xdg-open /etc/terangaos/docs/guide_fr.md'
+name='Accueil TérangaOS'
+command='teranga-welcome'
 binding='<Super>F1'

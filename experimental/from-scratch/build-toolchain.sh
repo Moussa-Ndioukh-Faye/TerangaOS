@@ -8,7 +8,6 @@ set -e
 TERANGA_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="$TERANGA_DIR/build"
 TC_DIR="$BUILD_DIR/toolchain"
-SOURCES_DIR="$BUILD_DIR/sources"
 
 source "$BUILD_DIR/config.sh" 2>/dev/null || true
 
@@ -44,10 +43,10 @@ build_gcc() {
         --with-gnu-ld
     
     echo "[2/4] Compilation de GCC (cela peut prendre longtemps)..."
-    make -j$(nproc) all-gcc || make -j4 all-gcc
+    make -j"$(nproc)" all-gcc || make -j4 all-gcc
     
     echo "[3/4] Compilation des bibliothèques GCC..."
-    make -j$(nproc) all-target-libgcc || make -j4 all-target-libgcc
+    make -j"$(nproc)" all-target-libgcc || make -j4 all-target-libgcc
     
     echo "[4/4] Installation de la toolchain..."
     make install-gcc install-target-libgcc
@@ -70,7 +69,7 @@ build_glibc() {
     # S'assurer que les headers Linux sont disponibles
     LINUX_INCLUDE="$BUILD_DIR/rootfs/usr/include"
     mkdir -p "$LINUX_INCLUDE"
-    cp -r "$TERANGA_DIR/linux-master/linux-master/include/"* "$LINUX_INCLUDE/" 2>/dev/null || true
+    cp -R "$TERANGA_DIR/linux-master/linux-master/include/." "$LINUX_INCLUDE/" 2>/dev/null || true
     
     # Configuration
     "$GLIBC_SRC/configure" \
@@ -82,7 +81,7 @@ build_glibc() {
         libc_cv_forced_unwind=yes
     
     echo "[2/3] Compilation glibc..."
-    make -j$(nproc) || make -j4
+    make -j"$(nproc)" || make -j4
     
     echo "[3/3] Installation glibc..."
     make install || sudo make install

@@ -42,9 +42,9 @@ Votre OS est une "Optimized Edition". Il utilise :
 | Raccourci | Action |
 | :--- | :--- |
 | `SUPER` | Vue d'ensemble et recherche d'applications |
-| `SUPER + Entrée` | Terminal |
+| `CTRL + ALT + T` | Terminal |
 | `SUPER + ALT + S` | Services sénégalais |
-| `SUPER + F1` | Ce guide |
+| `SUPER + F1` | Application Accueil TérangaOS |
 
 Mode économie de données : application **Économie de données** (marque la connexion comme limitée).
 

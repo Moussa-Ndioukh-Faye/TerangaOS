@@ -34,6 +34,17 @@ sed -i \
 
 sed -i 's/^branding:.*/branding: terangaos/' /etc/calamares/settings.conf
 
+# Logo TérangaOS à la place des images Debian (même nom de fichier)
+for key in productLogo productIcon productWelcome; do
+    img=$(sed -n "s/^\s*$key:\s*\"\?\([^\"]*\)\"\?\s*$/\1/p" "$BRAND/branding.desc" | head -n1)
+    [ -n "$img" ] && [ -f "$BRAND/$img" ] || continue
+    if [ "$key" = productWelcome ]; then
+        cp /usr/share/terangaos/branding/terangaos-logo-full.png "$BRAND/$img"
+    else
+        cp /usr/share/icons/hicolor/256x256/apps/terangaos-logo.png "$BRAND/$img"
+    fi
+done
+
 # Shell zsh pour l'utilisateur créé à l'installation
 if [ -f /etc/calamares/modules/users.conf ]; then
     if grep -q '^userShell:' /etc/calamares/modules/users.conf; then
@@ -52,7 +63,7 @@ Type=Application
 Name=Installer TérangaOS
 Comment=Installer TérangaOS sur le disque
 Exec=$LAUNCHER
-Icon=calamares
+Icon=terangaos-logo
 Terminal=false
 Categories=System;
 EOF
