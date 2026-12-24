@@ -174,7 +174,7 @@ Les contributions sont les bienvenues. Voir [CONTRIBUTING.md](CONTRIBUTING.md) p
 
 - TérangaOS est distribué sous licence **GNU GPL v3** ([LICENSE](LICENSE)).
 - Basé sur **Debian GNU/Linux** et le bureau **GNOME** ; thème **Yaru** du projet Ubuntu.
-- Le logo reprend **Tux**, la mascotte de Linux créée par Larry Ewing avec The GIMP.
+- Le logo « croissant et baobab », les fonds d'écran et l'extension GNOME « TérangaOS Shell » sont des créations originales du projet (sources dans `tools/branding/` et `config/includes.chroot/`).
 
 <div align="center">
 

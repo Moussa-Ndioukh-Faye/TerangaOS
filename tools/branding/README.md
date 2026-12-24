@@ -1,10 +1,14 @@
 # Sources graphiques TérangaOS
 
-- `wallpaper.py` : génère le fond d'écran « baobab au coucher du soleil » en 4K
-  (dessin vectoriel original, aucune image externe). `pip install cairocffi`, puis
-  `python3 wallpaper.py terangaos-baobab-4k.png 7`.
-- `logo-matte.py` : détoure le logo (`docs/brand/terangaos-logo-source.png`) en
-  supprimant uniquement le fond relié aux bords de l'image.
+Toutes les images de TérangaOS sont des créations originales, dessinées par code
+(aucune image externe). Prérequis : `pip install cairocffi numpy opencv-python pillow`.
+
+- `logo_croissant.py` : logo « croissant et baobab » (SVG + PNG) : emblème, versions
+  claires, logo complet avec « Innover. Partager. Avancer. » et « Notre Linux, notre fierté ».
+- `wallpaper_savane.py` : fond d'écran « Savane » (fond par défaut) et sa version signée.
+- `wallpaper.py` : fond d'écran « Baobab au coucher du soleil » en 4K
+  (`python3 wallpaper.py terangaos-baobab-4k.png 7`).
+- `accueil_icon.py` : icône « Accueil » (maison orange) du dock.
 
 Les fichiers prêts à l'emploi sont dans `config/includes.chroot/usr/share/`
-(`backgrounds/terangaos`, `icons/hicolor/*/apps/terangaos-logo.png`, `terangaos/branding`).
+(`backgrounds/terangaos`, `icons/hicolor/*/apps/`, `terangaos/branding`).

@@ -29,6 +29,12 @@ jobs:
       - name: Syntaxe Python (application Accueil)
         run: python3 -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" config/includes.chroot/usr/local/bin/teranga-welcome
 
+      - name: Extension GNOME « TérangaOS Shell »
+        run: |
+          ext=config/includes.chroot/usr/share/gnome-shell/extensions/terangaos-shell@terangaos.org
+          python3 -c "import json, sys; json.load(open(sys.argv[1]))" "$ext/metadata.json"
+          cp "$ext/extension.js" /tmp/extension.mjs && node --check /tmp/extension.mjs
+
       - name: ShellCheck
         run: |
           shellcheck -S warning build.sh build-docker.sh clean.sh \
