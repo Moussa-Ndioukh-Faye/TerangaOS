@@ -1,0 +1,111 @@
+% =============================================================================
+\chapter{Glossaire}\label{ann:glossaire}
+% =============================================================================
+
+\begin{longtable}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{3.6cm} p{10.8cm}}
+\toprule
+\rowcolor{creme} Terme & Définition \\
+\midrule
+\endhead
+apt & Gestionnaire de paquets de Debian : installe, met à jour et supprime les logiciels. \\
+BIOS / UEFI & Micrologiciels qui démarrent l'ordinateur ; l'UEFI est le standard moderne. \\
+Calamares & Installateur graphique qui copie le système live sur le disque. \\
+Chroot & Dossier contenant un système complet, dans lequel on exécute des commandes comme s'il était la racine. \\
+dconf / GSettings & Base de réglages de GNOME. \\
+Debian & Distribution Linux libre et communautaire, base de TérangaOS (et d'Ubuntu). \\
+debootstrap & Outil qui installe une Debian minimale dans un dossier. \\
+Distribution & Système d'exploitation complet construit autour du noyau Linux. \\
+Docker & Outil qui exécute des programmes dans des conteneurs isolés. \\
+Extension GNOME & Programme JavaScript qui modifie l'interface de GNOME Shell. \\
+Flathub & Dépôt d'applications au format Flatpak, utilisable depuis GNOME Logiciels. \\
+GDM & Écran de connexion de GNOME. \\
+GitHub Actions & Service d'intégration continue de GitHub. \\
+GNOME / GNOME Shell & Environnement de bureau ; Shell en est l'interface (barre, vue d'ensemble). \\
+gresource & Fichier binaire qui regroupe des ressources (images, CSS) pour une application GNOME. \\
+GRUB & Chargeur d'amorçage : menu de démarrage et chargement du noyau. \\
+Hook & Script exécuté automatiquement à une étape du build. \\
+initrd / initramfs & Petit système chargé en mémoire avec le noyau, qui prépare le démarrage du vrai système. \\
+ISO hybride & Image de disque démarrable depuis un DVD ou une clé USB. \\
+libadwaita / GTK 4 & Bibliothèques graphiques des applications GNOME modernes. \\
+live-boot / live-config & Paquets Debian qui démarrent et configurent un système live. \\
+live-build & Outil Debian qui fabrique des images live. \\
+Micrologiciel (firmware) & Petit programme chargé dans un composant matériel (Wi-Fi, carte graphique). \\
+Noyau (kernel) & Cœur du système d'exploitation : gère le matériel, la mémoire et les processus. \\
+os-release & Fichier standard qui décrit l'identité de la distribution. \\
+Overlayfs & Système de fichiers qui superpose une couche modifiable à une couche en lecture seule. \\
+Paquet & Archive qui contient un logiciel et la liste de ses dépendances. \\
+Plymouth & Programme qui affiche l'animation de démarrage. \\
+Pull request & Proposition de modification d'un dépôt Git, vérifiée avant d'être fusionnée. \\
+SBOM & Inventaire complet des composants logiciels d'un système. \\
+SHA256 & Fonction qui calcule l'empreinte d'un fichier ; la moindre modification change l'empreinte. \\
+ShellCheck & Outil d'analyse des scripts shell. \\
+Squashfs & Système de fichiers compressé en lecture seule. \\
+sudo & Commande qui exécute une action avec les droits d'administrateur. \\
+systemd & Gestionnaire du démarrage et des services. \\
+Yaru & Thème graphique d'Ubuntu, libre et disponible dans Debian. \\
+zram & Zone d'échange compressée en mémoire vive. \\
+zsh / Oh My Zsh & Shell interactif et sa configuration enrichie. \\
+\bottomrule
+\end{longtable}
+
+% =============================================================================
+\chapter{Commandes utiles}
+% =============================================================================
+
+\section*{Construction}
+\begin{lstlisting}[language=bash]
+./build-docker.sh --variant core          # construire depuis Ubuntu
+./build-docker.sh --variant full          # variante complète
+sudo ./build.sh check                     # vérifier la machine (Debian 13)
+sudo ./build.sh clean --variant core      # repartir de zéro pour une variante
+sudo ./clean.sh                           # tout nettoyer
+./tests/test-repo.sh                      # tests de cohérence du dépôt
+GPG_KEY=<identifiant> sudo -E ./build.sh  # construire et signer
+\end{lstlisting}
+
+\section*{Dans TérangaOS}
+\begin{lstlisting}[language=bash]
+teranga-check                    # vérifier les outils de la variante
+teranga-services                 # services sénégalais
+teranga-data-saver status        # état de l'économie de données
+teranga-welcome                  # application Accueil
+fastfetch                        # informations système (baobab)
+cat /etc/terangaos/variant       # variante installée
+less /etc/terangaos-sbom.json    # inventaire des paquets
+sudo apt update && sudo apt upgrade   # mises à jour
+ollama pull llama3.1             # (full) télécharger un modèle de langue
+jupyter-lab                      # (full) carnets Jupyter
+\end{lstlisting}
+
+\section*{Git}
+\begin{lstlisting}[language=bash]
+git checkout main && git pull            # récupérer la dernière version
+git checkout -b fix/ma-correction        # nouvelle branche de travail
+git add -A && git commit -m "fix: ..."   # enregistrer
+git push -u origin fix/ma-correction     # envoyer, puis ouvrir une pull request
+\end{lstlisting}
+
+% =============================================================================
+\chapter{Le système en chiffres}
+% =============================================================================
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{>{\bfseries\color{brunmoyen}}l r}
+\toprule
+\rowcolor{creme} Élément & Valeur \\
+\midrule
+Base & Debian 13 «~trixie~», amd64 \\
+Bureau & GNOME 48 \\
+Variantes & 3 (core, cyber, full) \\
+Listes de paquets & 7 \\
+Hooks de construction & 6 \\
+Programmes TérangaOS (\texttt{teranga-*}) & 6 \\
+Extension GNOME & \(\approx\) 550 lignes de JavaScript \\
+Fonds d'écran & 4 (3840 × 2160) + 1 fond de connexion \\
+Taille de l'ISO \emph{core} & \(\approx\) 2 Go \\
+Durée du build \emph{core} & 30 à 45 min (selon la connexion) \\
+Espace disque pour construire & 25 Go (\emph{core}) à 40 Go (\emph{full}) \\
+\bottomrule
+\end{tabular}
+\end{table}

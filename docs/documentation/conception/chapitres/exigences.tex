@@ -1,0 +1,94 @@
+% =============================================================================
+\chapter{Parties prenantes, exigences et points de vue}\label{ch:exigences}
+% =============================================================================
+
+Ce chapitre applique la norme ISO/IEC/IEEE 42010 : il identifie les parties prenantes, leurs préoccupations, et les points de vue qui permettent d'y répondre. Il relie ensuite les exigences du cahier des charges aux éléments de conception décrits dans la suite.
+
+\section{Parties prenantes et préoccupations}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{3.3cm} Y >{\raggedright\arraybackslash}p{3.1cm}}
+\toprule
+\rowcolor{creme} Partie prenante & Préoccupations & Points de vue concernés \\
+\midrule
+Utilisateurs (étudiants, développeurs) & Le système démarre-t-il sur ma machine ? Est-il simple, rapide, en français ? Les outils sont-ils prêts ? & Contexte, interface, déploiement \\
+Formateurs, établissements & Peut-on l'installer sur plusieurs postes ? Est-il stable et libre ? & Déploiement, qualité \\
+Mainteneur principal & Le système est-il maintenable, reproductible, sûr ? Les contributions sont-elles maîtrisées ? & Structure, processus, qualité \\
+Contributeurs & Le code est-il lisible ? Comment tester ? Qui décide ? & Structure, processus, gouvernance \\
+Fournisseurs amont (Debian, GNOME) & Licences et marques respectées ? & Contexte, composition \\
+Encadrants ESP / UCAD & La démarche et la documentation sont-elles rigoureuses ? & Tous \\
+\bottomrule
+\end{tabularx}
+\caption{Parties prenantes et préoccupations.}
+\end{table}
+
+\section{Points de vue d'architecture}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{2.6cm} Y >{\raggedright\arraybackslash}p{3.2cm}}
+\toprule
+\rowcolor{creme} Point de vue & Question traitée & Vue (chapitre) \\
+\midrule
+Contexte & Pour qui, pourquoi, dans quel environnement ? & \ref{ch:presentation}, présent chapitre \\
+Composition & De quelles couches et composants le système est-il fait ? & \ref{ch:architecture} \\
+Structure & Comment le code est-il organisé ? & \ref{ch:depot} \\
+Processus & Comment l'ISO est-elle fabriquée ? & \ref{ch:construction}, \ref{ch:paquets}, \ref{ch:hooks} \\
+Interface & Que voit et fait l'utilisateur ? & \ref{ch:design}, \ref{ch:extension}, \ref{ch:applications} \\
+Déploiement & Comment le système démarre-t-il et s'installe-t-il ? & \ref{ch:demarrage} \\
+Qualité & Comment la sécurité et la qualité sont-elles assurées ? & \ref{ch:securite}, \ref{ch:qualite}, \ref{ch:gouvernance} \\
+\bottomrule
+\end{tabularx}
+\caption{Points de vue et vues correspondantes.}
+\end{table}
+
+\section{Contexte du système}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  a/.style={draw=none,fill=creme,rounded corners=5pt,text width=3.1cm,align=center,minimum height=1.1cm},
+  fl/.style={-{Stealth},brunclair,line width=0.8pt}]
+  \node[fill=brun,text=creme,rounded corners=8pt,minimum width=4.2cm,minimum height=1.5cm,align=center,font=\bfseries] (s) at (0,0) {TérangaOS\\[-1pt]{\footnotesize\normalfont ISO + système installé}};
+  \node[a] (u) at (-5.2,1.6) {\textbf{Utilisateur}\\essaie, installe, travaille};
+  \node[a] (c) at (-5.2,-1.6) {\textbf{Contributeur}\\propose des PR};
+  \node[a] (d) at (5.2,1.6) {\textbf{Debian}\\paquets, sécurité};
+  \node[a] (g) at (5.2,-1.6) {\textbf{GitHub}\\code, CI, tickets};
+  \node[a] (w) at (0,2.7) {\textbf{Services en ligne}\\Flathub, services sénégalais};
+  \node[a] (m) at (0,-2.7) {\textbf{Mainteneur}\\relit, fusionne, publie};
+  \draw[fl,<->] (u) -- (s); \draw[fl] (c) -- (g.west|-c); \draw[fl] (d) -- (s);
+  \draw[fl] (g) -- node[below,font=\scriptsize]{build ISO} (s);
+  \draw[fl,<->] (s) -- (w); \draw[fl] (m) -- (s);
+\end{tikzpicture}
+\caption{Diagramme de contexte.}
+\end{figure}
+
+\section{Synthèse des exigences}
+Le cahier des charges \texttt{TOS-CDC-001} définit 21 exigences fonctionnelles et 16 exigences non fonctionnelles. Le tableau suivant indique, pour les principales, où leur réalisation est décrite.
+
+\begin{longtable}{>{\leavevmode\raggedright\arraybackslash\ttfamily\bfseries\color{brunmoyen}}p{2.5cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{1.8cm}}
+\toprule
+\rowcolor{creme}\normalfont\bfseries ID & \bfseries Exigence & \bfseries Élément de conception & \bfseries Chapitre \\
+\midrule
+\endhead
+EF-01 & Démarrage depuis un support amovible & ISO hybride, live-boot & \ref{ch:construction}, \ref{ch:demarrage} \\
+EF-02 & Session d'essai sans mot de passe & paramètres du noyau, script live-config & \ref{ch:hooks}, \ref{ch:demarrage} \\
+EF-03 & Installation graphique & Calamares (hook 0300) & \ref{ch:demarrage} \\
+EF-04 & Compte personnel, pas de root & configuration \texttt{users.conf} & \ref{ch:hooks} \\
+EF-05 & Interface «~Djolof~» & extension TérangaOS Shell & \ref{ch:extension} \\
+EF-06 & Identité visuelle & logo, fonds, Plymouth, GDM & \ref{ch:design} \\
+EF-07 à EF-10 & Accueil, services, économie de données, fériés & applications \texttt{teranga-*} & \ref{ch:applications} \\
+EF-11 à EF-14 & Outils par variante & listes de paquets, hooks 0400 et 0500 & \ref{ch:paquets}, \ref{ch:hooks} \\
+EF-15, EF-16 & Mises à jour & dépôts Debian ; paquets TérangaOS (prévu) & \ref{ch:securite}, \ref{ch:evolution} \\
+EF-19, EF-20 & Construction et traçabilité & \texttt{build-docker.sh}, \texttt{build.sh}, SBOM & \ref{ch:construction} \\
+ENF-01 à ENF-03 & Matériel, performance, taille & zram, \texttt{--apt-recommends false} & \ref{ch:securite} \\
+ENF-04, ENF-05, ENF-14 & Sécurité & épinglage, SHA256, signatures & \ref{ch:securite} \\
+ENF-08 & Maintenabilité & CI, ShellCheck, pull requests & \ref{ch:qualite} \\
+ENF-13 & Licences & images créées par code & \ref{ch:design} \\
+\bottomrule
+\caption{Traçabilité des principales exigences vers la conception.}
+\end{longtable}
+
+La matrice complète, avec l'état de réalisation de chaque exigence au 24 décembre 2026, figure au chapitre 10 du cahier des charges. En résumé : 18 exigences réalisées, 9 réalisées mais à vérifier en conditions réelles, 4 partielles et 6 à faire.
+
+\begin{resume}
+Six familles de parties prenantes, sept points de vue, 37 exigences : chaque préoccupation est traitée par une vue du document, et chaque exigence est reliée à l'élément de conception qui la réalise.
+\end{resume}

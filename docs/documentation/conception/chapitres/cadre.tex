@@ -1,0 +1,89 @@
+% =============================================================================
+\chapter{Cadre du document}\label{ch:cadre}
+% =============================================================================
+
+\section{Objet}
+Ce document est la \textbf{description de conception et d'architecture} de TérangaOS 1.0 «~Djolof~». Il explique comment le système est organisé, comment il est fabriqué et pourquoi les choix techniques ont été faits. Il répond aux exigences du cahier des charges \texttt{TOS-CDC-001}.
+
+\section{Portée}
+Le document couvre :
+\begin{itemize}
+  \item l'architecture du système livré (couches, composants, interfaces) ;
+  \item la chaîne de construction de l'image ISO et l'intégration continue ;
+  \item l'interface (design, extension GNOME) et les applications propres à TérangaOS ;
+  \item le démarrage, l'installation, la sécurité, la qualité, la gouvernance et l'évolution.
+\end{itemize}
+Il ne décrit pas le fonctionnement interne des logiciels repris de Debian (noyau, GNOME, Calamares…), seulement la façon dont TérangaOS les utilise et les configure.
+
+\section{Public visé}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{3.6cm} Y >{\raggedright\arraybackslash}p{4cm}}
+\toprule
+\rowcolor{creme} Lecteur & Ce qu'il y cherche & Chapitres conseillés \\
+\midrule
+Encadrants, jury & Démarche, architecture, choix, qualité & Introduction, \ref{ch:exigences}, \ref{ch:architecture}, \ref{ch:decisions}, conclusion \\
+Contributeurs & Organisation du code, conventions, construction & \ref{ch:depot} à \ref{ch:demarrage}, \ref{ch:gouvernance} \\
+Mainteneur & Référence complète, limites, plan qualité & Tout le document \\
+Utilisateurs avancés & Construire, tester, dépanner & \ref{ch:notions}, \ref{ch:utiliser} \\
+\bottomrule
+\end{tabularx}
+\caption{Public visé et parcours de lecture.}
+\end{table}
+
+\section{Conventions}
+\begin{itemize}
+  \item \fichier{/chemin/de/fichier} : fichier ou dossier ; \cmd{commande} : commande à taper ; \paquet{nom} : paquet Debian.
+  \item Les blocs sur fond sable sont des extraits de code ou de configuration, recopiés du dépôt (parfois abrégés).
+  \item Les encadrés «~Bon à savoir~», «~Attention~» et «~En résumé~» signalent respectivement une précision, un risque et la synthèse d'un chapitre.
+  \item Les identifiants \texttt{EF-nn} et \texttt{ENF-nn} renvoient aux exigences du cahier des charges ; \texttt{ADR-nnnn} aux décisions d'architecture.
+  \item Les captures d'écran du bureau proviennent d'un GNOME Shell de test (version 46) ; certaines icônes d'applications y sont des icônes de remplacement.
+\end{itemize}
+
+\section{Références normatives}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{4.2cm} Y}
+\toprule
+\rowcolor{creme} Norme & Utilisation dans ce document \\
+\midrule
+IEEE 1016-2009 & Structure de la description de conception : identification, parties prenantes, points de vue de conception, éléments de conception, justification \\
+ISO/IEC/IEEE 42010:2022 & Description d'architecture : parties prenantes, préoccupations, points de vue, vues, décisions et justifications \\
+ISO/IEC/IEEE 29148:2018 & Formulation des exigences référencées (cahier des charges \texttt{TOS-CDC-001}) \\
+ISO/IEC/IEEE 26514 & Parties destinées aux utilisateurs : construction, test, dépannage \\
+Rapport académique ESP / UCAD & Pages liminaires (remerciements, résumé, abstract, sigles), introduction et conclusion générales, bibliographie \\
+\bottomrule
+\end{tabularx}
+\caption{Normes suivies.}
+\end{table}
+
+\section{Correspondance avec la norme IEEE 1016}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{5.6cm} Y}
+\toprule
+\rowcolor{creme} Élément exigé par IEEE 1016 & Où le trouver \\
+\midrule
+Identification du document, date, statut, auteur & Page de garde, fiche documentaire, historique des révisions \\
+Portée, objet, public & Chapitre~\ref{ch:cadre} \\
+Parties prenantes et préoccupations & Chapitre~\ref{ch:exigences} \\
+Point de vue contexte & Chapitres~\ref{ch:presentation} et~\ref{ch:exigences} \\
+Point de vue composition (couches) & Chapitre~\ref{ch:architecture} \\
+Point de vue structure (organisation du code) & Chapitre~\ref{ch:depot} \\
+Point de vue processus (construction) & Chapitres~\ref{ch:construction} à~\ref{ch:hooks} \\
+Point de vue interface et interaction & Chapitres~\ref{ch:design} à~\ref{ch:applications} \\
+Point de vue déploiement (démarrage, installation) & Chapitre~\ref{ch:demarrage} \\
+Justification de la conception & Chapitre~\ref{ch:decisions} \\
+Glossaire & Annexe~\ref{ann:glossaire} \\
+\bottomrule
+\end{tabularx}
+\caption{Correspondance avec IEEE 1016.}
+\end{table}
+
+\section{Documents associés}
+\begin{itemize}
+  \item \texttt{TOS-CDC-001} — Cahier des charges de TérangaOS (\fichier{docs/documentation/pdf/TerangaOS-cahier-des-charges.pdf}) ;
+  \item \fichier{docs/QUALITE.md} — plan qualité «~niveau Ubuntu~» ;
+  \item \fichier{docs/decisions/} — fiches de décision d'architecture ;
+  \item \fichier{CONTRIBUTING.md}, \fichier{GOVERNANCE.md}, \fichier{SECURITY.md} — règles du projet.
+\end{itemize}

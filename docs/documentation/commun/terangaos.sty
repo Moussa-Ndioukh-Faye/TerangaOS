@@ -1,0 +1,286 @@
+% =============================================================================
+%  terangaos.sty — mise en forme commune des documents TérangaOS
+%  (polices, couleurs, titres, encadrés, code, page de garde, fiche documentaire)
+%  Compilation : XeLaTeX
+% =============================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{terangaos}[2026/12/24 Documents TerangaOS]
+
+% --- Métadonnées (à redéfinir dans chaque document avec \renewcommand) --------
+\newcommand{\docTitre}{Titre du document}
+\newcommand{\docTitreCourt}{Titre court}
+\newcommand{\docTitreFiche}{\docTitre}
+\newcommand{\docSousTitre}{}
+\newcommand{\docType}{DOCUMENTATION TECHNIQUE}
+\newcommand{\docReference}{TOS-DOC-000}
+\newcommand{\docVersion}{1.0}
+\newcommand{\docStatut}{Version de travail}
+\newcommand{\docDate}{Décembre 2026}
+\newcommand{\docClassification}{Public}
+\newcommand{\docNorme}{}
+\newcommand{\docAuteur}{Moussa Ndioukh Faye}
+\newcommand{\docFormation}{Licence 3 — Génie Logiciel et Systèmes d'Information}
+
+% --- Langue et polices --------------------------------------------------------
+\usepackage{fontspec}
+\usepackage[english,french]{babel}
+\usepackage{csquotes}
+\frenchsetup{AutoSpacePunctuation=false,PartNameFull=false}
+\setmainfont{Ubuntu}[
+  Path=commun/fonts/,
+  Extension=.ttf,
+  UprightFont=*-R, BoldFont=*-B, ItalicFont=*-RI, BoldItalicFont=*-BI]
+\setsansfont{Ubuntu}[
+  Path=commun/fonts/,
+  Extension=.ttf,
+  UprightFont=*-R, BoldFont=*-B, ItalicFont=*-RI, BoldItalicFont=*-BI]
+\setmonofont{UbuntuMono}[
+  Path=commun/fonts/,
+  Extension=.ttf, Scale=1.05,
+  UprightFont=*-R, BoldFont=*-B, ItalicFont=*-RI, BoldItalicFont=*-BI]
+\newfontfamily\lightfont{Ubuntu}[
+  Path=commun/fonts/, Extension=.ttf,
+  UprightFont=*-L, ItalicFont=*-LI, BoldFont=*-M]
+\newfontfamily\condfont{Ubuntu}[
+  Path=commun/fonts/, Extension=.ttf, UprightFont=*-R]
+
+% --- Mise en page ---------------------------------------------------------------
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.5cm,right=2.5cm,headheight=15pt]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{eso-pic}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric,fit,backgrounds,shadows,decorations.pathreplacing,babel}
+\usepackage{tabularx,booktabs,array,multirow,colortbl,longtable}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\usepackage{bookmark}
+
+% --- Couleurs TérangaOS -------------------------------------------------------
+\definecolor{brun}{HTML}{2A1408}
+\definecolor{brunmoyen}{HTML}{4A2B17}
+\definecolor{brunclair}{HTML}{7A4A26}
+\definecolor{orange}{HTML}{E07A1F}
+\definecolor{or}{HTML}{F0A040}
+\definecolor{creme}{HTML}{F5EDD8}
+\definecolor{cremefonce}{HTML}{EADCBB}
+\definecolor{sable}{HTML}{FBF6EA}
+\definecolor{vert}{HTML}{00853F}
+\definecolor{jaune}{HTML}{FDEF42}
+\definecolor{rouge}{HTML}{E31B23}
+\definecolor{gristexte}{HTML}{5A4A3E}
+\definecolor{debian}{HTML}{A80030}
+
+\hypersetup{pdfauthor={Moussa Ndioukh Faye},linkcolor=brunclair,urlcolor=orange}
+
+% --- Titres ---------------------------------------------------------------------
+\titleformat{\chapter}[display]
+  {\normalfont\color{brun}}
+  {\begin{tikzpicture}[baseline]
+     \node[fill=orange,text=white,minimum width=1.25cm,minimum height=1.25cm,
+           rounded corners=3pt,font=\Huge\bfseries] {\thechapter};
+   \end{tikzpicture}}
+  {14pt}
+  {\Huge\bfseries}
+  [\vspace{4pt}{\color{orange}\titlerule[1.4pt]}]
+\titlespacing*{\chapter}{0pt}{-10pt}{26pt}
+\titleformat{\section}{\Large\bfseries\color{brun}}{\color{orange}\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{brunmoyen}}{\color{orange}\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{brunclair}}{}{0em}{}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+
+% --- En-têtes et pieds de page --------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\small\color{brunclair}\textbf{TérangaOS} · \docTitreCourt}
+\fancyhead[R]{\small\color{brunclair}\leftmark}
+\fancyfoot[C]{%
+  \begin{tikzpicture}[baseline=-3pt]
+    \fill[vert]  (0,0) rectangle (0.5,0.07);
+    \fill[jaune] (0.5,0) rectangle (1.0,0.07);
+    \fill[rouge] (1.0,0) rectangle (1.5,0.07);
+  \end{tikzpicture}\hspace{0.6em}{\small\bfseries\color{brun}\thepage}}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\bfseries\color{brun}\thepage}}
+
+% --- Encadrés -------------------------------------------------------------------
+\newtcolorbox{note}[1][Bon à savoir]{enhanced,breakable,colback=sable,colframe=orange,
+  boxrule=0pt,leftrule=3.5pt,arc=2pt,left=10pt,right=8pt,top=6pt,bottom=6pt,
+  title={#1},coltitle=orange!80!black,fonttitle=\bfseries,
+  attach title to upper={\ \ },before upper={}}
+\newtcolorbox{attention}[1][Attention]{enhanced,breakable,colback=rouge!5,colframe=rouge!80!black,
+  boxrule=0pt,leftrule=3.5pt,arc=2pt,left=10pt,right=8pt,top=6pt,bottom=6pt,
+  title={#1},coltitle=rouge!80!black,fonttitle=\bfseries,attach title to upper={\ \ }}
+\newtcolorbox{resume}[1][En résumé]{enhanced,breakable,colback=brun,colupper=creme,
+  colframe=brun,arc=4pt,left=12pt,right=12pt,top=8pt,bottom=8pt,
+  title={#1},coltitle=or,fonttitle=\bfseries\large,attach title to upper={\par\smallskip}}
+\newtcolorbox{definition}[1]{enhanced,breakable,colback=white,colframe=brunclair,
+  boxrule=0.6pt,arc=3pt,left=10pt,right=10pt,top=6pt,bottom=6pt,
+  title={\textbf{Définition} — #1},coltitle=white,colbacktitle=brunclair,fonttitle=\bfseries}
+
+% --- Code -----------------------------------------------------------------------
+\lstdefinestyle{teranga}{
+  basicstyle=\ttfamily\footnotesize\color{brun},
+  backgroundcolor=\color{sable},
+  frame=leftline, framerule=3pt, rulecolor=\color{or},
+  xleftmargin=8pt, framexleftmargin=6pt, framesep=6pt,
+  aboveskip=10pt, belowskip=10pt,
+  breaklines=true, breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{orange}{$\hookrightarrow$}\space},
+  columns=fullflexible, keepspaces=true, showstringspaces=false,
+  commentstyle=\color{brunclair}\itshape,
+  keywordstyle=\color{orange!85!black}\bfseries,
+  stringstyle=\color{vert!75!black},
+  numbers=none, tabsize=4, upquote=true,
+  extendedchars=true}
+\lstset{style=teranga}
+\lstdefinelanguage{ini}{morecomment=[l]{\#},morecomment=[l]{;},
+  moredelim=[s][\color{orange!85!black}\bfseries]{[}{]}}
+\lstdefinelanguage{JavaScript}{morekeywords={const,let,class,extends,function,return,
+  new,if,else,for,of,export,default,import,from,this,super,try,catch},
+  morecomment=[l]{//},morecomment=[s]{/*}{*/},morestring=[b]',morestring=[b]"}
+
+\usepackage{url}
+\DeclareUrlCommand\fichier{\def\UrlFont{\ttfamily\color{brunmoyen}}\def\UrlBreaks{\do\/\do\-\do\_\do\.\do\*}}
+\newfontfamily\symbfont{DejaVu Sans}[Scale=0.9]
+\usepackage{newunicodechar}
+\newunicodechar{→}{{\symbfont →}}
+\newunicodechar{↑}{{\symbfont ↑}}
+\newunicodechar{↓}{{\symbfont ↓}}
+\newunicodechar{▾}{{\symbfont ▾}}
+\newunicodechar{⊞}{{\symbfont ⊞}}
+\newunicodechar{↔}{{\symbfont ↔}}
+\emergencystretch=2.5em
+\newcommand{\cmd}[1]{\texttt{\color{orange!80!black}#1}}
+\newcommand{\paquet}[1]{\texttt{#1}}
+\usepackage{amssymb}
+\newcommand{\oui}{\textcolor{vert}{$\checkmark$}}
+
+\captionsetup{font={small,color=gristexte},labelfont={bf,color=brunclair},labelsep=endash}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlist[itemize]{label={\color{orange}\textbullet}}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\graphicspath{{commun/img/}}
+\color{black!88}
+
+% =============================================================================
+
+% --- Parties ---------------------------------------------------------------------
+\titleformat{\part}[display]{\centering\normalfont\color{brun}}
+  {\large\bfseries\color{orange}\MakeUppercase{\partname}~\thepart}{10pt}{\Huge\bfseries}
+  [\vspace{6pt}{\color{orange}\rule{4cm}{1.4pt}}]
+\renewcommand{\thepart}{\Roman{part}}
+
+% --- Tableaux de suivi documentaire ----------------------------------------------
+\newcommand{\champ}[2]{\textbf{\color{brunmoyen}#1} & #2 \\}
+
+\newcommand{\fichedocument}{%
+\section*{Fiche documentaire}
+\begin{tcolorbox}[enhanced,colback=sable,colframe=cremefonce,boxrule=0.6pt,arc=3pt,left=12pt,right=12pt,top=8pt,bottom=8pt]
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}Y@{}}
+\champ{Titre}{\docTitreFiche}
+\champ{Type de document}{\docType}
+\champ{Référence}{\texttt{\docReference}}
+\champ{Version}{\docVersion}
+\champ{Statut}{\docStatut}
+\champ{Date}{\docDate}
+\champ{Classification}{\docClassification}
+\champ{Normes suivies}{\docNorme}
+\champ{Projet}{TérangaOS 1.0 «~Djolof~» — \url{https://github.com/Moussa-Ndioukh-Faye/TerangaOS}}
+\champ{Auteur}{\docAuteur, \docFormation, ESP / UCAD}
+\champ{Licence du document}{Creative Commons BY-SA 4.0 (réutilisation libre avec attribution et partage dans les mêmes conditions)}
+\end{tabularx}
+\end{tcolorbox}}
+
+\newenvironment{historique}{%
+\section*{Historique des révisions}
+\small
+\tabularx{\linewidth}{>{\bfseries\color{brunmoyen}}l l l Y}
+\toprule
+\rowcolor{creme} Version & Date & Auteur & Modifications \\
+\midrule}{\bottomrule\endtabularx}
+
+\newenvironment{approbation}{%
+\section*{Validation et diffusion}
+\small
+\tabularx{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{4.2cm} p{5.2cm} Y}
+\toprule
+\rowcolor{creme} Rôle & Nom & Visa / date \\
+\midrule}{\bottomrule\endtabularx}
+
+\newenvironment{sigles}{%
+\begin{longtable}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{2.6cm} p{12cm}}
+\toprule
+\rowcolor{creme} Sigle & Signification \\
+\midrule\endhead}{\bottomrule\end{longtable}}
+
+% --- Exigences (cahier des charges) ----------------------------------------------
+% \exigence{ID}{Titre}{Priorité}{Description}{Critère d'acceptation}{Source}
+\newcommand{\exigence}[6]{%
+\begin{tcolorbox}[enhanced,breakable,colback=white,colframe=brunclair,boxrule=0.6pt,arc=3pt,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,
+  title={\texttt{#1}\quad #2\hfill{\footnotesize #3}},coltitle=white,colbacktitle=brunclair,fonttitle=\bfseries\small]
+\small #4\par\smallskip
+{\color{gristexte}\textbf{Critère d'acceptation :} #5}\par
+{\color{gristexte}\footnotesize\textbf{Source :} #6}
+\end{tcolorbox}}
+\newcommand{\prioHaute}{\colorbox{rouge!80!black}{\textcolor{white}{\scriptsize\bfseries ESSENTIELLE}}}
+\newcommand{\prioMoyenne}{\colorbox{orange}{\textcolor{white}{\scriptsize\bfseries IMPORTANTE}}}
+\newcommand{\prioBasse}{\colorbox{brunclair!60}{\textcolor{white}{\scriptsize\bfseries SOUHAITABLE}}}
+
+% --- Page de garde commune --------------------------------------------------------
+\newcommand{\pagedegarde}{%
+\begin{titlepage}
+\newgeometry{margin=0pt}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[creme] (current page.south west) rectangle (current page.north east);
+  \node[anchor=north,inner sep=0] (photo) at (current page.north)
+    {\includegraphics[width=\paperwidth,height=0.55\paperheight,keepaspectratio=false,trim=0 260 0 120,clip]{fond-savane.jpg}};
+  \fill[brun,opacity=0.62] (photo.south west) rectangle (photo.north east);
+  \fill[brun,opacity=0.35] (photo.south west) rectangle ($(photo.south east)+(0,3.2cm)$);
+  \node[anchor=center] at ($(photo.center)+(0,0.4cm)$)
+    {\includegraphics[height=9.6cm]{terangaos-logo-full-light.png}};
+  \fill[vert]  (photo.south west) rectangle ($(photo.south west)+(0.3333\paperwidth,0.22)$);
+  \fill[jaune] ($(photo.south west)+(0.3333\paperwidth,0)$) rectangle ($(photo.south west)+(0.6667\paperwidth,0.22)$);
+  \fill[rouge] ($(photo.south west)+(0.6667\paperwidth,0)$) rectangle ($(photo.south east)+(0,0.22)$);
+  \node[star,star points=5,star point ratio=2.4,fill=vert,minimum size=0.42cm,inner sep=0]
+    at ($(photo.south)+(0,0.11)$) {};
+  \fill[brun] (current page.south west) rectangle ($(current page.south west)+(1.1cm,0.45\paperheight-0.22cm)$);
+  \fill[orange] ($(current page.south west)+(1.1cm,0)$) rectangle ($(current page.south west)+(1.25cm,0.45\paperheight-0.22cm)$);
+  \node[anchor=north west,text width=15.4cm,align=left] at ($(current page.north west)+(2.6cm,-0.585\paperheight)$) {%
+    {\color{orange}\bfseries\large \docType}\\[6pt]
+    {\color{brun}\bfseries\fontsize{30}{35}\selectfont \docTitre}\\[10pt]
+    {\color{brunclair}\lightfont\Large \docSousTitre}};
+  \node(badge)[anchor=north west,fill=brun,text=creme,rounded corners=3pt,inner xsep=9pt,inner ysep=6pt,font=\bfseries]
+    at ($(current page.north west)+(2.6cm,-0.79\paperheight)$) {TérangaOS 1.0 \enspace{\color{or}«~Djolof~»}};
+  \node(badge2)[anchor=west,fill=orange,text=white,rounded corners=3pt,inner xsep=9pt,inner ysep=6pt,font=\bfseries]
+    at ($(badge.east)+(0.3cm,0)$) {Version \docVersion};
+  \node[anchor=west,draw=brunclair,text=brunclair,rounded corners=3pt,inner xsep=9pt,inner ysep=5pt,font=\ttfamily\small]
+    at ($(badge2.east)+(0.3cm,0)$) {\docReference};
+  \draw[cremefonce,line width=0.8pt] ($(current page.south west)+(2.6cm,3.55cm)$) -- ($(current page.south east)+(-1.8cm,3.55cm)$);
+  \node[anchor=north west,align=left] at ($(current page.south west)+(2.6cm,3.25cm)$) {%
+    {\color{gristexte}\small Réalisé par}\\[1pt]
+    {\color{brun}\bfseries\large \docAuteur}\\[1pt]
+    {\color{gristexte}\small \docFormation}};
+  \node[anchor=north east,align=right] at ($(current page.south east)+(-1.8cm,3.25cm)$) {%
+    {\color{gristexte}\small École Supérieure Polytechnique}\\[1pt]
+    {\color{brun}\bfseries\large ESP / UCAD — Dakar}\\[1pt]
+    {\color{gristexte}\small \docDate}};
+\end{tikzpicture}
+\restoregeometry
+\end{titlepage}}

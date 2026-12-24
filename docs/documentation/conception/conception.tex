@@ -1,0 +1,90 @@
+% =============================================================================
+%  TérangaOS — Conception et architecture (document de conception logicielle)
+%  Normes : IEEE 1016-2009 (description de conception logicielle),
+%           ISO/IEC/IEEE 42010:2022 (description d'architecture),
+%           ISO/IEC/IEEE 26514 (documentation pour les utilisateurs, parties pratiques)
+%  Compilation : depuis docs/documentation, ./compiler.sh conception
+% =============================================================================
+\documentclass[11pt,a4paper,openany]{report}
+\usepackage{commun/terangaos}
+
+\renewcommand{\docTitre}{Conception et architecture\\[2pt] de TérangaOS}
+\renewcommand{\docTitreCourt}{Conception et architecture}
+\renewcommand{\docTitreFiche}{Conception et architecture de TérangaOS}
+\renewcommand{\docSousTitre}{Document de conception d'une distribution Linux\\ pensée pour le Sénégal}
+\renewcommand{\docType}{DOCUMENT DE CONCEPTION}
+\renewcommand{\docReference}{TOS-DOC-CONC-001}
+\renewcommand{\docVersion}{2.0}
+\renewcommand{\docStatut}{Validé — décrit la version 1.0 « Djolof » (commit 9ee6e55 et suivants)}
+\renewcommand{\docDate}{24 décembre 2026}
+\renewcommand{\docNorme}{IEEE 1016-2009 (description de conception logicielle) ; ISO/IEC/IEEE 42010:2022 (description d'architecture) ; ISO/IEC/IEEE 26514 (parties destinées aux utilisateurs) ; présentation d'un rapport académique ESP / UCAD}
+\hypersetup{pdftitle={TérangaOS — Conception et architecture},pdfsubject={TOS-DOC-CONC-001}}
+
+\begin{document}
+\pagedegarde
+\pagenumbering{roman}
+
+\fichedocument
+
+\begin{historique}
+1.0 & 24/12/2026 & M. N. Faye & Création : présentation, construction, hooks, design, extension, applications, démarrage, sécurité, qualité, utilisation, évolution. \\
+2.0 & 24/12/2026 & M. N. Faye & Mise aux normes IEEE 1016 / ISO 42010 et académiques : fiche documentaire, historique, validation, résumé et abstract, sigles, introduction et conclusion générales, cadre du document, parties prenantes et points de vue, exigences et traçabilité, décisions d'architecture, gouvernance et plan qualité, bibliographie, organisation en trois parties. \\
+\end{historique}
+
+\begin{approbation}
+Rédaction & Moussa Ndioukh Faye & 24/12/2026 \\
+Validation technique & Moussa Ndioukh Faye, mainteneur principal & 24/12/2026 \\
+Relecture pédagogique & Encadrant ESP / UCAD & \\
+\end{approbation}
+
+\vspace{6pt}
+{\small\color{gristexte}\textbf{Diffusion :} publique, dans le dépôt \texttt{docs/documentation/} du projet. Toute modification passe par une pull request et donne lieu à une nouvelle ligne dans l'historique des révisions.}
+
+\input{conception/chapitres/liminaires}
+
+\clearpage
+\tableofcontents
+\clearpage
+\phantomsection\addcontentsline{toc}{chapter}{Table des figures}
+\listoffigures
+\clearpage
+\phantomsection\addcontentsline{toc}{chapter}{Liste des tableaux}
+\listoftables
+\clearpage
+\input{conception/chapitres/sigles}
+\clearpage
+\pagenumbering{arabic}
+
+\input{conception/chapitres/intro-generale}
+
+\part{Cadre et besoins}
+\input{conception/chapitres/cadre}
+\input{conception/chapitres/ch01-introduction}
+\input{conception/chapitres/ch02-notions}
+\input{conception/chapitres/exigences}
+
+\part{Architecture et conception}
+\input{conception/chapitres/ch03-architecture}
+\input{conception/chapitres/decisions}
+\input{conception/chapitres/ch04-depot}
+\input{conception/chapitres/ch05-construction}
+\input{conception/chapitres/ch06-paquets}
+\input{conception/chapitres/ch07-hooks}
+\input{conception/chapitres/ch08-design}
+\input{conception/chapitres/ch09-extension}
+\input{conception/chapitres/ch10-applications}
+\input{conception/chapitres/ch11-demarrage}
+
+\part{Qualité, exploitation et évolution}
+\input{conception/chapitres/ch12-securite}
+\input{conception/chapitres/ch13-qualite}
+\input{conception/chapitres/gouvernance}
+\input{conception/chapitres/ch14-utiliser}
+\input{conception/chapitres/ch15-evolution}
+
+\input{conception/chapitres/conclusion-generale}
+\input{conception/chapitres/bibliographie}
+
+\appendix
+\input{conception/chapitres/annexes}
+\end{document}

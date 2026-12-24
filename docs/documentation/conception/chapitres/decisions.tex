@@ -1,0 +1,82 @@
+% =============================================================================
+\chapter{Décisions d'architecture}\label{ch:decisions}
+% =============================================================================
+
+La norme ISO/IEC/IEEE 42010 demande de consigner les décisions d'architecture et leur justification. TérangaOS les note dans des fiches courtes (\emph{Architecture Decision Records}, ADR), conservées dans \fichier{docs/decisions/} : contexte, options étudiées, décision, conséquences. Une décision n'est jamais effacée ; si elle change, une nouvelle fiche la remplace.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\ttfamily\bfseries\color{brunmoyen}}l Y l}
+\toprule
+\rowcolor{creme}\normalfont\bfseries N° & \bfseries Décision & \bfseries Statut \\
+\midrule
+ADR-0001 & Debian 13 comme base & Acceptée \\
+ADR-0002 & GNOME 48 au lieu d'Hyprland & Acceptée \\
+ADR-0003 & Construire dans un conteneur Debian & Acceptée \\
+ADR-0004 & Une extension GNOME propre au projet pour l'interface & Acceptée \\
+ADR-0005 & Session d'essai sans mot de passe, comptes créés à l'installation & Acceptée \\
+ADR-0006 & Images créées par code & Acceptée \\
+\bottomrule
+\end{tabularx}
+\caption{Registre des décisions d'architecture.}
+\end{table}
+
+\newcommand{\adr}[5]{%
+\begin{tcolorbox}[enhanced,breakable,colback=white,colframe=brunclair,boxrule=0.6pt,arc=3pt,
+  left=10pt,right=10pt,top=6pt,bottom=6pt,
+  title={\texttt{#1}\quad #2},coltitle=white,colbacktitle=brunclair,fonttitle=\bfseries]
+\small
+\textbf{\color{brunmoyen}Contexte.} #3\par\smallskip
+#4\par\smallskip
+\textbf{\color{brunmoyen}Conséquences.} #5
+\end{tcolorbox}}
+
+\section{ADR-0001 — Debian 13 comme base}
+\adr{ADR-0001}{Debian 13 comme base}
+{Le projet a d'abord été construit avec le \texttt{live-build} d'Ubuntu (version 3.0\textasciitilde a57, de 2013), incapable de construire une Debian récente : les builds échouaient.}
+{\textbf{\color{brunmoyen}Options.}\par\smallskip
+\noindent\begin{tabularx}{\linewidth}{>{\bfseries}p{2.6cm} Y Y}
+ & \textcolor{vert!70!black}{Avantages} & \textcolor{rouge!80!black}{Inconvénients} \\
+Ubuntu & Proche du look visé & Outil de construction ancien, Snap imposé, dépendance à Canonical \\
+\textcolor{orange!80!black}{Debian 13} & Stable, \texttt{live-build} officiel, grande archive, équipe sécurité & Look Ubuntu à recréer \\
+From scratch & Très formateur & Irréaliste à maintenir \\
+\end{tabularx}\par\smallskip
+\textbf{\color{brunmoyen}Décision.} Debian 13 «~trixie~», amd64.}
+{Sécurité et mises à jour des paquets assurées par Debian ; aspect Ubuntu obtenu avec Yaru et la police Ubuntu ; construction sur Ubuntu via un conteneur (ADR-0003).}
+
+\section{ADR-0002 — GNOME 48 au lieu d'Hyprland}
+\adr{ADR-0002}{GNOME 48 au lieu d'Hyprland}
+{Le build s'arrêtait sur «~paquet indispensable absent : hyprland~» : Hyprland n'existe pas dans Debian 13 stable. La maquette visée ressemble à Ubuntu.}
+{\textbf{\color{brunmoyen}Options.} Hyprland depuis les rétroportages (instable, complexe pour un débutant) ; \textbf{GNOME 48} (bureau officiel de Debian 13 et d'Ubuntu, accessible, extensible) ; GNOME 50 depuis Debian testing (base instable).\par\smallskip
+\textbf{\color{brunmoyen}Décision.} GNOME 48 sur Debian 13 stable.}
+{Bureau familier ; maquette reproduite par une extension (ADR-0004) ; Hyprland reste une option future.}
+
+\section{ADR-0003 — Construire dans un conteneur Debian}
+\adr{ADR-0003}{Construire dans un conteneur Debian}
+{Le mainteneur construit depuis Ubuntu ; \texttt{live-build} doit tourner sur une Debian de même version que la cible.}
+{\textbf{\color{brunmoyen}Options.} Installer une Debian à côté (lourd) ; installer le \texttt{live-build} de Debian sur Ubuntu (mélange de paquets risqué) ; \textbf{conteneur Docker \texttt{debian:trixie}} (rapide, isolé, identique pour tous).\par\smallskip
+\textbf{\color{brunmoyen}Décision.} \texttt{build-docker.sh} lance \texttt{build.sh} dans un conteneur privilégié, avec le dossier du projet partagé.}
+{Une seule commande pour tous, y compris dans GitHub Actions ; Docker et droits privilégiés nécessaires ; projet obligatoirement sur un système de fichiers Linux.}
+
+\section{ADR-0004 — Une extension GNOME propre au projet}
+\adr{ADR-0004}{Une extension GNOME propre au projet pour l'interface}
+{La maquette demande logo et menus dans la barre, date complète, dock vertical avec libellés, widgets. GNOME ne propose aucun de ces éléments.}
+{\textbf{\color{brunmoyen}Options.} Assembler des extensions existantes (pas de libellés, dépendances fragiles à chaque version de GNOME) ; \textbf{écrire une extension unique} (contrôle total, un seul composant) ; modifier GNOME Shell (impossible à maintenir).\par\smallskip
+\textbf{\color{brunmoyen}Décision.} Extension \texttt{terangaos-shell@terangaos.org} (GNOME 46 à 48) et thème de barre qui recolore le thème officiel.}
+{Apparence identique à la maquette ; tests nécessaires à chaque version de GNOME ; Dash-to-Dock et les icônes de bureau restent installés mais désactivés.}
+
+\section{ADR-0005 — Comptes et mots de passe}
+\adr{ADR-0005}{Session d'essai sans mot de passe, comptes créés à l'installation}
+{Au premier test, l'écran de connexion demandait un mot de passe inconnu. Le mainteneur veut que chaque utilisateur crée son propre mot de passe.}
+{\textbf{\color{brunmoyen}Décision.} Session d'essai : connexion automatique de \texttt{teranga}, sans mot de passe, garantie à chaque démarrage par un script \texttt{live-config} actif seulement si \texttt{boot=live}. Système installé : nom, identifiant et mot de passe choisis dans Calamares ; connexion automatique non cochée ; pas de mot de passe root.}
+{Essai sans friction, système installé protégé, un seul mot de passe à retenir.}
+
+\section{ADR-0006 — Images créées par code}
+\adr{ADR-0006}{Images créées par code}
+{Les maquettes utilisaient des photos trouvées sur Internet et un logo contenant Tux. Une distribution doit pouvoir redistribuer librement chaque image.}
+{\textbf{\color{brunmoyen}Décision.} Logo «~croissant et baobab~», fonds d'écran et icônes dessinés par des scripts Python (\fichier{tools/branding/}, bibliothèque cairo), publiés avec le projet.}
+{Aucune question de droits ; images régénérables et modifiables par tous ; style illustré plutôt que photographique.}
+
+\begin{resume}
+Six décisions structurent TérangaOS : la base Debian 13, le bureau GNOME 48, la construction en conteneur, l'extension maison, la politique des comptes et des images libres. Chacune est justifiée par un problème réel rencontré pendant le projet.
+\end{resume}

@@ -1,0 +1,94 @@
+% =============================================================================
+\chapter{Construire, tester et utiliser}\label{ch:utiliser}
+% =============================================================================
+
+\section{Configuration requise}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{2.6cm} Y Y}
+\toprule
+\rowcolor{creme} & \bfseries Pour utiliser TérangaOS & \bfseries Pour construire l'ISO \\
+\midrule
+Processeur & 64 bits (x86-64), 2 cœurs & 64 bits, 4 cœurs conseillés \\
+Mémoire & 4 Go (8 Go pour \emph{full}) & 8 Go \\
+Disque & 25 Go pour l'installation & 25 Go libres (\emph{core}) à 40 Go (\emph{full}) \\
+Système & — & Ubuntu 22.04 ou plus récent avec Docker, ou Debian 13 \\
+Réseau & Facultatif & Indispensable (téléchargement des paquets) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Construire l'ISO depuis Ubuntu}
+
+\begin{lstlisting}[language=bash]
+# 1. Installer Docker (une seule fois), puis se déconnecter / reconnecter
+sudo apt install docker.io
+sudo usermod -aG docker $USER
+
+# 2. Récupérer le projet dans son dossier Linux (pas sur une partition Windows)
+git clone https://github.com/Moussa-Ndioukh-Faye/TerangaOS.git ~/TerangaOS
+cd ~/TerangaOS
+
+# 3. Construire (30 à 45 min pour core)
+./build-docker.sh --variant core
+
+# 4. Résultat
+ls -lh build/
+# terangaos-1.0-core-amd64.iso  terangaos-1.0-core-amd64.iso.sha256  build-core.log
+\end{lstlisting}
+
+Pour mettre à jour le projet avant un nouveau build : \cmd{git checkout main \&\& git pull}. Pour libérer de la place : \cmd{sudo ./clean.sh} (supprime les dossiers de build et le cache des paquets).
+
+\section{Tester dans une machine virtuelle}
+
+\subsection{VMware Workstation ou VirtualBox}
+\begin{enumerate}
+  \item Créer une machine «~Linux, Debian 64 bits~» avec \textbf{4~Go de RAM}, \textbf{2 processeurs} et un disque de 25~Go.
+  \item Dans \emph{Paramètres → CD/DVD}, choisir le fichier \fichier{build/terangaos-1.0-core-amd64.iso}.
+  \item Activer l'\textbf{accélération 3D} ; dans VirtualBox, choisir le contrôleur graphique \textbf{VMSVGA}.
+  \item Démarrer : le bureau TérangaOS s'ouvre sans mot de passe.
+\end{enumerate}
+
+\subsection{QEMU (ligne de commande)}
+\begin{lstlisting}[language=bash]
+qemu-system-x86_64 -enable-kvm -m 4G -smp 2 -cdrom build/terangaos-1.0-core-amd64.iso
+\end{lstlisting}
+
+\section{Démarrer sur un vrai ordinateur}
+
+\begin{lstlisting}[language=bash]
+lsblk                                   # repérer la clé USB, par exemple /dev/sdb
+sudo dd if=build/terangaos-1.0-core-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync
+\end{lstlisting}
+
+\begin{attention}
+La commande \cmd{dd} efface entièrement la destination. Vérifiez trois fois le nom du périphérique (\texttt{/dev/sdX}) : une erreur peut effacer le disque de l'ordinateur. Sous Windows, on peut utiliser des outils graphiques comme Rufus ou balenaEtcher.
+\end{attention}
+
+Au démarrage de l'ordinateur, ouvrir le menu de démarrage (souvent \texttt{F12}, \texttt{F9} ou \texttt{Échap}) et choisir la clé USB.
+
+\section{Dépannage}
+
+\begin{longtable}{>{\leavevmode\raggedright\bfseries\color{brunmoyen}}p{4.6cm} p{9.8cm}}
+\toprule
+\rowcolor{creme} Symptôme & Cause et solution \\
+\midrule
+\endhead
+«~permission denied~» en lançant \texttt{build-docker.sh} & Le compte n'est pas encore dans le groupe \texttt{docker}. Après \cmd{sudo usermod -aG docker \$USER}, se déconnecter puis se reconnecter (ou \cmd{newgrp docker}). \\
+«~tar failed~», erreur \texttt{debootstrap} & Le projet est sur une partition Windows, dans WSL ou dans OneDrive. Le cloner dans \fichier{~/TerangaOS}. \\
+«~paquet indispensable absent~» & Un paquet essentiel n'existe pas dans Debian 13 ou le miroir est injoignable. Vérifier la connexion, puis \cmd{sudo ./build.sh clean --variant core} et relancer. \\
+«~No space left on device~» & Il faut 25~Go libres pour \emph{core}. Libérer de la place avec \cmd{sudo ./clean.sh} et \cmd{docker system prune}. \\
+Pas de dossier \fichier{build/} après le build & Le build a été lancé depuis une autre copie du projet, ou s'est arrêté avant de commencer. Vérifier avec \cmd{find \textasciitilde{} -name "terangaos*.iso"}. \\
+L'écran de connexion demande un mot de passe & ISO construite avant la session d'essai sans mot de passe : reconstruire depuis \texttt{main}. Dans la session d'essai, appuyer sur Entrée. Sur un système installé, c'est le mot de passe choisi à l'installation. \\
+Logo «~debian 13~» sur l'écran de connexion & ISO ancienne : reconstruire depuis \texttt{main} (correction du hook 0200). \\
+Écran noir ou très lent en machine virtuelle & Donner 4~Go de RAM et 2 processeurs, activer l'accélération 3D ; dans VirtualBox, contrôleur VMSVGA. \\
+Pas de Metasploit en variante \emph{cyber} & Le dépôt Rapid7 n'a pas de version pour Debian 13 : installation ignorée, voir le journal. \\
+\bottomrule
+\end{longtable}
+
+En cas d'autre problème, ouvrir une \emph{issue} sur GitHub avec la fin du journal \fichier{build/build-core.log}.
+
+\begin{resume}
+Sur Ubuntu : installer Docker, cloner le dépôt dans son dossier Linux, lancer \texttt{./build-docker.sh --variant core}, puis démarrer l'ISO dans une machine virtuelle de 4~Go ou sur une clé USB.
+\end{resume}
