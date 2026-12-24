@@ -1,0 +1,31 @@
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+\markboth{Introduction générale}{}
+
+\section*{Contexte}
+Le système d'exploitation est la première brique de tout usage numérique. Au Sénégal, les étudiants et les jeunes professionnels de l'informatique travaillent souvent sur des ordinateurs modestes, avec une connexion mobile coûteuse, et sur des systèmes conçus pour d'autres réalités. Installer un environnement complet de développement, de cybersécurité ou d'intelligence artificielle reste long et technique. Dans le même temps, le logiciel libre offre l'occasion de créer des outils adaptés, que l'on comprend et que l'on maîtrise.
+
+\section*{Problématique}
+Comment concevoir un système d'exploitation libre, fiable et en français, prêt pour apprendre et travailler, qui tienne compte des réalités locales, qui soit reconstruit automatiquement de façon vérifiable, et qu'une communauté de contributeurs puisse faire évoluer jusqu'au niveau de qualité des grandes distributions ?
+
+\section*{Objectifs}
+\begin{itemize}
+  \item fournir une distribution démarrable sans installation et installable simplement ;
+  \item offrir une interface soignée, familière et porteuse d'une identité («~Djolof~») ;
+  \item réunir dans trois variantes les outils de développement, de cybersécurité et d'intelligence artificielle ;
+  \item intégrer des fonctions locales : services sénégalais, économie de données, langue ;
+  \item automatiser et rendre vérifiable la fabrication du système ;
+  \item ouvrir le projet aux contributions dans un cadre sécurisé.
+\end{itemize}
+
+\section*{Démarche}
+Le projet suit une démarche incrémentale. Les besoins ont été formalisés dans un cahier des charges (\texttt{TOS-CDC-001}). La conception réutilise au maximum l'existant libre (Debian, GNOME, \texttt{live-build}, Calamares) et concentre le développement sur ce qui fait la spécificité de TérangaOS. Chaque choix important est consigné dans une fiche de décision d'architecture. La qualité est assurée par une intégration continue qui vérifie chaque modification et construit l'image ISO, et par des tests dans un environnement GNOME réel.
+
+\section*{Organisation du document}
+Le document est organisé en trois parties, conformément aux normes IEEE 1016 et ISO/IEC/IEEE 42010 :
+\begin{itemize}
+  \item la \textbf{partie I — Cadre et besoins} précise l'objet du document, présente TérangaOS, rappelle les notions utiles et relie les parties prenantes et leurs préoccupations aux exigences ;
+  \item la \textbf{partie II — Architecture et conception} décrit l'architecture en couches, les décisions qui l'ont façonnée, puis chaque élément de conception : dépôt, chaîne de construction, paquets, scripts de configuration, design, extension GNOME, applications, démarrage et installation ;
+  \item la \textbf{partie III — Qualité, exploitation et évolution} traite de la sécurité, de l'intégration continue, de la gouvernance et du plan qualité, de l'utilisation et des perspectives.
+\end{itemize}
+Une conclusion générale, une bibliographie et des annexes (glossaire, commandes, chiffres clés) complètent l'ensemble.

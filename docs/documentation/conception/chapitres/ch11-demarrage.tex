@@ -1,0 +1,106 @@
+% =============================================================================
+\chapter{Le démarrage et l'installation}\label{ch:demarrage}
+% =============================================================================
+
+\section{De l'allumage au bureau}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.32cm,font=\footnotesize,
+  s/.style={draw=none,fill=creme,rounded corners=4pt,minimum width=6.2cm,minimum height=0.85cm,align=center},
+  k/.style={s,fill=brun,text=creme},
+  t/.style={s,fill=orange!85!black,text=white},
+  d/.style={anchor=west,text width=6.6cm,font=\scriptsize,text=gristexte},
+  fl/.style={-{Stealth},brunclair,line width=0.8pt}]
+  \node[s] (1) {\textbf{1. Micrologiciel} (BIOS ou UEFI)};
+  \node[s,below=of 1] (2) {\textbf{2. Chargeur d'amorçage} (GRUB / isolinux)};
+  \node[k,below=of 2] (3) {\textbf{3. Noyau Linux + initrd}};
+  \node[k,below=of 3] (4) {\textbf{4. live-boot} monte le système};
+  \node[s,below=of 4] (5) {\textbf{5. systemd} démarre les services};
+  \node[t,below=of 5] (6) {\textbf{6. live-config} + script TérangaOS};
+  \node[t,below=of 6] (7) {\textbf{7. GDM} : connexion automatique};
+  \node[t,below=of 7] (8) {\textbf{8. GNOME Shell} + TérangaOS Shell};
+  \foreach \a/\b in {1/2,2/3,3/4,4/5,5/6,6/7,7/8} \draw[fl] (\a) -- (\b);
+  \node[d,right=0.4cm of 1] {lit l'ISO sur la clé USB, le DVD ou le disque virtuel};
+  \node[d,right=0.4cm of 2] {affiche le menu de démarrage, charge le noyau avec les paramètres TérangaOS};
+  \node[d,right=0.4cm of 3] {Plymouth affiche le logo TérangaOS sur fond brun};
+  \node[d,right=0.4cm of 4] {filesystem.squashfs (lecture seule) + couche en mémoire vive};
+  \node[d,right=0.4cm of 5] {réseau, son, Bluetooth, zram, Docker…};
+  \node[d,right=0.4cm of 6] {crée l'utilisateur teranga, langue, clavier, fuseau ; retire le mot de passe d'essai};
+  \node[d,right=0.4cm of 7] {ouvre la session de teranga sans demander de mot de passe};
+  \node[d,right=0.4cm of 8] {barre, dock, widgets ; l'Accueil s'ouvre la première fois};
+\end{tikzpicture}
+\caption{La séquence de démarrage de l'ISO.}
+\label{fig:boot}
+\end{figure}
+
+\section{Le système live en détail}
+
+\subsection{Les paramètres du noyau}
+Le menu de démarrage de l'ISO passe au noyau la ligne définie dans \fichier{build.sh} :
+
+\begin{lstlisting}[language={}]
+boot=live components quiet splash username=teranga hostname=terangaos
+user-fullname=Teranga locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Africa/Dakar
+\end{lstlisting}
+
+\begin{itemize}
+  \item \texttt{boot=live} : demande à l'\emph{initrd} de lancer \paquet{live-boot} ;
+  \item \texttt{components} : active les scripts de \paquet{live-config} ;
+  \item \texttt{quiet splash} : masque les messages techniques et affiche Plymouth ;
+  \item les autres paramètres règlent la session d'essai. Ils sont aussi repris dans \fichier{/etc/live/config.conf.d/terangaos.conf} (groupes de l'utilisateur : \texttt{sudo}, \texttt{audio}, \texttt{video}, \texttt{netdev}, \texttt{wireshark}, \texttt{docker}…).
+\end{itemize}
+
+\subsection{Un système en lecture seule… qui accepte les modifications}
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize]
+  \fill[orange!25,rounded corners=3pt] (0,1.9) rectangle (10,2.7);
+  \node at (5,2.3) {\textbf{Ce que voit l'utilisateur} : un système complet, modifiable};
+  \fill[or!40,rounded corners=3pt] (0,0.95) rectangle (10,1.75);
+  \node at (5,1.35) {\textbf{Couche en mémoire vive} (tmpfs) : fichiers créés ou modifiés};
+  \fill[brun,rounded corners=3pt] (0,0) rectangle (10,0.8);
+  \node[text=creme] at (5,0.4) {\textbf{filesystem.squashfs} : TérangaOS compressé, en lecture seule};
+\end{tikzpicture}
+\end{center}
+\paquet{live-boot} superpose (\emph{overlayfs}) une couche en mémoire vive au-dessus du système compressé. On peut installer des logiciels, créer des fichiers, changer des réglages : tout fonctionne, mais tout disparaît à l'extinction. C'est ce qui permet d'essayer TérangaOS sans risque pour l'ordinateur.
+
+\subsection{La session d'essai}
+Au démarrage, \paquet{live-config} crée l'utilisateur \texttt{teranga}. Le script TérangaOS \fichier{9990-terangaos-session-essai} lui retire ensuite son mot de passe et réapplique la connexion automatique de GDM. Résultat :
+\begin{itemize}
+  \item le bureau s'ouvre directement, sans écran de connexion ;
+  \item si l'écran se verrouille ou si la session se ferme, il suffit d'appuyer sur Entrée ;
+  \item si \cmd{sudo} demande un mot de passe dans la session d'essai, il suffit aussi d'appuyer sur Entrée.
+\end{itemize}
+
+\section{L'installation avec Calamares}
+
+\textbf{Calamares} est un installateur graphique utilisé par de nombreuses distributions. On le lance depuis l'icône «~Installer~» du dock ou de la grille d'applications.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.3cm,font=\footnotesize,
+  e/.style={draw=none,fill=creme,rounded corners=4pt,minimum width=2.15cm,minimum height=1.3cm,align=center,text width=2cm},
+  fl/.style={-{Stealth},brunclair,line width=0.8pt}]
+  \node[e] (a) {\textbf{Bienvenue}\\langue};
+  \node[e,right=of a] (b) {\textbf{Lieu}\\fuseau horaire};
+  \node[e,right=of b] (c) {\textbf{Clavier}\\AZERTY…};
+  \node[e,right=of c] (d) {\textbf{Partitions}\\disque};
+  \node[e,right=of d,fill=orange!85!black,text=white] (f) {\textbf{Utilisateur}\\nom, mot de passe};
+  \node[e,right=of f,fill=brun,text=creme] (g) {\textbf{Installation}\\copie, GRUB};
+  \foreach \x/\y in {a/b,b/c,c/d,d/f,f/g} \draw[fl] (\x) -- (\y);
+\end{tikzpicture}
+\caption{Les étapes de l'installateur.}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Langue, lieu, clavier} : pré-réglés sur le français, Dakar et l'AZERTY, modifiables.
+  \item \textbf{Partitions} : effacer le disque, installer à côté d'un autre système (double démarrage avec Windows ou Ubuntu), ou partitionnement manuel. Le chiffrement du disque est possible (\paquet{cryptsetup}).
+  \item \textbf{Utilisateur} : l'utilisateur choisit \textbf{son nom, son identifiant et son propre mot de passe}. La connexion automatique n'est pas cochée par défaut, et il n'y a pas de mot de passe root : ce mot de passe sert aussi pour \cmd{sudo}.
+  \item \textbf{Installation} : Calamares copie le système (à partir du squashfs), installe le chargeur de démarrage GRUB en mode BIOS ou UEFI selon la machine, crée l'utilisateur avec \cmd{zsh} comme shell, et retire les paquets propres à la session live.
+\end{enumerate}
+
+Au redémarrage, l'ordinateur démarre TérangaOS depuis le disque : l'écran de connexion demande le mot de passe choisi (sauf si l'utilisateur a coché la connexion automatique). L'apparence, les applications et les réglages sont les mêmes que dans la session d'essai.
+
+\begin{resume}
+L'ISO démarre en huit étapes jusqu'au bureau ; le système compressé est surmonté d'une couche en mémoire vive, et la session d'essai s'ouvre sans mot de passe. Calamares installe ensuite TérangaOS sur le disque, avec un compte et un mot de passe choisis par l'utilisateur.
+\end{resume}

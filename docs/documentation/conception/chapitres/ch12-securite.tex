@@ -1,0 +1,90 @@
+% =============================================================================
+\chapter{Sécurité et performances}\label{ch:securite}
+% =============================================================================
+
+\section{Sécurité du système}
+
+\subsection{Les mises à jour de sécurité de Debian}
+L'ISO est construite avec les dépôts de sécurité et de mises à jour de Debian (\texttt{--security true --updates true}) : elle contient les correctifs publiés à la date du build. Une fois installé, TérangaOS reçoit les mises à jour de Debian par GNOME Logiciels ou par \cmd{sudo apt update \&\& sudo apt upgrade}.
+
+\subsection{Les comptes}
+\begin{itemize}
+  \item \textbf{Pas de mot de passe root} sur le système installé : l'administration passe par \cmd{sudo} et le mot de passe de l'utilisateur. On réduit ainsi le nombre de mots de passe à protéger, et chaque action d'administration est volontaire et journalisée.
+  \item \textbf{Chaque utilisateur crée son mot de passe} pendant l'installation ; la connexion automatique est désactivée par défaut.
+  \item La session d'essai sans mot de passe n'existe que sur l'ISO : le script qui la règle vérifie \texttt{boot=live} avant d'agir.
+  \item La capture réseau est réservée aux membres du groupe \texttt{wireshark}, sans lancer Wireshark avec les droits root.
+\end{itemize}
+
+\subsection{Chiffrement}
+L'installateur propose le chiffrement complet du disque (LUKS, paquet \paquet{cryptsetup}) : en cas de vol de l'ordinateur, les données restent illisibles sans la phrase secrète.
+
+\section{La chaîne d'approvisionnement}
+
+La «~chaîne d'approvisionnement~» désigne tout ce que le build télécharge. Un attaquant qui modifierait l'un de ces éléments pourrait cacher du code malveillant dans l'ISO. TérangaOS limite ce risque :
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{3.7cm} Y}
+\toprule
+\rowcolor{creme} Élément & Protection \\
+\midrule
+Paquets Debian & Dépôts officiels ; chaque paquet est vérifié par la signature GPG de Debian \\
+Oh My Zsh et ses extensions & Téléchargés à un commit Git précis (identifiant SHA-1 fixe) \\
+Script d'installation d'Ollama & Version fixe (0.40.25) et \textbf{empreinte SHA256 vérifiée} avant exécution \\
+Modules Python IA & Versions figées dans des fichiers \texttt{requirements} ; installés dans un environnement isolé \\
+Metasploit & Dépôt officiel Rapid7 avec sa clé de signature ; optionnel \\
+L'ISO elle-même & Empreinte SHA256 ; signature GPG optionnelle (\texttt{GPG\_KEY}) \\
+Le contenu de l'ISO & Inventaire complet \fichier{/etc/terangaos-sbom.json} \\
+\bottomrule
+\end{tabularx}
+\caption{Les protections de la chaîne d'approvisionnement.}
+\end{table}
+
+\subsection{Vérifier une ISO téléchargée}
+\begin{lstlisting}[language=bash]
+sha256sum -c terangaos-1.0-core-amd64.iso.sha256
+# terangaos-1.0-core-amd64.iso: OK
+gpg --verify terangaos-1.0-core-amd64.iso.asc   # si une signature est fournie
+\end{lstlisting}
+
+\subsection{Signaler une faille}
+Le fichier \fichier{SECURITY.md} du dépôt demande de signaler une vulnérabilité en privé plutôt que par une \emph{issue} publique, et de ne pas la divulguer avant la publication d'un correctif.
+
+\section{Performances}\label{sec:perf}
+
+\subsection{zram : une mémoire d'échange compressée}
+Quand la mémoire vive est pleine, Linux déplace des données vers une zone d'échange (\emph{swap}). Sur un disque, c'est lent ; sur une clé USB, cela l'use. TérangaOS utilise \textbf{zram} : une zone d'échange \emph{dans la mémoire vive}, mais compressée.
+
+\begin{lstlisting}[language=ini]
+# /etc/default/zramswap
+ALGO=zstd        # algorithme de compression rapide et efficace
+PERCENT=50       # jusqu'à 50 % de la RAM utilisée en zone compressée
+PRIORITY=100     # utilisée avant toute autre zone d'échange
+\end{lstlisting}
+
+Avec un taux de compression typique de 2 à 3, un ordinateur de 4~Go se comporte comme s'il en avait davantage. C'est particulièrement utile en session live, où il n'y a pas de disque.
+
+\subsection{Réglages du noyau}
+\begin{lstlisting}[language=ini]
+# /etc/sysctl.d/99-terangaos.conf
+vm.swappiness = 100              # recommandé avec zram : on compresse tôt
+vm.vfs_cache_pressure = 50       # garde plus longtemps le cache des dossiers
+net.core.rmem_max = 16777216     # tampons réseau plus grands :
+net.core.wmem_max = 16777216     # meilleur débit sur les connexions
+net.ipv4.tcp_rmem = 4096 87380 16777216   # rapides ou à forte latence
+net.ipv4.tcp_wmem = 4096 65536 16777216   # (4G, satellite)
+\end{lstlisting}
+
+D'anciens réglages \texttt{kernel.sched\_*}, qui n'existent plus depuis Linux 5.13 et provoquaient des erreurs au démarrage, ont été retirés.
+
+\subsection{Une ISO plus légère}
+\begin{itemize}
+  \item \texttt{--apt-recommends false} : seuls les paquets demandés et leurs dépendances obligatoires sont installés ;
+  \item le dernier hook vide le cache \cmd{apt} et les dossiers temporaires ;
+  \item les modèles d'IA ne sont pas inclus : ils se téléchargent à la demande ;
+  \item la session est ouverte directement sur le bureau, sans passer par la vue d'ensemble animée.
+\end{itemize}
+
+\begin{resume}
+Sécurité : mises à jour Debian, pas de mot de passe root, mot de passe choisi à l'installation, chiffrement possible, téléchargements épinglés ou vérifiés, ISO avec SHA256 et inventaire. Performances : zram compressé, réglages réseau et mémoire, ISO allégée.
+\end{resume}

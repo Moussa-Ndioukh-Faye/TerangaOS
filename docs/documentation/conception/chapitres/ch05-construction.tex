@@ -1,0 +1,255 @@
+% =============================================================================
+\chapter{La fabrication de l'ISO}\label{ch:construction}
+% =============================================================================
+
+Ce chapitre suit pas à pas ce qui se passe quand on tape :
+
+\begin{lstlisting}[language=bash]
+./build-docker.sh --variant core
+\end{lstlisting}
+
+\section{Vue d'ensemble}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.55cm and 0.45cm,
+  etape/.style={draw=none,rounded corners=5pt,fill=creme,text=brun,minimum height=1.35cm,text width=3.3cm,align=center,font=\footnotesize},
+  fort/.style={etape,fill=orange!85!black,text=white},
+  fin/.style={etape,fill=brun,text=creme},
+  fl/.style={-{Stealth[length=7pt]},line width=1pt,brunclair}]
+  \node[fort] (a) {\textbf{build-docker.sh}\\sur Ubuntu};
+  \node[etape,right=of a] (b) {\textbf{Conteneur}\\debian:trixie};
+  \node[fort,right=of b] (c) {\textbf{build.sh}\\vérifie et prépare};
+  \node[etape,below=of c] (d) {\textbf{lb build}\\bootstrap};
+  \node[etape,left=of d] (e) {\textbf{chroot}\\paquets, fichiers, hooks};
+  \node[etape,left=of e] (f) {\textbf{binary}\\squashfs, GRUB, ISO};
+  \node[fin,below=of f] (g) {\textbf{ISO + SHA256}\\dans build/};
+  \draw[fl] (a) -- (b); \draw[fl] (b) -- (c); \draw[fl] (c) -- (d);
+  \draw[fl] (d) -- (e); \draw[fl] (e) -- (f); \draw[fl] (f) -- (g);
+\end{tikzpicture}
+\caption{La chaîne de construction, de la commande à l'ISO.}
+\label{fig:pipeline}
+\end{figure}
+
+\begin{enumerate}[label=\textbf{\color{orange}\arabic*.}]
+  \item \fichier{build-docker.sh} lance un conteneur Debian 13 et y installe \texttt{live-build}.
+  \item \fichier{build.sh} vérifie la machine, prépare la configuration de \texttt{live-build}, filtre les listes de paquets et copie les hooks et les fichiers.
+  \item \cmd{lb build} construit le système en trois grandes phases : \emph{bootstrap} (Debian minimale), \emph{chroot} (paquets, fichiers, hooks), \emph{binary} (compression et ISO).
+  \item \fichier{build.sh} renomme l'ISO, calcule son empreinte SHA256 et rend les fichiers à l'utilisateur.
+\end{enumerate}
+
+\section{Construire depuis Ubuntu : \texttt{build-docker.sh}}\label{sec:docker}
+
+\subsection{Le problème}
+L'outil \texttt{live-build} doit tourner sur la même famille de système que celui qu'il construit. Celui d'Ubuntu est une très ancienne version (3.0\textasciitilde a57, de 2013) qui ne sait pas construire Debian 13. Installer la version récente sur Ubuntu mélangerait des paquets Debian et Ubuntu, ce qui est risqué.
+
+\subsection{La solution : un conteneur Debian}
+\fichier{build-docker.sh} lance le build dans un conteneur Docker officiel \texttt{debian:trixie}. Le dossier du projet est partagé avec le conteneur, si bien que l'ISO apparaît directement dans \fichier{~/TerangaOS/build/} sur Ubuntu.
+
+\begin{lstlisting}[language=bash]
+docker run --rm --privileged \
+    -v "$TERANGA_DIR":/terangaos -w /terangaos \
+    -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+    -e SUITE=trixie -e VARIANT=core \
+    debian:trixie bash -c '
+        # active contrib / non-free comme dans l ISO
+        sed -i "s/^Components: main$/Components: main contrib non-free non-free-firmware/" \
+            /etc/apt/sources.list.d/debian.sources
+        apt-get update
+        apt-get install -y live-build debootstrap xorriso squashfs-tools \
+            isolinux syslinux-common grub-efi-amd64-bin grub-pc-bin mtools ...
+        ./build.sh "$@"'
+\end{lstlisting}
+
+Points importants :
+\begin{itemize}
+  \item \texttt{--privileged} : \texttt{live-build} a besoin de monter des systèmes de fichiers (\fichier{/proc}, \fichier{/sys}) dans le chroot, ce qu'un conteneur normal interdit ;
+  \item \texttt{--rm} : le conteneur est supprimé à la fin ; seuls les fichiers du dossier partagé restent ;
+  \item \texttt{HOST\_UID} / \texttt{HOST\_GID} : identifiants de l'utilisateur Ubuntu, pour lui rendre la propriété de l'ISO (sinon elle appartiendrait à root) ;
+  \item le script vérifie que Docker est installé et accessible (directement ou avec \cmd{sudo}) ;
+  \item il refuse de travailler sur une partition Windows (NTFS, FAT, exFAT) : ces systèmes de fichiers ne gèrent pas les droits Linux et font échouer \cmd{debootstrap} avec l'erreur «~tar failed~».
+\end{itemize}
+
+\section{Le chef d'orchestre : \texttt{build.sh}}
+
+\fichier{build.sh} est écrit en Bash avec le mode strict \texttt{set -euo pipefail} : il s'arrête à la première erreur, refuse les variables non définies et détecte les erreurs au milieu d'un enchaînement de commandes. Il accepte plusieurs commandes :
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\ttfamily\color{orange!80!black}}l Y}
+\toprule
+\rowcolor{creme}\normalfont\bfseries Commande & Effet \\
+\midrule
+all (défaut) & Vérifie, prépare, construit et finalise \\
+check & Vérifie seulement la machine hôte \\
+prepare & Prépare la configuration \texttt{live-build} sans construire \\
+build & Construit à partir d'une configuration déjà préparée \\
+clean & Supprime le dossier de build de la variante (\cmd{lb clean --purge}) \\
+help & Affiche l'aide \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les paramètres se règlent par options ou variables d'environnement : \texttt{--variant core|cyber|full}, \texttt{SUITE} (trixie), \texttt{MIRROR} (miroir Debian), \texttt{SECURITY\_MIRROR}, \texttt{GPG\_KEY} (signature), \texttt{SKIP\_PACKAGE\_CHECK=1}.
+
+\subsection{Étape 1 — Vérifier la machine (\texttt{check\_host})}
+\begin{itemize}
+  \item le système hôte doit être Debian (sinon : «~construisez avec ./build-docker.sh~») ;
+  \item le dossier du projet ne doit pas être sur NTFS, FAT, un partage réseau ou un dossier partagé de machine virtuelle ;
+  \item les outils \cmd{lb}, \cmd{debootstrap}, \cmd{xorriso} et \cmd{mksquashfs} doivent être présents ;
+  \item il faut au moins 25~Go libres (simple avertissement).
+\end{itemize}
+
+\subsection{Étape 2 — Configurer \texttt{live-build} (\texttt{configure\_live\_build})}
+\fichier{build.sh} appelle \cmd{lb config} avec les options qui définissent TérangaOS :
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\ttfamily\footnotesize\color{brunmoyen}}p{5.3cm} Y}
+\toprule
+\rowcolor{creme}\normalfont\bfseries Option & Signification \\
+\midrule
+--distribution trixie & Debian 13 \\
+--architecture amd64 & Processeurs 64 bits Intel / AMD \\
+--archive-areas "main contrib non-free non-free-firmware" & Toutes les sections, pour les pilotes \\
+--security true --updates true & Inclut les mises à jour de sécurité et correctives \\
+--binary-images iso-hybrid & ISO utilisable sur DVD et clé USB \\
+--debian-installer none & Pas d'installateur Debian texte : on utilise Calamares \\
+--apt-recommends false & N'installe pas les paquets «~recommandés~» : ISO plus légère, contenu maîtrisé \\
+--firmware-chroot true --firmware-binary true & Micrologiciels dans le système et sur l'ISO \\
+--linux-packages "linux-image linux-headers" & Noyau et en-têtes (pour compiler des modules) \\
+--bootappend-live "boot=live components quiet splash username=teranga hostname=terangaos user-fullname=Teranga locales=fr\_FR.UTF-8 keyboard-layouts=fr timezone=Africa/Dakar" & Paramètres passés au noyau au démarrage de l'ISO : système live, écran de démarrage, utilisateur d'essai, nom de machine, langue, clavier, fuseau \\
+--iso-application / --iso-publisher / --iso-volume & Nom de l'application, éditeur et étiquette du volume (\texttt{TERANGAOS\_CORE}) \\
+--image-name "terangaos-1.0-core" & Nom du fichier produit \\
+--cache true --cache-packages true & Garde les paquets téléchargés : le build suivant est bien plus rapide \\
+\bottomrule
+\end{tabularx}
+\caption{Les options de \texttt{lb config} utilisées par TérangaOS.}
+\end{table}
+
+\subsection{Étape 3 — Préparer les listes de paquets (\texttt{stage\_package\_lists})}
+
+\fichier{build.sh} choisit les listes selon la variante :
+
+\begin{lstlisting}[language=bash]
+package_lists_for_variant() {
+    echo base desktop live installer dev
+    case "$VARIANT" in
+        cyber) echo cybersec ;;
+        full)  echo cybersec ai ;;
+    esac
+}
+\end{lstlisting}
+
+Puis, pour chaque paquet de chaque liste, il vérifie avec \cmd{apt-cache policy} que le paquet existe bien dans Debian 13. C'est ce qui rend le build robuste :
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  b/.style={draw=none,fill=creme,rounded corners=4pt,text width=3cm,align=center,minimum height=0.95cm},
+  q/.style={diamond,aspect=2,fill=or!45,draw=none,text width=1.9cm,align=center,inner sep=1pt},
+  ok/.style={b,fill=vert!18},
+  ko/.style={b,fill=rouge!15},
+  fl/.style={-{Stealth},brunclair,line width=0.8pt},
+  lab/.style={font=\scriptsize\bfseries,text=brunclair}]
+  \node[b] (p) at (0,0) {Paquet lu dans la liste};
+  \node[q] (d) at (4.2,0) {Existe dans Debian 13 ?};
+  \node[q] (r) at (8.6,0) {Indispensable ?};
+  \node[ok] (o) at (4.2,-2.3) {Ajouté à la liste finale};
+  \node[ko] (w) at (8.6,-2.3) {Ignoré avec un avertissement};
+  \node[ko,fill=rouge!35] (x) at (12.6,0) {\textbf{Build arrêté}\\«~paquet indispensable absent~»};
+  \draw[fl] (p) -- (d);
+  \draw[fl] (d) -- node[lab,right] {oui} (o);
+  \draw[fl] (d) -- node[lab,above] {non} (r);
+  \draw[fl] (r) -- node[lab,right] {non} (w);
+  \draw[fl] (r) -- node[lab,above] {oui} (x);
+\end{tikzpicture}
+\caption{Le filtrage des paquets.}
+\end{figure}
+
+Les paquets indispensables sont définis en tête de \fichier{build.sh} :
+
+\begin{lstlisting}[language=bash]
+REQUIRED_PACKAGES="live-boot live-config gnome-core gdm3 calamares"
+\end{lstlisting}
+
+Un paquet manquant ailleurs (renommé, retiré de Debian) n'empêche donc pas d'obtenir une ISO : il est simplement signalé dans le journal.
+
+\subsection{Étape 4 — Copier les fichiers et les hooks (\texttt{stage\_includes\_and\_hooks})}
+\begin{itemize}
+  \item tout \fichier{config/includes.chroot/} est copié dans la configuration de \texttt{live-build} ;
+  \item le fichier \fichier{/etc/terangaos/variant} est créé avec le nom de la variante (lu ensuite par \cmd{teranga-check}, l'application Accueil et l'inventaire des paquets) ;
+  \item les hooks de \fichier{common/}, puis de \fichier{cyber/} et \fichier{full/} selon la variante, sont copiés avec les droits d'exécution.
+\end{itemize}
+
+\section{Ce que fait \texttt{lb build}}
+
+\texttt{live-build} enchaîne ensuite trois phases. C'est la partie la plus longue (30 à 120 minutes selon la variante et la connexion).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  ph/.style={draw=none,rounded corners=6pt,text width=4.1cm,minimum height=4.9cm,align=left,inner sep=7pt,anchor=north}]
+  \node[ph,fill=brunclair!20] (a) at (0,0) {{\bfseries\color{brunclair}\large 1. bootstrap}\\[4pt]
+    \cmd{debootstrap} télécharge et installe une Debian 13 minimale (≈ 300 Mo) dans le dossier \fichier{chroot/}.\\[4pt] C'est le squelette du futur système.};
+  \node[ph,fill=orange!18] (b) at (5.15,0) {{\bfseries\color{orange!80!black}\large 2. chroot}\\[4pt]
+    • installation du noyau et des paquets des listes\\
+    • copie de \fichier{includes.chroot}\\
+    • exécution des hooks dans l'ordre\\
+    • nettoyage (cache apt, fichiers temporaires)};
+  \node[ph,fill=brun,text=creme] (c) at (10.3,0) {{\bfseries\color{or}\large 3. binary}\\[4pt]
+    • compression du système en \texttt{\color{or}filesystem.squashfs}\\
+    • copie du noyau et de l'\emph{initrd}\\
+    • menus de démarrage (BIOS et UEFI)\\
+    • assemblage de l'ISO hybride avec \cmd{xorriso}};
+  \draw[-{Stealth[length=8pt]},line width=1.2pt,orange] (a.east) -- (b.west);
+  \draw[-{Stealth[length=8pt]},line width=1.2pt,orange] (b.east) -- (c.west);
+\end{tikzpicture}
+\caption{Les trois phases de \texttt{lb build}.}
+\end{figure}
+
+\begin{note}
+Le fichier \fichier{filesystem.squashfs} est le cœur de l'ISO : c'est tout le système TérangaOS, compressé en lecture seule. Au démarrage, \paquet{live-boot} le monte et pose par-dessus une couche en mémoire vive où sont écrites les modifications (chapitre~\ref{ch:demarrage}).
+\end{note}
+
+\section{Finaliser (\texttt{finalize})}
+
+Quand \cmd{lb build} a réussi, \fichier{build.sh} :
+\begin{enumerate}
+  \item renomme l'ISO en \fichier{build/terangaos-1.0-core-amd64.iso} ;
+  \item calcule son empreinte dans \fichier{terangaos-1.0-core-amd64.iso.sha256}, pour vérifier qu'un téléchargement n'est pas corrompu ou modifié ;
+  \item la signe avec GPG si la variable \texttt{GPG\_KEY} est définie ;
+  \item rend l'ISO, l'empreinte et le journal à l'utilisateur qui a lancé le build ;
+  \item affiche le résumé :
+\end{enumerate}
+
+\begin{lstlisting}[language={}]
+BUILD TERMINÉ — TérangaOS 1.0 (Djolof), variante core
+   ISO    : /terangaos/build/terangaos-1.0-core-amd64.iso (2,0G)
+   SHA256 : /terangaos/build/terangaos-1.0-core-amd64.iso.sha256
+   « Dalal ak diam »
+\end{lstlisting}
+
+En cas d'échec, les 40 dernières lignes du journal \fichier{build/build-core.log} sont affichées pour aider au diagnostic.
+
+\section{Les fichiers produits}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\ttfamily\scriptsize\color{brunmoyen}}p{7.6cm} Y}
+\toprule
+\rowcolor{creme}\normalfont\bfseries Fichier & Contenu \\
+\midrule
+build/terangaos-1.0-core-amd64.iso & L'image à démarrer ou à installer \\
+build/terangaos-1.0-core-amd64.iso.sha256 & Son empreinte SHA256 \\
+build/terangaos-1.0-core-amd64.iso.asc & Sa signature GPG (si demandée) \\
+build/build-core.log & Le journal complet du build \\
+build/core/ & Le dossier de travail de \texttt{live-build}, avec le cache des paquets \\
+/etc/terangaos-sbom.json\newline(dans l'ISO) & L'inventaire de tous les paquets installés \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{resume}
+\texttt{build-docker.sh} fournit une Debian 13 ; \texttt{build.sh} vérifie la machine, configure \texttt{live-build}, filtre les paquets et copie hooks et fichiers ; \texttt{lb build} installe Debian, les paquets et la personnalisation, puis compresse le tout en ISO hybride ; \texttt{build.sh} termine par l'empreinte SHA256.
+\end{resume}

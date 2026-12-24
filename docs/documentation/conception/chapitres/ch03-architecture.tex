@@ -1,0 +1,93 @@
+% =============================================================================
+\chapter{L'architecture générale}\label{ch:architecture}
+% =============================================================================
+
+\section{Les cinq couches du système}
+
+TérangaOS s'organise en couches empilées. Les deux couches du bas sont fournies par Debian ; les trois couches du haut sont le travail propre au projet.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  couche/.style={draw=none,rounded corners=5pt,minimum width=13.2cm,minimum height=1.6cm,align=center,text width=12.6cm,font=\footnotesize},
+  titre/.style={font=\bfseries\normalsize},
+  sous/.style={font=\footnotesize}]
+  \node[couche,fill=orange!90!black,text=white] (c5) at (0,0) {{\small\bfseries Applications TérangaOS}\\[1pt]Accueil · Services Sénégal · Économie de données\\ teranga-check · calendrier · documentation hors ligne};
+  \node[couche,fill=orange!70,text=brun,below=4pt of c5] (c4) {{\small\bfseries Interface : GNOME 48 personnalisé}\\[1pt]Extension TérangaOS Shell · réglages dconf · thème Yaru + thème Shell brun\\ logo · fonds d'écran · Plymouth · écran de connexion GDM};
+  \node[couche,fill=or!55,text=brun,below=4pt of c4] (c3) {{\small\bfseries Outils selon la variante}\\[1pt]core : développement · cyber : + cybersécurité\\ full : + intelligence artificielle};
+  \node[couche,fill=brunclair!30,text=brun,below=4pt of c3] (c2) {{\small\bfseries Base Debian 13 «~trixie~»}\\[1pt]apt et paquets · systemd · bibliothèques\\ NetworkManager · PipeWire · mises à jour de sécurité};
+  \node[couche,fill=brun,text=creme,below=4pt of c2] (c1) {{\small\bfseries Noyau Linux et système live}\\[1pt]noyau Debian · pilotes et micrologiciels\\ live-boot · live-config · installateur Calamares};
+  \draw[decorate,decoration={brace,amplitude=6pt},line width=0.8pt,orange] ($(c5.north east)+(0.25,0)$) -- ($(c3.south east)+(0.25,0)$) node[midway,right=9pt,align=left,font=\footnotesize\bfseries,text=orange!80!black] {Ajouté par\\TérangaOS};
+  \draw[decorate,decoration={brace,amplitude=6pt},line width=0.8pt,brunclair] ($(c2.north east)+(0.25,0)$) -- ($(c1.south east)+(0.25,0)$) node[midway,right=9pt,align=left,font=\footnotesize\bfseries,text=brunclair] {Repris de\\Debian};
+\end{tikzpicture}
+\caption{Les couches de TérangaOS.}
+\label{fig:couches}
+\end{figure}
+
+\subsection*{Couche 1 — Noyau Linux et système live}
+Le noyau Linux de Debian 13 (paquets \paquet{linux-image} et \paquet{linux-headers}) gère le matériel. Les micrologiciels (\emph{firmware}) non libres sont inclus pour faire fonctionner le Wi-Fi et les cartes graphiques courantes. Deux paquets Debian transforment ce système en système live : \paquet{live-boot}, qui monte l'image compressée au démarrage, et \paquet{live-config}, qui prépare la session d'essai (utilisateur, langue, clavier, fuseau horaire). L'installateur \textbf{Calamares} permet ensuite de copier le système sur le disque.
+
+\subsection*{Couche 2 — Base Debian 13}
+Debian fournit tout ce qui fait tourner le reste : le gestionnaire de paquets \cmd{apt}, le gestionnaire de services \emph{systemd}, les bibliothèques, le réseau (NetworkManager), le son (PipeWire), le Bluetooth, la gestion des disques. Les mises à jour de sécurité de Debian s'appliquent aussi à TérangaOS, puisqu'il utilise les mêmes dépôts.
+
+\subsection*{Couche 3 — Outils selon la variante}
+C'est ici que les variantes se distinguent : les outils de développement sont communs à toutes, la cybersécurité s'ajoute pour \emph{cyber}, l'intelligence artificielle pour \emph{full} (chapitre~\ref{ch:paquets}).
+
+\subsection*{Couche 4 — Interface}
+GNOME 48 est transformé pour reproduire la maquette «~Djolof~» : extension «~TérangaOS Shell~», réglages par défaut, thème, logo, fonds d'écran, écrans de démarrage et de connexion (chapitres~\ref{ch:design} et~\ref{ch:extension}).
+
+\subsection*{Couche 5 — Applications TérangaOS}
+De petits programmes écrits pour le projet, en Python et en shell : l'application Accueil, les Services Sénégal, l'Économie de données, la vérification du système… (chapitre~\ref{ch:applications}).
+
+\section{Pourquoi Debian 13 ?}
+
+Le projet a d'abord été construit sur Ubuntu avec le bureau Hyprland. Il est passé à \textbf{Debian 13 avec GNOME 48} pour plusieurs raisons :
+
+\begin{itemize}
+  \item \textbf{Stabilité et durée de vie.} Debian 13 «~trixie~» est la version stable actuelle de Debian, maintenue plusieurs années avec des correctifs de sécurité.
+  \item \textbf{L'outil de construction.} \texttt{live-build} est l'outil officiel de Debian. La version fournie par Ubuntu (3.0\textasciitilde a57) est trop ancienne pour construire une Debian récente : d'où le choix de construire dans un conteneur Debian (section~\ref{sec:docker}).
+  \item \textbf{La disponibilité des paquets.} Hyprland n'existe pas dans les dépôts stables de Debian 13 ; le build s'arrêtait sur «~paquet indispensable absent : hyprland~». GNOME 48, lui, est le bureau officiel de Debian 13.
+  \item \textbf{Proximité avec Ubuntu.} Ubuntu est elle-même dérivée de Debian. Le thème Yaru, la police Ubuntu et les extensions qu'utilise Ubuntu existent dans Debian : on peut obtenir un aspect proche d'Ubuntu sans dépendre d'Ubuntu.
+  \item \textbf{Liberté de redistribution.} Tout ce qui est inclus est sous licence libre et peut être redistribué dans l'ISO.
+\end{itemize}
+
+\section{L'identité du système}
+
+L'identité est écrite par le hook \fichier{0100-base} dans le fichier standard \fichier{/usr/lib/os-release}, que lisent GNOME, \cmd{fastfetch}, l'installateur et les scripts :
+
+\begin{lstlisting}[language=bash]
+PRETTY_NAME="TérangaOS 1.0 (Djolof)"
+NAME="TérangaOS"
+VERSION_ID="1.0"
+VERSION="1.0 (Djolof)"
+VERSION_CODENAME=djolof
+ID=terangaos
+ID_LIKE=debian          # « compatible Debian » : les outils savent quoi faire
+HOME_URL="https://github.com/Moussa-Ndioukh-Faye/TerangaOS"
+BUG_REPORT_URL="https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues"
+BUILD_ID="20261224"     # date du build
+LOGO=terangaos-logo     # icône affichée dans « À propos » de GNOME
+\end{lstlisting}
+
+La ligne \texttt{ID\_LIKE=debian} est importante : elle indique aux logiciels qui détectent la distribution (scripts d'installation, Docker…) que TérangaOS se comporte comme Debian.
+
+\section{Les quatre piliers fonctionnels}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{3.3cm} Y >{\leavevmode\raggedright\arraybackslash\color{gristexte}}p{2.2cm}}
+\toprule
+\rowcolor{creme} Pilier & Ce qu'il apporte & Variantes \\
+\midrule
+Bureau et identité & GNOME 48 au style «~Djolof~», français, AZERTY, heure de Dakar, logo, fonds, applications TérangaOS & toutes \\
+Développement & Python 3, pip, venv, Node.js, npm, Git, Git LFS, Docker, Docker Compose, outils de compilation, clients PostgreSQL / Redis / SQLite, Vim & toutes \\
+Cybersécurité & Analyse réseau, capture de paquets, cassage de mots de passe, tests d'applications web, rétro-ingénierie, Metasploit (optionnel) & cyber, full \\
+Intelligence artificielle & Ollama (modèles de langage en local), PyTorch CPU, Jupyter, Transformers, LangChain, bibliothèques scientifiques & full \\
+\bottomrule
+\end{tabularx}
+\caption{Les piliers fonctionnels.}
+\end{table}
+
+\begin{resume}
+TérangaOS empile trois couches à lui sur deux couches Debian. Il a choisi Debian 13 et GNOME 48 pour la stabilité, l'outil \texttt{live-build}, la disponibilité des paquets et la proximité avec Ubuntu, et il s'identifie comme \emph{TérangaOS 1.0 (Djolof), compatible Debian}.
+\end{resume}
