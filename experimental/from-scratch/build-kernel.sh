@@ -98,7 +98,7 @@ compile_kernel() {
     # Compiler avec tous les CPU
     make ARCH="$ARCH" \
          CROSS_COMPILE="$CROSS_COMPILE" \
-         -j$(nproc) \
+         -j"$(nproc)" \
          bzImage
     
     echo "[OK] Noyau compilé"

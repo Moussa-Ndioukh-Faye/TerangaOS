@@ -1,9 +1,17 @@
-# TérangaOS — bureau GNOME 48 (Debian 13)
+# TérangaOS — bureau GNOME 48 (Debian 13), look « Ubuntu » aux couleurs TérangaOS
 gnome-core gdm3
 gnome-tweaks gnome-shell-extensions gnome-shell-extension-manager
 gnome-shell-extension-dashtodock gnome-shell-extension-appindicator
-gnome-console gnome-text-editor nautilus loupe evince file-roller
+gnome-shell-extension-desktop-icons-ng
+gnome-console gnome-text-editor nautilus loupe evince file-roller yelp
+gnome-software gnome-software-plugin-flatpak flatpak
 xdg-desktop-portal-gnome xdg-desktop-portal-gtk
 dconf-cli zenity
 mpv pavucontrol
+# Thème Ubuntu (Yaru) et police Ubuntu
+yaru-theme-gtk yaru-theme-icon yaru-theme-sound yaru-theme-gnome-shell fonts-ubuntu
 adwaita-icon-theme papirus-icon-theme gnome-themes-extra
+# Application Accueil TérangaOS (GTK 4 / libadwaita)
+python3-gi gir1.2-gtk-4.0 gir1.2-adw-1
+# Écran de démarrage et thème de l'écran de connexion
+plymouth plymouth-themes libglib2.0-bin

@@ -56,7 +56,7 @@ install_busybox() {
         --config /etc/busybox.conf || \
     make defconfig
     
-    make -j$(nproc)
+    make -j"$(nproc)"
     make CONFIG_PREFIX="$ROOTFS" install
     
     echo "[OK] BusyBox installé"
@@ -80,7 +80,7 @@ install_coreutils() {
         --with-packager="TérangaOS" \
         --disable-nls
     
-    make -j$(nproc)
+    make -j"$(nproc)"
     make install
     
     # Copier les liens symboliques
@@ -110,7 +110,7 @@ install_bash() {
         --without-bash-malloc \
         --with-installed-readline
     
-    make -j$(nproc)
+    make -j"$(nproc)"
     make install
     
     # Remplacer sh
@@ -135,7 +135,7 @@ install_openrc() {
     meson install -C build
     
     # Copier les scripts depuis le template
-    cp -r "$TERANGA_DIR/rootfs/etc/"* "$ROOTFS/etc/" 2>/dev/null || true
+    cp -R "$TERANGA_DIR/rootfs/etc/." "$ROOTFS/etc/" 2>/dev/null || true
     
     echo "[OK] OpenRC installé"
 }
@@ -159,7 +159,7 @@ install_ncurses() {
         --enable-widec \
         --without-tests
     
-    make -j$(nproc)
+    make -j"$(nproc)"
     make install
     
     # Créer les liens non-widec
@@ -230,7 +230,7 @@ install_kernel_modules() {
     echo "[INFO] Installation des modules noyau..."
     
     if [ -d "$BUILD_DIR/rootfs/lib/modules" ]; then
-        cp -r "$BUILD_DIR/rootfs/lib/modules/"* "$ROOTFS/lib/modules/" 2>/dev/null || true
+        cp -R "$BUILD_DIR/rootfs/lib/modules/." "$ROOTFS/lib/modules/" 2>/dev/null || true
     fi
     
     # Copier le noyau

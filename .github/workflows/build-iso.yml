@@ -22,14 +22,23 @@ jobs:
       - name: Syntaxe bash
         run: |
           for f in build.sh build-docker.sh clean.sh config/hooks/*/*.hook.chroot \
-                   config/includes.chroot/usr/local/bin/teranga-*; do
+                   $(grep -l '^#!/bin/bash' config/includes.chroot/usr/local/bin/teranga-*); do
             bash -n "$f" && echo "OK $f"
           done
+
+      - name: Syntaxe Python (application Accueil)
+        run: python3 -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" config/includes.chroot/usr/local/bin/teranga-welcome
+
+      - name: Extension GNOME « TérangaOS Shell »
+        run: |
+          ext=config/includes.chroot/usr/share/gnome-shell/extensions/terangaos-shell@terangaos.org
+          python3 -c "import json, sys; json.load(open(sys.argv[1]))" "$ext/metadata.json"
+          cp "$ext/extension.js" /tmp/extension.mjs && node --check /tmp/extension.mjs
 
       - name: ShellCheck
         run: |
           shellcheck -S warning build.sh build-docker.sh clean.sh \
-            config/hooks/*/*.hook.chroot config/includes.chroot/usr/local/bin/teranga-*
+            config/hooks/*/*.hook.chroot $(grep -l '^#!/bin/bash' config/includes.chroot/usr/local/bin/teranga-*)
 
       - name: Hooks exécutables
         run: |

@@ -28,6 +28,7 @@ SUPPORT_URL="https://github.com/Moussa-Ndioukh-Faye/TerangaOS"
 BUG_REPORT_URL="https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues"
 ANSI_COLOR="1;33"
 BUILD_ID="$(date -u +%Y%m%d)"
+LOGO=terangaos-logo
 EOF
 ln -sf ../usr/lib/os-release /etc/os-release
 
@@ -70,11 +71,6 @@ if [ -f "$GDM_CONF" ]; then
     sed -i -e '/^#\? *AutomaticLoginEnable *=/d' -e '/^#\? *AutomaticLogin *=/d' "$GDM_CONF"
     sed -i '/^\[daemon\]/a AutomaticLogin=teranga' "$GDM_CONF"
     sed -i '/^\[daemon\]/a AutomaticLoginEnable=true' "$GDM_CONF"
-fi
-# Retire le logo Debian de l'écran de connexion
-if [ -f /etc/gdm3/greeter.dconf-defaults ]; then
-    sed -i "s|^logo=.*|logo=''|" /etc/gdm3/greeter.dconf-defaults
-    dconf update
 fi
 
 echo "[OK] Configuration de base terminée"
