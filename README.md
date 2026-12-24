@@ -161,8 +161,9 @@ Un paquet absent de Debian est signalé et ignoré au moment du build. Seuls que
 ## 🛡️ Sécurité
 
 - Les paquets viennent des dépôts Debian signés.
-- Metasploit (dépôt Rapid7), Ollama et les paquets Python IA viennent de sources externes : un échec n'empêche pas la création de l'ISO et il est signalé dans le journal.
-- Chaque ISO contient l'inventaire de ses paquets (`/etc/terangaos-sbom.json`) et est livrée avec un fichier SHA256.
+- Oh My Zsh et ses plugins sont épinglés à des commits précis, Ollama à une version fixe, et la pile Python IA à des versions figées (`requirements-ai.txt`, `requirements-torch-cpu.txt`).
+- Metasploit (dépôt Rapid7 historique `buster`), Ollama et les paquets Python IA viennent de sources externes : un échec n'empêche pas la création de l'ISO et il est signalé dans le journal. La compatibilité de Metasploit avec Debian 13 n'est pas garantie.
+- Chaque ISO contient l'inventaire de ses paquets (`/etc/terangaos-sbom.json`) et est livrée avec un fichier SHA256 ; une signature GPG optionnelle est disponible via `GPG_KEY`.
 
 Voir [SECURITY.md](SECURITY.md).
 

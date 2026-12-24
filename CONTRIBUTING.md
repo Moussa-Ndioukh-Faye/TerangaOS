@@ -32,7 +32,7 @@ Voir la section « Organisation du dépôt » du [README](README.md).
 1. **Fork** le dépôt
 2. **Créez une branche** : `git checkout -b feature/ma-modification`
 3. **Commitez** vos changements (messages clairs en anglais ou français)
-4. **Testez** : au minimum `sudo ./build.sh prepare --variant core`, idéalement `./build-docker.sh --variant core`
+4. **Testez** : `./tests/test-repo.sh`, au minimum `sudo ./build.sh prepare --variant core`, idéalement `./build-docker.sh --variant core`
 5. **Ouvrez une Pull Request** vers `main`
 
 ## Standards de code
