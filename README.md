@@ -13,11 +13,26 @@ Cybersécurité · Développement · Intelligence artificielle
 ![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-E07A1F)
 ![Fait au Sénégal](https://img.shields.io/badge/fait%20au-S%C3%A9n%C3%A9gal%20%F0%9F%87%B8%F0%9F%87%B3-2A1408)
 
-[Aperçu](#-aperçu) · [Variantes](#-variantes) · [Construire l'ISO](#-construire-liso) · [Tester](#-tester-liso) · [Organisation](#-organisation-du-dépôt) · [Feuille de route](ROADMAP.md)
+[Démarrage rapide](#-démarrage-rapide) · [Aperçu](#-aperçu) · [Variantes](#-variantes) · [Construire](#-construire-liso) · [Tester](#-tester-liso) · [Dépannage](#-dépannage) · [Feuille de route](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 </div>
 
 ---
+
+## ⚡ Démarrage rapide
+
+Sur Ubuntu, avec Docker installé, trois commandes suffisent :
+
+```bash
+git clone https://github.com/Moussa-Ndioukh-Faye/TerangaOS.git ~/TerangaOS
+cd ~/TerangaOS
+./build-docker.sh --variant core      # ≈ 30–45 min → build/terangaos-1.0-core-amd64.iso
+```
+
+Vous ne voulez pas construire ? Chaque mise à jour de `main` lance un build sur GitHub : l'ISO `core` se télécharge dans l'onglet [**Actions**](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/actions/workflows/build-iso.yml) → dernier build réussi → section *Artifacts* (conservée 14 jours).
+
+> [!NOTE]
+> TérangaOS 1.0 est un projet étudiant en cours de validation : testez-le d'abord dans une machine virtuelle avant de l'installer sur un vrai ordinateur.
 
 ## 🌍 Aperçu
 
@@ -67,6 +82,15 @@ TérangaOS est une distribution GNU/Linux basée sur **Debian 13**, avec un bure
 | `full` | `cyber` + Ollama, PyTorch (CPU), Jupyter, Transformers, LangChain | 7 Go | 60–120 min |
 
 La durée dépend surtout de la connexion Internet : tous les paquets sont téléchargés pendant le build.
+
+### Configuration requise
+
+| | Pour utiliser TérangaOS | Pour construire l'ISO |
+| :--- | :--- | :--- |
+| **Processeur** | 64 bits (x86-64), 2 cœurs | 64 bits, 4 cœurs conseillés |
+| **Mémoire** | 4 Go (8 Go pour `full`) | 8 Go |
+| **Disque** | 25 Go à l'installation | 25 Go libres (`core`) à 40 Go (`full`) |
+| **Système hôte** | — | Ubuntu 22.04+ avec Docker, ou Debian 13 |
 
 ## 🚀 Construire l'ISO
 
@@ -137,6 +161,64 @@ La session d'essai s'ouvre directement (utilisateur `teranga`, mot de passe `liv
 
 Dans un terminal, `teranga-check` vérifie que les outils de la variante sont présents.
 
+## ⚙️ Comment l'ISO est construite
+
+```mermaid
+flowchart LR
+    A[build-docker.sh] --> B[Conteneur Debian 13]
+    B --> C[build.sh<br/>lb config]
+    C --> D[package-lists<br/>paquets filtrés]
+    D --> E[hooks<br/>common · cyber · full]
+    E --> F[includes.chroot<br/>design, apps, réglages]
+    F --> G[(ISO hybride<br/>+ SHA256 + SBOM)]
+```
+
+1. `build-docker.sh` lance un conteneur Debian 13, car le `live-build` d'Ubuntu est trop ancien.
+2. `build.sh` prépare la configuration `live-build` et vérifie les listes de paquets : un paquet absent est ignoré avec un avertissement.
+3. Les **hooks** s'exécutent dans l'image : langue et fuseau, zsh, design, installateur, puis les outils propres à chaque variante.
+4. Les fichiers de `config/includes.chroot/` sont copiés tels quels (thème, extension GNOME, application Accueil, fonds d'écran).
+5. Le résultat est une ISO hybride (utilisable sur clé USB ou DVD), avec son SHA256 et l'inventaire de ses paquets.
+
+## 🩺 Dépannage
+
+<details>
+<summary><b>« permission denied » en lançant <code>build-docker.sh</code></b></summary>
+
+Votre compte n'est pas encore dans le groupe `docker`. Après `sudo usermod -aG docker $USER`, déconnectez-vous puis reconnectez-vous (ou lancez `newgrp docker`).
+</details>
+
+<details>
+<summary><b>« tar failed » ou erreur <code>debootstrap</code></b></summary>
+
+Le dépôt est sur une partition Windows (NTFS), dans WSL ou dans OneDrive. Clonez-le dans votre dossier personnel Linux (`~/TerangaOS`).
+</details>
+
+<details>
+<summary><b>« paquet indispensable absent »</b></summary>
+
+Un paquet essentiel n'existe pas dans Debian 13 ou le miroir est injoignable. Vérifiez la connexion, puis relancez avec `sudo ./build.sh clean --variant core` avant le build.
+</details>
+
+<details>
+<summary><b>« No space left on device »</b></summary>
+
+Il faut 25 Go libres pour `core`. Libérez de la place avec `sudo ./clean.sh` (supprime les anciens builds et le cache) et `docker system prune`.
+</details>
+
+<details>
+<summary><b>L'écran de connexion demande un mot de passe</b></summary>
+
+En session d'essai, l'utilisateur est `teranga` avec le mot de passe `live`. Sur un système installé, c'est le compte créé pendant l'installation.
+</details>
+
+<details>
+<summary><b>Écran noir ou très lent dans VirtualBox / VMware</b></summary>
+
+Donnez 4 Go de RAM et 2 processeurs à la machine virtuelle, et activez l'accélération 3D. Dans VirtualBox, choisissez le contrôleur graphique **VMSVGA**.
+</details>
+
+Un autre problème ? Ouvrez une [issue](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues) avec la fin du journal `build/build-core.log` (remplacez `core` par votre variante).
+
 ## 🏗️ Organisation du dépôt
 
 ```
@@ -151,8 +233,8 @@ config/
   includes.chroot/          Fichiers copiés tels quels : réglages GNOME, thème, logo,
                             fonds d'écran, extension GNOME « TérangaOS Shell »,
                             application Accueil, scripts teranga-*
-docs/                       Images du README, charte graphique, logo source
-tools/branding/             Génération des fonds d'écran et détourage du logo
+docs/                       Images du README, charte graphique, plan de correction
+tools/branding/             Génération du logo, des fonds d'écran et des icônes
 experimental/from-scratch/  Pipeline « Linux from scratch » (non fonctionnel)
 ```
 
@@ -169,13 +251,24 @@ Voir [SECURITY.md](SECURITY.md).
 
 ## 🤝 Contribuer
 
-Les contributions sont les bienvenues. Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour les conventions (listes de paquets, hooks, fichiers de l'image) et [ROADMAP.md](ROADMAP.md) pour les prochaines étapes.
+Les contributions sont les bienvenues :
+
+1. Forkez le dépôt et créez une branche (`git checkout -b feat/ma-fonctionnalite`).
+2. Faites vos changements, puis vérifiez-les : `bash -n` et `shellcheck` sur les scripts modifiés.
+3. Ouvrez une pull request vers `main` : la vérification automatique doit passer.
+
+Les conventions (listes de paquets, hooks, fichiers de l'image) sont dans [CONTRIBUTING.md](CONTRIBUTING.md), les prochaines étapes dans [ROADMAP.md](ROADMAP.md) et l'historique des versions dans [CHANGELOG.md](CHANGELOG.md).
 
 ## 📜 Licence et crédits
 
 - TérangaOS est distribué sous licence **GNU GPL v3** ([LICENSE](LICENSE)).
 - Basé sur **Debian GNU/Linux** et le bureau **GNOME** ; thème **Yaru** du projet Ubuntu.
 - Le logo « croissant et baobab », les fonds d'écran et l'extension GNOME « TérangaOS Shell » sont des créations originales du projet (sources dans `tools/branding/` et `config/includes.chroot/`).
+
+## 👤 Auteur
+
+**Moussa Ndioukh Faye** — étudiant en génie logiciel et systèmes d'information à l'École Supérieure Polytechnique (ESP / UCAD), Dakar.
+[GitHub](https://github.com/Moussa-Ndioukh-Faye)
 
 <div align="center">
 
