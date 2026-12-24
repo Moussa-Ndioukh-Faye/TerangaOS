@@ -1,5 +1,7 @@
 # Roadmap TérangaOS
 
+Objectif : atteindre la qualité d'Ubuntu en gardant l'identité TérangaOS. Les critères détaillés sont dans le [plan qualité](docs/QUALITE.md). Chaque étape correspond à un jalon GitHub ; les tâches sont des tickets que chacun peut prendre.
+
 ## v1.0 (Djolof) — en cours
 - [x] Build live-build sur Debian 13 (trixie)
 - [x] Build depuis Ubuntu via conteneur Docker (`build-docker.sh`)
@@ -27,6 +29,11 @@
 - [x] Widgets Système (CPU, mémoire, disque) et Réseau sur le bureau
 
 ## v1.1 — Stabilisation
+- [ ] Empaqueter les éléments TérangaOS en paquets Debian (`terangaos-branding`, `terangaos-desktop`, `terangaos-apps`) et publier un dépôt APT signé
+- [ ] Tests automatiques de démarrage de l'ISO dans QEMU (bureau visible, `teranga-check`)
+- [ ] Mises à jour de sécurité automatiques (`unattended-upgrades`)
+- [ ] Traductions anglais et wolof de l'interface TérangaOS
+- [ ] Liste des ordinateurs testés
 - [ ] Thème GRUB du menu de démarrage de l'ISO
 - [ ] Diaporama Calamares propre à TérangaOS
 - [ ] Miroirs Debian figés (snapshot.debian.org) pour des builds reproductibles

@@ -1,27 +1,43 @@
-# Security Policy — TérangaOS
+# Politique de sécurité
 
-## Reporting a Vulnerability
+## Versions suivies
 
-Si vous découvrez une vulnérabilité dans TérangaOS, merci de la signaler par email à l'équipe de sécurité plutôt que de créer une issue publique.
+| Version | Correctifs de sécurité |
+| :--- | :--- |
+| 1.0.x « Djolof » | ✅ Oui |
+| < 1.0 | ❌ Non (préversions) |
 
-**Email** : (à définir — ouvrir une issue GitHub pour être contacté)
+TérangaOS repose sur Debian 13 : les failles des paquets Debian sont corrigées par l'[équipe sécurité de Debian](https://www.debian.org/security/) et arrivent par les mises à jour normales (`sudo apt update && sudo apt upgrade`). Cette politique concerne les éléments propres à TérangaOS (scripts de build, hooks, applications `teranga-*`, extension GNOME, configuration).
 
-Ne pas divulguer la vulnérabilité publiquement avant qu'un correctif ne soit disponible.
+## Signaler une faille
 
-## Supply Chain
+**Ne créez pas de ticket public.** Utilisez le signalement privé de GitHub :
 
-- Les paquets Debian proviennent des dépôts officiels signés.
-- Les dépendances externes du build sont épinglées : commits précis pour Oh My Zsh et ses plugins, version fixe pour Ollama (`OLLAMA_VERSION`), versions figées dans `/opt/terangaos/requirements-ai.txt` et `requirements-torch-cpu.txt`.
-- Les téléchargements externes restants (installeur Ollama, index PyTorch/pip) passent par HTTPS mais ne font pas encore l'objet d'une vérification SHA256 systématique.
-- Metasploit provient d'un dépôt Rapid7 historique (`buster`) sans dépôt officiel pour Debian 13 : son installation est optionnelle et peut échouer sur `trixie` sans bloquer l'ISO.
+1. onglet **Security** du dépôt ;
+2. **Report a vulnerability** ;
+3. décrivez la faille, les versions touchées, les étapes pour la reproduire et son impact.
 
-L'ISO produite est accompagnée de :
-- un checksum SHA256 (`terangaos-1.0-<variante>-amd64.iso.sha256`) ;
-- une signature GPG détachée optionnelle, activée avec `GPG_KEY=<id> sudo -E ./build.sh`.
+Si ce bouton n'est pas disponible, contactez le mainteneur principal en message privé ([@Moussa-Ndioukh-Faye](https://github.com/Moussa-Ndioukh-Faye)).
 
-## Supported Versions
+## Ce qui se passe ensuite
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.0.x   | ✅ Active          |
-| < 1.0   | ❌ Pre-release     |
+| Étape | Délai indicatif |
+| :--- | :--- |
+| Accusé de réception | 7 jours |
+| Évaluation de la gravité | 14 jours |
+| Correctif publié (faille grave) | 30 jours |
+
+Merci de ne pas divulguer la faille avant la publication du correctif. Les personnes qui signalent une faille de façon responsable sont remerciées dans le CHANGELOG, si elles le souhaitent.
+
+## Chaîne d'approvisionnement
+
+- Les paquets Debian proviennent des dépôts officiels, vérifiés par la signature de Debian.
+- Les composants externes du build sont épinglés : commits précis pour Oh My Zsh et ses extensions, version et empreinte SHA256 pour le script d'installation d'Ollama, versions figées dans `/opt/terangaos/requirements-ai.txt` et `requirements-torch-cpu.txt`.
+- Metasploit provient du dépôt Rapid7 historique (`buster`), sans version officielle pour Debian 13 : installation optionnelle, qui peut échouer sans bloquer l'ISO.
+- Chaque ISO est accompagnée de son empreinte SHA256 (`terangaos-1.0-<variante>-amd64.iso.sha256`), d'une signature GPG optionnelle (`GPG_KEY=<id> sudo -E ./build.sh`) et de l'inventaire de ses paquets (`/etc/terangaos-sbom.json`).
+
+Vérifier une ISO :
+
+```bash
+sha256sum -c terangaos-1.0-core-amd64.iso.sha256
+```
