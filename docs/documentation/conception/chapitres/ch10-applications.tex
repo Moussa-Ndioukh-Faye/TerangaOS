@@ -1,0 +1,133 @@
+% =============================================================================
+\chapter{Les applications TérangaOS}\label{ch:applications}
+% =============================================================================
+
+TérangaOS ajoute à Debian une série de petits programmes, tous installés dans \fichier{/usr/local/bin/} et nommés \fichier{teranga-*}. Ils sont volontairement simples : un script court, facile à lire et à modifier.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\ttfamily\footnotesize\color{brunmoyen}}p{3.6cm} >{\leavevmode\raggedright\arraybackslash\color{gristexte}}p{1.9cm} Y}
+\toprule
+\rowcolor{creme}\normalfont\bfseries Programme & \bfseries Langage & \bfseries Rôle \\
+\midrule
+teranga-welcome & Python, GTK 4 & Application Accueil : présentation, fonctionnalités, licence \\
+teranga-services & Bash, zenity & Accès rapide aux services en ligne sénégalais \\
+teranga-data-saver & Bash, nmcli & Mode économie de données \\
+teranga-theme-engine & Bash & Mode jour / soir, notification des jours fériés \\
+teranga-calendar & Bash & Jours fériés fixes du Sénégal \\
+teranga-check & Bash & Vérifie que les outils de la variante sont présents \\
+\bottomrule
+\end{tabularx}
+\caption{Les programmes TérangaOS.}
+\end{table}
+
+\section{Accueil (\texttt{teranga-welcome})}
+
+L'application Accueil est la «~porte d'entrée~» du système. Elle est écrite en Python avec \textbf{GTK~4} et \textbf{libadwaita}, les bibliothèques graphiques modernes de GNOME : elle suit automatiquement le thème clair ou sombre et l'accent orange.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{accueil-a-propos.png}\caption{Onglet «~À propos~»}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{accueil-fonctionnalites.png}\caption{Onglet «~Fonctionnalités~»}\end{subfigure}
+\caption{L'application Accueil.}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{À propos} : le logo «~Notre Linux, notre fierté~» (en version claire si le thème est sombre), le nom et la version lus dans \fichier{/etc/os-release}, la variante lue dans \fichier{/etc/terangaos/variant}, quatre points forts et le bouton «~Découvrir plus~» qui ouvre la page du projet ;
+  \item \textbf{Fonctionnalités} : la liste des fonctions, adaptée à la variante ;
+  \item \textbf{Licence} : les licences du système et des éléments graphiques.
+\end{itemize}
+
+Elle s'ouvre depuis le premier élément du dock (icône maison orange), le logo de la barre du haut, le menu Système, ou \texttt{Super+F1}. Elle s'ouvre aussi \textbf{une seule fois automatiquement} à la première ouverture de session : le lanceur \fichier{/etc/xdg/autostart/teranga-welcome.desktop} l'appelle avec \texttt{--first-run}, et l'application écrit alors un fichier témoin \fichier{~/.config/terangaos/welcome-done} pour ne plus s'ouvrir seule ensuite.
+
+\section{Services Sénégal (\texttt{teranga-services})}
+
+Une fenêtre (outil \cmd{zenity}) liste des services en ligne utiles au quotidien ; un double-clic ouvre le site dans le navigateur :
+
+\begin{center}\small
+\begin{tabular}{>{\bfseries\color{brunmoyen}}l >{\ttfamily\footnotesize}l}
+\toprule
+Service Public (gouv.sn) & www.service-public.gouv.sn \\
+Teledac (urbanisme) & www.teledac.sn \\
+Senelec (électricité) & www.senelec.sn \\
+Sen'Eau (eau) & www.seneau.sn \\
+Wave & www.wave.com \\
+ESP / UCAD & esp.sn \\
+Actualités (RTS) & www.rts.sn \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Accès : menu Système, grille d'applications, ou \texttt{Super+Alt+S}.
+
+\section{Économie de données (\texttt{teranga-data-saver})}
+
+Beaucoup d'utilisateurs se connectent par une clé 4G ou le partage de connexion d'un téléphone, avec un forfait limité. Ce mode marque la connexion active comme \textbf{«~limitée~}» (\emph{metered}) dans NetworkManager :
+
+\begin{lstlisting}[language=bash]
+nmcli connection modify "$con" connection.metered yes
+pkill -f "ollama serve"       # arrête aussi Ollama, gros consommateur
+notify-send "TérangaOS" "Économie de données ACTIVÉE ($con)"
+\end{lstlisting}
+
+Quand une connexion est limitée, GNOME Logiciels et les mises à jour automatiques cessent de télécharger en arrière-plan. Le même lanceur désactive le mode ; \texttt{teranga-data-saver status} affiche l'état (\texttt{ÉCO} ou \texttt{NORMAL}).
+
+\section{Thème et jours fériés}
+
+\begin{itemize}
+  \item \fichier{teranga-theme-engine} (section~\ref{ch:design}) choisit le mode jour «~Djolof~» ou soir «~Harmattan~» à l'ouverture de session ;
+  \item \fichier{teranga-calendar} compare la date du jour aux jours fériés fixes (1\textsuperscript{er} janvier, 4 avril — Fête de l'Indépendance, 1\textsuperscript{er} mai, 15 août, 1\textsuperscript{er} novembre, 25 décembre) et, si c'est un jour férié, \fichier{teranga-theme-engine} affiche une notification.
+\end{itemize}
+
+\begin{note}[Limite connue]
+Les fêtes musulmanes (Tabaski, Korité, Tamkharit, Gamou) et le Magal de Touba suivent le calendrier lunaire et changent chaque année : elles ne sont pas encore gérées.
+\end{note}
+
+\section{Vérification (\texttt{teranga-check})}
+
+Lancé dans un terminal, ce script affiche la variante et vérifie, pilier par pilier, que les commandes attendues sont présentes :
+
+\begin{lstlisting}[language={}]
+TérangaOS — variante : core
+
+--- Interface ---
+[OK]       gnome-shell
+[OK]       nautilus
+[OK]       teranga-welcome
+--- Développement ---
+[OK]       python3
+[OK]       docker
+\end{lstlisting}
+
+En variante \emph{cyber} et \emph{full}, il vérifie aussi \cmd{nmap}, \cmd{wireshark}, \cmd{hashcat}, \cmd{sqlmap}, \cmd{msfconsole} ; en \emph{full}, \cmd{ollama} et \cmd{jupyter-lab}.
+
+\section{Le terminal}
+
+Le terminal par défaut est \textbf{Console} (\cmd{kgx}), ouvert avec \texttt{Ctrl+Alt+T}. Il utilise \cmd{zsh} avec Oh My Zsh (auto-suggestions et coloration syntaxique). La commande \cmd{fastfetch} affiche les informations du système à côté d'un \textbf{baobab en ASCII}, aux couleurs orange et brun (\fichier{/etc/xdg/fastfetch/config.jsonc}). Le message d'accueil \fichier{/etc/motd} rappelle la base, l'aide hors ligne et «~Dalal ak diam~».
+
+\section{La documentation hors ligne}
+
+Un guide en français, \fichier{/etc/terangaos/docs/guide_fr.md}, explique les services, la cybersécurité, le développement, l'IA, l'économie de données, l'installation et la vérification du système. Il est lisible sans Internet dans le terminal (avec \cmd{glow}).
+
+\section{Les raccourcis clavier}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{>{\ttfamily\color{orange!80!black}}l l}
+\toprule
+\rowcolor{creme}\normalfont\bfseries Raccourci & \bfseries Action \\
+\midrule
+Ctrl + Alt + T & Ouvrir un terminal \\
+Super + Alt + S & Services Sénégal \\
+Super + F1 & Accueil TérangaOS \\
+Super & Vue d'ensemble et recherche (GNOME) \\
+Super + A & Toutes les applications (GNOME) \\
+Super + L & Verrouiller l'écran (GNOME) \\
+\bottomrule
+\end{tabular}
+\caption{Raccourcis clavier (\texttt{Super} = touche Windows).}
+\end{table}
+
+\begin{resume}
+Six petits programmes donnent à TérangaOS ses fonctions propres : présenter le système, ouvrir les services sénégalais, économiser les données mobiles, adapter le thème à l'heure, signaler les jours fériés et vérifier l'installation.
+\end{resume}

@@ -1,0 +1,38 @@
+% --- Remerciements, résumé, abstract ---------------------------------------------
+\clearpage
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+
+Ce travail n'aurait pas été possible sans le soutien de nombreuses personnes et communautés.
+
+Je remercie l'\textbf{École Supérieure Polytechnique} de l'Université Cheikh Anta Diop de Dakar, et en particulier l'équipe pédagogique de la filière Génie Logiciel et Systèmes d'Information, pour la formation reçue en systèmes d'exploitation, réseaux, génie logiciel et gestion de projet, sur laquelle repose ce projet.
+
+Je remercie les communautés du logiciel libre dont TérangaOS est l'héritier : les développeurs de \textbf{Debian}, de \textbf{GNOME}, du noyau \textbf{Linux}, de \textbf{Calamares} et du thème \textbf{Yaru}, ainsi que toutes les personnes qui publient librement leur travail.
+
+Enfin, je remercie par avance les contributeurs qui feront grandir TérangaOS.
+
+\clearpage
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+
+TérangaOS est une distribution GNU/Linux libre, dérivée de Debian 13 «~trixie~», conçue pour les étudiants, développeurs et formateurs du Sénégal et d'Afrique de l'Ouest. Elle répond à des difficultés concrètes : matériel modeste, connexion Internet coûteuse, outils pensés ailleurs et installation fastidieuse des environnements de développement, de cybersécurité et d'intelligence artificielle.
+
+Ce document décrit sa conception selon les normes IEEE 1016 et ISO/IEC/IEEE 42010. Le système est organisé en cinq couches : le noyau et le système live, la base Debian, les outils propres à chaque variante (\emph{core}, \emph{cyber}, \emph{full}), une interface GNOME 48 transformée selon la maquette «~Djolof~» par une extension écrite pour le projet, et des applications locales (accueil, services sénégalais, économie de données). L'image ISO est produite automatiquement par \texttt{live-build} dans un conteneur Debian, à partir d'une recette publique : listes de paquets, scripts de configuration et fichiers. Chaque ISO est accompagnée de son empreinte SHA256 et de l'inventaire de ses paquets.
+
+Le document présente aussi les exigences et leur état de réalisation, les décisions d'architecture, la sécurité, l'intégration continue, la gouvernance ouverte aux contributeurs et un plan pour atteindre la qualité des grandes distributions.
+
+\textbf{Mots-clés :} distribution Linux, Debian, GNOME, live-build, image ISO, logiciel libre, architecture logicielle, Sénégal.
+
+\clearpage
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+\begin{otherlanguage}{english}
+TérangaOS is a free GNU/Linux distribution derived from Debian 13 “trixie”, designed for students, developers and trainers in Senegal and West Africa. It addresses concrete constraints: modest hardware, expensive Internet access, tools designed elsewhere, and the tedious setup of development, cybersecurity and artificial intelligence environments.
+
+This document describes its design following IEEE 1016 and ISO/IEC/IEEE 42010. The system is organised in five layers: the kernel and live system, the Debian base, variant-specific tools (\emph{core}, \emph{cyber}, \emph{full}), a GNOME 48 desktop reshaped into the “Djolof” design by a dedicated shell extension, and local applications (welcome app, Senegalese online services, data-saving mode). The ISO image is built automatically by \texttt{live-build} in a Debian container from a public recipe made of package lists, configuration scripts and files. Each ISO ships with its SHA256 checksum and a software bill of materials.
+
+The document also covers requirements and their status, architecture decisions, security, continuous integration, an open governance model for contributors, and a plan to reach the quality of major distributions.
+
+\textbf{Keywords:} Linux distribution, Debian, GNOME, live-build, ISO image, free software, software architecture, Senegal.
+\end{otherlanguage}

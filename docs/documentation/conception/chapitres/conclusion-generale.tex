@@ -1,0 +1,16 @@
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+\markboth{Conclusion générale}{}
+
+Ce document a présenté la conception de TérangaOS 1.0 «~Djolof~», une distribution GNU/Linux libre pensée pour les étudiants, développeurs et formateurs du Sénégal.
+
+\section*{Bilan}
+TérangaOS montre qu'il est possible de créer une distribution à forte identité sans réécrire un système d'exploitation. En s'appuyant sur Debian 13 pour la base, il hérite d'un noyau, de milliers de logiciels et d'une équipe de sécurité. Tout ce qui lui est propre est décrit par une recette publique (listes de paquets, scripts de configuration, fichiers) et reconstruit automatiquement, dans un conteneur, par l'intégration continue. L'effort de développement s'est concentré sur ce qui compte pour ses utilisateurs : une interface soignée et familière, reproduisant la maquette «~Djolof~» grâce à une extension GNOME écrite pour le projet, le français et les services sénégalais, le mode d'économie de données, et trois variantes prêtes pour le développement, la cybersécurité et l'intelligence artificielle.
+
+Sur les 37 exigences du cahier des charges, 18 sont réalisées, 9 sont réalisées mais doivent encore être vérifiées en conditions réelles, 4 sont partielles et 6 restent à faire. L'image ISO \emph{core} se construit avec succès ; sa validation sur des ordinateurs réels est la prochaine étape.
+
+\section*{Limites}
+Le système n'a pas encore été validé sur un parc de machines réelles ; l'extension a été testée avec GNOME 46 et doit l'être avec GNOME 48 ; les éléments propres à TérangaOS ne sont pas encore livrés en paquets, ce qui empêche leur mise à jour sur un système installé ; certains composants externes, comme Metasploit, ne sont pas disponibles pour Debian 13.
+
+\section*{Perspectives}
+La feuille de route et le plan qualité tracent le chemin vers le niveau des grandes distributions : empaquetage et dépôt APT signé, tests automatiques de démarrage, mises à jour de sécurité automatiques, traductions en anglais et en wolof, Secure Boot vérifié, builds reproductibles, puis, à plus long terme, des modèles de langue en wolof et en pulaar et un portage sur processeurs ARM. Le projet est désormais ouvert aux contributeurs, dans un cadre qui protège sa qualité : c'est la condition pour que TérangaOS grandisse au-delà d'un projet étudiant et devienne une distribution de référence en Afrique de l'Ouest.

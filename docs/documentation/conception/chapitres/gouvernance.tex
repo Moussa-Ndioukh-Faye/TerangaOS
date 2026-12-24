@@ -1,0 +1,115 @@
+% =============================================================================
+\chapter{Gouvernance, contribution et plan qualité}\label{ch:gouvernance}
+% =============================================================================
+
+TérangaOS est un projet libre ouvert aux contributions. Pour que de nombreuses personnes puissent y participer sans mettre en danger la qualité ni la sécurité du système, le projet s'appuie sur des règles écrites et sur les protections de GitHub.
+
+\section{Licences}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{4cm} Y}
+\toprule
+\rowcolor{creme} Élément & Licence \\
+\midrule
+Code (scripts, extension, applications) & GNU GPL v3 : chacun peut utiliser, étudier, modifier et redistribuer, à condition de garder la même licence et de publier les sources \\
+Documentation (ce document, cahier des charges) & Creative Commons BY-SA 4.0 \\
+Logiciels repris de Debian & Licence de chaque logiciel (libre, ou non libre redistribuable pour certains micrologiciels) \\
+Logo, fonds d'écran, icônes & Créations originales du projet, distribuées avec lui \\
+\bottomrule
+\end{tabularx}
+\caption{Licences du projet.}
+\end{table}
+
+\section{Rôles et règles de décision}
+Le projet suit un modèle à \textbf{mainteneur principal} (\fichier{GOVERNANCE.md}) :
+\begin{itemize}
+  \item le \textbf{mainteneur principal}, Moussa Ndioukh Faye, est le seul à fusionner dans \texttt{main} et à publier une version ;
+  \item des \textbf{relecteurs} peuvent être désignés par domaine (design, build, cybersécurité, IA, traduction) ; ils donnent un avis mais ne fusionnent pas ;
+  \item tout le monde peut être \textbf{contributeur} en proposant une pull request depuis son fork.
+\end{itemize}
+Les changements d'architecture font l'objet d'une proposition publique, d'au moins sept jours d'échanges, puis d'une fiche de décision (chapitre~\ref{ch:decisions}).
+
+\section{Le circuit d'une contribution}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.35cm,font=\footnotesize,
+  e/.style={draw=none,fill=creme,rounded corners=4pt,minimum height=1.25cm,text width=2.05cm,align=center},
+  k/.style={e,fill=orange!85!black,text=white},
+  m/.style={e,fill=brun,text=creme},
+  fl/.style={-{Stealth},brunclair,line width=0.8pt}]
+  \node[e] (a) {\textbf{Ticket}\\idée ou bug};
+  \node[e,right=of a] (b) {\textbf{Fork}\\+ branche};
+  \node[e,right=of b] (c) {\textbf{Pull request}\\vers \texttt{main}};
+  \node[k,right=of c] (d) {\textbf{CI}\\vérifications};
+  \node[m,right=of d] (f) {\textbf{Relecture}\\mainteneur};
+  \node[m,right=of f] (g) {\textbf{Fusion}\\dans \texttt{main}};
+  \foreach \x/\y in {a/b,b/c,c/d,d/f,f/g} \draw[fl] (\x) -- (\y);
+\end{tikzpicture}
+\caption{Le circuit d'une contribution.}
+\end{figure}
+
+Le dépôt fournit tout ce qu'il faut pour contribuer :
+\begin{itemize}
+  \item \fichier{CONTRIBUTING.md} : première contribution pas à pas, règles de code, messages de commit, tests ;
+  \item \fichier{CODE_OF_CONDUCT.md} : règles de comportement, inspirées de la \emph{teranga} ;
+  \item modèles de tickets (bug, idée, test matériel) et de pull request ;
+  \item étiquettes (\emph{labels}) par domaine et tickets \emph{good first issue} pour débuter ;
+  \item jalons (\emph{milestones}) v1.0.1, v1.1 et v2.0, qui regroupent les tickets.
+\end{itemize}
+
+\section{Protection du dépôt}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{4.4cm} Y}
+\toprule
+\rowcolor{creme} Mesure & Effet \\
+\midrule
+Branche \texttt{main} protégée & Pas d'écriture directe, pas de réécriture d'historique, pas de suppression \\
+Relecture obligatoire (\fichier{CODEOWNERS}) & Chaque pull request doit être approuvée par le mainteneur principal \\
+Vérifications obligatoires & Une pull request ne peut être fusionnée que si la CI est verte \\
+Droits minimaux de la CI & Le jeton de GitHub Actions ne peut que lire le code \\
+Mises à jour surveillées & Dependabot propose les mises à jour des actions GitHub \\
+Aucun secret dans le dépôt & Les clés (signature des paquets, de l'ISO) sont des secrets GitHub, jamais des fichiers \\
+Signalement privé des failles & Procédure décrite dans \fichier{SECURITY.md} \\
+Double authentification & Recommandée pour le compte du mainteneur \\
+\bottomrule
+\end{tabularx}
+\caption{Mesures de protection du dépôt.}
+\end{table}
+
+\begin{note}[Public ou privé ?]
+Un projet libre est public par nature : la licence GPL autorise chacun à lire et réutiliser le code, à condition de le partager sous la même licence. La «~protection~» ne consiste donc pas à cacher le code, mais à garantir que \textbf{personne ne peut modifier le projet officiel sans relecture} et qu'\textbf{aucune donnée sensible} (clé, mot de passe, information personnelle) ne se trouve dans le dépôt. Seuls des éléments comme une clé de signature ou des données personnelles justifieraient un espace privé ; ils sont gardés hors du dépôt.
+\end{note}
+
+\section{Plan qualité : viser le niveau d'Ubuntu}
+Le plan qualité (\fichier{docs/QUALITE.md}) compare TérangaOS à Ubuntu domaine par domaine et définit sept chantiers mesurables.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{4.6cm} Y}
+\toprule
+\rowcolor{creme} Chantier & Critère de réussite \\
+\midrule
+1. Empaqueter TérangaOS & Une correction fusionnée arrive sur un système installé par \texttt{apt upgrade} \\
+2. Tests automatiques de l'ISO & Aucune ISO publiée sans test de démarrage et d'installation réussi \\
+3. Builds reproductibles & Deux builds d'une version donnent les mêmes paquets aux mêmes versions \\
+4. Sécurité & Une faille corrigée par Debian est installée automatiquement sous 24 heures \\
+5. Matériel & Wi-Fi, son, écran et veille fonctionnent sur 90 \% des machines testées \\
+6. Expérience utilisateur & Un débutant installe TérangaOS seul en moins de 20 minutes \\
+7. Communauté et documentation & 10 contributeurs réguliers \\
+\bottomrule
+\end{tabularx}
+\caption{Les chantiers du plan qualité.}
+\end{table}
+
+Le chantier le plus important est le premier : aujourd'hui, les éléments propres à TérangaOS sont copiés dans l'ISO, si bien qu'un système installé ne reçoit pas leurs corrections. Les livrer en paquets Debian, depuis un dépôt APT signé, est la condition pour qu'une distribution soit maintenue dans la durée, comme Ubuntu.
+
+\subsection*{Définition de «~prêt à publier~»}
+Une version n'est publiée que si les vérifications et les tests de démarrage sont verts, si l'installation a été testée sur une machine réelle et une machine virtuelle en BIOS et en UEFI, si aucun bug bloquant n'est ouvert, si la documentation est à jour, et si l'ISO est signée et accompagnée de son SHA256 et de son SBOM.
+
+\subsection*{Cycle de versions}
+Chaque version majeure suit une version stable de Debian (TérangaOS 1.x ↔ Debian 13) ; une version mineure environ tous les six mois ; des correctifs quand c'est nécessaire ; numérotation \texttt{MAJEUR.MINEUR.CORRECTIF} avec un nom de code par version majeure.
+
+\begin{resume}
+Le code est public sous GPL v3, la documentation sous CC BY-SA. Tout le monde peut contribuer par fork et pull request, mais seul le mainteneur principal fusionne dans \texttt{main}, protégée par relecture et vérifications obligatoires. Le plan qualité fixe sept chantiers mesurables pour rejoindre le niveau d'Ubuntu.
+\end{resume}

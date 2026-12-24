@@ -1,0 +1,104 @@
+% =============================================================================
+\chapter{Faire évoluer TérangaOS}\label{ch:evolution}
+% =============================================================================
+
+Comme TérangaOS est une recette, le modifier revient à changer un fichier texte et à reconstruire. Voici les modifications les plus courantes.
+
+\section{Ajouter un logiciel}
+
+Ajouter son nom de paquet Debian dans la liste qui correspond :
+\begin{lstlisting}[language=bash]
+# config/package-lists/dev.list.chroot
+...
+vim
+gimp              # <- nouvelle ligne
+\end{lstlisting}
+Pour trouver le nom exact : \cmd{apt search nom} sur une Debian, ou le site \url{https://packages.debian.org}. Si le paquet n'existe pas, \fichier{build.sh} le signalera et continuera sans lui.
+
+\section{Ajouter une étape de configuration}
+
+Créer un nouveau hook numéroté, exécutable, dans le bon dossier :
+\begin{lstlisting}[language=bash]
+cat > config/hooks/common/0250-mon-reglage.hook.chroot <<'EOF'
+#!/bin/bash
+set -euo pipefail
+echo "[TERANGA] Hook 0250 : mon réglage"
+# commandes exécutées dans le système en construction
+EOF
+chmod +x config/hooks/common/0250-mon-reglage.hook.chroot
+\end{lstlisting}
+
+\section{Ajouter un fichier au système}
+
+Le placer dans \fichier{config/includes.chroot/} au chemin voulu. Par exemple, pour un nouveau fond d'écran :
+\begin{lstlisting}[language=bash]
+cp mon-fond.jpg config/includes.chroot/usr/share/backgrounds/terangaos/
+# puis le déclarer dans usr/share/gnome-background-properties/terangaos.xml
+# et, pour en faire le fond par défaut, changer picture-uri dans
+# config/includes.chroot/etc/dconf/db/local.d/00-terangaos
+\end{lstlisting}
+
+\section{Changer le dock ou les libellés}
+
+\begin{itemize}
+  \item \textbf{applications du dock} : clé \texttt{favorite-apps} du fichier dconf \fichier{00-terangaos} ;
+  \item \textbf{libellés} : table \texttt{DOCK\_LABELS} au début de \fichier{extension.js} ;
+  \item \textbf{couleurs et tailles} : \fichier{stylesheet.css} de l'extension ;
+  \item \textbf{menus de la barre} : fonctions \texttt{buildShortcutsMenu} et \texttt{buildSystemMenu} de \fichier{extension.js}.
+\end{itemize}
+
+\section{Ajouter un service sénégalais}
+
+Ajouter une ligne «~nom~» «~adresse~» dans \fichier{config/includes.chroot/usr/local/bin/teranga-services}.
+
+\section{Créer une nouvelle variante}
+
+\begin{enumerate}
+  \item ajouter le nom dans \texttt{check\_variant} de \fichier{build.sh} ;
+  \item indiquer ses listes dans \texttt{package\_lists\_for\_variant} et ses dossiers de hooks dans \texttt{hook\_dirs\_for\_variant} ;
+  \item créer la liste \fichier{config/package-lists/nom.list.chroot} et, si besoin, le dossier \fichier{config/hooks/nom/} ;
+  \item adapter \fichier{teranga-check}, l'application Accueil et le workflow GitHub (liste des variantes).
+\end{enumerate}
+
+Exemple d'idée : une variante \emph{edu} pour les écoles (logiciels éducatifs, contrôle parental).
+
+\section{Limites actuelles}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{4.3cm} Y}
+\toprule
+\rowcolor{creme} Point & État \\
+\midrule
+Validation sur machine réelle & Le premier build complet n'a pas encore été validé sur un vrai ordinateur. \\
+GNOME 48 & L'extension a été testée avec GNOME 46 ; le test final se fait sur l'ISO (GNOME 48). \\
+Fond de l'écran de connexion & Le thème GDM recompilé n'a pas encore été vérifié dans l'ISO. \\
+Metasploit & Pas de dépôt Rapid7 pour Debian 13 : installation souvent ignorée. \\
+Menu GRUB de l'ISO & Thème préparé mais pas encore branché. \\
+Jours fériés religieux & Non gérés (calendrier lunaire). \\
+Fonds d'écran & Dessinés par code : style illustré plutôt que photographique. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Feuille de route}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+  \draw[line width=2.4pt,cremefonce] (0,0) -- (14.6,0);
+  \foreach \x/\v/\t/\c in {0.6/v1.0/Djolof/orange,4.3/v1.1/Stabilisation/brunclair,8/v2.0/Professionnel/brunmoyen,11.7/Long terme/{}/brun} {
+    \fill[\c] (\x,0) circle (0.2);
+    \node[anchor=south,font=\bfseries\color{\c}] at (\x,0.3) {\v};
+    \node[anchor=south,font=\scriptsize\color{gristexte}] at (\x,0.75) {\t};
+  }
+  \node[anchor=north west,text width=3.3cm,font=\scriptsize] at (0,-0.35) {Build Debian 13, 3 variantes, design Djolof, extension, Accueil, Calamares, CI, SBOM\\\textbf{reste :} validation sur machine réelle};
+  \node[anchor=north west,text width=3.3cm,font=\scriptsize] at (3.7,-0.35) {Thème GRUB, diaporama Calamares, miroirs Debian figés, documentation complète, outils forensiques};
+  \node[anchor=north west,text width=3.3cm,font=\scriptsize] at (7.4,-0.35) {Secure Boot, dépôt APT TérangaOS, SBOM CycloneDX, builds reproductibles, ARM64 (Raspberry Pi)};
+  \node[anchor=north west,text width=3.3cm,font=\scriptsize] at (11.1,-0.35) {Modèles de langue wolof et pulaar, OCR de documents sénégalais, SOC de cyberdéfense, cloud souverain};
+\end{tikzpicture}
+\caption{La feuille de route de TérangaOS.}
+\end{figure}
+
+\subsection*{La piste «~from scratch~»}
+Le dossier \fichier{experimental/from-scratch/} contient des scripts pour construire un système Linux entièrement depuis les sources (chaîne de compilation GCC, noyau, système minimal BusyBox, ISO manuelle), dans l'esprit du projet \emph{Linux From Scratch}. C'est une piste d'apprentissage : ces scripts attendent des sources de plusieurs gigaoctets qui ne sont pas dans le dépôt, et ils ne servent pas à produire TérangaOS 1.0. Ils permettent de comprendre, couche par couche, ce que Debian fournit tout fait.

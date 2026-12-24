@@ -1,0 +1,103 @@
+% =============================================================================
+\chapter{Les listes de paquets}\label{ch:paquets}
+% =============================================================================
+
+Le contenu logiciel de TérangaOS est décrit par sept fichiers texte dans \fichier{config/package-lists/}. Chaque ligne est un nom de paquet Debian ; les lignes qui commencent par \texttt{\#} sont des commentaires. L'extension \texttt{.list.chroot} indique à \texttt{live-build} que ces paquets sont à installer dans le système (le \emph{chroot}).
+
+\section{Quelles listes pour quelle variante ?}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{>{\ttfamily\color{brunmoyen}}l c c c}
+\toprule
+\rowcolor{creme}\normalfont\bfseries Liste & \bfseries core & \bfseries cyber & \bfseries full \\
+\midrule
+base.list.chroot      & \oui & \oui & \oui \\
+desktop.list.chroot   & \oui & \oui & \oui \\
+live.list.chroot      & \oui & \oui & \oui \\
+installer.list.chroot & \oui & \oui & \oui \\
+dev.list.chroot       & \oui & \oui & \oui \\
+cybersec.list.chroot  &   & \oui & \oui \\
+ai.list.chroot        &   &   & \oui \\
+\bottomrule
+\end{tabular}
+\caption{Les listes utilisées par chaque variante.}
+\end{table}
+
+\section{\texttt{base} — le système de base}
+
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{3.4cm} Y}
+Système & \paquet{systemd}, \paquet{systemd-sysv}, \paquet{dbus}, \paquet{dbus-user-session}, \paquet{polkitd} \\
+Langue et heure & \paquet{locales}, \paquet{tzdata} \\
+Shell et terminal & \paquet{sudo}, \paquet{zsh}, \paquet{bash-completion}, \paquet{less}, \paquet{nano}, \paquet{htop}, \paquet{btop}, \paquet{fastfetch}, \paquet{glow} (lecture de Markdown) \\
+Son & \paquet{pipewire}, \paquet{pipewire-audio}, \paquet{pipewire-alsa}, \paquet{pipewire-pulse}, \paquet{wireplumber} \\
+Réseau & \paquet{network-manager}, \paquet{bluez}, \paquet{iw}, \paquet{wpasupplicant}, \paquet{curl}, \paquet{wget}, \paquet{ca-certificates}, \paquet{gnupg} \\
+Disques et bureau & \paquet{gvfs}, \paquet{gvfs-backends}, \paquet{udisks2}, \paquet{xdg-utils}, \paquet{xdg-user-dirs}, \paquet{libnotify-bin} \\
+Polices & \paquet{fonts-noto-core}, \paquet{fonts-noto-color-emoji}, \paquet{fonts-font-awesome}, \paquet{fonts-jetbrains-mono} \\
+Applications & \paquet{firefox-esr} (+ traduction française), \paquet{git}, \paquet{zip}, \paquet{unzip}, \paquet{python3} \\
+Performance & \paquet{zram-tools} (mémoire d'échange compressée, section~\ref{sec:perf}) \\
+\end{tabularx}
+
+\section{\texttt{desktop} — le bureau}
+
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{3.4cm} Y}
+GNOME & \paquet{gnome-core}, \paquet{gdm3}, \paquet{gnome-tweaks}, \paquet{gnome-shell-extensions}, \paquet{gnome-shell-extension-manager} \\
+Extensions & \paquet{…-dashtodock}, \paquet{…-appindicator} (icônes d'état), \paquet{…-desktop-icons-ng} \\
+Applications & \paquet{gnome-console}, \paquet{gnome-text-editor}, \paquet{nautilus}, \paquet{loupe} (images), \paquet{evince} (PDF), \paquet{file-roller} (archives), \paquet{yelp} (aide), \paquet{mpv}, \paquet{pavucontrol}, \paquet{zenity} \\
+Logiciels & \paquet{gnome-software}, \paquet{gnome-software-plugin-flatpak}, \paquet{flatpak}, portails \paquet{xdg-desktop-portal-gnome} / \paquet{-gtk} \\
+Thème Ubuntu & \paquet{yaru-theme-gtk}, \paquet{yaru-theme-icon}, \paquet{yaru-theme-sound}, \paquet{yaru-theme-gnome-shell}, \paquet{fonts-ubuntu}, \paquet{papirus-icon-theme}, \paquet{adwaita-icon-theme}, \paquet{gnome-themes-extra} \\
+Application Accueil & \paquet{python3-gi}, \paquet{gir1.2-gtk-4.0}, \paquet{gir1.2-adw-1} (GTK 4 et libadwaita depuis Python) \\
+Démarrage & \paquet{plymouth}, \paquet{plymouth-themes}, \paquet{libglib2.0-bin}, \paquet{dconf-cli} \\
+\end{tabularx}
+
+\begin{note}
+Dash-to-Dock et Desktop Icons NG sont installés mais \textbf{désactivés par défaut} : l'extension TérangaOS Shell dessine son propre dock. Un utilisateur peut les réactiver avec le Gestionnaire d'extensions s'il préfère le dock d'Ubuntu ou des icônes sur le bureau.
+\end{note}
+
+\section{\texttt{live} et \texttt{installer}}
+
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{3.4cm} Y}
+Session live & \paquet{live-boot}, \paquet{live-config}, \paquet{live-config-systemd} \\
+Installateur & \paquet{calamares}, \paquet{calamares-settings-debian} \\
+Disques & \paquet{parted}, \paquet{dosfstools}, \paquet{ntfs-3g}, \paquet{btrfs-progs}, \paquet{xfsprogs}, \paquet{cryptsetup} (chiffrement) \\
+Démarrage & \paquet{grub-pc-bin}, \paquet{grub-efi-amd64-bin}, \paquet{grub-efi-amd64-signed}, \paquet{shim-signed}, \paquet{efibootmgr} \\
+\end{tabularx}
+
+\begin{note}[Pourquoi les variantes «~-bin~» de GRUB ?]
+Les paquets \paquet{grub-pc} (BIOS) et \paquet{grub-efi-amd64} (UEFI) sont en conflit : on ne peut pas installer les deux. Leurs variantes \paquet{-bin} contiennent seulement les fichiers, peuvent coexister, et laissent l'installateur choisir le bon mode selon la machine.
+\end{note}
+
+\section{\texttt{dev} — le développement}
+
+\paquet{build-essential} (gcc, make), \paquet{python3-pip}, \paquet{python3-venv}, \paquet{python3-dev}, \paquet{nodejs}, \paquet{npm}, \paquet{git-lfs}, \paquet{docker.io}, \paquet{docker-compose}, \paquet{sqlite3}, \paquet{postgresql-client}, \paquet{redis-tools}, \paquet{vim}.
+
+\section{\texttt{cybersec} — la cybersécurité}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{3.6cm} Y}
+\toprule
+\rowcolor{creme} Domaine & Outils \\
+\midrule
+Réseau & \paquet{nmap} (scan de ports), \paquet{wireshark} / \paquet{tshark} / \paquet{tcpdump} (capture), \paquet{netcat-openbsd} \\
+Wi-Fi & \paquet{aircrack-ng} \\
+Mots de passe & \paquet{john}, \paquet{hashcat}, \paquet{hydra} \\
+Web & \paquet{sqlmap}, \paquet{nikto}, \paquet{gobuster}, \paquet{dirb} \\
+Fichiers et forensique & \paquet{steghide}, \paquet{libimage-exiftool-perl}, \paquet{binwalk} \\
+Rétro-ingénierie & \paquet{gdb}, \paquet{strace}, \paquet{ltrace} \\
+Exploitation & Metasploit (hors Debian, ajouté par un hook, section~\ref{sec:hook-cyber}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{attention}[Usage légal]
+Ces outils servent à apprendre et à auditer \emph{ses propres} systèmes ou ceux pour lesquels on a une autorisation écrite. Les utiliser contre un système sans autorisation est illégal.
+\end{attention}
+
+\section{\texttt{ai} — l'intelligence artificielle}
+
+La liste ne contient que les bibliothèques scientifiques de Debian : \paquet{python3-numpy}, \paquet{python3-pandas}, \paquet{python3-scipy}, \paquet{python3-matplotlib}, \paquet{python3-sklearn}. Les outils qui évoluent trop vite pour Debian (PyTorch, Jupyter, Transformers, LangChain, Ollama) sont installés par le hook \fichier{0500-ai-stack} dans un environnement séparé (section~\ref{sec:hook-ia}).
+
+\begin{resume}
+Sept listes décrivent le contenu ; la variante détermine lesquelles sont utilisées. Le principe : tout ce qui existe dans Debian vient de Debian ; le reste (Metasploit, PyTorch, Ollama) est ajouté par des hooks, de façon isolée et non bloquante.
+\end{resume}

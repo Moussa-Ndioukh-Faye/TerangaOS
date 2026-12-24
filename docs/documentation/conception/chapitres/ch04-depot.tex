@@ -1,0 +1,122 @@
+% =============================================================================
+\chapter{L'organisation du dépôt}\label{ch:depot}
+% =============================================================================
+
+Tout TérangaOS tient dans un dépôt Git public : \url{https://github.com/Moussa-Ndioukh-Faye/TerangaOS}. Ce dépôt ne contient pas le système lui-même (plusieurs gigaoctets), mais \textbf{la recette} qui permet de le reconstruire.
+
+\section{Une recette de cuisine}
+
+L'image la plus simple pour comprendre l'organisation est celle d'une recette :
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{orange!80!black}}p{2.6cm} >{\leavevmode\raggedright\arraybackslash\ttfamily\color{brunmoyen}}p{4.6cm} Y}
+\toprule
+\rowcolor{creme} Dans la recette & \normalfont\bfseries Dans le dépôt & Rôle \\
+\midrule
+Les ingrédients & config/package-lists/ & Listes des paquets Debian à installer \\
+Les étapes & config/hooks/ & Scripts de configuration lancés dans le système en construction \\
+La décoration & config/includes.chroot/ & Fichiers copiés tels quels dans le système (thème, extension, applications, images, réglages) \\
+Le chef & build.sh & Prépare la configuration et lance \texttt{live-build} \\
+La cuisine & build-docker.sh & Fournit un environnement Debian 13 depuis n'importe quel Linux \\
+Le contrôle qualité & tests/, .github/workflows/ & Vérifications automatiques à chaque modification \\
+\bottomrule
+\end{tabularx}
+\caption{Correspondance entre la recette et les dossiers du dépôt.}
+\end{table}
+
+\section{L'arborescence complète}
+
+\begin{lstlisting}[language={},basicstyle=\ttfamily\footnotesize\color{brun}]
+TerangaOS/
+|-- build.sh                  Construction de l'ISO (live-build)
+|-- build-docker.sh           Lance build.sh dans un conteneur Debian 13
+|-- clean.sh                  Supprime les builds et le cache
+|-- README.md, ROADMAP.md, CHANGELOG.md, LICENSE (GPL v3)
+|-- CONTRIBUTING.md, CODE_OF_CONDUCT.md, GOVERNANCE.md, SUPPORT.md, SECURITY.md
+|-- config/
+|   |-- package-lists/        Paquets par thème
+|   |   |-- base.list.chroot        système de base (toutes variantes)
+|   |   |-- desktop.list.chroot     GNOME, thème, applications de bureau
+|   |   |-- live.list.chroot        session live
+|   |   |-- installer.list.chroot   Calamares, outils disques, GRUB
+|   |   |-- dev.list.chroot         développement
+|   |   |-- cybersec.list.chroot    cybersécurité (cyber, full)
+|   |   `-- ai.list.chroot          IA (full)
+|   |-- hooks/
+|   |   |-- common/           toutes les variantes
+|   |   |   |-- 0100-base.hook.chroot        langue, identité, zsh, services
+|   |   |   |-- 0200-design.hook.chroot      logo, GDM, Plymouth, Flathub
+|   |   |   |-- 0300-calamares.hook.chroot   installateur
+|   |   |   `-- 9900-sbom-cleanup.hook.chroot inventaire + nettoyage
+|   |   |-- cyber/0400-metasploit.hook.chroot
+|   |   `-- full/0500-ai-stack.hook.chroot
+|   `-- includes.chroot/      copié à la racine "/" du système
+|       |-- etc/
+|       |   |-- dconf/        réglages GNOME par défaut
+|       |   |-- live/         paramètres de la session live
+|       |   |-- sysctl.d/     réglages du noyau
+|       |   |-- default/zramswap   mémoire d'échange compressée
+|       |   |-- xdg/autostart/     programmes lancés à l'ouverture de session
+|       |   |-- xdg/fastfetch/     logo baobab du terminal
+|       |   |-- terangaos/docs/    documentation hors ligne
+|       |   |-- hostname, motd
+|       |-- opt/terangaos/    listes des modules Python IA
+|       `-- usr/
+|           |-- local/bin/    applications teranga-*
+|           |-- lib/live/config/   script de la session d'essai
+|           `-- share/
+|               |-- gnome-shell/extensions/terangaos-shell@terangaos.org/
+|               |-- themes/TerangaOS/gnome-shell/   thème de la barre
+|               |-- backgrounds/terangaos/          fonds d'écran
+|               |-- terangaos/branding/             logos
+|               |-- icons/hicolor/                  icônes
+|               |-- applications/                   lanceurs .desktop
+|               `-- grub/themes/terangaos/          thème GRUB (prévu)
+|-- tools/branding/           scripts qui dessinent logo, fonds, icônes
+|-- docs/
+|   |-- documentation/        documents LaTeX + PDF (conception, cahier des charges)
+|   |-- decisions/            décisions d'architecture (ADR)
+|   |-- QUALITE.md            plan qualité "niveau Ubuntu"
+|   |-- images/               images du README
+|   `-- archives/             documents historiques
+|-- tests/test-repo.sh        tests de cohérence du dépôt
+|-- experimental/from-scratch/  piste "Linux from scratch" (non utilisée)
+`-- .github/
+    |-- workflows/build-iso.yml   intégration continue
+    |-- ISSUE_TEMPLATE/       modèles de tickets
+    |-- PULL_REQUEST_TEMPLATE.md
+    |-- CODEOWNERS            relecture obligatoire du mainteneur
+    `-- dependabot.yml        mises à jour des actions
+\end{lstlisting}
+
+\section{Le dossier \texttt{includes.chroot} : un miroir du système}
+
+Le dossier \fichier{config/includes.chroot/} est une \textbf{image miroir} de la racine du futur système : un fichier placé dans \fichier{config/includes.chroot/etc/hostname} devient \fichier{/etc/hostname} dans TérangaOS. Pas besoin de script pour le copier : \texttt{live-build} le fait automatiquement, après l'installation des paquets et avant les hooks.
+
+C'est la façon la plus simple d'ajouter quelque chose au système : un fond d'écran, une application, un réglage. Le chapitre~\ref{ch:evolution} donne des exemples concrets.
+
+\section{Pourquoi des numéros dans les noms des hooks ?}
+
+Les hooks s'exécutent \textbf{dans l'ordre alphabétique} de leur nom. Les numéros fixent donc l'ordre :
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.35cm,
+  h/.style={draw=none,fill=orange!85!black,text=white,rounded corners=4pt,minimum height=1.1cm,text width=2.05cm,align=center,font=\footnotesize\bfseries},
+  hv/.style={h,fill=brunclair},
+  hf/.style={h,fill=brun}]
+  \node[h] (a) {0100\\base};
+  \node[h,right=of a] (b) {0200\\design};
+  \node[h,right=of b] (c) {0300\\Calamares};
+  \node[hv,right=of c] (d) {0400\\cyber};
+  \node[hv,right=of d] (e) {0500\\IA (full)};
+  \node[hf,right=of e] (f) {9900\\nettoyage};
+  \foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} \draw[-{Stealth},brunclair,line width=0.8pt] (\x) -- (\y);
+\end{tikzpicture}
+\end{center}
+
+Le nettoyage porte le numéro \texttt{9900} pour passer toujours en dernier, quel que soit le nombre de hooks ajoutés plus tard. Les écarts entre numéros (0100, 0200…) laissent de la place pour insérer un hook entre deux autres sans renommer les existants.
+
+\begin{resume}
+Le dépôt est une recette : des listes de paquets (les ingrédients), des hooks numérotés (les étapes), un miroir de fichiers \texttt{includes.chroot} (la décoration), et deux scripts qui lancent la cuisson.
+\end{resume}

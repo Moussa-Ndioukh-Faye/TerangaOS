@@ -1,0 +1,172 @@
+% =============================================================================
+\chapter{Les hooks : configurer le système}\label{ch:hooks}
+% =============================================================================
+
+Les hooks sont des scripts Bash exécutés \textbf{à l'intérieur} du système en construction, après l'installation des paquets et la copie de \fichier{includes.chroot}. Ils font tout ce qu'une simple copie de fichiers ne peut pas faire : générer les langues, modifier des fichiers fournis par Debian, compiler des ressources, installer des outils hors Debian.
+
+\section{Règles communes}
+
+\begin{itemize}
+  \item Chaque hook affiche ce qu'il fait (\texttt{[TERANGA] Hook 0100 : …}, puis \texttt{[OK]} ou \texttt{[WARN]}) : le journal du build se lit facilement.
+  \item Les hooks de base sont en mode strict (\texttt{set -euo pipefail}) : une vraie erreur arrête le build.
+  \item Les étapes \textbf{facultatives} (design, Metasploit, IA) sont écrites pour ne jamais faire échouer le build : en cas de problème, elles affichent \texttt{[WARN]} et le système garde le réglage par défaut de Debian.
+  \item Ils sont vérifiés automatiquement par \cmd{bash -n} (syntaxe) et \cmd{shellcheck} (erreurs courantes) à chaque modification du dépôt (chapitre~\ref{ch:qualite}).
+\end{itemize}
+
+\section{\texttt{0100-base} — la configuration de base}
+
+\subsection{Langue et fuseau horaire}
+\begin{lstlisting}[language=bash]
+sed -i -e 's/^# *\(fr_FR.UTF-8 UTF-8\)/\1/' -e 's/^# *\(en_US.UTF-8 UTF-8\)/\1/' /etc/locale.gen
+locale-gen
+update-locale LANG=fr_FR.UTF-8
+ln -sf /usr/share/zoneinfo/Africa/Dakar /etc/localtime
+echo "Africa/Dakar" > /etc/timezone
+\end{lstlisting}
+Le français est la langue par défaut ; l'anglais est aussi généré, car certains outils en ont besoin.
+
+\subsection{Identité du système}
+Le hook écrit \fichier{/usr/lib/os-release} (présenté section~\ref{ch:architecture}) et y place la date du build dans \texttt{BUILD\_ID}.
+
+\subsection{Le shell zsh et Oh My Zsh}
+Les nouveaux utilisateurs reçoivent \cmd{zsh} comme shell (réglages de \fichier{/etc/adduser.conf} et \fichier{/etc/default/useradd}). Le hook télécharge aussi \textbf{Oh My Zsh} et deux extensions (auto-suggestions, coloration syntaxique) dans \fichier{/etc/skel}, le «~modèle~» de dossier personnel copié pour chaque nouvel utilisateur.
+
+\begin{lstlisting}[language=bash]
+# Versions épinglées pour rendre les builds reproductibles.
+OMZ_COMMIT=85eb471f60886ff4344dc7ede65b247640ccb287
+clone_pinned() {        # télécharge UN commit précis, puis retire .git
+    git -C "$dest" init -q && git -C "$dest" remote add origin "$url" \
+    && git -C "$dest" fetch -q --depth 1 origin "$commit" \
+    && git -C "$dest" checkout -q FETCH_HEAD
+}
+\end{lstlisting}
+Chaque téléchargement est \textbf{épinglé} sur un commit précis : deux builds faits à des dates différentes obtiennent exactement le même code, et un changement imprévu chez Oh My Zsh ne peut pas casser TérangaOS. Si GitHub est injoignable, \cmd{zsh} reste simplement en configuration de base.
+
+\subsection{Services}
+\begin{lstlisting}[language=bash]
+systemctl enable NetworkManager   # réseau
+systemctl enable zramswap         # mémoire d'échange compressée
+systemctl enable gdm3             # écran de connexion
+dconf update                      # compile les réglages GNOME par défaut
+\end{lstlisting}
+
+\subsection{Connexion automatique de la session d'essai}
+Le hook règle GDM pour ouvrir directement la session de l'utilisateur \texttt{teranga} :
+\begin{lstlisting}[language=bash]
+GDM_CONF=/etc/gdm3/daemon.conf
+sed -i -e '/^#\? *AutomaticLoginEnable *=/d' -e '/^#\? *AutomaticLogin *=/d' "$GDM_CONF"
+sed -i '/^\[daemon\]/a AutomaticLogin=teranga' "$GDM_CONF"
+sed -i '/^\[daemon\]/a AutomaticLoginEnable=true' "$GDM_CONF"
+\end{lstlisting}
+Sur un système installé, l'installateur réécrit ces deux valeurs selon le choix de l'utilisateur (section~\ref{sec:calamares}).
+
+\section{\texttt{0200-design} — l'apparence}
+
+\subsection{Icônes et logo}
+Le cache des icônes est régénéré pour que le logo \texttt{terangaos-logo} et l'icône Accueil soient trouvés, et les scripts \fichier{teranga-*} reçoivent les droits d'exécution.
+
+\subsection{Logo de l'écran de connexion}
+Debian affiche son propre logo («~debian 13~») sur l'écran de connexion. Il est imposé à deux endroits par le paquet \paquet{desktop-base} : l'\emph{alternative} \texttt{vendor-logos} et la clé \texttt{logo} de \fichier{/etc/gdm3/greeter.dconf-defaults}, parfois commentée avec sa section. Le hook traite les deux :
+
+\begin{lstlisting}[language=bash]
+sed -i -e '/^#\? *logo=/d' "$GREETER"            # retire l'ancienne ligne
+if grep -q '^\[org/gnome/login-screen\]' "$GREETER"; then
+    sed -i "/^\[org\/gnome\/login-screen\]/a logo='$GDM_LOGO'" "$GREETER"
+else                                               # section absente ou commentée
+    printf "\n[org/gnome/login-screen]\nlogo='%s'\n" "$GDM_LOGO" >> "$GREETER"
+fi
+# remplace chaque image de vendor-logos par le logo TérangaOS
+update-alternatives --install /usr/share/images/vendor-logos vendor-logos "$VL" 100
+update-alternatives --set vendor-logos "$VL"
+/usr/share/gdm/generate-config                     # régénère la config de GDM
+\end{lstlisting}
+
+\subsection{Fond de l'écran de connexion}
+Le thème de l'écran de connexion de GNOME est stocké dans un fichier binaire \fichier{gnome-shell-theme.gresource}. Pour y ajouter le fond flou «~Savane~», la fonction \texttt{gdm\_theme} :
+\begin{enumerate}
+  \item extrait toutes les ressources du fichier avec \cmd{gresource extract} ;
+  \item ajoute l'image \fichier{terangaos-login.jpg} et, à chaque feuille de style, une règle qui l'utilise comme fond et colore le bouton principal en orange ;
+  \item recompile un nouveau fichier avec \cmd{glib-compile-resources} ;
+  \item l'enregistre comme thème de GDM via l'alternative Debian \texttt{gdm-theme.gresource}.
+\end{enumerate}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\scriptsize\color{brun}]
+#lockDialogGroup {
+  background: #2a1408 url("resource:///org/gnome/shell/theme/terangaos-login.jpg");
+  background-size: cover;
+}
+.login-dialog-button.default-button { background-color: #e07a1f; color: #1e0f06; }
+\end{lstlisting}
+
+\subsection{Écran de démarrage (Plymouth)}
+\textbf{Plymouth} affiche une animation pendant le démarrage. La fonction \texttt{plymouth\_theme} copie le thème Debian \texttt{spinner}, remplace son image par le logo TérangaOS (\fichier{terangaos-plymouth.png}), règle le fond en brun \texttt{\#2a1408}, l'active avec \cmd{plymouth-set-default-theme terangaos} et régénère l'\emph{initrd} (le petit système chargé avant le vrai) pour qu'il contienne le nouveau thème.
+
+\subsection{Flathub}
+Le dépôt d'applications Flathub est ajouté à GNOME Logiciels : l'utilisateur accède à des milliers d'applications supplémentaires (VS Code, Spotify, Discord…) en un clic.
+
+\section{\texttt{0300-calamares} — l'installateur}\label{sec:calamares}
+
+Le paquet \paquet{calamares-settings-debian} fournit une configuration Debian de Calamares. Le hook la copie dans une \emph{branding} \texttt{terangaos} et la personnalise :
+
+\begin{itemize}
+  \item textes : «~TérangaOS~», version «~1.0~», nom «~TérangaOS 1.0 "Djolof"~», adresses du projet ;
+  \item couleurs de la barre latérale : fond \texttt{\#0A0702}, texte crème \texttt{\#F5EDD8}, sélection or \texttt{\#FFBE00} ;
+  \item images : le logo et l'icône TérangaOS remplacent ceux de Debian ;
+  \item entrée du menu de démarrage du disque installé : \texttt{TerangaOS} ;
+  \item comptes : shell \cmd{zsh}, \textbf{pas de connexion automatique par défaut} et \textbf{pas de mot de passe root} ;
+  \item un lanceur «~Installer TérangaOS~» dans le menu et le dock.
+\end{itemize}
+
+\begin{lstlisting}[language=bash]
+sed -i -e '/^doAutologin:/d' -e '/^setRootPassword:/d' /etc/calamares/modules/users.conf
+printf 'doAutologin: false\nsetRootPassword: false\n' >> /etc/calamares/modules/users.conf
+\end{lstlisting}
+
+Sans mot de passe root, l'administration se fait avec \cmd{sudo} et le mot de passe de l'utilisateur, comme sur Ubuntu : il n'y a qu'un seul mot de passe à retenir.
+
+\section{\texttt{0400-metasploit} — la cybersécurité (cyber, full)}\label{sec:hook-cyber}
+
+\begin{itemize}
+  \item \textbf{Wireshark} : autorise la capture réseau aux membres du groupe \texttt{wireshark}, sans lancer Wireshark en root.
+  \item \textbf{Metasploit} n'est pas dans Debian. Le hook ajoute le dépôt officiel de Rapid7 avec sa clé de signature, puis l'installe. Rapid7 ne publie qu'une distribution «~buster~» : l'installation peut échouer sur Debian 13. Dans ce cas, le hook retire le dépôt ajouté et continue : l'ISO est construite sans Metasploit plutôt que pas du tout.
+\end{itemize}
+
+\section{\texttt{0500-ai-stack} — l'intelligence artificielle (full)}\label{sec:hook-ia}
+
+\subsection{Ollama}
+Ollama fait tourner des modèles de langage (Llama, Mistral…) directement sur l'ordinateur, sans Internet une fois le modèle téléchargé. Le hook :
+\begin{enumerate}
+  \item télécharge le script d'installation d'\textbf{une version précise} (\texttt{0.40.25}) ;
+  \item \textbf{vérifie son empreinte SHA256} avant de l'exécuter : si le fichier a été modifié, il n'est pas lancé ;
+  \item active le service \texttt{ollama}.
+\end{enumerate}
+Les modèles ne sont pas inclus dans l'ISO (plusieurs gigaoctets) : on les télécharge ensuite, par exemple avec \cmd{ollama pull llama3.1}.
+
+\subsection{L'environnement Python IA}
+PyTorch, Jupyter, Transformers, LangChain… sont installés avec \cmd{pip} dans un \textbf{environnement virtuel} séparé, \fichier{/opt/terangaos/ai}. Ainsi, ils ne peuvent pas casser le Python du système, dont dépendent de nombreux outils Debian. La version \emph{CPU} de PyTorch est utilisée (plus légère, fonctionne sans carte graphique NVIDIA). Les versions des modules sont fixées dans \fichier{/opt/terangaos/requirements-ai.txt} et \fichier{requirements-torch-cpu.txt}. Un petit script \fichier{/etc/profile.d/terangaos-ai.sh} ajoute ces outils au \texttt{PATH} : \cmd{jupyter-lab} se lance directement depuis un terminal.
+
+\section{\texttt{9900-sbom-cleanup} — inventaire et nettoyage}
+
+Le dernier hook produit le \textbf{SBOM} (\emph{Software Bill of Materials}, «~nomenclature logicielle~») : la liste de tous les paquets installés, avec leur version, au format JSON.
+
+\begin{lstlisting}[language={}]
+{
+  "os": "TérangaOS",
+  "version": "1.0",
+  "variant": "core",
+  "build_date": "2026-12-24T23:10:00Z",
+  "packages": [
+    {"name": "adduser", "version": "3.152", "arch": "all"},
+    ...
+  ]
+}
+\end{lstlisting}
+
+Ce fichier, \fichier{/etc/terangaos-sbom.json}, permet de savoir exactement ce que contient une ISO, par exemple pour vérifier si elle est touchée par une faille annoncée. Le hook vide ensuite le cache \cmd{apt} et les dossiers temporaires pour alléger l'ISO.
+
+\section{La session d'essai sans mot de passe}
+
+Un dernier script, \fichier{/usr/lib/live/config/9990-terangaos-session-essai}, n'est pas un hook de build : il est lancé par \paquet{live-config} \textbf{à chaque démarrage de l'ISO}. Il retire le mot de passe de l'utilisateur d'essai et réapplique la connexion automatique. Si l'écran se verrouille ou si la session se ferme, il suffit d'appuyer sur Entrée. Il vérifie d'abord la présence de \texttt{boot=live} dans les paramètres du noyau : il ne fait donc rien sur un système installé.
+
+\begin{resume}
+\texttt{0100} règle la langue, l'identité, zsh, les services et la connexion automatique ; \texttt{0200} pose le logo, les fonds et le thème sur les écrans de connexion et de démarrage ; \texttt{0300} personnalise l'installateur ; \texttt{0400} et \texttt{0500} ajoutent, sans risque pour le build, les outils hors Debian ; \texttt{9900} inventorie et nettoie.
+\end{resume}

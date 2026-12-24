@@ -43,3 +43,18 @@ Thumbs.db
 # Python
 __pycache__/
 *.pyc
+
+# LaTeX (fichiers intermédiaires)
+docs/documentation/**/*.aux
+docs/documentation/**/*.log
+docs/documentation/**/*.out
+docs/documentation/**/*.toc
+docs/documentation/**/*.lof
+docs/documentation/**/*.lot
+docs/documentation/**/*.fls
+docs/documentation/**/*.fdb_latexmk
+docs/documentation/**/*.xdv
+docs/documentation/**/*.synctex.gz
+docs/documentation/conception/*.pdf
+docs/documentation/cahier-des-charges/*.pdf
+docs/documentation/_build/

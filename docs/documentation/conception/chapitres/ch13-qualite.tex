@@ -1,0 +1,74 @@
+% =============================================================================
+\chapter{Qualité et intégration continue}\label{ch:qualite}
+% =============================================================================
+
+Un système d'exploitation se casse facilement : une faute de frappe dans un hook peut empêcher le build ou laisser un système sans écran de connexion. TérangaOS vérifie donc automatiquement chaque modification.
+
+\section{GitHub Actions}
+
+Le fichier \fichier{.github/workflows/build-iso.yml} décrit un \emph{workflow} GitHub Actions. Il se déclenche :
+\begin{itemize}
+  \item à chaque \textbf{pull request} : vérifications rapides (quelques minutes) ;
+  \item à chaque \textbf{mise à jour de \texttt{main}} : vérifications, puis construction complète de l'ISO \emph{core} ;
+  \item \textbf{à la demande} (onglet \emph{Actions → Run workflow}) : choix de la variante à construire.
+\end{itemize}
+Si une nouvelle modification arrive pendant un build, le build précédent est annulé (\texttt{concurrency}) pour ne pas gaspiller de temps.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.45cm and 0.5cm,font=\footnotesize,
+  j/.style={draw=none,rounded corners=5pt,text width=6cm,align=left,inner sep=8pt},
+  fl/.style={-{Stealth[length=7pt]},line width=1pt,orange}]
+  \node[j,fill=creme] (lint) {{\bfseries\color{brun}Tâche 1 — Vérification des scripts}\\[3pt]
+    • tests de cohérence (\texttt{tests/test-repo.sh})\\
+    • syntaxe Bash (\texttt{bash -n})\\
+    • syntaxe Python (\texttt{ast.parse})\\
+    • extension GNOME : JSON + syntaxe JS (\texttt{node --check})\\
+    • lanceurs \texttt{.desktop} (\texttt{desktop-file-validate})\\
+    • programmes appelés par les lanceurs\\
+    • \texttt{shellcheck}\\
+    • droits d'exécution des hooks et scripts};
+  \node[j,fill=brun,text=creme,right=of lint] (iso) {{\bfseries\color{or}Tâche 2 — ISO}\\[3pt]
+    (sur \texttt{main} ou à la demande)\\[2pt]
+    • libère de l'espace disque\\
+    • \texttt{./build-docker.sh --variant core}\\
+    • publie l'ISO + SHA256 (14 jours)\\
+    • publie le journal (7 jours)\\
+    • durée maximale : 3 heures};
+  \draw[fl] (lint) -- node[above,font=\scriptsize,text=orange!80!black]{si OK} (iso);
+\end{tikzpicture}
+\caption{Les deux tâches de l'intégration continue.}
+\end{figure}
+
+\section{Les tests de cohérence}
+
+Le script \fichier{tests/test-repo.sh} vérifie la structure du dépôt :
+\begin{itemize}
+  \item les trois variantes sont reconnues par \fichier{build.sh} ;
+  \item toutes les listes de paquets existent et ne sont pas vides ;
+  \item chaque dossier de hooks (\texttt{common}, \texttt{cyber}, \texttt{full}) contient au moins un hook ;
+  \item tous les hooks et scripts \fichier{teranga-*} sont exécutables ;
+  \item chaque lanceur \texttt{.desktop} pointe vers un programme qui existe.
+\end{itemize}
+On peut le lancer à la main avant d'envoyer une modification : \cmd{./tests/test-repo.sh}.
+
+\section{ShellCheck}
+
+\textbf{ShellCheck} est un analyseur de scripts shell. Il détecte les erreurs classiques : variables non protégées par des guillemets (qui cassent avec un espace dans un chemin), commandes inexistantes, tests toujours vrais… Tous les scripts du dépôt passent ShellCheck au niveau \texttt{warning}, y compris les scripts expérimentaux.
+
+\section{La branche \texttt{main} et les pull requests}
+
+\begin{itemize}
+  \item la branche \texttt{main} contient toujours une version qui passe les vérifications ;
+  \item chaque changement est fait sur une branche à part (par exemple \texttt{fix/session-essai-sans-mot-de-passe}), proposé par une \textbf{pull request}, vérifié par GitHub Actions, puis fusionné ;
+  \item les messages de commit suivent une convention simple : \texttt{feat:} (nouvelle fonction), \texttt{fix:} (correction), \texttt{docs:} (documentation), \texttt{ci:} (intégration continue), \texttt{build:} (construction) ;
+  \item l'ISO construite à chaque mise à jour de \texttt{main} se télécharge dans l'onglet \emph{Actions}, section \emph{Artifacts}.
+\end{itemize}
+
+\section{Tester l'interface sans construire l'ISO}
+
+Construire une ISO prend de 30 minutes à 2 heures. Pour tester rapidement l'extension, le thème ou une application, on peut lancer GNOME Shell sans écran dans un conteneur ou une machine Ubuntu (section~\ref{ch:extension}), y copier les fichiers de \fichier{includes.chroot}, et prendre des captures d'écran. C'est ainsi qu'ont été produites les captures de ce document. Les applications GTK (comme l'Accueil) se testent de la même façon avec un écran virtuel (\cmd{xvfb-run}).
+
+\begin{resume}
+À chaque modification, GitHub vérifie la structure du dépôt, la syntaxe de tous les scripts, l'extension et les lanceurs ; à chaque mise à jour de \texttt{main}, il construit l'ISO \emph{core} et la met à disposition au téléchargement.
+\end{resume}

@@ -1,0 +1,87 @@
+% =============================================================================
+\chapter{Les notions à connaître}\label{ch:notions}
+% =============================================================================
+
+Avant d'entrer dans le détail, ce chapitre rappelle les notions qui reviennent tout au long du document. Si elles vous sont familières, vous pouvez passer directement au chapitre~\ref{ch:architecture}.
+
+\section{Système d'exploitation et noyau}
+
+\begin{definition}{Système d'exploitation}
+Ensemble de logiciels qui fait le lien entre le matériel (processeur, mémoire, disque, carte réseau, écran) et les applications. Il partage les ressources entre les programmes, gère les fichiers, les utilisateurs et la sécurité, et fournit l'interface avec laquelle on travaille.
+\end{definition}
+
+Un système d'exploitation se compose de plusieurs étages :
+
+\begin{itemize}
+  \item \textbf{le noyau} (\emph{kernel}) : le cœur du système. Il parle directement au matériel, gère la mémoire, les processus, les pilotes et les systèmes de fichiers. Linux est un noyau ;
+  \item \textbf{le système de base} : les bibliothèques (comme la bibliothèque C), le gestionnaire de services (\emph{systemd}), les commandes de base (\cmd{ls}, \cmd{cp}, le shell…) ;
+  \item \textbf{l'environnement de bureau} : l'interface graphique (fenêtres, barre des tâches, menus) ;
+  \item \textbf{les applications} : navigateur, éditeur, terminal…
+\end{itemize}
+
+\section{Distribution Linux}
+
+\begin{definition}{Distribution Linux}
+Système d'exploitation complet construit autour du noyau Linux : noyau + système de base + logiciels + outil d'installation + politique de mises à jour. Debian, Ubuntu, Fedora, Linux Mint ou Kali Linux sont des distributions.
+\end{definition}
+
+Beaucoup de distributions sont \textbf{dérivées} d'une autre. Ubuntu est dérivée de Debian ; Linux Mint est dérivée d'Ubuntu ; Kali Linux est dérivée de Debian. TérangaOS suit le même modèle : c'est une distribution dérivée de Debian 13. Elle hérite de ses milliers de paquets et de ses correctifs de sécurité, et ajoute sa propre couche.
+
+\section{Paquets et dépôts}
+
+\begin{definition}{Paquet}
+Archive (fichier \texttt{.deb} chez Debian) qui contient un logiciel prêt à installer, ses fichiers de configuration et la liste de ses \emph{dépendances}, c'est-à-dire les autres paquets dont il a besoin.
+\end{definition}
+
+Les paquets sont publiés sur des \textbf{dépôts} (des serveurs comme \url{http://deb.debian.org}). Le gestionnaire de paquets \cmd{apt} télécharge un paquet et toutes ses dépendances, puis les installe dans le bon ordre. C'est ce qui permet à TérangaOS de décrire son contenu par une simple liste de noms : \paquet{gnome-core}, \paquet{firefox-esr}, \paquet{nmap}…
+
+Debian classe ses paquets en quatre sections : \texttt{main} (entièrement libre), \texttt{contrib}, \texttt{non-free} et \texttt{non-free-firmware} (micrologiciels nécessaires à certaines cartes Wi-Fi ou graphiques). TérangaOS active les quatre pour que le Wi-Fi et la carte graphique fonctionnent sur le plus de machines possible.
+
+\section{Image ISO et système «~live~»}
+
+\begin{definition}{Image ISO}
+Fichier unique (\texttt{.iso}) qui contient l'image complète d'un disque optique. On peut la graver sur un DVD, la copier sur une clé USB, ou la donner à une machine virtuelle comme lecteur de CD.
+\end{definition}
+
+\begin{definition}{Système live}
+Système qui démarre et fonctionne entièrement depuis un support amovible (clé USB, DVD, ISO), sans être installé. Les fichiers du système sont lus depuis une image compressée en lecture seule, et toutes les modifications sont gardées en mémoire vive : elles disparaissent à l'extinction.
+\end{definition}
+
+L'ISO de TérangaOS est un système live \emph{hybride} : le même fichier démarre depuis un DVD ou depuis une clé USB. Depuis la session live, on peut lancer l'installateur pour copier le système sur le disque.
+
+\section{Environnement de bureau, GNOME et extensions}
+
+L'\textbf{environnement de bureau} est l'ensemble des programmes qui dessinent l'interface graphique. TérangaOS utilise \textbf{GNOME 48}, celui de Debian 13 (et d'Ubuntu, qui le modifie à sa façon).
+
+GNOME se compose notamment de :
+\begin{itemize}
+  \item \textbf{GNOME Shell} : la barre du haut, la vue d'ensemble des fenêtres, les menus, les notifications. Il est écrit en JavaScript au-dessus d'une bibliothèque graphique (Clutter/St) ;
+  \item \textbf{Mutter} : le gestionnaire de fenêtres (place, déplace, anime les fenêtres) ;
+  \item \textbf{GDM} : l'écran de connexion ;
+  \item \textbf{dconf / GSettings} : la base de réglages (thème, fond d'écran, raccourcis…) ;
+  \item des applications : Fichiers (Nautilus), Console, Paramètres, Logiciels…
+\end{itemize}
+
+Une \textbf{extension GNOME Shell} est un petit programme JavaScript chargé par GNOME Shell, qui peut ajouter ou modifier des éléments de l'interface. C'est grâce à une extension écrite pour le projet, «~TérangaOS Shell~», que le bureau ressemble à la maquette (chapitre~\ref{ch:extension}).
+
+\section{Chroot, hook et live-build}
+
+\begin{definition}{Chroot}
+Dossier qui contient l'arborescence complète d'un système Linux (\fichier{/bin}, \fichier{/etc}, \fichier{/usr}…). La commande \cmd{chroot} lance un programme en lui faisant croire que ce dossier est la racine \fichier{/} : on peut ainsi installer des paquets et configurer un système \emph{en cours de construction}, depuis un autre système.
+\end{definition}
+
+\begin{definition}{Hook}
+Script lancé automatiquement à un moment précis d'un processus. Dans TérangaOS, les \emph{hooks} sont des scripts exécutés à l'intérieur du chroot, une fois les paquets installés, pour configurer le système (langue, design, installateur…).
+\end{definition}
+
+\begin{definition}{live-build}
+Outil officiel de Debian pour fabriquer des images live. On lui décrit le système voulu (version de Debian, paquets, hooks, fichiers à ajouter) dans un dossier \fichier{config/}, puis la commande \cmd{lb build} produit l'ISO.
+\end{definition}
+
+\section{Conteneur Docker}
+
+Un \textbf{conteneur} est un environnement isolé qui partage le noyau de la machine hôte mais possède son propre système de fichiers. TérangaOS utilise un conteneur \texttt{debian:trixie} pour lancer \texttt{live-build} depuis Ubuntu : la construction se fait «~comme sur une Debian 13~», sans rien installer d'autre que Docker sur la machine (section~\ref{sec:docker}).
+
+\begin{resume}
+Une distribution = noyau + base + bureau + applications + installateur. TérangaOS prend Debian 13 comme base, la décrit par des listes de paquets et des hooks, et laisse l'outil \texttt{live-build}, lancé dans un conteneur Docker, fabriquer l'ISO live.
+\end{resume}
