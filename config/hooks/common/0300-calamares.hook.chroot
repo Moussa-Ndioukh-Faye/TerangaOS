@@ -52,6 +52,10 @@ if [ -f /etc/calamares/modules/users.conf ]; then
     else
         echo 'userShell: /bin/zsh' >> /etc/calamares/modules/users.conf
     fi
+    # Chacun crée son compte et son mot de passe : pas de connexion automatique
+    # proposée par défaut ni de mot de passe root (sudo pour l'administration).
+    sed -i -e '/^doAutologin:/d' -e '/^setRootPassword:/d' /etc/calamares/modules/users.conf
+    printf 'doAutologin: false\nsetRootPassword: false\n' >> /etc/calamares/modules/users.conf
 fi
 
 # Lanceur "Installer TérangaOS" (menu des applications et dock GNOME)
