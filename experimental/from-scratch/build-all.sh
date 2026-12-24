@@ -33,6 +33,7 @@ echo ""
 # Configuration
 # =============================================================================
 PARALLEL_JOBS=$(nproc 2>/dev/null || echo 4)
+export PARALLEL_JOBS
 
 # =============================================================================
 # Fonctions utilitaires
