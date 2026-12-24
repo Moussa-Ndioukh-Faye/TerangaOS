@@ -1,0 +1,75 @@
+name: Signaler un bug
+description: Quelque chose ne fonctionne pas (build, démarrage, bureau, application…)
+title: "[Bug] "
+labels: ["bug", "à trier"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler ce problème. Vérifiez d'abord qu'il n'existe pas déjà un ticket similaire.
+        **Faille de sécurité ?** Ne remplissez pas ce formulaire : suivez SECURITY.md.
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Que se passe-t-il ?
+      description: Décrivez le problème et ce que vous attendiez à la place.
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. Démarrer l'ISO core dans VirtualBox
+        2. Cliquer sur…
+        3. Le message … apparaît
+    validations:
+      required: true
+  - type: dropdown
+    id: domaine
+    attributes:
+      label: Domaine
+      options:
+        - Construction de l'ISO (build)
+        - Démarrage / session d'essai
+        - Installation (Calamares)
+        - Bureau (barre, dock, widgets, thème)
+        - Applications TérangaOS
+        - Cybersécurité
+        - Intelligence artificielle
+        - Autre
+    validations:
+      required: true
+  - type: dropdown
+    id: variante
+    attributes:
+      label: Variante
+      options: [core, cyber, full, je ne sais pas]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version ou date de l'ISO, ou commit utilisé pour le build
+      placeholder: "ex. ISO du 2026-12-24, commit 9ee6e55"
+  - type: dropdown
+    id: machine
+    attributes:
+      label: Machine
+      options: [VirtualBox, VMware, QEMU / virt-manager, Ordinateur réel, Autre]
+  - type: input
+    id: materiel
+    attributes:
+      label: Système hôte ou matériel
+      placeholder: "ex. Ubuntu 24.04, 8 Go de RAM ; ou HP ProBook 450 G5"
+  - type: textarea
+    id: journal
+    attributes:
+      label: Journal ou messages d'erreur
+      description: Pour un problème de build, collez la fin de build/build-core.log.
+      render: shell
+  - type: textarea
+    id: captures
+    attributes:
+      label: Captures d'écran
+      description: Glissez vos images ici si le problème est visible.

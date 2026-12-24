@@ -1,55 +1,160 @@
 # Contribuer à TérangaOS
 
-Merci de votre intérêt pour TérangaOS ! Ce document définit les standards et procédures pour contribuer.
+Merci de vouloir améliorer TérangaOS ! Le projet est **libre et ouvert à tous** : étudiants, développeurs, designers, traducteurs, testeurs. Il n'est pas nécessaire d'être expert pour aider.
 
-## Structure du projet
+> Avant de participer, lisez le [Code de conduite](CODE_OF_CONDUCT.md). En contribuant, vous acceptez de le respecter.
 
-Voir la section « Organisation du dépôt » du [README](README.md).
+## Sommaire
 
-## Conventions
+1. [Comment le projet est organisé](#1-comment-le-projet-est-organisé)
+2. [Les façons de contribuer](#2-les-façons-de-contribuer)
+3. [Votre première contribution, pas à pas](#3-votre-première-contribution-pas-à-pas)
+4. [Règles de code](#4-règles-de-code)
+5. [Messages de commit](#5-messages-de-commit)
+6. [Pull requests et relecture](#6-pull-requests-et-relecture)
+7. [Signaler un bug ou proposer une idée](#7-signaler-un-bug-ou-proposer-une-idée)
+8. [Licence de vos contributions](#8-licence-de-vos-contributions)
+
+---
+
+## 1. Comment le projet est organisé
+
+- **Tout le monde peut contribuer** : vous créez votre propre copie du dépôt (un *fork*), vous y faites vos modifications, puis vous proposez de les intégrer par une *pull request*.
+- **La branche `main` est protégée** : personne ne peut y écrire directement. Seul le mainteneur principal, **Moussa Ndioukh Faye** ([@Moussa-Ndioukh-Faye](https://github.com/Moussa-Ndioukh-Faye)), relit et fusionne les pull requests. Les règles de décision sont décrites dans [GOVERNANCE.md](GOVERNANCE.md).
+- **Chaque pull request est vérifiée automatiquement** (syntaxe des scripts, ShellCheck, tests de cohérence, extension GNOME, lanceurs). Elle ne peut être fusionnée que si ces vérifications passent.
+
+```
+ Votre fork                         Dépôt TérangaOS
+ ─────────                          ───────────────
+ branche fix/ma-correction  ──PR──▶  main (protégée)
+                                       ▲
+                       relecture + fusion par le mainteneur
+```
+
+## 2. Les façons de contribuer
+
+| Vous savez… | Vous pouvez… |
+| :--- | :--- |
+| Utiliser Linux | Tester l'ISO sur votre machine et signaler les problèmes |
+| Écrire en français, wolof, anglais… | Traduire, corriger la documentation, écrire des guides |
+| Faire du Bash ou du Python | Améliorer les scripts de build et les applications `teranga-*` |
+| Faire du JavaScript | Améliorer l'extension GNOME « TérangaOS Shell » |
+| Dessiner | Proposer des fonds d'écran, icônes, illustrations (créations originales) |
+| Empaqueter pour Debian | Transformer les personnalisations en paquets `.deb` |
+
+Les tickets marqués [`good first issue`](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/labels/good%20first%20issue) sont prévus pour une première contribution. Ceux marqués [`help wanted`](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/labels/help%20wanted) sont prioritaires.
+
+Pour éviter de travailler en double, **commentez le ticket** (« Je m'en occupe ») avant de commencer.
+
+## 3. Votre première contribution, pas à pas
+
+```bash
+# 1. Sur GitHub : bouton « Fork » en haut à droite du dépôt.
+
+# 2. Récupérez votre fork (dans votre dossier Linux, pas sur une partition Windows)
+git clone https://github.com/VOTRE-COMPTE/TerangaOS.git ~/TerangaOS
+cd ~/TerangaOS
+git remote add upstream https://github.com/Moussa-Ndioukh-Faye/TerangaOS.git
+
+# 3. Partez de la dernière version et créez une branche
+git fetch upstream
+git checkout -b fix/description-courte upstream/main
+
+# 4. Modifiez, puis vérifiez
+./tests/test-repo.sh
+shellcheck -S warning build.sh config/hooks/*/*.hook.chroot   # si vous touchez aux scripts
+
+# 5. Enregistrez et envoyez
+git add -A
+git commit -m "fix: description courte de la correction"
+git push -u origin fix/description-courte
+
+# 6. Sur GitHub : « Compare & pull request » vers Moussa-Ndioukh-Faye/TerangaOS:main
+```
+
+Pour garder votre fork à jour : `git fetch upstream && git rebase upstream/main`.
+
+### Tester vos changements
+
+| Changement | Test minimum |
+| :--- | :--- |
+| Documentation | Relecture de l'aperçu Markdown sur GitHub |
+| Liste de paquets, hook, `build.sh` | `./tests/test-repo.sh` + `./build-docker.sh --variant core` |
+| Extension GNOME, thème, application | Construire l'ISO ou tester dans une session GNOME, joindre une capture d'écran |
+
+## 4. Règles de code
 
 ### Listes de paquets (`config/package-lists/`)
 - Un fichier par domaine : `base`, `desktop`, `live`, `installer`, `dev`, `cybersec`, `ai`.
-- Noms de paquets **Debian 13 (trixie)**, séparés par des espaces ou des retours à la ligne ; `#` pour les commentaires.
+- Noms de paquets **Debian 13 (trixie)** uniquement, un par ligne ; `#` pour les commentaires.
 - Un paquet introuvable est ignoré avec un avertissement. S'il est indispensable, ajoutez-le à `REQUIRED_PACKAGES` dans `build.sh`.
 
 ### Hooks (`config/hooks/<common|cyber|full>/`)
-- Format : `NNNN-description.hook.chroot` (NNNN = ordre d'exécution sur 4 chiffres, commun à tous les dossiers).
+- Nom : `NNNN-description.hook.chroot` (NNNN = ordre d'exécution sur 4 chiffres).
 - `common/` : toutes les variantes · `cyber/` : cyber et full · `full/` : full uniquement.
-- Les hooks sont de vrais fichiers versionnés (il n'y a plus de générateur) : modifiez-les directement et gardez-les exécutables (`chmod +x`).
-- `set -euo pipefail` en tête. Tout ce qui télécharge hors des dépôts Debian doit pouvoir échouer sans bloquer le build (afficher `[WARN]`).
-- Chaque hook doit être idempotent.
+- `set -euo pipefail` en tête ; fichier exécutable (`chmod +x`).
+- Tout téléchargement hors des dépôts Debian doit être **épinglé** (version ou commit, idéalement empreinte SHA256) et **non bloquant** (afficher `[WARN]` en cas d'échec).
+- Un hook doit pouvoir être relancé sans casser le système (idempotent).
 
 ### Fichiers de l'image (`config/includes.chroot/`)
-- Copiés tels quels dans le système. Les réglages GNOME par défaut sont dans `etc/dconf/db/local.d/` ; les dotfiles dans `etc/skel/`.
+- Copiés tels quels à la racine du système.
+- Réglages GNOME par défaut : `etc/dconf/db/local.d/00-terangaos`.
+- Images : **uniquement des créations originales** ou sous licence libre compatible, avec la source indiquée. Pas d'images récupérées sur Internet sans licence.
 
-### Scripts
-- Bash, `set -euo pipefail`, fonctions documentées, pas de chemins absolus vers votre machine.
-- Avant de proposer une modification : `bash -n` et `shellcheck -S warning` sur les scripts modifiés (la CI le fait aussi).
+### Scripts Bash
+- `#!/bin/bash` et `set -euo pipefail`.
+- Variables entre guillemets (`"$var"`), constantes en MAJUSCULES, variables locales en minuscules.
+- Pas de chemin propre à votre machine ; utilisez `$TERANGA_DIR`.
+- Doivent passer `bash -n` et `shellcheck -S warning`.
 
-## Process de contribution
+### Python et JavaScript
+- Python 3, compatible avec la version de Debian 13 ; GTK 4 / libadwaita pour les interfaces.
+- Extension GNOME : modules ES (GNOME 46 à 48), tout ce qui est créé dans `enable()` est détruit dans `disable()`.
 
-1. **Fork** le dépôt
-2. **Créez une branche** : `git checkout -b feature/ma-modification`
-3. **Commitez** vos changements (messages clairs en anglais ou français)
-4. **Testez** : `./tests/test-repo.sh`, au minimum `sudo ./build.sh prepare --variant core`, idéalement `./build-docker.sh --variant core`
-5. **Ouvrez une Pull Request** vers `main`
+### Textes
+- Interface et documentation en **français clair** ; anglais bienvenu pour la documentation développeur.
+- Phrases courtes, termes simples, pas de jargon inutile.
 
-## Standards de code
+## 5. Messages de commit
 
-- Shell scripts : bash, `set -e`, fonctions documentées
-- Configs : indentations cohérentes, pas de tabs parasites
-- Noms de variables en UPPERCASE pour les constantes, lowercase pour les locales
-- Éviter les chemins absolus (utiliser `$TERANGA_DIR`)
+Format inspiré de [Conventional Commits](https://www.conventionalcommits.org/fr/) :
 
-## Rapporter un bug
+```
+type: description courte à l'impératif ou au présent
 
-Utilisez GitHub Issues avec :
-- Description du problème
-- Environnement (OS, version)
-- Logs pertinents
-- Étapes pour reproduire
+Explication facultative : pourquoi ce changement, ce qu'il corrige.
+```
 
-## Roadmap
+| Type | Usage |
+| :--- | :--- |
+| `feat` | Nouvelle fonctionnalité |
+| `fix` | Correction de bug |
+| `docs` | Documentation |
+| `design` | Apparence, thème, images |
+| `build` | Scripts de construction, listes de paquets |
+| `ci` | Intégration continue |
+| `refactor` | Réorganisation sans changement de comportement |
+| `test` | Tests |
 
-Voir ROADMAP.md pour les jalons du projet.
+Exemple : `fix: corrige le logo de l'écran de connexion sur Debian 13`
+
+## 6. Pull requests et relecture
+
+- Une pull request = **un sujet**. Plusieurs sujets = plusieurs pull requests.
+- Remplissez le modèle proposé (description, tests faits, captures d'écran si l'apparence change).
+- Les vérifications automatiques doivent être vertes.
+- Le mainteneur relit, peut demander des modifications, puis fusionne. Délai indicatif : une semaine.
+- Une pull request sans réponse de son auteur pendant 30 jours peut être fermée (elle pourra être rouverte).
+
+## 7. Signaler un bug ou proposer une idée
+
+- **Bug** : onglet *Issues* → *New issue* → « Signaler un bug ». Indiquez la variante, la date de l'ISO, la machine (réelle ou virtuelle), les étapes pour reproduire et la fin du journal (`build/build-core.log`) si le problème vient du build.
+- **Idée** : « Proposer une fonctionnalité », ou l'onglet *Discussions* pour en parler d'abord.
+- **Faille de sécurité** : **ne créez pas de ticket public**, suivez [SECURITY.md](SECURITY.md).
+- **Question** : voir [SUPPORT.md](SUPPORT.md).
+
+## 8. Licence de vos contributions
+
+TérangaOS est distribué sous licence **GNU GPL v3** (voir [LICENSE](LICENSE)). En proposant une contribution, vous acceptez qu'elle soit publiée sous cette licence, et vous confirmez que vous avez le droit de la proposer (votre propre travail, ou un contenu sous licence compatible dont vous indiquez la source).
+
+Les contributeurs sont remerciés dans le [CHANGELOG](CHANGELOG.md) et apparaissent automatiquement dans la liste des contributeurs de GitHub.

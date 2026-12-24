@@ -1,0 +1,42 @@
+name: Rapport de test matériel
+description: Indiquer si TérangaOS fonctionne sur votre ordinateur
+title: "[Matériel] "
+labels: ["tests matériels"]
+body:
+  - type: markdown
+    attributes:
+      value: Ces rapports permettent de construire la liste des ordinateurs compatibles. Merci !
+  - type: input
+    id: modele
+    attributes:
+      label: Marque et modèle de l'ordinateur
+      placeholder: "ex. Dell Latitude 5490"
+    validations:
+      required: true
+  - type: input
+    id: iso
+    attributes:
+      label: Variante et date de l'ISO
+      placeholder: "ex. core, 2026-12-24"
+    validations:
+      required: true
+  - type: checkboxes
+    id: fonctions
+    attributes:
+      label: Ce qui fonctionne
+      options:
+        - label: Démarrage de l'ISO (clé USB)
+        - label: Écran et résolution correcte
+        - label: Wi-Fi
+        - label: Ethernet
+        - label: Son
+        - label: Bluetooth
+        - label: Webcam
+        - label: Pavé tactile
+        - label: Mise en veille et réveil
+        - label: Installation sur le disque
+  - type: textarea
+    id: details
+    attributes:
+      label: Remarques
+      description: "Ce qui ne fonctionne pas, sortie de `lspci -nn` et `lsusb` si possible."
