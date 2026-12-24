@@ -1,0 +1,96 @@
+% =============================================================================
+\chapter{Présentation de TérangaOS}\label{ch:presentation}
+% =============================================================================
+
+\section{Qu'est-ce que TérangaOS ?}
+
+TérangaOS est un \textbf{système d'exploitation} pour ordinateurs, basé sur Linux. Il s'adresse d'abord aux étudiants, développeurs et passionnés d'informatique au Sénégal et en Afrique de l'Ouest. On peut le démarrer depuis une clé USB ou un DVD pour l'essayer sans rien modifier sur l'ordinateur, puis l'installer sur le disque si on le souhaite.
+
+Techniquement, TérangaOS est une \textbf{distribution Linux dérivée de Debian}. Il n'a pas été écrit de zéro : il reprend Debian 13 «~trixie~», un système libre, stable et maintenu par des milliers de contributeurs, puis il :
+
+\begin{itemize}
+  \item \textbf{choisit} les logiciels installés (bureau, outils de développement, cybersécurité, intelligence artificielle) ;
+  \item \textbf{change l'apparence} pour reproduire la maquette «~Djolof~» : barre du haut brune avec le logo, dock à gauche avec les noms des applications, widgets Système et Réseau, fonds d'écran au baobab ;
+  \item \textbf{ajoute des outils pensés pour le Sénégal} : accès rapide aux services en ligne (Senelec, Sen'Eau, administration), mode d'économie de données pour les connexions mobiles, calendrier des jours fériés ;
+  \item \textbf{règle le système en français}, avec le clavier AZERTY et l'heure de Dakar ;
+  \item \textbf{emballe le tout} dans une image ISO prête à démarrer, avec un installateur graphique.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{capture-bureau.jpg}
+  \caption{Le bureau de TérangaOS : barre du haut avec logo et menus, dock à gauche, widgets à droite, fond «~Savane~».}
+  \label{fig:bureau}
+\end{figure}
+
+\section{Le nom, la version et l'identité}
+
+\begin{description}[leftmargin=3.2cm,style=nextline,font=\bfseries\color{brunmoyen}]
+  \item[Téranga] Mot wolof qui désigne l'hospitalité, valeur centrale de la culture sénégalaise. Le système veut être accueillant : il démarre en français, explique ce qu'il fait et met en avant des services locaux.
+  \item[Version 1.0] Première version publique du projet.
+  \item[«~Djolof~»] Nom de code de la version 1.0, en référence à l'ancien royaume du Djolof. Il donne aussi son nom au style graphique (couleurs terre et or). Le mode sombre du soir s'appelle «~Harmattan~», du nom du vent sec venu du Sahara.
+  \item[Devise] «~Innover. Partager. Avancer.~» sur le logo et les fonds d'écran, et «~Notre Linux, notre fierté~» dans l'application Accueil.
+  \item[Salutation] «~Dalal ak diam~» («~Bienvenue en paix~» en wolof), affichée à la fin du build et à l'ouverture d'un terminal.
+\end{description}
+
+Le système se présente sous ce nom partout où Linux affiche l'identité de la machine : le fichier \fichier{/etc/os-release} (lu par GNOME, \cmd{fastfetch}, les scripts), le message d'accueil du terminal, l'écran «~À propos~» de GNOME et l'installateur.
+
+\section{Objectifs de conception}
+
+Le projet suit six principes, qu'on retrouve dans chaque chapitre de ce document.
+
+\begin{enumerate}[label=\textbf{\color{orange}\arabic*.},leftmargin=*]
+  \item \textbf{Ne pas réinventer ce qui marche.} Le noyau, les pilotes, les bibliothèques et les mises à jour de sécurité viennent de Debian. TérangaOS concentre son travail sur ce qui le rend unique : l'interface, les outils locaux et la sélection de logiciels.
+  \item \textbf{Une recette plutôt qu'une image.} Le système n'est jamais «~bricolé à la main puis copié~». Il est décrit par des fichiers texte (listes de paquets, scripts, réglages) et reconstruit automatiquement, à l'identique, à chaque build.
+  \item \textbf{Un build qui n'échoue pas pour un détail.} Un paquet absent ou un outil externe injoignable produit un avertissement, pas un échec. Seuls quelques composants indispensables (GNOME, l'écran de connexion, l'installateur, le système live) arrêtent le build.
+  \item \textbf{Une seule base, trois usages.} Les variantes \emph{core}, \emph{cyber} et \emph{full} partagent la même base et ne diffèrent que par les outils ajoutés.
+  \item \textbf{Chacun reste maître de son système.} La session d'essai s'ouvre sans mot de passe, mais à l'installation chaque utilisateur crée son propre compte et son propre mot de passe.
+  \item \textbf{Transparence.} Chaque ISO est livrée avec son empreinte SHA256 et l'inventaire complet de ses paquets ; le code est public sur GitHub.
+\end{enumerate}
+
+\section{Les trois variantes}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{>{\bfseries\color{brunmoyen}}l Y r}
+\toprule
+\rowcolor{creme} Variante & Contenu & Taille ISO \\
+\midrule
+core  & Bureau GNOME 48 TérangaOS, outils de développement (Python, Node.js, Git, Docker…), applications TérangaOS, installateur & ≈ 2 à 3 Go \\
+cyber & core + outils de cybersécurité (nmap, Wireshark, hashcat, sqlmap, Hydra…) et Metasploit si disponible & ≈ 4 Go \\
+full  & cyber + intelligence artificielle locale (Ollama, PyTorch CPU, Jupyter, bibliothèques scientifiques) & ≈ 7 Go \\
+\bottomrule
+\end{tabularx}
+\caption{Les variantes de TérangaOS 1.0.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+  \draw[fill=orange!12,draw=orange,rounded corners=10pt,line width=0.8pt] (0,0) rectangle (14.6,6.2);
+  \node[anchor=north west,font=\bfseries\large\color{orange!80!black}] at (0.3,6.0) {full};
+  \node[anchor=north west,text width=3.6cm,color=brun,font=\footnotesize] at (10.7,4.9) {\textbf{+ IA locale}\\[2pt] Ollama, PyTorch CPU, Jupyter, NumPy, pandas, scikit-learn…};
+  \draw[fill=brunclair!14,draw=brunclair,rounded corners=8pt,line width=0.8pt] (0.4,0.4) rectangle (10.4,5.3);
+  \node[anchor=north west,font=\bfseries\large\color{brunclair}] at (0.7,5.1) {cyber};
+  \node[anchor=north west,text width=3.5cm,color=brun,font=\footnotesize] at (6.6,4.0) {\textbf{+ cybersécurité}\\[2pt] nmap, Wireshark, hashcat, sqlmap, Hydra, Metasploit…};
+  \draw[fill=brun,draw=brun,rounded corners=6pt] (0.8,0.8) rectangle (6.2,4.4);
+  \node[anchor=north west,font=\bfseries\large\color{or}] at (1.1,4.2) {core};
+  \node[anchor=north west,text width=4.7cm,text=creme,font=\footnotesize] at (1.1,3.5) {Base Debian 13\\ GNOME 48 au style TérangaOS\\ Outils de développement\\ Applications TérangaOS\\ Installateur Calamares};
+\end{tikzpicture}
+\caption{Les variantes sont emboîtées : \emph{cyber} contient tout \emph{core}, et \emph{full} contient tout \emph{cyber}.}
+\end{figure}
+
+\section{Ce que TérangaOS n'est pas}
+
+Pour bien comprendre sa conception, il faut aussi savoir ce que TérangaOS ne fait pas :
+
+\begin{itemize}
+  \item \textbf{Ce n'est pas un nouveau noyau.} Le noyau Linux est celui de Debian. Le dossier \fichier{experimental/from-scratch} contient une piste d'apprentissage pour construire un système entièrement depuis les sources, mais elle ne sert pas à produire TérangaOS 1.0.
+  \item \textbf{Ce n'est pas une copie d'Ubuntu.} TérangaOS emprunte le thème Yaru et la police Ubuntu (tous deux libres), mais repose sur Debian et possède sa propre identité visuelle.
+  \item \textbf{Ce n'est pas encore un produit fini.} TérangaOS 1.0 est un projet étudiant : l'ISO a été construite avec succès, mais le premier build complet n'a pas encore été validé sur une machine réelle (voir chapitre~\ref{ch:evolution}).
+\end{itemize}
+
+\begin{resume}
+TérangaOS = Debian 13 (stabilité, sécurité, logiciels) + GNOME 48 transformé selon la maquette «~Djolof~» + outils pour le Sénégal + trois sélections de logiciels, le tout produit automatiquement à partir d'une recette publique.
+\end{resume}

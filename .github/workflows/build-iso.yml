@@ -12,6 +12,10 @@ on:
         options: [core, cyber, full]
         default: core
 
+# Droits minimaux : la CI lit le code, elle ne peut rien modifier dans le dépôt.
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

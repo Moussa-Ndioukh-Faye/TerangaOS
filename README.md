@@ -234,7 +234,7 @@ config/
   includes.chroot/          Fichiers copiés tels quels : réglages GNOME, thème, logo,
                             fonds d'écran, extension GNOME « TérangaOS Shell »,
                             application Accueil, scripts teranga-*
-docs/                       Images du README, charte graphique, plan de correction
+docs/                       Documentation (PDF + LaTeX), plan qualité, décisions, images
 tools/branding/             Génération du logo, des fonds d'écran et des icônes
 experimental/from-scratch/  Pipeline « Linux from scratch » (non fonctionnel)
 ```
@@ -249,6 +249,17 @@ Un paquet absent de Debian est signalé et ignoré au moment du build. Seuls que
 - Chaque ISO contient l'inventaire de ses paquets (`/etc/terangaos-sbom.json`) et est livrée avec un fichier SHA256 ; une signature GPG optionnelle est disponible via `GPG_KEY`.
 
 Voir [SECURITY.md](SECURITY.md).
+
+## 📚 Documentation
+
+| Document | Contenu |
+| :--- | :--- |
+| [Cahier des charges](docs/documentation/pdf/TerangaOS-cahier-des-charges.pdf) (PDF, 24 p.) | Besoins, 37 exigences numérotées, critères d'acceptation, risques, état de réalisation |
+| [Conception et architecture](docs/documentation/pdf/TerangaOS-conception.pdf) (PDF, 93 p.) | Fonctionnement complet du système, normes IEEE 1016 et ISO/IEC/IEEE 42010 |
+| [Plan qualité](docs/QUALITE.md) | Chemin vers la qualité d'Ubuntu, critères mesurables |
+| [Décisions d'architecture](docs/decisions/) | Pourquoi Debian, GNOME, Docker, l'extension maison… |
+
+Sources LaTeX et compilation : [`docs/documentation/`](docs/documentation/).
 
 ## 🤝 Contribuer
 

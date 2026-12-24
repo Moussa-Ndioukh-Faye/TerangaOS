@@ -1,0 +1,174 @@
+% =============================================================================
+\chapter{Le design «~Djolof~»}\label{ch:design}
+% =============================================================================
+
+Le design de TérangaOS reproduit la maquette fournie au départ du projet : une barre du haut brune avec le logo et des menus, un dock vertical avec le nom de chaque application, des widgets sur le bureau, et un fond d'écran au baobab. Ce chapitre décrit l'identité visuelle et la façon dont elle est appliquée à GNOME ; le chapitre suivant détaille l'extension qui dessine la barre, le dock et les widgets.
+
+\section{Le logo}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[c]{0.3\linewidth}\centering
+  \includegraphics[width=\linewidth]{terangaos-logo-full.png}\\[-2pt]{\scriptsize logo complet}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.3\linewidth}\centering
+  \fcolorbox{brun}{brun}{\includegraphics[width=0.93\linewidth]{terangaos-logo-full-light.png}}\\[2pt]{\scriptsize version claire, sur fond sombre}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.3\linewidth}\centering
+  \includegraphics[width=0.8\linewidth]{terangaos-emblem.png}\\[4pt]{\scriptsize emblème seul (icônes)}
+\end{minipage}
+\caption{Les déclinaisons du logo TérangaOS.}
+\end{figure}
+
+Le logo associe trois symboles :
+\begin{itemize}
+  \item \textbf{le croissant doré} : la lumière d'un lever ou d'un coucher de soleil, l'élan, l'ouverture ;
+  \item \textbf{le baobab} : l'arbre emblématique du Sénégal, symbole de longévité, de sagesse et de rassemblement (on se réunit sous le baobab) ;
+  \item \textbf{la terre ondulée et le trait crème} : le sol et le chemin, la progression.
+\end{itemize}
+Le mot-symbole «~Teranga\textcolor{orange}{OS}~» utilise la police Ubuntu ; «~OS~» est en orange. Sous le logo complet, la devise «~Innover. Partager. Avancer.~» et une ligne aux couleurs du drapeau sénégalais (vert, jaune, rouge).
+
+Le logo a été \textbf{redessiné en vectoriel} par un script Python (\fichier{tools/branding/logo_croissant.py}, bibliothèque \emph{cairo}). Il est produit en SVG (taille illimitée) et en PNG à toutes les tailles d'icône (16 à 512 pixels), en version normale et claire, avec plusieurs mises en page : emblème seul, logo complet avec devise, logo «~Notre Linux, notre fierté~», versions pour l'écran de connexion et l'écran de démarrage.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\ttfamily\scriptsize\color{brunmoyen}}p{7.8cm} Y}
+\toprule
+\rowcolor{creme}\normalfont\bfseries Fichier & Utilisé pour \\
+\midrule
+icons/hicolor/*/apps/terangaos-logo.png / .svg & Icône système (\texttt{LOGO=} d'os-release), installateur \\
+branding/terangaos-emblem-light.png & Logo de la barre du haut \\
+branding/terangaos-logo-full(-light).png & Application Accueil, installateur \\
+branding/terangaos-logo-fierte(-light).png & Application Accueil (onglet À propos) \\
+branding/terangaos-logo-gdm.png & Écran de connexion \\
+branding/terangaos-plymouth.png & Écran de démarrage \\
+\bottomrule
+\end{tabularx}
+\caption{Où chaque version du logo est utilisée (sous \texttt{/usr/share/}).}
+\end{table}
+
+\section{La palette de couleurs}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+  \foreach \i/\c/\n/\h/\t in {0/brun/Brun Djolof/2A1408/creme,1/brunmoyen/Brun moyen/4A2B17/creme,2/orange/Orange accent/E07A1F/white,3/or/Or/F0A040/brun,4/creme/Crème/F5EDD8/brun} {
+    \fill[\c,rounded corners=4pt] (\i*2.75,0) rectangle ++(2.5,1.9);
+    \node[anchor=south west,text=\t,font=\footnotesize\bfseries] at (\i*2.75+0.12,0.42) {\n};
+    \node[anchor=south west,text=\t,font=\scriptsize\ttfamily] at (\i*2.75+0.12,0.1) {\#\h};
+  }
+  \draw[cremefonce,rounded corners=4pt] (4*2.75,0) rectangle ++(2.5,1.9);
+  \foreach \i/\c/\n/\t in {0/vert/Vert/white,1/jaune/Jaune/brun,2/rouge/Rouge/white} {
+    \fill[\c] (\i*1.6+4.35,-1.05) rectangle ++(1.6,0.7);
+    \node[font=\scriptsize\bfseries,text=\t] at (\i*1.6+5.15,-0.7) {\n};
+  }
+  \node[anchor=east,font=\scriptsize,text=gristexte] at (4.2,-0.7) {Drapeau du Sénégal (filets, devise)};
+\end{tikzpicture}
+\caption{Les couleurs de TérangaOS.}
+\end{figure}
+
+Les couleurs évoquent la terre, le bois du baobab et la lumière du Sahel. Elles sont utilisées de façon cohérente : brun pour les surfaces (barre du haut, dock, menus, calendrier), orange pour l'accent (élément sélectionné, bouton principal, jour courant), or et crème pour le texte et les détails.
+
+\section{Les fonds d'écran}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{fond-savane-signe.jpg}\caption{«~Savane~» signé (par défaut)}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{fond-baobab.jpg}\caption{«~Baobab~»}\end{subfigure}\\[6pt]
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{fond-savane.jpg}\caption{«~Savane~» sans texte}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{fond-login.jpg}\caption{Fond flouté (verrouillage, connexion)}\end{subfigure}
+\caption{Les fonds d'écran de TérangaOS (4K, 3840 × 2160).}
+\end{figure}
+
+Les fonds sont des \textbf{créations originales dessinées par code} (\fichier{tools/branding/wallpaper_savane.py} et \fichier{wallpaper.py}, avec \emph{cairo}, NumPy et OpenCV) : ciel dégradé et nuages générés par bruit fractal, soleil, baobabs, herbes, oiseaux. Ce choix garantit qu'ils peuvent être redistribués librement avec l'ISO, ce qui ne serait pas le cas de photos trouvées sur Internet. Les versions «~signées~» portent en bas à droite «~TerangaOS — Innover. Partager. Avancer.~» et le filet tricolore.
+
+Ils sont installés dans \fichier{/usr/share/backgrounds/terangaos/} et déclarés dans \fichier{/usr/share/gnome-background-properties/terangaos.xml} : ils apparaissent ainsi dans \emph{Paramètres → Apparence}, où l'utilisateur peut choisir entre «~Savane signé~», «~Savane~», «~Baobab signé~» et «~Baobab~».
+
+\section{Les réglages par défaut (dconf)}
+
+GNOME stocke ses réglages dans \textbf{dconf}. TérangaOS définit des valeurs par défaut \emph{système} dans \fichier{/etc/dconf/db/local.d/00-terangaos}, que le profil \fichier{/etc/dconf/profile/user} ajoute sous les réglages de chaque utilisateur :
+
+\begin{lstlisting}[language=ini]
+user-db:user      # 1. les choix de l'utilisateur (prioritaires)
+system-db:local   # 2. les valeurs par défaut de TérangaOS
+\end{lstlisting}
+
+L'utilisateur peut donc tout changer dans les Paramètres : ses choix sont enregistrés dans sa propre base et passent avant ceux de TérangaOS. Le fichier est compilé au build par \mbox{\cmd{dconf update}}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\ttfamily\footnotesize\color{brunmoyen}}p{4.9cm} Y}
+\toprule
+\rowcolor{creme}\normalfont\bfseries Section dconf & Réglages TérangaOS \\
+\midrule
+desktop/background & Fond «~Savane~» signé, en mode zoom, couleur de secours brune \\
+desktop/screensaver & Fond flouté pour l'écran de verrouillage \\
+desktop/interface & Thème \texttt{Yaru} (fenêtres, icônes, curseur), accent \texttt{orange}, police \texttt{Ubuntu 11}, police à chasse fixe \texttt{Ubuntu Mono 13}, date et jour de la semaine dans l'horloge, pourcentage de batterie, coins actifs désactivés \\
+desktop/sound & Sons Yaru \\
+desktop/input-sources & Clavier français (AZERTY) \\
+desktop/wm/preferences & Boutons \emph{réduire, agrandir, fermer} à droite ; titre des fenêtres en \texttt{Ubuntu Bold} \\
+mutter & Nouvelles fenêtres centrées \\
+shell & Favoris du dock (Accueil, Navigateur, Fichiers, Terminal, Paramètres, Logiciels, Aide, Installer) ; extensions actives : \texttt{user-theme}, \texttt{terangaos-shell}, \texttt{ubuntu-appindicators} \\
+shell/extensions/user-theme & Thème de la barre : \texttt{TerangaOS} \\
+settings-daemon/…/media-keys & Raccourcis : \texttt{Ctrl+Alt+T} Terminal, \texttt{Super+Alt+S} Services Sénégal, \texttt{Super+F1} Accueil \\
+\bottomrule
+\end{tabularx}
+\caption{Les réglages GNOME par défaut.}
+\end{table}
+
+\section{Le thème de la barre du haut}
+
+Le thème de GNOME Shell (barre, menus, réglages rapides, calendrier, notifications) est fourni par le dossier \fichier{/usr/share/themes/TerangaOS/gnome-shell/} et activé par l'extension officielle \emph{User Themes}. Plutôt que de réécrire un thème complet, il \textbf{importe le thème sombre officiel de GNOME} et ne change que les couleurs. Il reste ainsi compatible avec les mises à jour de GNOME.
+
+\begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize\color{brun}]
+@import url("resource:///org/gnome/shell/theme/gnome-shell-dark.css");
+
+#panel { background-color: rgba(38, 19, 8, 0.94); font-weight: bold; }   /* barre brune */
+.popup-menu-content, .quick-settings { background-color: #2b160a; }        /* menus bruns */
+.quick-toggle:checked { background-color: #e07a1f; color: #1e0f06; }       /* boutons actifs */
+.calendar .calendar-today { background-color: #e07a1f; color: #1e0f06; }   /* jour courant */
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{capture-calendrier.jpg}\caption{Calendrier et notifications}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{capture-systeme.jpg}\caption{Menu Système}\end{subfigure}
+\caption{Le thème brun et orange appliqué aux menus et au calendrier.}
+\end{figure}
+
+\section{Mode jour «~Djolof~» et mode soir «~Harmattan~»}
+
+Le script \fichier{teranga-theme-engine}, lancé cinq secondes après l'ouverture de session (\fichier{/etc/xdg/autostart/}), choisit l'apparence des fenêtres selon l'heure :
+
+\begin{lstlisting}[language=bash]
+HEURE=$(date +%-H)
+if [ "$HEURE" -ge 6 ] && [ "$HEURE" -lt 18 ]; then
+    gsettings set org.gnome.desktop.interface color-scheme 'default'
+    gsettings set org.gnome.desktop.interface gtk-theme 'Yaru'        # Djolof (jour)
+else
+    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+    gsettings set org.gnome.desktop.interface gtk-theme 'Yaru-dark'   # Harmattan (soir)
+fi
+\end{lstlisting}
+
+Il signale aussi, par une notification, les jours fériés fixes du Sénégal (chapitre~\ref{ch:applications}).
+
+\section{Écrans de démarrage, de connexion et menu GRUB}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{3.4cm} Y >{\leavevmode\raggedright\arraybackslash\color{gristexte}}p{2.6cm}}
+\toprule
+\rowcolor{creme} Écran & Personnalisation & Réalisé par \\
+\midrule
+Démarrage (Plymouth) & Fond brun \texttt{\#2a1408}, logo TérangaOS au centre, animation de chargement & hook 0200 \\
+Connexion (GDM) & Fond «~Savane~» flouté, logo TérangaOS, bouton orange & hook 0200 \\
+Verrouillage & Fond flouté (\texttt{screensaver}) & dconf \\
+Menu GRUB de l'ISO & Thème «~TérangaOS 1.0 Djolof~» préparé dans \fichier{usr/share/grub/themes/terangaos/}, pas encore branché & prévu en v1.1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{resume}
+L'identité «~Djolof~» (logo croissant et baobab, brun, orange, or, crème, police Ubuntu, fonds originaux) est appliquée par trois moyens : des réglages dconf par défaut que l'utilisateur peut changer, un thème de barre qui ne fait que recolorer le thème officiel, et des hooks qui personnalisent les écrans de démarrage et de connexion.
+\end{resume}
