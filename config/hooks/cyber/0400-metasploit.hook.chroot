@@ -12,6 +12,9 @@ fi
 
 # Metasploit (dépôt officiel Rapid7). Échec non bloquant : l'ISO est
 # construite sans Metasploit plutôt que d'échouer.
+# Note : Rapid7 ne publie pas de dépôt APT pour trixie (seule la distribution
+# historique "buster" est exposée). L'installation peut donc échouer sur
+# Debian 13 ; elle reste volontairement optionnelle.
 install_metasploit() {
     curl -fsSL https://apt.metasploit.com/metasploit-framework.gpg.key \
         | gpg --dearmor > /usr/share/keyrings/metasploit-framework.gpg
