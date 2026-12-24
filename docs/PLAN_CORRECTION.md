@@ -7,11 +7,11 @@ Document de travail établi le 24 décembre 2026 à partir de l’état réel du
 | Plan | Statut | Dernière mise à jour |
 | :--- | :--- | :--- |
 | P1 — Git, branches et PR | ✅ Terminé | 24/12/2026 — PR #1 et #2 mergées dans `main`, travail local préservé sur `wip/local-avant-sync`, branches devenues inutiles supprimées |
-| P2 — Build et chaîne d’approvisionnement | ⏳ À faire | — |
-| P3 — CI, tests et protections | ⏳ À faire | — |
-| P4 — Applications et design | ⏳ À faire | — |
+| P2 — Build et chaîne d’approvisionnement | ⚠️ Partiel | 24/12/2026 — PR #3 mergée : commits Oh My Zsh épinglés, version Ollama fixée, requirements Python IA versionnés ; restent snapshot Debian et vérification SHA256 complète des téléchargements |
+| P3 — CI, tests et protections | ⚠️ En cours | 24/12/2026 — tests de cohérence, validation `.desktop`, vérification Python sans `__pycache__`, protection de `main`; build ISO `core` sur `main` en cours |
+| P4 — Applications et design | ⚠️ Partiel | 24/12/2026 — PR #2 (design complet) intégrée, icônes et fonds d’écran vérifiés ; tests réels des applications dans GNOME à faire en P5 |
 | P5 — Validation réelle et release | ⏳ À faire | — |
-| P6 — Documentation et sécurité | ⏳ À faire | — |
+| P6 — Documentation et sécurité | ✅ Terminé | 24/12/2026 — README, ROADMAP, SECURITY et CHANGELOG alignés |
 
 ## Vue d’ensemble
 
