@@ -52,7 +52,7 @@ xorriso -osirrox on -indev "$ISO" -extract /live/vmlinuz "$WORK/vmlinuz" \
     || { echo "ÉCHEC : noyau introuvable dans l'ISO (/live/vmlinuz)"; exit 1; }
 qemu-system-x86_64 "${ACCEL[@]}" -m 4096 -smp 2 -cdrom "$ISO" \
     -kernel "$WORK/vmlinuz" -initrd "$WORK/initrd.img" \
-    -append "boot=live components username=teranga hostname=terangaos locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Africa/Dakar console=tty0 console=ttyS0,115200 systemd.show_status=1" \
+    -append "boot=live components username=teranga hostname=terangaos locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Africa/Dakar console=tty0 console=ttyS0,115200 systemd.show_status=1 systemd.journald.forward_to_console=1" \
     -vga std -display none -serial "file:$OUT/console-serie.log" \
     -monitor "unix:$WORK/mon,server,nowait" -no-reboot &
 QEMU=$!
@@ -92,8 +92,35 @@ PY
 if grep -aE "\[FAILED\]" "$OUT/console-serie.log"; then
     echo "Attention : des services ont échoué (voir console-serie.log)"
 fi
+# Erreurs de l'extension TérangaOS Shell ou de GNOME Shell (journal recopié
+# sur la console série) : signalées, et bloquantes pour l'extension.
+sed 's/\x1b\[[0-9;]*m//g' "$OUT/console-serie.log" | grep -aiE "gnome-shell.*(error|exception|failed)|terangaos" \
+    | grep -aviE "Started|Finished|Reached|Starting" > "$OUT/journal-shell.txt" || true
+if [ -s "$OUT/journal-shell.txt" ]; then
+    echo "Messages de GNOME Shell / TérangaOS :"
+    head -n 30 "$OUT/journal-shell.txt"
+fi
+if grep -aiE "terangaos-shell.*(error|exception)|Extension terangaos-shell.*(had error|failed)" "$OUT/journal-shell.txt"; then
+    echo "ÉCHEC : l'extension TérangaOS Shell signale des erreurs"
+    exit 1
+fi
 
-# --- 2. Chargeurs de démarrage (BIOS puis UEFI) --------------------------
+# --- 2. Écran de connexion (GDM) sans connexion automatique --------------
+# live-config.noautologin : GDM affiche l'écran de connexion de TérangaOS.
+echo "== Écran de connexion (GDM)"
+rm -f "$WORK/mon"
+qemu-system-x86_64 "${ACCEL[@]}" -m 4096 -smp 2 -cdrom "$ISO" \
+    -kernel "$WORK/vmlinuz" -initrd "$WORK/initrd.img" \
+    -append "boot=live components username=teranga hostname=terangaos locales=fr_FR.UTF-8 keyboard-layouts=fr live-config.noautologin" \
+    -vga std -display none -monitor "unix:$WORK/mon,server,nowait" -no-reboot &
+QEMU=$!
+sleep $((ATTENTE / 3 + 60))
+capture "$WORK/mon" "$OUT/ecran-connexion.png"
+kill "$QEMU" 2>/dev/null || true
+wait "$QEMU" 2>/dev/null || true
+non_noir "$OUT/ecran-connexion.png"
+
+# --- 3. Chargeurs de démarrage (BIOS puis UEFI) --------------------------
 chargeur() {  # chargeur <nom> [options qemu…]
     local nom=$1
     shift
@@ -115,5 +142,40 @@ OVMF=/usr/share/OVMF/OVMF_CODE_4M.fd
 if [ -f "$OVMF" ]; then
     echo "== Menu de démarrage UEFI"
     chargeur uefi -drive if=pflash,format=raw,readonly=on,file="$OVMF"
+fi
+
+# --- 4. Secure Boot (UEFI avec les clés Microsoft, comme un PC du commerce) --
+OVMF_SB=/usr/share/OVMF/OVMF_CODE_4M.secboot.fd
+VARS_SB=/usr/share/OVMF/OVMF_VARS_4M.ms.fd
+if [ -f "$OVMF_SB" ] && [ -f "$VARS_SB" ]; then
+    echo "== Démarrage avec Secure Boot"
+    cp "$VARS_SB" "$WORK/vars-sb.fd"
+    rm -f "$WORK/mon"
+    qemu-system-x86_64 "${ACCEL[@]}" -machine q35,smm=on -m 4096 -smp 2 \
+        -global driver=cfi.pflash01,property=secure,value=on \
+        -drive if=pflash,format=raw,unit=0,readonly=on,file="$OVMF_SB" \
+        -drive if=pflash,format=raw,unit=1,file="$WORK/vars-sb.fd" \
+        -cdrom "$ISO" -vga std -display none -monitor "unix:$WORK/mon,server,nowait" -no-reboot &
+    QEMU=$!
+    sleep 25
+    capture "$WORK/mon" "$OUT/secureboot-menu.png"
+    # Le menu se ferme seul : on attend le bureau de la session d'essai.
+    sleep $((ATTENTE / 2 + 90))
+    capture "$WORK/mon" "$OUT/secureboot-bureau.png"
+    kill "$QEMU" 2>/dev/null || true
+    wait "$QEMU" 2>/dev/null || true
+    non_noir "$OUT/secureboot-menu.png"
+    python3 - "$OUT/secureboot-bureau.png" <<'PY'
+import sys
+from PIL import Image
+img = Image.open(sys.argv[1]).convert("RGB")
+couleurs = len(img.resize((320, 180)).getcolors(1 << 16) or [])
+print(f"Secure Boot : {couleurs} couleurs à l'écran après le démarrage")
+# Refus de Secure Boot = écran texte du micrologiciel (très peu de couleurs)
+if couleurs < 200:
+    sys.exit("ÉCHEC : le système ne démarre pas avec Secure Boot")
+PY
+else
+    echo "Secure Boot non testé (micrologiciel OVMF secboot absent)"
 fi
 echo "OK — captures et console : $OUT"

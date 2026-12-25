@@ -12,10 +12,16 @@ id "$USER_LIVE" >/dev/null 2>&1 || USER_LIVE=$(getent passwd 1000 | cut -d: -f1)
 
 passwd -d "$USER_LIVE" >/dev/null 2>&1 || true
 
-# Connexion automatique (au cas où un autre script aurait réécrit le réglage)
+# Connexion automatique (au cas où un autre script aurait réécrit le réglage).
+# Avec le paramètre de démarrage « live-config.noautologin » (ou
+# « noautologin »), GDM affiche son écran de connexion : utile pour les tests.
 GDM_CONF=/etc/gdm3/daemon.conf
 if [ -f "$GDM_CONF" ]; then
     sed -i -e '/^#\? *AutomaticLoginEnable *=/d' -e '/^#\? *AutomaticLogin *=/d' "$GDM_CONF"
-    sed -i "/^\[daemon\]/a AutomaticLogin=$USER_LIVE" "$GDM_CONF"
-    sed -i '/^\[daemon\]/a AutomaticLoginEnable=true' "$GDM_CONF"
+    if grep -qwE 'live-config\.noautologin|noautologin' /proc/cmdline; then
+        sed -i '/^\[daemon\]/a AutomaticLoginEnable=false' "$GDM_CONF"
+    else
+        sed -i "/^\[daemon\]/a AutomaticLogin=$USER_LIVE" "$GDM_CONF"
+        sed -i '/^\[daemon\]/a AutomaticLoginEnable=true' "$GDM_CONF"
+    fi
 fi
