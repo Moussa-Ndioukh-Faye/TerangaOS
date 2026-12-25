@@ -2,6 +2,7 @@ name: TérangaOS
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
   workflow_dispatch:
@@ -112,9 +113,12 @@ jobs:
 
   iso:
     name: ISO ${{ inputs.variant || 'core' }}
-    # Build complet uniquement à la demande (onglet Actions > Run workflow)
-    # ou sur main, pour ne pas lancer 1 h de build à chaque pull request.
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    # Build complet à la demande (onglet Actions > Run workflow), sur main, ou
+    # sur une pull request portant l'étiquette « build-iso » : pas 1 h de build
+    # à chaque pull request.
+    if: >-
+      github.event_name == 'workflow_dispatch' || github.event_name == 'push' ||
+      contains(github.event.pull_request.labels.*.name, 'build-iso')
     needs: lint
     runs-on: ubuntu-latest
     timeout-minutes: 180
