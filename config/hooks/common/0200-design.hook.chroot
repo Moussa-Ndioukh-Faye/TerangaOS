@@ -67,6 +67,13 @@ plymouth_theme() {
         || sed -i '/^\[two-step\]/a WatermarkHorizontalAlignment=.5\nWatermarkVerticalAlignment=.45' "$dir/terangaos.plymouth"
     grep -q '^BackgroundStartColor' "$dir/terangaos.plymouth" \
         || sed -i '/^\[two-step\]/a BackgroundStartColor=0x2a1408\nBackgroundEndColor=0x2a1408' "$dir/terangaos.plymouth"
+    # Debian affiche son logo (« debian 13 ») sous l'animation : remplacé par
+    # celui de TérangaOS, en détournant le fichier pour survivre aux mises à jour.
+    local logo=/usr/share/plymouth/debian-logo.png
+    if [ -e "$logo" ] && [ "$(dpkg-divert --truename "$logo")" = "$logo" ]; then
+        dpkg-divert --local --rename --divert "$logo.debian" --add "$logo"
+    fi
+    cp "$BRAND/terangaos-plymouth.png" "$logo"
     plymouth-set-default-theme terangaos || return 1
     update-initramfs -u -k all || true
 }

@@ -24,16 +24,16 @@ toggle() {
     local con
     con=$(active_connection)
     if [ -z "$con" ]; then
-        notify-send -i network-offline "TérangaOS" "$(_ "Aucune connexion active")"
+        notify-send -a "TérangaOS" -i network-offline "TérangaOS" "$(_ "Aucune connexion active")"
         return 1
     fi
     if [ "$(nmcli -g connection.metered connection show "$con")" = "yes" ]; then
         nmcli connection modify "$con" connection.metered no
-        notify-send -i network-transmit-receive "TérangaOS" "$(_ "Économie de données désactivée") ($con)"
+        notify-send -a "TérangaOS" -i network-transmit-receive "TérangaOS" "$(_ "Économie de données désactivée") ($con)"
     else
         nmcli connection modify "$con" connection.metered yes
         pkill -f "ollama serve" 2>/dev/null || true
-        notify-send -i network-cellular-signal-weak "TérangaOS" "$(_ "Économie de données activée") ($con)"
+        notify-send -a "TérangaOS" -i network-cellular-signal-weak "TérangaOS" "$(_ "Économie de données activée") ($con)"
     fi
 }
 
