@@ -1,0 +1,106 @@
+---
+import Base from "../layouts/Base.astro";
+import Icone from "../components/Icone.astro";
+---
+<Base titre="Fonctionnalités" description="Bureau GNOME 48 « Djolof », services sénégalais, économie de données, calendrier des fêtes, outils de développement, de cybersécurité et d'IA : découvrez TérangaOS.">
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">Fonctionnalités</p>
+      <h1>Un système complet, pensé pour vous</h1>
+      <p class="chapeau">TérangaOS part de Debian 13, réputée pour sa stabilité, et y ajoute un bureau soigné et des outils utiles au Sénégal et en Afrique.</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="titre-bureau">
+    <div class="conteneur">
+      <div class="alterne">
+        <div>
+          <p class="surtitre">Bureau</p>
+          <h2 id="titre-bureau">GNOME 48 aux couleurs « Djolof »</h2>
+          <p>Un bureau moderne et facile à prendre en main, avec l'identité visuelle de TérangaOS : brun profond, orange coucher de soleil et baobabs.</p>
+          <ul class="liste-coches">
+            <li>Barre du haut avec le logo et les menus Applications, Raccourcis, Système</li>
+            <li>Dock vertical à gauche avec le nom sous chaque icône</li>
+            <li>Widgets Système (processeur, mémoire, disque) et Réseau</li>
+            <li>Thème « Djolof » le jour, « Harmattan » sombre le soir, automatiquement</li>
+            <li>Fonds d'écran originaux Savane et Baobab en 4K</li>
+          </ul>
+        </div>
+        <img class="capture" src="/images/bureau-1280.webp" srcset="/images/bureau-640.webp 640w, /images/bureau-1280.webp 1280w" sizes="(max-width: 860px) 100vw, 560px" alt="Bureau TérangaOS avec le dock et les widgets" width="1280" height="720" loading="lazy" decoding="async" />
+      </div>
+      <div class="alterne alterne--inverse">
+        <div>
+          <p class="surtitre">Premiers pas</p>
+          <h2>Une application Accueil pour bien démarrer</h2>
+          <p>Au premier démarrage, l'application Accueil présente le système, ses fonctions et ses raccourcis. Elle indique aussi la licence et l'origine de chaque élément.</p>
+        </div>
+        <img class="capture" src="/images/accueil-fonctionnalites-1200.webp" srcset="/images/accueil-fonctionnalites-800.webp 800w, /images/accueil-fonctionnalites-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 560px" alt="Application Accueil de TérangaOS, onglet Fonctionnalités" width="1200" height="680" loading="lazy" decoding="async" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sable" aria-labelledby="titre-local">
+    <div class="conteneur">
+      <div class="section__entete">
+        <p class="surtitre">Adapté au Sénégal</p>
+        <h2 id="titre-local">Des outils pour notre quotidien</h2>
+      </div>
+      <div class="grille grille--2">
+        <article class="carte"><div class="carte__icone"><Icone nom="carte" /></div><h3>Services sénégalais</h3><p><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd> ouvre une liste de services en ligne : service-public.gouv.sn, Teledac, Senelec, Sen'Eau, Wave, ESP/UCAD, RTS.</p></article>
+        <article class="carte"><div class="carte__icone"><Icone nom="donnees" /></div><h3>Économie de données</h3><p>Marque votre connexion comme « limitée » : les mises à jour et GNOME Logiciels ne téléchargent plus en arrière-plan. Idéal avec un partage de connexion du téléphone.</p></article>
+        <article class="carte"><div class="carte__icone"><Icone nom="calendrier" /></div><h3>Jours fériés du Sénégal</h3><p>Fête de l'Indépendance, Tamkharit, Magal de Touba, Gamou, Korité, Tabaski, Pâques, Ascension, Assomption, Noël… Les dates des fêtes musulmanes sont indicatives.</p></article>
+        <article class="carte"><div class="carte__icone"><Icone nom="langues" /></div><h3>Français, anglais, wolof</h3><p>Système en français avec le fuseau horaire de Dakar. Les applications TérangaOS sont aussi traduites en anglais et en wolof.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-piliers">
+    <div class="conteneur">
+      <div class="section__entete">
+        <p class="surtitre">Apprendre et créer</p>
+        <h2 id="titre-piliers">Trois piliers techniques</h2>
+      </div>
+      <div class="grille grille--3">
+        <article class="carte"><div class="carte__icone"><Icone nom="code" /></div><h3>Développement</h3><p>Python 3, Node.js, Git, Docker, compilateurs C/C++ et Visual Studio Code via Flathub. Toutes les éditions.</p></article>
+        <article class="carte"><div class="carte__icone"><Icone nom="bouclier" /></div><h3>Cybersécurité</h3><p>nmap, Wireshark, tcpdump, hashcat, John, hydra, sqlmap, nikto, gobuster, aircrack-ng, binwalk, et Metasploit dans son conteneur officiel (<code>msfconsole</code>). Éditions cyber et full.</p></article>
+        <article class="carte"><div class="carte__icone"><Icone nom="ia" /></div><h3>Intelligence artificielle</h3><p>Ollama pour faire tourner des modèles de langage en local, Jupyter, PyTorch (processeur), numpy, pandas, scikit-learn. Édition full.</p></article>
+      </div>
+      <p class="encadre">Les outils de cybersécurité servent à apprendre et à protéger. Ne les utilisez que sur des systèmes qui vous appartiennent ou pour lesquels vous avez une autorisation écrite.</p>
+    </div>
+  </section>
+
+  <section class="section section--sombre" aria-labelledby="titre-securite">
+    <div class="conteneur">
+      <div class="alterne">
+        <div>
+          <p class="surtitre">Fiable</p>
+          <h2 id="titre-securite">Sécurisé et à jour, sans effort</h2>
+          <ul class="liste-coches">
+            <li>Correctifs de sécurité Debian installés automatiquement</li>
+            <li>Paquets TérangaOS dans un dépôt APT signé</li>
+            <li>Démarrage UEFI avec Secure Boot (chargeur signé de Debian)</li>
+            <li>Chiffrement complet du disque proposé à l'installation</li>
+            <li>Pas de compte root : administration avec <code>sudo</code></li>
+            <li>Aucune télémétrie, aucune publicité</li>
+          </ul>
+          <a href="/securite">Notre politique de sécurité</a>
+        </div>
+        <img class="capture" src="/images/menu-demarrage-1600.webp" srcset="/images/menu-demarrage-800.webp 800w, /images/menu-demarrage-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 560px" alt="Menu de démarrage de TérangaOS avec le logo et la bande aux couleurs du Sénégal" width="1600" height="900" loading="lazy" decoding="async" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-installer">
+    <div class="conteneur">
+      <div class="alterne">
+        <div>
+          <p class="surtitre">Installation</p>
+          <h2 id="titre-installer">Un installateur graphique guidé</h2>
+          <p>L'installateur Calamares vous guide pas à pas : langue, clavier, disque (effacer, installer à côté de Windows ou partitionner à la main), chiffrement et création de votre compte avec votre propre mot de passe.</p>
+          <a class="bouton" href="/telecharger">Télécharger TérangaOS</a>
+        </div>
+        <img class="capture" src="/images/installateur-800.webp" alt="Diaporama de l'installateur : Bienvenue dans TérangaOS" width="800" height="440" loading="lazy" decoding="async" />
+      </div>
+    </div>
+  </section>
+</Base>

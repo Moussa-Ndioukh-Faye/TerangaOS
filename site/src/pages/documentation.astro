@@ -1,0 +1,98 @@
+---
+import Base from "../layouts/Base.astro";
+import { DEPOT, VERSION } from "../data/site.js";
+
+const faq = [
+  { q: "TérangaOS est-il gratuit ?", r: "Oui. TérangaOS est un logiciel libre sous licence GPL-3.0 : vous pouvez l'utiliser, le copier, l'étudier et le modifier gratuitement." },
+  { q: "Puis-je l'essayer sans effacer Windows ?", r: "Oui. La session d'essai démarre depuis la clé USB sans toucher au disque. À l'installation, choisissez « Installer à côté » pour garder Windows : un menu vous laissera choisir au démarrage." },
+  { q: "Quel est le mot de passe de la session d'essai ?", r: "Il n'y en a pas : la session d'essai s'ouvre automatiquement. Le mot de passe, c'est vous qui le créez pendant l'installation, avec votre compte." },
+  { q: "Quelle différence avec Ubuntu ou Debian ?", r: "TérangaOS est construit sur Debian 13 et en garde la stabilité et les mises à jour. Il ajoute un bureau prêt à l'emploi, des outils pour le Sénégal (services, calendrier, économie de données) et trois éditions selon votre usage." },
+  { q: "Comment installer des logiciels ?", r: "Ouvrez l'application Logiciels : elle donne accès aux paquets Debian et à Flathub. En terminal : sudo apt install nom-du-paquet." },
+  { q: "Comment mettre à jour ?", r: "Les correctifs de sécurité s'installent automatiquement. Pour tout mettre à jour : Logiciels > Mises à jour, ou sudo apt update && sudo apt upgrade." },
+  { q: "Mon ordinateur ne démarre pas sur la clé USB", r: "Ouvrez le menu de démarrage (F12, F9, Échap ou F2 selon la marque). Si la clé n'apparaît pas, désactivez temporairement le « Fast Boot » dans le BIOS/UEFI et réécrivez l'ISO en mode DD avec Rufus." },
+  { q: "L'écran reste noir dans VirtualBox", r: "Choisissez le contrôleur graphique VMSVGA, activez l'accélération 3D et donnez au moins 128 Mo de mémoire vidéo et 4 Go de RAM." },
+  { q: "Comment vérifier que tout fonctionne ?", r: "Ouvrez un terminal et tapez teranga-check : la commande liste les outils de votre édition et signale ce qui manque." },
+];
+---
+<Base titre="Documentation" description="Guide d'installation de TérangaOS, premiers pas, mises à jour, questions fréquentes, dépannage et documents techniques du projet.">
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">Documentation</p>
+      <h1>Guide de TérangaOS</h1>
+      <p class="chapeau">Installer, prendre en main, mettre à jour et dépanner TérangaOS {VERSION}.</p>
+    </div>
+  </header>
+
+  <div class="section">
+    <div class="conteneur etroit contenu-texte">
+      <nav aria-label="Sommaire de la page" class="carte">
+        <h2>Sommaire</h2>
+        <ul>
+          <li><a href="#installer">Installer TérangaOS</a></li>
+          <li><a href="#premiers-pas">Premiers pas</a></li>
+          <li><a href="#mises-a-jour">Mises à jour</a></li>
+          <li><a href="#commandes">Commandes TérangaOS</a></li>
+          <li><a href="#faq">Questions fréquentes</a></li>
+          <li><a href="#documents">Documents techniques</a></li>
+        </ul>
+      </nav>
+
+      <h2 id="installer">Installer TérangaOS</h2>
+      <ol class="etapes">
+        <li><h3>Sauvegardez vos fichiers</h3><p>Copiez vos documents importants sur un disque externe ou en ligne avant toute installation.</p></li>
+        <li><h3>Préparez une clé USB</h3><p><a href="/telecharger">Téléchargez l'ISO</a>, vérifiez sa somme SHA256, puis écrivez-la sur une clé de 4 Go ou plus (<a href="/telecharger#cle-usb">mode d'emploi</a>).</p></li>
+        <li><h3>Démarrez la session d'essai</h3><p>Choisissez « Essayer TérangaOS » dans le menu de démarrage. Vérifiez que le Wi-Fi, le son et l'affichage fonctionnent.</p></li>
+        <li><h3>Lancez l'installateur</h3><p>Cliquez sur « Installer TérangaOS » dans le dock. Choisissez la langue, le fuseau horaire et le clavier.</p></li>
+        <li><h3>Choisissez le disque</h3><p><strong>Effacer le disque</strong> (tout l'ordinateur pour TérangaOS), <strong>Installer à côté</strong> (garder Windows) ou <strong>Partitionnement manuel</strong>. Cochez « Chiffrer le système » pour protéger vos données en cas de vol.</p></li>
+        <li><h3>Créez votre compte</h3><p>Votre nom, le nom de l'ordinateur et un mot de passe solide : il servira aussi pour les tâches d'administration (<code>sudo</code>).</p></li>
+        <li><h3>Redémarrez</h3><p>Retirez la clé USB quand l'installateur le demande. Bienvenue dans TérangaOS !</p></li>
+      </ol>
+
+      <h2 id="premiers-pas">Premiers pas</h2>
+      <ul>
+        <li><strong>Accueil</strong> : présentation du système, ouverte au premier démarrage, et à tout moment depuis le dock.</li>
+        <li><strong>Logiciels</strong> : installer des applications (Debian et Flathub).</li>
+        <li><strong>Raccourcis</strong> : <kbd>Super</kbd> ouvre la vue des activités ; <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd> les services sénégalais ; <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd> le terminal.</li>
+        <li><strong>Économie de données</strong> : depuis le menu Système, avant d'utiliser un partage de connexion.</li>
+        <li><strong>Aide hors ligne</strong> : tapez <code>docs</code> dans un terminal.</li>
+      </ul>
+
+      <h2 id="mises-a-jour">Mises à jour</h2>
+      <p>Les correctifs de sécurité de Debian s'installent automatiquement chaque jour, sauf sur une connexion limitée. Pour tout mettre à jour, y compris TérangaOS :</p>
+      <pre><code>sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+      <p>Les paquets TérangaOS (<code>terangaos-desktop</code>, <code>terangaos-branding</code>…) viennent d'un dépôt APT signé ; leur clé est installée avec le système.</p>
+
+      <h2 id="commandes">Commandes TérangaOS</h2>
+      <table>
+        <thead><tr><th scope="col">Commande</th><th scope="col">Rôle</th></tr></thead>
+        <tbody>
+          <tr><td><code>teranga-check</code></td><td>Vérifie les outils installés selon l'édition</td></tr>
+          <tr><td><code>teranga-calendar --liste</code></td><td>Jours fériés de l'année</td></tr>
+          <tr><td><code>teranga-data-saver toggle</code></td><td>Active ou coupe l'économie de données</td></tr>
+          <tr><td><code>teranga-services</code></td><td>Services en ligne sénégalais</td></tr>
+          <tr><td><code>teranga-msf</code></td><td>Metasploit (éditions cyber et full)</td></tr>
+          <tr><td><code>teranga-welcome</code></td><td>Application Accueil</td></tr>
+        </tbody>
+      </table>
+      <p>Chaque commande a sa page de manuel : <code>man teranga-calendar</code>.</p>
+
+      <h2 id="faq">Questions fréquentes</h2>
+      {faq.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <div><p>{f.r}</p></div>
+        </details>
+      ))}
+      <p>Pas de réponse ? <a href={`${DEPOT}/issues/new/choose`}>Posez votre question sur GitHub</a>.</p>
+
+      <h2 id="documents">Documents techniques</h2>
+      <ul>
+        <li><a href={`${DEPOT}/blob/main/docs/documentation/pdf/TerangaOS-cahier-des-charges.pdf`}>Cahier des charges</a> (PDF, ISO/IEC/IEEE 29148)</li>
+        <li><a href={`${DEPOT}/blob/main/docs/documentation/pdf/TerangaOS-conception.pdf`}>Dossier de conception</a> (PDF, IEEE 1016 et ISO/IEC/IEEE 42010)</li>
+        <li><a href={`${DEPOT}/tree/main/docs/decisions`}>Décisions d'architecture</a> (ADR)</li>
+        <li><a href={`${DEPOT}/blob/main/docs/QUALITE.md`}>Plan qualité</a></li>
+        <li><a href={`${DEPOT}#-construire-liso`}>Construire l'ISO soi-même</a></li>
+      </ul>
+    </div>
+  </div>
+</Base>

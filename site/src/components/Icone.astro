@@ -1,0 +1,26 @@
+---
+// Pictogrammes au trait (dessinés pour le site TérangaOS)
+const { nom } = Astro.props;
+const chemins: Record<string, string> = {
+  bureau: "M3 4h18v12H3z M8 20h8 M12 16v4",
+  carte: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z M12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  donnees: "M4 18h2 M9 18v-4 M14 18v-8 M19 18V6",
+  calendrier: "M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5 M8 14h3",
+  code: "M8 8l-5 4 5 4 M16 8l5 4-5 4 M14 4l-4 16",
+  bouclier: "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z M9 12l2 2 4-4",
+  ia: "M9 4h6 M12 4v3 M6 7h12v10H6z M9 11h.01 M15 11h.01 M9 14h6 M3 11v3 M21 11v3",
+  maj: "M20 11a8 8 0 0 0-14.5-4.5L4 8 M4 4v4h4 M4 13a8 8 0 0 0 14.5 4.5L20 16 M20 20v-4h-4",
+  langues: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z",
+  cadenas: "M6 11h12v10H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3",
+  libre: "M12 21l-1.5-1.3C5.4 15.1 2 12.1 2 8.4 2 5.4 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.4 22 8.4c0 3.7-3.4 6.7-8.5 11.3z",
+  telecharger: "M12 3v12 M7 10l5 5 5-5 M4 19h16",
+  logiciels: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 16.5h7 M16.5 13v7",
+  aide: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14 M12 17h.01",
+  communaute: "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2 20c0-3.3 2.7-5 6-5s6 1.7 6 5 M14 15.2c.6-.1 1.3-.2 2-.2 3.3 0 6 1.7 6 5",
+  usb: "M9 2h6v6H9z M7 8h10v10a5 5 0 0 1-10 0z M10.5 4.5h.01 M13.5 4.5h.01",
+};
+const d = chemins[nom] ?? chemins.aide;
+---
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  <path d={d} />
+</svg>
