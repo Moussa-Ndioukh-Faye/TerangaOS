@@ -34,14 +34,44 @@ if [ -f "$BIN/boot/grub/grub.cfg" ]; then
         done
         echo "terminal_output gfxterm"
         echo "set theme=/boot/grub/terangaos/theme.txt"
+        echo "# Démarrage automatique de la session d'essai après 10 s"
+        echo "set timeout=10"
+        echo "set timeout_style=menu"
     } >> "$BIN/boot/grub/grub.cfg"
     echo "I: thème GRUB TérangaOS appliqué"
 fi
 
+# Libellés du menu en français (GRUB et isolinux)
+traduire() {
+    sed -i \
+        -e 's/Live system (\([a-z0-9_]*\) fail-safe mode)/Essayer TérangaOS (mode sans échec)/g' \
+        -e 's/Live system (\([a-z0-9_]*\))/Essayer TérangaOS/g' \
+        -e 's/Utilities\.\.\./Utilitaires.../g; s/"Utilities"/"Utilitaires"/g; s/label Utilities/label Utilitaires/g' \
+        -e 's/Hardware Detection Tool/Détection du matériel/g; s/Memory Diagnostic Tool/Test de la mémoire/g' \
+        -e 's/UEFI Firmware Settings/Réglages du micrologiciel UEFI/g' \
+        -e 's/menu title Boot menu/menu title Menu de démarrage/g' \
+        "$@" 2>/dev/null || true
+}
+[ -d "$BIN/boot/grub" ] && traduire "$BIN"/boot/grub/*.cfg
+
 # --- isolinux / syslinux -------------------------------------------------
 for d in isolinux syslinux; do
+    [ -d "$BIN/$d" ] || continue
     if [ -f "$BIN/$d/splash.png" ]; then
         cp "$SRC/isolinux-splash.png" "$BIN/$d/splash.png"
         echo "I: fond isolinux TérangaOS appliqué ($d)"
     fi
+    traduire "$BIN/$d"/*.cfg
+    # La police d'isolinux n'a pas les lettres accentuées
+    sed -i -e 's/TérangaOS/TerangaOS/g; s/échec/echec/g; s/démarrage/demarrage/g' \
+        -e 's/matériel/materiel/g; s/mémoire/memoire/g' "$BIN/$d"/*.cfg 2>/dev/null || true
+    # Démarrage automatique après 10 s (unité : dixièmes de seconde)
+    for cfg in "$BIN/$d/isolinux.cfg" "$BIN/$d/syslinux.cfg"; do
+        [ -f "$cfg" ] || continue
+        if grep -qi '^timeout' "$cfg"; then
+            sed -i 's/^[Tt][Ii][Mm][Ee][Oo][Uu][Tt] .*/timeout 100/' "$cfg"
+        else
+            echo "timeout 100" >> "$cfg"
+        fi
+    done
 done
