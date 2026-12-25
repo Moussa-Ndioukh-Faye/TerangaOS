@@ -68,6 +68,19 @@ sys.exit(0 if ecart > 8 else "ÉCHEC : écran vide")
 PY
 }
 
+# --- 0. Dépôt de l'ISO pour l'installation hors ligne ----------------------
+echo "== Dépôt de l'ISO (chargeur de démarrage hors ligne)"
+contenu=$(xorriso -indev "$ISO" -find / -type f 2>/dev/null || true)
+for paquet in grub-pc_ grub-efi-amd64_ shim-signed_; do
+    if ! grep -q "/pool/.*/${paquet}" <<<"$contenu"; then
+        echo "ÉCHEC : ${paquet%_} absent du dépôt de l'ISO (installation hors ligne impossible)"
+        exit 1
+    fi
+done
+grep -qE "/dists/[a-z]+/main/binary-amd64/Packages" <<<"$contenu" \
+    || { echo "ÉCHEC : dépôt de l'ISO non indexé (dists/…/Packages absent)"; exit 1; }
+echo "Dépôt de l'ISO : chargeurs de démarrage présents et indexés"
+
 # --- 1. Noyau + console série ---------------------------------------------
 echo "== Démarrage du système (console série)"
 xorriso -osirrox on -indev "$ISO" -extract /live/vmlinuz "$WORK/vmlinuz" \
@@ -139,6 +152,36 @@ chauds = sum(1 for r, g, b in px if r - b > 30) / len(px)
 print(f"Écran de connexion : {chauds:.0%} de tons chauds")
 if chauds > 0.6:
     sys.exit("ÉCHEC : connexion automatique alors que « noautologin » est demandé")
+PY
+
+# --- 2 bis. Installateur avec un disque de 40 Go --------------------------
+# L'installateur doit s'ouvrir avec les droits administrateur et voir le disque
+# (sinon : « pas assez d'espace disque », « pas des droits administrateur »).
+echo "== Installateur (disque de 40 Go)"
+qemu-img create -q -f qcow2 "$WORK/disque.qcow2" 40G
+rm -f "$WORK/mon"
+qemu-system-x86_64 "${ACCEL[@]}" -m 4096 -smp 2 -cdrom "$ISO" \
+    -drive file="$WORK/disque.qcow2",if=virtio,format=qcow2 \
+    -kernel "$WORK/vmlinuz" -initrd "$WORK/initrd.img" \
+    -append "boot=live components username=teranga hostname=terangaos locales=fr_FR.UTF-8 keyboard-layouts=fr terangaos.test-installateur console=ttyS0,115200 systemd.journald.forward_to_console=1" \
+    -vga std -display none -serial "file:$OUT/console-installateur.log" \
+    -monitor "unix:$WORK/mon,server,nowait" -no-reboot &
+QEMU=$!
+sleep $((ATTENTE / 3 + 150))
+capture "$WORK/mon" "$OUT/installateur.png"
+kill "$QEMU" 2>/dev/null || true
+wait "$QEMU" 2>/dev/null || true
+grep -aiE "calamares|pkexec|polkit" "$OUT/console-installateur.log" | sed 's/\x1b\[[0-9;]*m//g' | tail -n 25 || true
+python3 - "$OUT/installateur.png" <<'PY'
+import sys
+from PIL import Image
+img = Image.open(sys.argv[1]).convert("RGB").resize((320, 200))
+px = list(img.getdata())
+# Les erreurs d'exigences de Calamares sont des bandeaux rose saumon
+rose = sum(1 for r, g, b in px if r > 220 and 120 < g < 190 and 110 < b < 180) / len(px)
+print(f"Installateur : {rose:.1%} de bandeaux d'erreur")
+if rose > 0.02:
+    sys.exit("ÉCHEC : l'installateur signale des exigences non remplies")
 PY
 
 # --- 3. Chargeurs de démarrage (BIOS puis UEFI) --------------------------

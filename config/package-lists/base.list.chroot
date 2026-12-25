@@ -21,3 +21,7 @@ python3
 unattended-upgrades
 apt-listchanges
 gettext-base
+
+# Machines virtuelles : redimensionnement de l'écran, copier-coller et
+# partage avec l'hôte (VMware, VirtualBox via SPICE, QEMU/KVM, GNOME Boxes)
+open-vm-tools open-vm-tools-desktop spice-vdagent qemu-guest-agent
