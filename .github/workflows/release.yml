@@ -125,6 +125,9 @@ jobs:
   publier:
     name: Version GitHub
     needs: [preparer, paquets, iso]
+    # Publie même si une variante a échoué (les autres restent utiles),
+    # mais jamais sans paquets ni sans au moins un ISO.
+    if: ${{ !cancelled() && needs.paquets.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -137,6 +140,7 @@ jobs:
       - name: Sommes de contrôle
         run: |
           cd dist
+          ls ./*.iso ./*.iso.part* >/dev/null 2>&1 || { echo "Aucun ISO construit : rien à publier."; exit 1; }
           cat *.sha256 > SHA256SUMS
           sha256sum ./*.deb | sed 's| \./| |' >> SHA256SUMS
           cat SHA256SUMS
