@@ -1,0 +1,51 @@
+---
+import Base from "../layouts/Base.astro";
+import { DEPOT, DEPOT_APT } from "../data/site.js";
+---
+<Base titre="Sécurité" description="Signaler une faille de sécurité dans TérangaOS, versions prises en charge, mises à jour de sécurité et vérification des téléchargements.">
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">Sécurité</p>
+      <h1>Sécurité de TérangaOS</h1>
+      <p class="chapeau">Comment nous protégeons votre système, et comment nous signaler un problème de sécurité de façon responsable.</p>
+    </div>
+  </header>
+  <div class="section">
+    <div class="conteneur etroit contenu-texte">
+      <h2>Signaler une faille</h2>
+      <div class="encadre"><p><strong>Ne publiez pas de faille dans un ticket public.</strong> Signalez-la en privé, par l'onglet <a href={`${DEPOT}/security/advisories/new`}>« Security » de GitHub</a> (signalement privé). Le signalement n'est visible que par les mainteneurs.</p></div>
+      <p>Indiquez la version de TérangaOS, les étapes pour reproduire le problème et son impact. Nous accusons réception sous 72 heures et vous tenons informé jusqu'à la correction. Nous vous créditerons dans les notes de version si vous le souhaitez.</p>
+      <p>La politique complète est dans <a href={`${DEPOT}/blob/main/SECURITY.md`}>SECURITY.md</a> ; le fichier <a href="/.well-known/security.txt">security.txt</a> suit la norme RFC 9116.</p>
+
+      <h2>Versions prises en charge</h2>
+      <table>
+        <thead><tr><th scope="col">Version</th><th scope="col">Base</th><th scope="col">Correctifs</th></tr></thead>
+        <tbody>
+          <tr><td>1.1 « Djolof »</td><td>Debian 13</td><td>Oui</td></tr>
+          <tr><td>1.0 « Djolof »</td><td>Debian 13</td><td>Mettez à jour vers 1.1 avec <code>apt upgrade</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Mises à jour de sécurité</h2>
+      <ul>
+        <li>Les paquets viennent des dépôts officiels Debian, dont le dépôt <code>trixie-security</code>, suivi par l'équipe de sécurité Debian.</li>
+        <li>Les correctifs s'installent automatiquement chaque jour (<code>unattended-upgrades</code>), sauf sur connexion limitée.</li>
+        <li>Les paquets TérangaOS sont publiés dans un <a href={DEPOT_APT}>dépôt APT</a> signé par une clé dont la partie privée n'est jamais dans le code.</li>
+      </ul>
+
+      <h2>Vérifier ce que vous installez</h2>
+      <ul>
+        <li>Chaque version publie un fichier <code>SHA256SUMS</code> : <a href="/telecharger#titre-verifier">comment vérifier</a>.</li>
+        <li>Chaque système contient l’inventaire de ses logiciels (SBOM) : <code>/etc/terangaos-sbom.json</code>.</li>
+        <li>Les ISO sont construites par l'intégration continue publique de GitHub, à partir du code visible de tous.</li>
+      </ul>
+
+      <h2>Protection du projet</h2>
+      <ul>
+        <li>Toute modification passe par une pull request, des tests automatiques et une relecture avant d'entrer dans la branche principale.</li>
+        <li>Droits minimaux pour l'intégration continue ; aucune clé ni mot de passe dans le code.</li>
+        <li>Double authentification requise pour les mainteneurs.</li>
+      </ul>
+    </div>
+  </div>
+</Base>
