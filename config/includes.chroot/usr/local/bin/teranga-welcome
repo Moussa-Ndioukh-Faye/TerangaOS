@@ -94,7 +94,7 @@ class WelcomeWindow(Adw.ApplicationWindow):
     def page_about(self):
         info = os_release()
         name = info.get("NAME", "TérangaOS")
-        version = info.get("VERSION_ID", "1.0")
+        version = info.get("VERSION_ID", "")
 
         root = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=36)
         root.set_margin_top(28)
