@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 command -v xelatex >/dev/null || { echo "Installez XeLaTeX : sudo apt install texlive-xetex texlive-lang-french texlive-latex-extra" >&2; exit 1; }
 
-docs=("${@:-conception cahier-des-charges}")
+docs=("${@:-conception cahier-des-charges presentation}")
 # shellcheck disable=SC2206
 docs=(${docs[*]})
 mkdir -p pdf _build
