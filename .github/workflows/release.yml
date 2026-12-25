@@ -59,7 +59,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq lintian
           lintian --fail-on error build/debs/*.deb
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: paquets
           path: build/debs/*.deb
@@ -108,7 +108,7 @@ jobs:
             split -b 1900M -d -a 1 "$iso" "dist/$name.part"
           fi
           ls -la dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: iso-${{ matrix.variant }}
           path: dist/*
@@ -116,7 +116,7 @@ jobs:
           if-no-files-found: error
       - name: Journal du build
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: journal-${{ matrix.variant }}
           path: build/build-*.log
