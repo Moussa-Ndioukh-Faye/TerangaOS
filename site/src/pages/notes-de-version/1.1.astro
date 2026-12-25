@@ -24,6 +24,8 @@ import { DEPOT } from "../../data/site.js";
         <li><strong>Metasploit</strong> par son image Docker officielle : <code>teranga-msf</code> ou <code>msfconsole</code>.</li>
         <li><strong>Builds reproductibles</strong> à partir d'un instantané figé de Debian.</li>
         <li>Pages de manuel pour toutes les commandes <code>teranga-*</code>.</li>
+        <li><strong>Session d'essai</strong> : connexion automatique réparée, menus de démarrage en français qui démarrent seuls après 10 secondes.</li>
+        <li><strong>Validation automatique</strong> de chaque ISO dans QEMU : bureau, écran de connexion, menus BIOS et UEFI, démarrage avec Secure Boot.</li>
         <li>Étoile verte du drapeau sénégalais sur les bandes tricolores.</li>
       </ul>
       <h2>Mise à jour depuis la 1.0</h2>
@@ -31,7 +33,7 @@ import { DEPOT } from "../../data/site.js";
       <h2>Problèmes connus</h2>
       <ul>
         <li>Encore peu testé sur ordinateurs réels.</li>
-        <li>Secure Boot non vérifié sur toutes les cartes mères.</li>
+        <li>Secure Boot vérifié dans QEMU, à confirmer sur différentes cartes mères.</li>
         <li>Les fêtes musulmanes peuvent varier d'un jour selon l'observation de la lune.</li>
         <li>L'édition full n'est pas publiée en téléchargement (taille) : elle se construit soi-même.</li>
       </ul>
