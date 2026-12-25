@@ -1,0 +1,39 @@
+---
+import Base from "../layouts/Base.astro";
+import Icone from "../components/Icone.astro";
+import { DEPOT } from "../data/site.js";
+---
+<Base titre="Communauté et contributions" description="Participez à TérangaOS : signaler un bug, tester sur votre ordinateur, traduire en wolof, améliorer le code ou la documentation.">
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">Communauté</p>
+      <h1>Construisons TérangaOS ensemble</h1>
+      <p class="chapeau">TérangaOS est un projet ouvert. Étudiant, développeur, enseignant ou simple utilisateur : chaque contribution compte, même la plus petite.</p>
+    </div>
+  </header>
+  <section class="section" aria-labelledby="titre-aider">
+    <div class="conteneur">
+      <h2 id="titre-aider">Comment aider</h2>
+      <div class="grille grille--3">
+        <article class="carte"><div class="carte__icone"><Icone nom="bureau" /></div><h3>Tester sur votre ordinateur</h3><p>Essayez la session live et dites-nous ce qui marche : Wi-Fi, son, veille, écran. Utilisez le modèle « Test matériel ».</p><a href={`${DEPOT}/issues/new/choose`}>Envoyer un rapport de test</a></article>
+        <article class="carte"><div class="carte__icone"><Icone nom="aide" /></div><h3>Signaler un problème</h3><p>Un bug, une faute, une idée ? Ouvrez un ticket en décrivant ce que vous avez fait et ce que vous avez vu.</p><a href={`${DEPOT}/issues`}>Voir les tickets</a></article>
+        <article class="carte"><div class="carte__icone"><Icone nom="langues" /></div><h3>Traduire en wolof</h3><p>La traduction wolof est une première version. Les locuteurs natifs peuvent corriger le fichier <code>po/wo.po</code>.</p><a href={`${DEPOT}/blob/main/po/wo.po`}>Relire la traduction</a></article>
+        <article class="carte"><div class="carte__icone"><Icone nom="code" /></div><h3>Écrire du code</h3><p>Scripts, applications GTK, extension GNOME, chaîne de build : les tickets « bon premier ticket » sont faits pour commencer.</p><a href={`${DEPOT}/blob/main/CONTRIBUTING.md`}>Guide de contribution</a></article>
+        <article class="carte"><div class="carte__icone"><Icone nom="logiciels" /></div><h3>Documenter</h3><p>Guides, captures, tutoriels pour débutants : la documentation est aussi importante que le code.</p><a href={`${DEPOT}/tree/main/docs`}>Dossier docs/</a></article>
+        <article class="carte"><div class="carte__icone"><Icone nom="communaute" /></div><h3>Faire connaître</h3><p>Présentez TérangaOS dans votre école, votre club ou votre entreprise ; organisez une « install party ».</p><a href="/a-propos">Le projet en bref</a></article>
+      </div>
+    </div>
+  </section>
+  <section class="section section--sable" aria-labelledby="titre-regles">
+    <div class="conteneur etroit contenu-texte">
+      <h2 id="titre-regles">Nos règles de fonctionnement</h2>
+      <ul>
+        <li><strong>Code de conduite</strong> : respect, bienveillance, aucune forme de harcèlement. <a href={`${DEPOT}/blob/main/CODE_OF_CONDUCT.md`}>Lire le code de conduite</a>.</li>
+        <li><strong>Gouvernance</strong> : le mainteneur principal relit et fusionne les contributions ; les décisions importantes sont écrites dans des ADR. <a href={`${DEPOT}/blob/main/GOVERNANCE.md`}>Lire la gouvernance</a>.</li>
+        <li><strong>Pull requests</strong> : chaque modification passe par une branche, une pull request, des tests automatiques et une relecture.</li>
+        <li><strong>Licence</strong> : en contribuant, vous acceptez que votre travail soit publié sous GPL-3.0.</li>
+      </ul>
+      <p><a class="bouton" href={DEPOT}>Rejoindre le projet sur GitHub</a></p>
+    </div>
+  </section>
+</Base>

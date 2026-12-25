@@ -1,0 +1,81 @@
+---
+import "../styles/global.css";
+import EnTete from "../components/EnTete.astro";
+import PiedDePage from "../components/PiedDePage.astro";
+import { VERSION, DEPOT } from "../data/site.js";
+
+interface Props {
+  titre: string;
+  description: string;
+  image?: string;
+  type?: "website" | "article";
+  jsonld?: Record<string, unknown> | null;
+  scripts?: string[];
+  imageHeros?: { srcset: string; sizes: string } | null;
+}
+
+const { titre, description, image = "/images/og-terangaos.jpg", type = "website", jsonld = null, scripts = [], imageHeros = null } = Astro.props;
+const site = Astro.site ?? new URL("https://terangaos.vercel.app");
+const canonique = new URL(Astro.url.pathname, site).href;
+const imageAbsolue = new URL(image, site).href;
+const titreComplet = Astro.url.pathname === "/" ? titre : `${titre} | TérangaOS`;
+
+const organisation = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "TérangaOS",
+  url: site.href,
+  logo: new URL("/icons/icon-512.png", site).href,
+  sameAs: [DEPOT],
+};
+---
+<!doctype html>
+<html lang="fr" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titreComplet}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonique} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#2a1408" />
+    <meta name="color-scheme" content="light dark" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-180.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    {imageHeros && <link rel="preload" as="image" type="image/webp" imagesrcset={imageHeros.srcset} imagesizes={imageHeros.sizes} fetchpriority="high" />}
+    <link rel="preload" href="/fonts/ubuntu-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ubuntu-bold.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="TérangaOS" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content={titreComplet} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonique} />
+    <meta property="og:image" content={imageAbsolue} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logo TérangaOS, un baobab dans un croissant, sur fond de savane" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={titreComplet} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageAbsolue} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(organisation)} />
+    {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+    <script src="/js/site.js" defer is:inline></script>
+    {scripts.map((s) => <script src={s} defer is:inline></script>)}
+  </head>
+  <body>
+    <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+    <EnTete />
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+    <PiedDePage version={VERSION} />
+  </body>
+</html>
