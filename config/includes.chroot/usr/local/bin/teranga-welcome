@@ -22,6 +22,7 @@ _ = gettext.translation("terangaos", fallback=True).gettext
 APP_ID = "org.terangaos.Welcome"
 BRANDING = Path("/usr/share/terangaos/branding")
 PROJECT_URL = "https://github.com/Moussa-Ndioukh-Faye/TerangaOS"
+SITE_URL = "https://terangaos.vercel.app"
 MARKER = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "terangaos" / "welcome-done"
 
 CSS = """
@@ -144,7 +145,7 @@ class WelcomeWindow(Adw.ApplicationWindow):
         more.add_css_class("suggested-action")
         more.add_css_class("pill")
         more.add_css_class("teranga-button")
-        more.connect("clicked", lambda *_: self.open_uri(PROJECT_URL))
+        more.connect("clicked", lambda *_: self.open_uri(SITE_URL))
         buttons.append(more)
         installer = shutil.which("install-debian") or shutil.which("calamares")
         if installer and Path("/run/live").exists():
