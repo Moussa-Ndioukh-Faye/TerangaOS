@@ -1,0 +1,50 @@
+#!/bin/sh
+# TérangaOS — dépôt APT de l'ISO (pool/ + dists/) pour l'installation hors
+# ligne : le module « sources-media » de Calamares ajoute
+#   deb [trusted=yes] file:/run/live/medium trixie main
+# puis installe le chargeur de démarrage (grub-pc ou grub-efi) depuis l'ISO.
+# live-build copie les paquets des listes *.list.binary dans pool/. On y
+# ajoute grub-pc (BIOS, en conflit avec grub-efi-amd64 donc impossible dans la
+# même liste), puis on (ré)génère les index du dépôt.
+set -e
+
+for base in . binary; do
+    [ -d "$base/pool" ] && BIN="$base" && break
+done
+if [ -z "${BIN:-}" ]; then
+    echo "W: pas de dossier pool/ dans l'ISO : installation hors ligne du chargeur impossible" >&2
+    exit 0
+fi
+
+SUITE=${LB_DISTRIBUTION:-trixie}
+IDX="$BIN/dists/$SUITE/main/binary-amd64"
+if ! command -v apt-ftparchive >/dev/null 2>&1; then
+    echo "W: apt-ftparchive absent : dépôt de l'ISO non indexé" >&2
+    exit 0
+fi
+
+# grub-pc pour l'installation en mode BIOS
+mkdir -p "$BIN/pool/main/g/grub2"
+if ! ls "$BIN"/pool/main/g/grub2/grub-pc_*.deb >/dev/null 2>&1; then
+    tmp=$(mktemp -d)
+    if (cd "$tmp" && apt-get download grub-pc >/dev/null 2>&1); then
+        mv "$tmp"/grub-pc_*.deb "$BIN/pool/main/g/grub2/"
+        echo "I: grub-pc ajouté au dépôt de l'ISO"
+    else
+        echo "W: grub-pc non téléchargé : installation BIOS hors ligne impossible" >&2
+    fi
+    rm -rf "$tmp"
+fi
+
+rm -rf "$BIN/dists/$SUITE"
+mkdir -p "$IDX"
+(cd "$BIN" && apt-ftparchive packages pool > "dists/$SUITE/main/binary-amd64/Packages")
+gzip -9nk "$IDX/Packages"
+apt-ftparchive \
+    -o APT::FTPArchive::Release::Suite="$SUITE" \
+    -o APT::FTPArchive::Release::Codename="$SUITE" \
+    -o APT::FTPArchive::Release::Components="main" \
+    -o APT::FTPArchive::Release::Architectures="amd64" \
+    release "$BIN/dists/$SUITE" > "$BIN/dists/$SUITE/Release.tmp"
+mv "$BIN/dists/$SUITE/Release.tmp" "$BIN/dists/$SUITE/Release"
+echo "I: dépôt de l'ISO indexé : $(grep -c '^Package:' "$IDX/Packages") paquets"

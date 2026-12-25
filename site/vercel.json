@@ -30,6 +30,6 @@
   "redirects": [
     { "source": "/download", "destination": "/telecharger", "permanent": true },
     { "source": "/docs", "destination": "/documentation", "permanent": true },
-    { "source": "/notes-de-version", "destination": "/notes-de-version/1.1", "permanent": false }
+    { "source": "/notes-de-version", "destination": "/notes-de-version/1.1.1", "permanent": false }
   ]
 }

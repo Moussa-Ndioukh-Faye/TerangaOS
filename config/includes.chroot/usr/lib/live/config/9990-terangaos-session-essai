@@ -25,3 +25,31 @@ if [ -f "$GDM_CONF" ]; then
         sed -i '/^\[daemon\]/a AutomaticLoginEnable=true' "$GDM_CONF"
     fi
 fi
+
+# Droits d'administration sans mot de passe dans la session d'essai (comme
+# Debian et Ubuntu) : l'installateur demande les droits via pkexec et sudo.
+# Ces deux fichiers ne sont écrits qu'au démarrage du live : le système
+# installé (copié depuis l'image, pas depuis la session) ne les contient pas.
+printf '%s ALL=(ALL) NOPASSWD: ALL\n' "$USER_LIVE" > /etc/sudoers.d/terangaos-live
+chmod 0440 /etc/sudoers.d/terangaos-live
+mkdir -p /etc/polkit-1/rules.d
+cat > /etc/polkit-1/rules.d/49-terangaos-live.rules <<RULES
+// TérangaOS — session d'essai : actions d'administration sans mot de passe
+polkit.addRule(function (action, subject) {
+    if (subject.user == "$USER_LIVE") {
+        return polkit.Result.YES;
+    }
+});
+RULES
+
+# Test automatique (tests/test-demarrage-qemu.sh) : ouvre l'installateur dès
+# l'ouverture de la session pour vérifier ses exigences (disque, droits).
+if grep -qw 'terangaos.test-installateur' /proc/cmdline; then
+    cat > /etc/xdg/autostart/zz-terangaos-test-installateur.desktop <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Test de l'installateur
+Exec=sh -c 'sleep 15; teranga-installer'
+X-GNOME-Autostart-enabled=true
+DESKTOP
+fi

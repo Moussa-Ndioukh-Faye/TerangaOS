@@ -56,6 +56,6 @@ echo "[TERANGA] Conteneur $IMAGE — build.sh $*"
         apt-get install -y -qq --no-install-recommends \
             live-build debootstrap xorriso squashfs-tools isolinux syslinux-common \
             grub-efi-amd64-bin grub-pc-bin mtools dosfstools \
-            ca-certificates curl gnupg git rsync cpio file >/dev/null
+            ca-certificates curl gnupg git rsync cpio file apt-utils >/dev/null
         ./build.sh "$@"
     ' build-docker "$@"

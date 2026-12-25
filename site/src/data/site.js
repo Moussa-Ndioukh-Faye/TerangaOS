@@ -1,5 +1,5 @@
 // Données communes du site TérangaOS
-export const VERSION = "1.1";
+export const VERSION = "1.1.1";
 export const NOM_CODE = "Djolof";
 export const DATE_VERSION = "2026-12-25";
 export const DEPOT = "https://github.com/Moussa-Ndioukh-Faye/TerangaOS";

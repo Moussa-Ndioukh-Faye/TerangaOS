@@ -1,0 +1,9 @@
+# Paquets copiés dans le dépôt de l'ISO (dossier pool/), installés par
+# Calamares sur le disque SANS connexion Internet (module sources-media puis
+# bootloader-config) : chargeur de démarrage UEFI, Secure Boot, et outils du
+# chiffrement de disque. grub-pc (BIOS) est en conflit avec grub-efi-amd64 :
+# il est ajouté à part par le hook 0510-depot-iso.
+grub-pc-bin
+grub-efi-amd64 grub-efi-amd64-bin grub-efi-amd64-signed shim-signed
+grub-common grub2-common efibootmgr mokutil os-prober
+cryptsetup cryptsetup-initramfs keyutils

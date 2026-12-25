@@ -181,6 +181,10 @@ stage_package_lists() {
         done
     done
 
+    # Listes « binary » : paquets copiés dans le dépôt de l'ISO (pool/), pour
+    # que l'installateur puisse installer le chargeur de démarrage hors ligne.
+    cp config/package-lists/*.list.binary "$dest/" 2>/dev/null || true
+
     if [ ${#missing[@]} -ne 0 ]; then
         warn "paquets absents de Debian $SUITE, ignorés : ${missing[*]}"
         for pkg in $REQUIRED_PACKAGES; do
