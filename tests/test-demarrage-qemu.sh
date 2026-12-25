@@ -142,14 +142,15 @@ if chauds > 0.6:
 PY
 
 # --- 3. Chargeurs de démarrage (BIOS puis UEFI) --------------------------
-chargeur() {  # chargeur <nom> [options qemu…]
-    local nom=$1
-    shift
+chargeur() {  # chargeur <nom> <secondes avant la capture> [options qemu…]
+    local nom=$1 delai=$2
+    shift 2
     rm -f "$WORK/mon"
     qemu-system-x86_64 "${ACCEL[@]}" -m 2048 -cdrom "$ISO" -boot d -vga std -display none \
         -monitor "unix:$WORK/mon,server,nowait" -no-reboot "$@" &
     local pid=$!
-    sleep 25
+    # Le menu démarre seul après 10 s : capture avant
+    sleep "$delai"
     capture "$WORK/mon" "$OUT/menu-$nom.png"
     kill "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
@@ -157,12 +158,12 @@ chargeur() {  # chargeur <nom> [options qemu…]
 }
 
 echo "== Menu de démarrage BIOS"
-chargeur bios
+chargeur bios 6
 OVMF=/usr/share/OVMF/OVMF_CODE_4M.fd
 [ -f "$OVMF" ] || OVMF=/usr/share/OVMF/OVMF_CODE.fd
 if [ -f "$OVMF" ]; then
     echo "== Menu de démarrage UEFI"
-    chargeur uefi -drive if=pflash,format=raw,readonly=on,file="$OVMF"
+    chargeur uefi 9 -drive if=pflash,format=raw,readonly=on,file="$OVMF"
 fi
 
 # --- 4. Secure Boot (UEFI avec les clés Microsoft, comme un PC du commerce) --
@@ -178,7 +179,7 @@ if [ -f "$OVMF_SB" ] && [ -f "$VARS_SB" ]; then
         -drive if=pflash,format=raw,unit=1,file="$WORK/vars-sb.fd" \
         -cdrom "$ISO" -vga std -display none -monitor "unix:$WORK/mon,server,nowait" -no-reboot &
     QEMU=$!
-    sleep 25
+    sleep 9
     capture "$WORK/mon" "$OUT/secureboot-menu.png"
     # Le menu se ferme seul : on attend le bureau de la session d'essai.
     sleep $((ATTENTE / 2 + 90))
