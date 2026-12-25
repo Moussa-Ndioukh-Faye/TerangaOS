@@ -34,6 +34,29 @@ PY
     rm -f "${2%.png}.ppm"
 }
 
+bureau_ok() {  # bureau_ok <capture.png> [capture_à_différencier.png]
+    # Le bureau TérangaOS (fond Savane, barre et dock bruns) est dominé par des
+    # tons chauds ; l'écran de connexion de GDM et les consoles sont gris.
+    python3 - "$@" <<'PY'
+import sys
+from PIL import Image, ImageChops, ImageStat
+img = Image.open(sys.argv[1]).convert("RGB")
+petit = img.resize((320, 200))
+px = list(petit.getdata())
+chauds = sum(1 for r, g, b in px if r - b > 30) / len(px)
+couleurs = len(petit.getcolors(1 << 16) or [])
+print(f"{sys.argv[1]} : {couleurs} couleurs, {chauds:.0%} de tons chauds")
+if couleurs < 200 or chauds < 0.25:
+    sys.exit("ÉCHEC : le bureau TérangaOS n'est pas affiché (écran de connexion ou console ?)")
+if len(sys.argv) > 2:
+    autre = Image.open(sys.argv[2]).convert("RGB").resize(img.size)
+    ecart = ImageStat.Stat(ImageChops.difference(img, autre).convert("L")).mean[0]
+    print(f"Écart avec {sys.argv[2]} : {ecart:.1f}")
+    if ecart < 8:
+        sys.exit("ÉCHEC : l'écran n'a pas changé (toujours le menu de démarrage ?)")
+PY
+}
+
 non_noir() {  # non_noir <fichier.png>
     python3 - "$1" <<'PY'
 import sys
@@ -77,18 +100,7 @@ if [ "$ok" != 1 ]; then
     tail -n 40 "$OUT/console-serie.log" || true
     exit 1
 fi
-python3 - "$OUT/bureau.png" <<'PY'
-import sys
-from PIL import Image, ImageStat
-img = Image.open(sys.argv[1]).convert("RGB")
-couleurs = len(img.resize((320, 180)).getcolors(1 << 16) or [])
-ecart = ImageStat.Stat(img.convert("L")).stddev[0]
-print(f"Capture du bureau : {img.size[0]}x{img.size[1]}, {couleurs} couleurs, contraste {ecart:.1f}")
-# Une session graphique (fond d'écran, barre, dock) a des centaines de
-# couleurs ; un écran noir ou une console texte en a très peu.
-if couleurs < 200 or ecart < 8:
-    sys.exit("ÉCHEC : aucune session graphique à l'écran")
-PY
+bureau_ok "$OUT/bureau.png"
 if grep -aE "\[FAILED\]" "$OUT/console-serie.log"; then
     echo "Attention : des services ont échoué (voir console-serie.log)"
 fi
@@ -119,6 +131,15 @@ capture "$WORK/mon" "$OUT/ecran-connexion.png"
 kill "$QEMU" 2>/dev/null || true
 wait "$QEMU" 2>/dev/null || true
 non_noir "$OUT/ecran-connexion.png"
+python3 - "$OUT/ecran-connexion.png" <<'PY'
+import sys
+from PIL import Image
+px = list(Image.open(sys.argv[1]).convert("RGB").resize((320, 200)).getdata())
+chauds = sum(1 for r, g, b in px if r - b > 30) / len(px)
+print(f"Écran de connexion : {chauds:.0%} de tons chauds")
+if chauds > 0.6:
+    sys.exit("ÉCHEC : connexion automatique alors que « noautologin » est demandé")
+PY
 
 # --- 3. Chargeurs de démarrage (BIOS puis UEFI) --------------------------
 chargeur() {  # chargeur <nom> [options qemu…]
@@ -165,16 +186,7 @@ if [ -f "$OVMF_SB" ] && [ -f "$VARS_SB" ]; then
     kill "$QEMU" 2>/dev/null || true
     wait "$QEMU" 2>/dev/null || true
     non_noir "$OUT/secureboot-menu.png"
-    python3 - "$OUT/secureboot-bureau.png" <<'PY'
-import sys
-from PIL import Image
-img = Image.open(sys.argv[1]).convert("RGB")
-couleurs = len(img.resize((320, 180)).getcolors(1 << 16) or [])
-print(f"Secure Boot : {couleurs} couleurs à l'écran après le démarrage")
-# Refus de Secure Boot = écran texte du micrologiciel (très peu de couleurs)
-if couleurs < 200:
-    sys.exit("ÉCHEC : le système ne démarre pas avec Secure Boot")
-PY
+    bureau_ok "$OUT/secureboot-bureau.png" "$OUT/secureboot-menu.png"
 else
     echo "Secure Boot non testé (micrologiciel OVMF secboot absent)"
 fi
