@@ -147,7 +147,7 @@ class WelcomeWindow(Adw.ApplicationWindow):
         more.add_css_class("teranga-button")
         more.connect("clicked", lambda *_: self.open_uri(SITE_URL))
         buttons.append(more)
-        installer = shutil.which("install-debian") or shutil.which("calamares")
+        installer = shutil.which("teranga-installer")
         if installer and Path("/run/live").exists():
             inst = Gtk.Button(label=_("Installer TérangaOS"))
             inst.add_css_class("pill")

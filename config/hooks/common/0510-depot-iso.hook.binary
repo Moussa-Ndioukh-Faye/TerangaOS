@@ -1,0 +1,38 @@
+#!/bin/sh
+# TérangaOS — dépôt APT de l'ISO (pool/ + dists/) pour l'installation hors
+# ligne : le module « sources-media » de Calamares ajoute
+#   deb [trusted=yes] file:/run/live/medium trixie main
+# puis installe le chargeur de démarrage (grub-pc ou grub-efi) depuis l'ISO.
+# live-build copie les paquets des listes *.list.binary dans pool/ ; si les
+# index manquent, on les génère ici.
+set -e
+
+for base in . binary; do
+    [ -d "$base/pool" ] && BIN="$base" && break
+done
+if [ -z "${BIN:-}" ]; then
+    echo "W: pas de dossier pool/ dans l'ISO : installation hors ligne du chargeur impossible" >&2
+    exit 0
+fi
+
+SUITE=${LB_DISTRIBUTION:-trixie}
+IDX="$BIN/dists/$SUITE/main/binary-amd64"
+if [ -e "$IDX/Packages" ] || [ -e "$IDX/Packages.gz" ] || [ -e "$IDX/Packages.xz" ]; then
+    echo "I: dépôt de l'ISO déjà indexé ($SUITE)"
+    exit 0
+fi
+if ! command -v apt-ftparchive >/dev/null 2>&1; then
+    echo "W: apt-ftparchive absent : dépôt de l'ISO non indexé" >&2
+    exit 0
+fi
+mkdir -p "$IDX"
+(cd "$BIN" && apt-ftparchive packages pool > "dists/$SUITE/main/binary-amd64/Packages")
+gzip -9nk "$IDX/Packages"
+apt-ftparchive \
+    -o APT::FTPArchive::Release::Suite="$SUITE" \
+    -o APT::FTPArchive::Release::Codename="$SUITE" \
+    -o APT::FTPArchive::Release::Components="main" \
+    -o APT::FTPArchive::Release::Architectures="amd64" \
+    release "$BIN/dists/$SUITE" > "$BIN/dists/$SUITE/Release.tmp"
+mv "$BIN/dists/$SUITE/Release.tmp" "$BIN/dists/$SUITE/Release"
+echo "I: dépôt de l'ISO indexé : $(grep -c '^Package:' "$IDX/Packages") paquets"
