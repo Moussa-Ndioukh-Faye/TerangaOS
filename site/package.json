@@ -1,0 +1,20 @@
+{
+  "name": "terangaos-site",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Site officiel de TérangaOS",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:liens": "node scripts/verifier-liens.mjs"
+  },
+  "dependencies": {
+    "astro": "7.5.3"
+  }
+}

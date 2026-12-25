@@ -1,0 +1,23 @@
+// Plan du site pour les moteurs de recherche (généré à la construction)
+const PAGES = [
+  ["/", "1.0", "weekly"],
+  ["/telecharger", "0.9", "weekly"],
+  ["/fonctionnalites", "0.8", "monthly"],
+  ["/documentation", "0.8", "monthly"],
+  ["/notes-de-version/1.1", "0.6", "yearly"],
+  ["/communaute", "0.6", "monthly"],
+  ["/securite", "0.6", "monthly"],
+  ["/a-propos", "0.5", "yearly"],
+  ["/mentions-legales", "0.2", "yearly"],
+  ["/confidentialite", "0.2", "yearly"],
+];
+
+export function GET({ site }) {
+  const date = new Date().toISOString().slice(0, 10);
+  const urls = PAGES.map(([chemin, priorite, frequence]) =>
+    `  <url><loc>${new URL(chemin, site).href}</loc><lastmod>${date}</lastmod><changefreq>${frequence}</changefreq><priority>${priorite}</priority></url>`
+  ).join("\n");
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`, {
+    headers: { "Content-Type": "application/xml; charset=utf-8" },
+  });
+}

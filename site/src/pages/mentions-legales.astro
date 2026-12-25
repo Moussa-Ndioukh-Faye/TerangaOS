@@ -1,0 +1,20 @@
+---
+import Base from "../layouts/Base.astro";
+import { DEPOT } from "../data/site.js";
+---
+<Base titre="Mentions légales" description="Mentions légales du site de TérangaOS : éditeur, hébergeur, propriété intellectuelle.">
+  <header class="entete-page"><div class="conteneur"><h1>Mentions légales</h1></div></header>
+  <div class="section">
+    <div class="conteneur etroit contenu-texte">
+      <h2>Éditeur</h2>
+      <p>Projet TérangaOS, projet libre non commercial. Responsable de la publication : Moussa Ndioukh Faye, Dakar, Sénégal. Contact : <a href={`${DEPOT}/issues`}>tickets GitHub du projet</a>.</p>
+      <h2>Hébergement</h2>
+      <p>Vercel Inc., États-Unis — <a href="https://vercel.com">vercel.com</a>. Les fichiers ISO sont hébergés par GitHub, Inc. (versions du dépôt <a href={DEPOT}>TerangaOS</a>).</p>
+      <h2>Propriété intellectuelle</h2>
+      <p>Le code de TérangaOS et de ce site est publié sous licence GNU GPL version 3. Le logo, les fonds d'écran et les illustrations sont des créations originales du projet TérangaOS, réutilisables pour parler du projet sans en modifier l'aspect ni laisser croire à un soutien officiel.</p>
+      <p>Debian, GNOME, Ubuntu et les autres noms cités sont des marques de leurs propriétaires respectifs ; TérangaOS n'est affilié à aucun d'eux.</p>
+      <h2>Responsabilité</h2>
+      <p>TérangaOS est fourni « tel quel », sans garantie, comme le prévoit la licence GPL-3.0. Sauvegardez vos données avant toute installation.</p>
+    </div>
+  </div>
+</Base>
