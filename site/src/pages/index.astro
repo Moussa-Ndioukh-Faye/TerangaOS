@@ -32,7 +32,7 @@ const atouts = [
   titre={`TérangaOS — la distribution Linux pensée au Sénégal`}
   description="TérangaOS est une distribution Linux libre et gratuite basée sur Debian 13 et GNOME 48 : un bureau simple, économe en données, avec des outils de développement, de cybersécurité et d'IA."
   jsonld={jsonld}
-  imageHeros={{ srcset: "/images/fond-savane-960.webp 960w, /images/fond-savane-1920.webp 1920w", sizes: "100vw" }}
+  imageHeros={{ href: "/images/fond-savane-1920.webp", srcset: "/images/fond-savane-960.webp 960w, /images/fond-savane-1920.webp 1920w", sizes: "100vw" }}
 >
   <section class="heros" aria-labelledby="titre-heros">
     <img class="heros__fond" src="/images/fond-savane-1920.webp" srcset="/images/fond-savane-960.webp 960w, /images/fond-savane-1920.webp 1920w" sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high" />
@@ -147,6 +147,29 @@ const atouts = [
         <div><h3>Construit en public</h3><p>Chaque modification passe par une pull request relue et des tests automatiques, y compris un démarrage complet de l'ISO.</p></div>
         <div><h3>Reproductible</h3><p>Instantanés Debian figés, inventaire des logiciels (SBOM) et sommes de contrôle pour vérifier ce que vous installez.</p></div>
         <div><h3>Documenté selon les normes</h3><p>Cahier des charges ISO/IEC/IEEE 29148 et dossier de conception IEEE 1016, publiés avec le code.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sable" aria-labelledby="titre-contribuer" id="contribuer">
+    <div class="conteneur">
+      <div class="alterne">
+        <div>
+          <p class="surtitre">Appel à contributions</p>
+          <h2 id="titre-contribuer">TérangaOS a besoin de vous</h2>
+          <p class="chapeau">TérangaOS est un projet libre, construit en public. Pas besoin d'être expert : une heure de test, une traduction ou une correction de texte fait avancer le projet.</p>
+          <p>Étudiants, enseignants, développeurs, designers, passionnés de Linux du Sénégal, d'Afrique et d'ailleurs : venez construire avec nous le système d'exploitation de la Teranga.</p>
+          <div class="boutons">
+            <a class="bouton" href="/communaute">Je veux contribuer</a>
+            <a class="bouton bouton--contour" href="https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22">Bons premiers tickets</a>
+          </div>
+        </div>
+        <ul class="grille grille--2 liste-besoins">
+          <li class="carte"><div class="carte__icone"><Icone nom="bureau" /></div><h3>Testeurs</h3><p>Essayez l'ISO sur votre ordinateur et dites-nous ce qui marche.</p></li>
+          <li class="carte"><div class="carte__icone"><Icone nom="langues" /></div><h3>Traducteurs</h3><p>Relisez le wolof, ajoutez le pulaar, le sérère, le diola…</p></li>
+          <li class="carte"><div class="carte__icone"><Icone nom="code" /></div><h3>Développeurs</h3><p>Bash, Python, GTK, extension GNOME, chaîne de build.</p></li>
+          <li class="carte"><div class="carte__icone"><Icone nom="logiciels" /></div><h3>Designers et rédacteurs</h3><p>Icônes, fonds d'écran, guides et tutoriels pour débutants.</p></li>
+        </ul>
       </div>
     </div>
   </section>
