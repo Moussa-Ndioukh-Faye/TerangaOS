@@ -163,7 +163,7 @@ OVMF=/usr/share/OVMF/OVMF_CODE_4M.fd
 [ -f "$OVMF" ] || OVMF=/usr/share/OVMF/OVMF_CODE.fd
 if [ -f "$OVMF" ]; then
     echo "== Menu de démarrage UEFI"
-    chargeur uefi 9 -drive if=pflash,format=raw,readonly=on,file="$OVMF"
+    chargeur uefi 13 -drive if=pflash,format=raw,readonly=on,file="$OVMF"
 fi
 
 # --- 4. Secure Boot (UEFI avec les clés Microsoft, comme un PC du commerce) --
