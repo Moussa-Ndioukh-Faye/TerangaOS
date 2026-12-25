@@ -17,6 +17,17 @@ VARIANT="${VARIANT:-full}"
 SUITE="${SUITE:-trixie}"
 MIRROR="${MIRROR:-http://deb.debian.org/debian/}"
 SECURITY_MIRROR="${SECURITY_MIRROR:-http://security.debian.org/debian-security/}"
+# Miroirs inscrits dans le système livré (toujours les miroirs officiels)
+MIRROR_BINARY="${MIRROR_BINARY:-http://deb.debian.org/debian/}"
+SECURITY_MIRROR_BINARY="${SECURITY_MIRROR_BINARY:-http://security.debian.org/debian-security/}"
+# Build reproductible (ENF-07) : figer l'archive Debian à une date, au format
+# AAAAMMJJTHHMMSSZ, par exemple SNAPSHOT_DATE=20261224T000000Z.
+SNAPSHOT_DATE="${SNAPSHOT_DATE:-}"
+if [ -n "$SNAPSHOT_DATE" ]; then
+    [[ "$SNAPSHOT_DATE" =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || { echo "SNAPSHOT_DATE invalide : $SNAPSHOT_DATE (attendu AAAAMMJJTHHMMSSZ)" >&2; exit 1; }
+    MIRROR="http://snapshot.debian.org/archive/debian/$SNAPSHOT_DATE/"
+    SECURITY_MIRROR="http://snapshot.debian.org/archive/debian-security/$SNAPSHOT_DATE/"
+fi
 VERSION="1.0"
 CODENAME="Djolof"
 
@@ -188,6 +199,7 @@ stage_includes_and_hooks() {
     cp -a config/includes.chroot/. "$inc/"
     mkdir -p "$inc/etc/terangaos"
     echo "$VARIANT" > "$inc/etc/terangaos/variant"
+    [ -z "$SNAPSHOT_DATE" ] || echo "$SNAPSHOT_DATE" > "$inc/etc/terangaos/snapshot"
 
     local dir hook
     for dir in $(hook_dirs_for_variant); do
@@ -215,9 +227,9 @@ configure_live_build() {
             --archive-areas "main contrib non-free non-free-firmware" \
             --mirror-bootstrap "$MIRROR" \
             --mirror-chroot "$MIRROR" \
-            --mirror-binary "$MIRROR" \
+            --mirror-binary "$MIRROR_BINARY" \
             --mirror-chroot-security "$SECURITY_MIRROR" \
-            --mirror-binary-security "$SECURITY_MIRROR" \
+            --mirror-binary-security "$SECURITY_MIRROR_BINARY" \
             --security true \
             --updates true \
             --binary-images iso-hybrid \
@@ -234,6 +246,12 @@ configure_live_build() {
             --cache true \
             --cache-packages true
     ) 2>&1 | tee -a "$LOG_FILE"
+    if [ -n "$SNAPSHOT_DATE" ]; then
+        # Les instantanés anciens ont un fichier Release « expiré » : on l'accepte.
+        mkdir -p "$WORK_DIR/config/apt"
+        echo 'Acquire::Check-Valid-Until "false";' > "$WORK_DIR/config/apt/apt.conf"
+        log "OK : archive Debian figée au $SNAPSHOT_DATE"
+    fi
     log "OK : live-build configuré"
 }
 
@@ -316,7 +334,7 @@ Options :
              cyber : core + cybersécurité, Metasploit          (~4 Go)
              full  : cyber + IA (Ollama, PyTorch CPU, Jupyter) (~7 Go)  [défaut]
 
-Variables : SUITE (trixie), MIRROR, SECURITY_MIRROR, GPG_KEY, SKIP_PACKAGE_CHECK=1
+Variables : SUITE (trixie), MIRROR, SECURITY_MIRROR, SNAPSHOT_DATE (AAAAMMJJTHHMMSSZ), GPG_KEY, SKIP_PACKAGE_CHECK=1
 
 Sur Ubuntu : ./build-docker.sh --variant core
 EOF

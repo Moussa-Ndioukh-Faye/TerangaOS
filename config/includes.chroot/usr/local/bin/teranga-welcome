@@ -4,6 +4,7 @@
 Ouverte depuis le dock (« Accueil »), avec SUPER + F1, et une seule fois
 automatiquement à la première ouverture de session (--first-run).
 """
+import gettext
 import os
 import shutil
 import subprocess
@@ -15,6 +16,8 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, Gtk  # noqa: E402
+
+_ = gettext.translation("terangaos", fallback=True).gettext
 
 APP_ID = "org.terangaos.Welcome"
 BRANDING = Path("/usr/share/terangaos/branding")
@@ -69,14 +72,14 @@ def feature_row(icon, title, subtitle=None):
 
 class WelcomeWindow(Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, title="Accueil — TérangaOS")
+        super().__init__(application=app, title=_("Accueil — TérangaOS"))
         self.set_default_size(980, 560)
         self.set_icon_name("terangaos-logo")
 
         stack = Adw.ViewStack()
-        stack.add_titled_with_icon(self.page_about(), "about", "À propos", "help-about-symbolic")
-        stack.add_titled_with_icon(self.page_features(), "features", "Fonctionnalités", "starred-symbolic")
-        stack.add_titled_with_icon(self.page_license(), "license", "Licence", "text-x-generic-symbolic")
+        stack.add_titled_with_icon(self.page_about(), "about", _("À propos"), "help-about-symbolic")
+        stack.add_titled_with_icon(self.page_features(), "features", _("Fonctionnalités"), "starred-symbolic")
+        stack.add_titled_with_icon(self.page_license(), "license", _("Licence"), "text-x-generic-symbolic")
 
         header = Adw.HeaderBar()
         switcher = Adw.ViewSwitcher(stack=stack, policy=Adw.ViewSwitcherPolicy.WIDE)
@@ -118,26 +121,26 @@ class WelcomeWindow(Adw.ApplicationWindow):
         title = Gtk.Label(label=f"{name} {version}", xalign=0)
         title.add_css_class("teranga-title")
         right.append(title)
-        sub = Gtk.Label(label="Une distribution Linux africaine, pensée pour vous.", xalign=0, wrap=True)
+        sub = Gtk.Label(label=_("Une distribution Linux africaine, pensée pour vous."), xalign=0, wrap=True)
         sub.add_css_class("teranga-subtitle")
         right.append(sub)
         desc = Gtk.Label(
-            label="TérangaOS allie performance, simplicité et identité africaine "
-                  "pour une expérience numérique souveraine.",
+            label=_("TérangaOS allie performance, simplicité et identité africaine "
+                    "pour une expérience numérique souveraine."),
             xalign=0, wrap=True)
         desc.add_css_class("dim-label")
         right.append(desc)
 
         features = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin_top=6)
-        for icon, text in (("power-profile-performance-symbolic", "Performances optimales"),
-                           ("security-high-symbolic", "Sécurité renforcée"),
-                           ("applications-graphics-symbolic", "Personnalisation avancée"),
-                           ("system-users-symbolic", "Communauté active")):
+        for icon, text in (("power-profile-performance-symbolic", _("Performances optimales")),
+                           ("security-high-symbolic", _("Sécurité renforcée")),
+                           ("applications-graphics-symbolic", _("Personnalisation avancée")),
+                           ("system-users-symbolic", _("Communauté active"))):
             features.append(feature_row(icon, text))
         right.append(features)
 
         buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10, margin_top=12)
-        more = Gtk.Button(label="Découvrir plus →")
+        more = Gtk.Button(label=_("Découvrir plus →"))
         more.add_css_class("suggested-action")
         more.add_css_class("pill")
         more.add_css_class("teranga-button")
@@ -145,7 +148,7 @@ class WelcomeWindow(Adw.ApplicationWindow):
         buttons.append(more)
         installer = shutil.which("install-debian") or shutil.which("calamares")
         if installer and Path("/run/live").exists():
-            inst = Gtk.Button(label="Installer TérangaOS")
+            inst = Gtk.Button(label=_("Installer TérangaOS"))
             inst.add_css_class("pill")
             inst.connect("clicked", lambda *_: subprocess.Popen([installer]))
             buttons.append(inst)
@@ -156,21 +159,21 @@ class WelcomeWindow(Adw.ApplicationWindow):
 
     def page_features(self):
         page = Adw.PreferencesPage()
-        group = Adw.PreferencesGroup(title="Les piliers de TérangaOS",
-                                     description=f"Variante installée : {variant() or 'inconnue'}")
+        group = Adw.PreferencesGroup(title=_("Les piliers de TérangaOS"),
+                                     description=_("Variante installée : {}").format(variant() or _("inconnue")))
         rows = (
-            ("utilities-terminal-symbolic", "Développement",
-             "Python, Node.js, Git et Docker prêts à l'emploi."),
-            ("security-high-symbolic", "Cybersécurité",
-             "nmap, Wireshark, hashcat, sqlmap, Metasploit (variantes cyber et full)."),
-            ("applications-science-symbolic", "Intelligence artificielle",
-             "Ollama pour les modèles locaux, Jupyter et PyTorch (variante full)."),
-            ("mark-location-symbolic", "Services sénégalais",
-             "Accès rapide aux services publics : SUPER + ALT + S."),
-            ("network-cellular-signal-weak-symbolic", "Économie de données",
-             "Marque la connexion comme limitée pour stopper les téléchargements en arrière-plan."),
-            ("weather-clear-symbolic", "Thème Djolof / Harmattan",
-             "Clair le jour, sombre le soir, et les jours fériés du Sénégal."),
+            ("utilities-terminal-symbolic", _("Développement"),
+             _("Python, Node.js, Git et Docker prêts à l'emploi.")),
+            ("security-high-symbolic", _("Cybersécurité"),
+             _("nmap, Wireshark, hashcat, sqlmap, Metasploit (variantes cyber et full).")),
+            ("applications-science-symbolic", _("Intelligence artificielle"),
+             _("Ollama pour les modèles locaux, Jupyter et PyTorch (variante full).")),
+            ("mark-location-symbolic", _("Services sénégalais"),
+             _("Accès rapide aux services publics : SUPER + ALT + S.")),
+            ("network-cellular-signal-weak-symbolic", _("Économie de données"),
+             _("Marque la connexion comme limitée pour stopper les téléchargements en arrière-plan.")),
+            ("weather-clear-symbolic", _("Thème Djolof / Harmattan"),
+             _("Clair le jour, sombre le soir, et les jours fériés du Sénégal.")),
         )
         for icon, title, subtitle in rows:
             row = Adw.ActionRow(title=title, subtitle=subtitle)
@@ -178,10 +181,10 @@ class WelcomeWindow(Adw.ApplicationWindow):
             group.add(row)
         page.add(group)
 
-        tools = Adw.PreferencesGroup(title="Raccourcis")
-        for title, cmd in (("Services Sénégal", ["teranga-services"]),
-                           ("Vérifier le système", ["kgx", "--", "sh", "-c", "teranga-check; exec $SHELL"]),
-                           ("Logiciels", ["gnome-software"])):
+        tools = Adw.PreferencesGroup(title=_("Raccourcis"))
+        for title, cmd in ((_("Services Sénégal"), ["teranga-services"]),
+                           (_("Vérifier le système"), ["kgx", "--", "sh", "-c", "teranga-check; exec $SHELL"]),
+                           (_("Logiciels"), ["gnome-software"])):
             row = Adw.ActionRow(title=title, activatable=True)
             row.add_suffix(Gtk.Image.new_from_icon_name("go-next-symbolic"))
             row.connect("activated", lambda _r, c=cmd: self.spawn(c))
@@ -191,20 +194,20 @@ class WelcomeWindow(Adw.ApplicationWindow):
 
     def page_license(self):
         page = Adw.PreferencesPage()
-        group = Adw.PreferencesGroup(title="Licence")
+        group = Adw.PreferencesGroup(title=_("Licence"))
         text = Gtk.Label(
-            label="TérangaOS est un logiciel libre distribué sous licence GNU GPL version 3. "
-                  "Il est basé sur Debian GNU/Linux et intègre de nombreux logiciels libres, "
-                  "chacun sous sa propre licence (voir /usr/share/doc/*/copyright).\n\n"
-                  "Le logo de TérangaOS reprend Tux, la mascotte de Linux créée par Larry Ewing "
-                  "avec The GIMP.",
+            label=_("TérangaOS est un logiciel libre distribué sous licence GNU GPL version 3. "
+                    "Il est basé sur Debian GNU/Linux et intègre de nombreux logiciels libres, "
+                    "chacun sous sa propre licence (voir /usr/share/doc/*/copyright).\n\n"
+                    "Le logo « croissant et baobab », les fonds d'écran et les icônes sont des "
+                    "créations originales du projet TérangaOS."),
             wrap=True, xalign=0)
         text.set_margin_top(6)
         group.add(text)
         page.add(group)
         links = Adw.PreferencesGroup()
-        for title, uri in (("Texte de la licence GPL-3.0", "https://www.gnu.org/licenses/gpl-3.0.fr.html"),
-                           ("Code source de TérangaOS", PROJECT_URL)):
+        for title, uri in ((_("Texte de la licence GPL-3.0"), "https://www.gnu.org/licenses/gpl-3.0.fr.html"),
+                           (_("Code source de TérangaOS"), PROJECT_URL)):
             row = Adw.ActionRow(title=title, activatable=True)
             row.add_suffix(Gtk.Image.new_from_icon_name("go-next-symbolic"))
             row.connect("activated", lambda _r, u=uri: self.open_uri(u))

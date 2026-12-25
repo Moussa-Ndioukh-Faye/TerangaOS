@@ -1,31 +1,156 @@
-#!/bin/bash
-# TérangaOS — Script Calendrier National du Sénégal
+#!/usr/bin/env python3
+"""TérangaOS — jours fériés du Sénégal (EF-10).
 
-# Liste des jours fériés fixes
-FERIES_FIXES=(
-    "01-01:Jour de l'An"
-    "04-04:Fête de l'Indépendance"
-    "05-01:Fête du Travail"
-    "08-15:Assomption"
-    "11-01:Toussaint"
-    "12-25:Noël"
-)
+Usage :
+  teranga-calendar               message du jour (« Dakar, Sénégal » si aucun férié)
+  teranga-calendar --liste [AN]  liste des jours fériés de l'année
+  teranga-calendar --prochain    prochain jour férié
 
-# Note: Les fêtes religieuses musulmanes (Tabaski, Korité, Magal, Gamou) 
-# varient chaque année. Pour une version pro, on pourrait utiliser une API.
-# Ici, on affiche un message d'information.
+Fêtes fixes et chrétiennes : calculées. Fêtes musulmanes : table indicative
+(calendrier Umm al-Qura) ; la date officielle au Sénégal dépend de
+l'observation de la lune et peut être décalée d'un jour.
+"""
+import datetime
+import gettext
+import sys
 
-DATE_JOUR=$(date +%m-%d)
-MESSAGE=""
+_ = gettext.translation("terangaos", fallback=True).gettext
 
-for fery in "${FERIES_FIXES[@]}"; do
-    if [[ "$fery" == "$DATE_JOUR"* ]]; then
-        MESSAGE="🇸🇳 Férié : ${fery#*:}"
-    fi
-done
+FIXES = {
+    (1, 1): "nouvel_an", (4, 4): "independance", (5, 1): "travail",
+    (8, 15): "assomption", (11, 1): "toussaint", (12, 25): "noel",
+}
 
-if [ -z "$MESSAGE" ]; then
-    echo "Dakar, Sénégal"
-else
-    echo "$MESSAGE"
-fi
+# Dates indicatives (Umm al-Qura), à ajuster selon l'annonce officielle.
+MUSULMANES = [
+    ("2026-03-20", "korite"),
+    ("2026-05-27", "tabaski"),
+    ("2026-06-25", "tamkharit"),
+    ("2026-08-01", "magal"),
+    ("2026-08-25", "gamou"),
+    ("2027-03-09", "korite"),
+    ("2027-05-16", "tabaski"),
+    ("2027-06-15", "tamkharit"),
+    ("2027-07-22", "magal"),
+    ("2027-08-14", "gamou"),
+    ("2028-02-26", "korite"),
+    ("2028-05-05", "tabaski"),
+    ("2028-06-03", "tamkharit"),
+    ("2028-07-11", "magal"),
+    ("2028-08-03", "gamou"),
+    ("2029-02-14", "korite"),
+    ("2029-04-24", "tabaski"),
+    ("2029-05-23", "tamkharit"),
+    ("2029-06-30", "magal"),
+    ("2029-07-24", "gamou"),
+    ("2030-02-04", "korite"),
+    ("2030-04-13", "tabaski"),
+    ("2030-05-12", "tamkharit"),
+    ("2030-06-19", "magal"),
+    ("2030-07-13", "gamou"),
+    ("2031-01-24", "korite"),
+    ("2031-04-02", "tabaski"),
+    ("2031-05-02", "tamkharit"),
+    ("2031-06-08", "magal"),
+    ("2031-07-02", "gamou"),
+    ("2032-01-14", "korite"),
+    ("2032-03-22", "tabaski"),
+    ("2032-04-20", "tamkharit"),
+    ("2032-05-27", "magal"),
+    ("2032-06-20", "gamou"),
+    ("2033-01-02", "korite"),
+    ("2033-03-11", "tabaski"),
+    ("2033-04-10", "tamkharit"),
+    ("2033-05-17", "magal"),
+    ("2033-06-09", "gamou"),
+    ("2033-12-23", "korite"),
+    ("2034-03-01", "tabaski"),
+    ("2034-03-30", "tamkharit"),
+    ("2034-05-07", "magal"),
+    ("2034-05-30", "gamou"),
+    ("2034-12-12", "korite"),
+    ("2035-02-18", "tabaski"),
+    ("2035-03-20", "tamkharit"),
+    ("2035-04-26", "magal"),
+    ("2035-05-20", "gamou"),
+    ("2035-12-01", "korite"),
+]
+
+
+def noms():
+    return {
+        "nouvel_an": _("Jour de l'An"),
+        "independance": _("Fête de l'Indépendance"),
+        "travail": _("Fête du Travail"),
+        "assomption": _("Assomption"),
+        "toussaint": _("Toussaint"),
+        "noel": _("Noël"),
+        "paques": _("Lundi de Pâques"),
+        "ascension": _("Ascension"),
+        "pentecote": _("Lundi de Pentecôte"),
+        "tamkharit": _("Tamkharit (Achoura)"),
+        "magal": _("Magal de Touba"),
+        "gamou": _("Gamou (Maouloud)"),
+        "korite": _("Korité (Aïd el-Fitr)"),
+        "tabaski": _("Tabaski (Aïd el-Kébir)"),
+    }
+
+
+def paques(annee):
+    """Dimanche de Pâques (algorithme de Meeus/Jones/Butcher)."""
+    a, b, c = annee % 19, annee // 100, annee % 100
+    d, e = b // 4, b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    ll = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * ll) // 451
+    mois = (h + ll - 7 * m + 114) // 31
+    jour = (h + ll - 7 * m + 114) % 31 + 1
+    return datetime.date(annee, mois, jour)
+
+
+def feries(annee):
+    """Liste triée de (date, clé, indicative)."""
+    res = [(datetime.date(annee, m, j), cle, False) for (m, j), cle in FIXES.items()]
+    p = paques(annee)
+    res += [(p + datetime.timedelta(days=1), "paques", False),
+            (p + datetime.timedelta(days=39), "ascension", False),
+            (p + datetime.timedelta(days=50), "pentecote", False)]
+    for iso, cle in MUSULMANES:
+        d = datetime.date.fromisoformat(iso)
+        if d.year == annee:
+            res.append((d, cle, True))
+    return sorted(res)
+
+
+def libelle(cle, indicative):
+    nom = noms()[cle]
+    return nom + (" " + _("(date indicative)") if indicative else "")
+
+
+def main(argv):
+    aujourd_hui = datetime.date.today()
+    if len(argv) > 1 and argv[1] == "--liste":
+        annee = int(argv[2]) if len(argv) > 2 else aujourd_hui.year
+        for d, cle, ind in feries(annee):
+            print(f"{d.strftime('%d/%m/%Y')}  {libelle(cle, ind)}")
+        return 0
+    if len(argv) > 1 and argv[1] == "--prochain":
+        for annee in (aujourd_hui.year, aujourd_hui.year + 1):
+            for d, cle, ind in feries(annee):
+                if d >= aujourd_hui:
+                    print(f"{d.strftime('%d/%m/%Y')}  {libelle(cle, ind)}")
+                    return 0
+        return 0
+    for d, cle, ind in feries(aujourd_hui.year):
+        if d == aujourd_hui:
+            print("🇸🇳 " + _("Férié :") + " " + libelle(cle, ind))
+            return 0
+    print("Dakar, Sénégal")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

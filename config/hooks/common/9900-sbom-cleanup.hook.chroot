@@ -14,6 +14,7 @@ json.dump({
     "os": "TérangaOS",
     "version": "1.0",
     "variant": open("/etc/terangaos/variant").read().strip(),
+    "debian_snapshot": (open("/etc/terangaos/snapshot").read().strip() if __import__("os").path.exists("/etc/terangaos/snapshot") else None),
     "build_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     "packages": pkgs,
 }, open("/etc/terangaos-sbom.json", "w"), ensure_ascii=False, indent=2)

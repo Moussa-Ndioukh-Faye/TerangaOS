@@ -1,0 +1,6 @@
+// TérangaOS — mises à jour automatiques (ENF-04)
+// Met à jour la liste des paquets et installe les correctifs de sécurité
+// une fois par jour, en arrière-plan.
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+APT::Periodic::AutocleanInterval "7";

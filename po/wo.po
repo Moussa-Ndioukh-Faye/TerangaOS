@@ -1,0 +1,383 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: TérangaOS 1.1\n"
+"Report-Msgid-Bugs-To: https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues\n"
+"POT-Creation-Date: 2026-12-25 00:54+0000\n"
+"Language-Team: Wolof\n"
+"Language: wo\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:82
+#, fuzzy
+msgid "Jour de l'An"
+msgstr "Bésu at bu bees"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:83
+#, fuzzy
+msgid "Fête de l'Indépendance"
+msgstr "Bésu Moom-sa-bopp"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:84
+#, fuzzy
+msgid "Fête du Travail"
+msgstr "Bésu Liggéey"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:85
+#, fuzzy
+msgid "Assomption"
+msgstr "Assomption"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:86
+#, fuzzy
+msgid "Toussaint"
+msgstr "Toussaint"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:87
+#, fuzzy
+msgid "Noël"
+msgstr "Noowel"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:88
+#, fuzzy
+msgid "Lundi de Pâques"
+msgstr "Altine Paak"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:89
+#, fuzzy
+msgid "Ascension"
+msgstr "Ascension"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:90
+#, fuzzy
+msgid "Lundi de Pentecôte"
+msgstr "Altine Pantakoot"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:91
+#, fuzzy
+msgid "Tamkharit (Achoura)"
+msgstr "Tamxarit (Ashura)"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:92
+#, fuzzy
+msgid "Magal de Touba"
+msgstr "Màggal Tuubaa"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:93
+#, fuzzy
+msgid "Gamou (Maouloud)"
+msgstr "Gàmmu (Mawlid)"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:94
+#, fuzzy
+msgid "Korité (Aïd el-Fitr)"
+msgstr "Kori (Aïd el-Fitr)"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:95
+#, fuzzy
+msgid "Tabaski (Aïd el-Kébir)"
+msgstr "Tabaski (Aïd el-Kébir)"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:130
+#, fuzzy
+msgid "(date indicative)"
+msgstr "(bës bi dafay mënn a soppiku)"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:149
+#, fuzzy
+msgid "Férié :"
+msgstr "Bésu noflaay :"
+
+#: config/includes.chroot/usr/local/bin/teranga-check:11
+#: config/includes.chroot/usr/local/bin/teranga-welcome:163
+#, fuzzy
+msgid "inconnue"
+msgstr "xamuñu ko"
+
+#: config/includes.chroot/usr/local/bin/teranga-check:17
+#, fuzzy
+msgid "MANQUANT"
+msgstr "AMUL"
+
+#: config/includes.chroot/usr/local/bin/teranga-check:21
+#, fuzzy
+msgid "variante :"
+msgstr "xeet :"
+
+#: config/includes.chroot/usr/local/bin/teranga-check:23
+#, fuzzy
+msgid "Interface"
+msgstr "Biro"
+
+#: config/includes.chroot/usr/local/bin/teranga-check:26
+#: config/includes.chroot/usr/local/bin/teranga-welcome:165
+#, fuzzy
+msgid "Développement"
+msgstr "Defar porogaraam"
+
+#: config/includes.chroot/usr/local/bin/teranga-check:30
+#: config/includes.chroot/usr/local/bin/teranga-welcome:167
+#, fuzzy
+msgid "Cybersécurité"
+msgstr "Kaarange ordinatëer"
+
+#: config/includes.chroot/usr/local/bin/teranga-check:35
+#: config/includes.chroot/usr/local/bin/teranga-welcome:169
+#, fuzzy
+msgid "Intelligence artificielle"
+msgstr "Xel mu ñu defar (IA)"
+
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:17
+#, fuzzy
+msgid "ÉCO"
+msgstr "ÉKO"
+
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:19
+#, fuzzy
+msgid "NORMAL"
+msgstr "NORMAL"
+
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:27
+#, fuzzy
+msgid "Aucune connexion active"
+msgstr "Amul benn connexion bu dox"
+
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:32
+#, fuzzy
+msgid "Économie de données désactivée"
+msgstr "Denc doone yi dafa fey"
+
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:36
+#, fuzzy
+msgid "Économie de données activée"
+msgstr "Denc doone yi dafa taal"
+
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:43
+#, fuzzy
+msgid "Usage :"
+msgstr "Jëfandikoo :"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:7
+#: config/includes.chroot/usr/local/bin/teranga-welcome:185
+#, fuzzy
+msgid "Services Sénégal"
+msgstr "Liggéeyu Senegaal"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:8
+#, fuzzy
+msgid "Choisissez un service :"
+msgstr "Tannal benn liggéey :"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:8
+#, fuzzy
+msgid "Service"
+msgstr "Liggéey"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:8
+#, fuzzy
+msgid "Adresse"
+msgstr "Adrees"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:9
+#, fuzzy
+msgid "Service public (gouv.sn)"
+msgstr "Liggéeyu nguur (gouv.sn)"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:10
+#, fuzzy
+msgid "Teledac (urbanisme)"
+msgstr "Teledac (tabax)"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:11
+#, fuzzy
+msgid "Senelec (électricité)"
+msgstr "Senelec (kuuraŋ)"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:12
+#, fuzzy
+msgid "Sen'Eau (eau)"
+msgstr "Sen'Eau (ndox)"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:15
+#, fuzzy
+msgid "Actualités (RTS)"
+msgstr "Xibaar (RTS)"
+
+#: config/includes.chroot/usr/local/bin/teranga-theme-engine:14
+#, fuzzy
+msgid "Djolof (jour)"
+msgstr "Jolof (bëccëg)"
+
+#: config/includes.chroot/usr/local/bin/teranga-theme-engine:18
+#, fuzzy
+msgid "Harmattan (soir)"
+msgstr "Harmattan (ngoon)"
+
+#: config/includes.chroot/usr/local/bin/teranga-theme-engine:27
+#, fuzzy
+msgid "Mode activé :"
+msgstr "Anam bi taal na :"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:80
+#, fuzzy
+msgid "À propos"
+msgstr "Ci mbir mi"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:81
+#, fuzzy
+msgid "Fonctionnalités"
+msgstr "Li mu mën a def"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:82
+#: config/includes.chroot/usr/local/bin/teranga-welcome:197
+#, fuzzy
+msgid "Licence"
+msgstr "Lisaas"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:75
+#, fuzzy
+msgid "Accueil — TérangaOS"
+msgstr "Dalal — TérangaOS"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:124
+#, fuzzy
+msgid "Une distribution Linux africaine, pensée pour vous."
+msgstr "Linux bu Afrig, ñu defar ko ngir yaw."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:128
+#, fuzzy
+msgid ""
+"TérangaOS allie performance, simplicité et identité africaine pour une "
+"expérience numérique souveraine."
+msgstr ""
+"TérangaOS boole na gaaw, yomb ak cosaanu Afrig, ngir nga moom sa jëfandikoo "
+"numerik."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:135
+#, fuzzy
+msgid "Performances optimales"
+msgstr "Gaaw bu baax"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:136
+#, fuzzy
+msgid "Sécurité renforcée"
+msgstr "Kaarange bu dëgër"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:137
+#, fuzzy
+msgid "Personnalisation avancée"
+msgstr "Nga soppi ko ni nga ko bëgge"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:138
+#, fuzzy
+msgid "Communauté active"
+msgstr "Mbooloo mu dox"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:143
+#, fuzzy
+msgid "Découvrir plus →"
+msgstr "Gis leneen →"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:162
+#, fuzzy
+msgid "Les piliers de TérangaOS"
+msgstr "Kenu TérangaOS yi"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:166
+#, fuzzy
+msgid "Python, Node.js, Git et Docker prêts à l'emploi."
+msgstr "Python, Node.js, Git ak Docker pare nañu."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:168
+#, fuzzy
+msgid ""
+"nmap, Wireshark, hashcat, sqlmap, Metasploit (variantes cyber et full)."
+msgstr "nmap, Wireshark, hashcat, sqlmap, Metasploit (xeet cyber ak full)."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:170
+#, fuzzy
+msgid "Ollama pour les modèles locaux, Jupyter et PyTorch (variante full)."
+msgstr ""
+"Ollama ngir modeel yi ci sa ordinatëer, Jupyter ak PyTorch (xeet full)."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:171
+#, fuzzy
+msgid "Services sénégalais"
+msgstr "Liggéeyu Senegaal"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:172
+#, fuzzy
+msgid "Accès rapide aux services publics : SUPER + ALT + S."
+msgstr "Agsi gaaw ci liggéeyu nguur yi : SUPER + ALT + S."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:173
+#, fuzzy
+msgid "Économie de données"
+msgstr "Denc doone yi"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:174
+#, fuzzy
+msgid ""
+"Marque la connexion comme limitée pour stopper les téléchargements en "
+"arrière-plan."
+msgstr ""
+"Dafay wone ne connexion bi dafa am dayo, ngir taxawal yebbi yi ci ginnaaw."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:175
+#, fuzzy
+msgid "Thème Djolof / Harmattan"
+msgstr "Melo Jolof / Harmattan"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:176
+#, fuzzy
+msgid "Clair le jour, sombre le soir, et les jours fériés du Sénégal."
+msgstr "Leer bëccëg, lëndëm ngoon, ak bési noflaay yu Senegaal."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:184
+#, fuzzy
+msgid "Raccourcis"
+msgstr "Yoon yu gàtt"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:186
+#, fuzzy
+msgid "Vérifier le système"
+msgstr "Seet sistem bi"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:187
+#, fuzzy
+msgid "Logiciels"
+msgstr "Lojisiyel yi"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:199
+#, fuzzy
+msgid ""
+"TérangaOS est un logiciel libre distribué sous licence GNU GPL version 3. Il est basé sur Debian GNU/Linux et intègre de nombreux logiciels libres, chacun sous sa propre licence (voir /usr/share/doc/*/copyright).\n"
+"\n"
+"Le logo « croissant et baobab », les fonds d'écran et les icônes sont des créations originales du projet TérangaOS."
+msgstr ""
+"TérangaOS lojisiyel bu ubbeeku la, ñu koy tasaare ci lisaas GNU GPL version 3. Mu ngi tege ci Debian GNU/Linux te boole na ay lojisiyel yu ubbeeku yu bare, ku nekk ak sa lisaas (seetal /usr/share/doc/*/copyright).\n"
+"\n"
+"Logo « weer ak guy », nataal yi ci biro bi ak ikoon yi, ñoom ñépp porojee TérangaOS moo leen defar."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:209
+#, fuzzy
+msgid "Texte de la licence GPL-3.0"
+msgstr "Mbindum lisaas GPL-3.0"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:210
+#, fuzzy
+msgid "Code source de TérangaOS"
+msgstr "Kodu TérangaOS"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:151
+#, fuzzy
+msgid "Installer TérangaOS"
+msgstr "Samp TérangaOS"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:163
+#, fuzzy
+msgid "Variante installée : {}"
+msgstr "Xeet bi ñu samp : {}"
