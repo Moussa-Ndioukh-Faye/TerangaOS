@@ -278,6 +278,7 @@ configure_live_build() {
             --security true \
             --updates true \
             --binary-images iso-hybrid \
+            --chroot-squashfs-compression-type xz \
             --debian-installer none \
             --apt-recommends false \
             --firmware-chroot true \
