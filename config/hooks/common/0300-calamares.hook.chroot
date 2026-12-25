@@ -30,10 +30,10 @@ sed -i \
     -e 's/^\(\s*knownIssuesUrl:\s*\).*/\1https:\/\/github.com\/Moussa-Ndioukh-Faye\/TerangaOS\/issues/' \
     -e "s/^\(\s*releaseNotesUrl:\s*\).*/\1https:\/\/terangaos.vercel.app\/notes-de-version\/$TOS_VERSION/" \
     -e 's/^\(\s*donateUrl:\s*\).*/\1https:\/\/terangaos.vercel.app\/communaute/' \
-    -e 's/^\(\s*sidebarBackground:\s*\).*/\1"#0A0702"/' \
-    -e 's/^\(\s*sidebarText:\s*\).*/\1"#F5EDD8"/' \
-    -e 's/^\(\s*sidebarTextSelect:\s*\).*/\1"#FFBE00"/' \
-    -e 's/^\(\s*sidebarTextHighlight:\s*\).*/\1"#C85200"/' \
+    -e 's/^\(\s*SidebarBackground:\s*\).*/\1"#1F1208"/' \
+    -e 's/^\(\s*SidebarText:\s*\).*/\1"#F5EDD8"/' \
+    -e 's/^\(\s*SidebarTextCurrent:\s*\).*/\1"#1F1208"/' \
+    -e 's/^\(\s*SidebarBackgroundCurrent:\s*\).*/\1"#F28A1E"/' \
     "$BRAND/branding.desc"
 
 sed -i 's/^branding:.*/branding: terangaos/' /etc/calamares/settings.conf
