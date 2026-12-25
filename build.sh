@@ -282,7 +282,7 @@ configure_live_build() {
             --debian-installer none \
             --apt-recommends false \
             --firmware-chroot true \
-            --firmware-binary true \
+            --firmware-binary false \
             --linux-packages "linux-image linux-headers" \
             --bootappend-live "boot=live components quiet splash username=teranga hostname=terangaos user-fullname=Teranga locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Africa/Dakar" \
             --iso-application "TerangaOS" \
