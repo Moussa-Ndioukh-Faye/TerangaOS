@@ -256,6 +256,7 @@ Voir [SECURITY.md](SECURITY.md).
 | :--- | :--- |
 | [Cahier des charges](docs/documentation/pdf/TerangaOS-cahier-des-charges.pdf) (PDF, 24 p.) | Besoins, 37 exigences numérotées, critères d'acceptation, risques, état de réalisation |
 | [Conception et architecture](docs/documentation/pdf/TerangaOS-conception.pdf) (PDF, 93 p.) | Fonctionnement complet du système, normes IEEE 1016 et ISO/IEC/IEEE 42010 |
+| [Présentation](docs/documentation/pdf/TerangaOS-presentation.pdf) (PDF, 20 diapositives) | Diaporama de présentation du projet |
 | [Plan qualité](docs/QUALITE.md) | Chemin vers la qualité d'Ubuntu, critères mesurables |
 | [Décisions d'architecture](docs/decisions/) | Pourquoi Debian, GNOME, Docker, l'extension maison… |
 
