@@ -226,3 +226,13 @@ details > div { padding: 0 1.2rem 1rem; }
 .boutons--centre { justify-content: center; }
 .etroit.centre { margin-inline: auto; }
 .centre-img { margin: 0 auto 1.5rem; }
+
+/* --- Annonce (appel à contributions) -------------------------------------- */
+.annonce { background: var(--vert); color: #fff; font-size: .95rem; text-align: center; }
+.annonce p { margin: 0 auto; padding: .45rem 0; }
+.annonce a { color: #fff; font-weight: 700; text-decoration: underline; margin-left: .3rem; }
+.annonce a::after { content: " →"; }
+.liste-besoins { list-style: none; padding: 0; margin: 0; }
+.liste-besoins .carte h3 { font-size: 1.1rem; }
+.liste-besoins .carte p { font-size: .97rem; }
+.carte .pastille { margin-bottom: .8rem; }

@@ -6,14 +6,45 @@ import { DEPOT } from "../data/site.js";
 <Base titre="Communauté et contributions" description="Participez à TérangaOS : signaler un bug, tester sur votre ordinateur, traduire en wolof, améliorer le code ou la documentation.">
   <header class="entete-page">
     <div class="conteneur">
-      <p class="surtitre">Communauté</p>
+      <p class="surtitre">Appel à contributions</p>
       <h1>Construisons TérangaOS ensemble</h1>
       <p class="chapeau">TérangaOS est un projet ouvert. Étudiant, développeur, enseignant ou simple utilisateur : chaque contribution compte, même la plus petite.</p>
     </div>
   </header>
+  <section class="section" aria-labelledby="titre-priorites">
+    <div class="conteneur">
+      <div class="section__entete">
+        <h2 id="titre-priorites">Nos priorités du moment</h2>
+        <p class="chapeau">Ces tâches feraient le plus avancer TérangaOS. Choisissez-en une, dites-le dans le ticket, et lancez-vous : nous vous aidons à chaque étape.</p>
+      </div>
+      <div class="grille grille--3">
+        <article class="carte"><span class="pastille">Priorité</span><h3>Tester sur de vrais ordinateurs</h3><p>Démarrer l'ISO en BIOS et en UEFI, noter ce qui marche : Wi-Fi, son, écran, veille.</p><a href={`${DEPOT}/issues/11`}>Ticket n° 11</a></article>
+        <article class="carte"><span class="pastille">Priorité</span><h3>Vérifier le bureau sous GNOME 48</h3><p>Contrôler l'extension TérangaOS Shell et l'écran de connexion, signaler les écarts.</p><a href={`${DEPOT}/issues/12`}>Ticket n° 12</a></article>
+        <article class="carte"><span class="pastille pastille--neutre">Bon premier ticket</span><h3>Améliorer le guide hors ligne</h3><p>Corriger les fautes, ajouter des captures et des explications pour les débutants.</p><a href={`${DEPOT}/issues/25`}>Ticket n° 25</a></article>
+        <article class="carte"><span class="pastille pastille--neutre">Traduction</span><h3>Relire le wolof</h3><p>Corriger la première traduction wolof des applications TérangaOS.</p><a href={`${DEPOT}/blob/main/po/wo.po`}>Fichier po/wo.po</a></article>
+        <article class="carte"><span class="pastille pastille--neutre">Sécurité</span><h3>Tester Secure Boot</h3><p>Vérifier le démarrage avec Secure Boot activé sur différentes cartes mères.</p><a href={`${DEPOT}/issues/23`}>Ticket n° 23</a></article>
+        <article class="carte"><span class="pastille pastille--neutre">Ouvert à tous</span><h3>Proposer une idée</h3><p>Une application utile au Sénégal ? Un outil manquant ? Ouvrez une proposition.</p><a href={`${DEPOT}/issues/new/choose`}>Nouvelle idée</a></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sable" aria-labelledby="titre-premiere">
+    <div class="conteneur etroit">
+      <h2 id="titre-premiere">Votre première contribution en 5 étapes</h2>
+      <ol class="etapes">
+        <li><h3>Créez un compte GitHub</h3><p>Gratuit, sur <a href="https://github.com/signup">github.com</a>. Activez la double authentification.</p></li>
+        <li><h3>Choisissez une tâche</h3><p>Parmi les <a href={`${DEPOT}/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22`}>bons premiers tickets</a> ou les priorités ci-dessus, et écrivez « Je m'en occupe » dans le ticket.</p></li>
+        <li><h3>Faites une copie du projet</h3><p>Bouton <em>Fork</em> sur GitHub, puis créez une branche : <code>git checkout -b correction-guide</code>.</p></li>
+        <li><h3>Modifiez et testez</h3><p>Lancez <code>./tests/test-repo.sh</code> avant d'envoyer. Écrivez des messages de commit clairs, en français.</p></li>
+        <li><h3>Ouvrez une pull request</h3><p>Décrivez ce que vous avez changé. Les tests automatiques se lancent et un mainteneur relit votre travail.</p></li>
+      </ol>
+      <p>Tous les détails : <a href={`${DEPOT}/blob/main/CONTRIBUTING.md`}>guide de contribution</a>. Une question ? <a href={`${DEPOT}/issues/new/choose`}>Demandez</a>, aucune question n'est bête.</p>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="titre-aider">
     <div class="conteneur">
-      <h2 id="titre-aider">Comment aider</h2>
+      <h2 id="titre-aider">Toutes les façons d'aider</h2>
       <div class="grille grille--3">
         <article class="carte"><div class="carte__icone"><Icone nom="bureau" /></div><h3>Tester sur votre ordinateur</h3><p>Essayez la session live et dites-nous ce qui marche : Wi-Fi, son, veille, écran. Utilisez le modèle « Test matériel ».</p><a href={`${DEPOT}/issues/new/choose`}>Envoyer un rapport de test</a></article>
         <article class="carte"><div class="carte__icone"><Icone nom="aide" /></div><h3>Signaler un problème</h3><p>Un bug, une faute, une idée ? Ouvrez un ticket en décrivant ce que vous avez fait et ce que vous avez vu.</p><a href={`${DEPOT}/issues`}>Voir les tickets</a></article>
