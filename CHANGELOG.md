@@ -4,6 +4,29 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+## [1.1 « Djolof »] — 2026-12-25
+
+### Ajouté
+- Mises à jour de sécurité automatiques (`unattended-upgrades`), suspendues sur connexion limitée (ENF-04).
+- Paquets Debian `terangaos-branding`, `terangaos-desktop`, `terangaos-core`, `terangaos-cyber`, `terangaos-full` (`packaging/build-debs.sh`, vérifiés par lintian) et dépôt APT signé publié par la CI (EF-16, ADR-0008).
+- Workflow « Publication » : ISO core et cyber, paquets, `SHA256SUMS` et notes de version dans une version GitHub.
+- Thème GRUB « Djolof » pour l'ISO et le système installé, fond isolinux (EF-06).
+- Diaporama de l'installateur Calamares.
+- Traductions anglais et wolof (`po/`, `tools/i18n/`) (EF-21).
+- Calendrier : fêtes chrétiennes calculées, fêtes musulmanes 2026–2035 (EF-10).
+- Metasploit via son image Docker officielle, commande `teranga-msf` (EF-12, ADR-0007).
+- Builds reproductibles avec `SNAPSHOT_DATE` (ENF-07).
+- Test de démarrage de l'ISO dans QEMU (BIOS et UEFI) avec captures d'écran.
+- Pages de manuel des commandes `teranga-*`.
+- Version unique du projet dans le fichier `VERSION`.
+
+### Modifié
+- Commandes TérangaOS déplacées de `/usr/local/bin` vers `/usr/bin`.
+- Étoile verte du drapeau sénégalais sur toutes les bandes tricolores (logo, fonds, documents, vidéo).
+- Licence de l'application Accueil : plus de mention de Tux, le logo est une création originale.
+
+## [Ouverture du projet] — 2026-12-24
+
 ### Ajouté
 - Projet ouvert aux contributions : code de conduite, guide de contribution détaillé, gouvernance, support, modèles de tickets (bug, idée, test matériel) et de pull request, `CODEOWNERS`, Dependabot pour les actions GitHub.
 - Plan qualité « niveau Ubuntu » (`docs/QUALITE.md`) et décisions d'architecture (`docs/decisions/`).

@@ -1,0 +1,37 @@
+#!/bin/bash
+# TérangaOS — lance Metasploit Framework dans son conteneur Docker officiel.
+# Usage : teranga-msf [options de msfconsole]
+#         teranga-msf --mettre-a-jour   (télécharge la dernière image)
+#
+# Les données (base, historique, modules perso) sont gardées dans ~/.msf4.
+# Rappel : n'utilisez ces outils que sur des systèmes que vous possédez ou
+# pour lesquels vous avez une autorisation écrite.
+set -euo pipefail
+
+IMAGE="docker.io/metasploitframework/metasploit-framework:latest"
+
+command -v docker >/dev/null 2>&1 || { echo "Docker n'est pas installé." >&2; exit 1; }
+
+DOCKER=(docker)
+if ! docker info >/dev/null 2>&1; then
+    if sudo -n true 2>/dev/null || [ -t 0 ]; then
+        DOCKER=(sudo docker)
+    else
+        echo "Impossible de joindre Docker. Ajoutez-vous au groupe docker : sudo usermod -aG docker \$USER" >&2
+        exit 1
+    fi
+fi
+
+if [ "${1:-}" = "--mettre-a-jour" ]; then
+    exec "${DOCKER[@]}" pull "$IMAGE"
+fi
+
+if ! "${DOCKER[@]}" image inspect "$IMAGE" >/dev/null 2>&1; then
+    echo "Premier lancement : téléchargement de l'image Metasploit (environ 1 Go)..."
+    "${DOCKER[@]}" pull "$IMAGE"
+fi
+
+mkdir -p "$HOME/.msf4"
+exec "${DOCKER[@]}" run --rm -it --network host \
+    -v "$HOME/.msf4:/home/msf/.msf4" \
+    "$IMAGE" ./msfconsole "$@"

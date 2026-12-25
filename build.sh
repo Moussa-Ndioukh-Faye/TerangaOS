@@ -17,8 +17,22 @@ VARIANT="${VARIANT:-full}"
 SUITE="${SUITE:-trixie}"
 MIRROR="${MIRROR:-http://deb.debian.org/debian/}"
 SECURITY_MIRROR="${SECURITY_MIRROR:-http://security.debian.org/debian-security/}"
-VERSION="1.0"
+# Miroirs inscrits dans le système livré (toujours les miroirs officiels)
+MIRROR_BINARY="${MIRROR_BINARY:-http://deb.debian.org/debian/}"
+SECURITY_MIRROR_BINARY="${SECURITY_MIRROR_BINARY:-http://security.debian.org/debian-security/}"
+# Build reproductible (ENF-07) : figer l'archive Debian à une date, au format
+# AAAAMMJJTHHMMSSZ, par exemple SNAPSHOT_DATE=20261224T000000Z.
+SNAPSHOT_DATE="${SNAPSHOT_DATE:-}"
+if [ -n "$SNAPSHOT_DATE" ]; then
+    [[ "$SNAPSHOT_DATE" =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || { echo "SNAPSHOT_DATE invalide : $SNAPSHOT_DATE (attendu AAAAMMJJTHHMMSSZ)" >&2; exit 1; }
+    MIRROR="http://snapshot.debian.org/archive/debian/$SNAPSHOT_DATE/"
+    SECURITY_MIRROR="http://snapshot.debian.org/archive/debian-security/$SNAPSHOT_DATE/"
+fi
+# Version unique du projet : fichier VERSION à la racine du dépôt
+VERSION="$(tr -d '[:space:]' < "$TERANGA_DIR/VERSION")"
 CODENAME="Djolof"
+# Dépôt APT des paquets TérangaOS (publié par .github/workflows/release.yml)
+APT_URL="${APT_URL:-https://moussa-ndioukh-faye.github.io/TerangaOS/apt}"
 
 # Paquets sans lesquels l'ISO n'a pas de sens : le build s'arrête s'ils
 # n'existent pas dans la version de Debian ciblée.
@@ -94,7 +108,7 @@ check_host() {
     esac
 
     local missing=()
-    for cmd in lb debootstrap xorriso mksquashfs; do
+    for cmd in lb debootstrap xorriso mksquashfs dpkg-deb; do
         command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
     done
     if [ ${#missing[@]} -ne 0 ]; then
@@ -188,15 +202,58 @@ stage_includes_and_hooks() {
     cp -a config/includes.chroot/. "$inc/"
     mkdir -p "$inc/etc/terangaos"
     echo "$VARIANT" > "$inc/etc/terangaos/variant"
+    echo "$VERSION" > "$inc/etc/terangaos/version"
+    [ -z "$SNAPSHOT_DATE" ] || echo "$SNAPSHOT_DATE" > "$inc/etc/terangaos/snapshot"
 
     local dir hook
     for dir in $(hook_dirs_for_variant); do
-        for hook in config/hooks/"$dir"/*.hook.chroot; do
+        for hook in config/hooks/"$dir"/*.hook.chroot config/hooks/"$dir"/*.hook.binary; do
             [ -e "$hook" ] || continue
             install -m 0755 "$hook" "$hooks/"
         done
     done
+
+    # Thème du menu de démarrage de l'ISO (utilisé par 0500-boot-theme.hook.binary)
+    local boot="$WORK_DIR/config/terangaos-boot"
+    rm -rf "$boot"
+    mkdir -p "$boot"
+    cp -R config/includes.chroot/usr/share/grub/themes/terangaos "$boot/grub"
+    cp config/bootloader/isolinux-splash.png "$boot/"
+
     log "OK : $(ls "$hooks" | wc -l) hooks ($(hook_dirs_for_variant | xargs))"
+}
+
+stage_terangaos_packages() {
+    # EF-16 : les fichiers TérangaOS sont installés sous forme de paquets Debian,
+    # ce qui permet de les mettre à jour sur les systèmes installés (dépôt APT).
+    log "Paquets Debian TérangaOS..."
+    local out="$WORK_DIR/config/packages.chroot" inc="$WORK_DIR/config/includes.chroot" p
+    rm -rf "$out"
+    VERSION="$VERSION" packaging/build-debs.sh "$out" >> "$LOG_FILE" 2>&1 \
+        || die "échec de la construction des paquets (voir $LOG_FILE)"
+    # Dépôt APT TérangaOS pour les mises à jour, seulement s'il est signé
+    if [ -s packaging/terangaos-archive-keyring.asc ]; then
+        mkdir -p "$inc/usr/share/keyrings" "$inc/etc/apt/sources.list.d"
+        gpg --dearmor < packaging/terangaos-archive-keyring.asc > "$inc/usr/share/keyrings/terangaos-archive-keyring.gpg"
+        cat > "$inc/etc/apt/sources.list.d/terangaos.sources" <<EOF
+Types: deb
+URIs: $APT_URL
+Suites: $SUITE
+Components: main
+Signed-By: /usr/share/keyrings/terangaos-archive-keyring.gpg
+EOF
+        log "Dépôt APT TérangaOS configuré ($APT_URL)"
+    fi
+    # Un seul méta-paquet de variante : core, cyber (core + cyber) ou full (tout)
+    case "$VARIANT" in
+        core)  rm -f "$out"/terangaos-cyber_*.deb "$out"/terangaos-full_*.deb ;;
+        cyber) rm -f "$out"/terangaos-full_*.deb ;;
+    esac
+    # Ces fichiers sont désormais fournis par les paquets : on les retire des includes
+    while read -r p; do
+        rm -rf "${inc:?}/$p"
+    done < <(packaging/build-debs.sh --liste-chemins)
+    log "OK : $(cd "$out" && echo *.deb)"
 }
 
 configure_live_build() {
@@ -215,16 +272,17 @@ configure_live_build() {
             --archive-areas "main contrib non-free non-free-firmware" \
             --mirror-bootstrap "$MIRROR" \
             --mirror-chroot "$MIRROR" \
-            --mirror-binary "$MIRROR" \
+            --mirror-binary "$MIRROR_BINARY" \
             --mirror-chroot-security "$SECURITY_MIRROR" \
-            --mirror-binary-security "$SECURITY_MIRROR" \
+            --mirror-binary-security "$SECURITY_MIRROR_BINARY" \
             --security true \
             --updates true \
             --binary-images iso-hybrid \
+            --chroot-squashfs-compression-type xz \
             --debian-installer none \
             --apt-recommends false \
             --firmware-chroot true \
-            --firmware-binary true \
+            --firmware-binary false \
             --linux-packages "linux-image linux-headers" \
             --bootappend-live "boot=live components quiet splash username=teranga hostname=terangaos user-fullname=Teranga locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Africa/Dakar" \
             --iso-application "TerangaOS" \
@@ -234,6 +292,12 @@ configure_live_build() {
             --cache true \
             --cache-packages true
     ) 2>&1 | tee -a "$LOG_FILE"
+    if [ -n "$SNAPSHOT_DATE" ]; then
+        # Les instantanés anciens ont un fichier Release « expiré » : on l'accepte.
+        mkdir -p "$WORK_DIR/config/apt"
+        echo 'Acquire::Check-Valid-Until "false";' > "$WORK_DIR/config/apt/apt.conf"
+        log "OK : archive Debian figée au $SNAPSHOT_DATE"
+    fi
     log "OK : live-build configuré"
 }
 
@@ -244,6 +308,7 @@ prepare() {
     configure_live_build
     stage_package_lists
     stage_includes_and_hooks
+    stage_terangaos_packages
 }
 
 # =============================================================================
@@ -316,7 +381,7 @@ Options :
              cyber : core + cybersécurité, Metasploit          (~4 Go)
              full  : cyber + IA (Ollama, PyTorch CPU, Jupyter) (~7 Go)  [défaut]
 
-Variables : SUITE (trixie), MIRROR, SECURITY_MIRROR, GPG_KEY, SKIP_PACKAGE_CHECK=1
+Variables : SUITE (trixie), MIRROR, SECURITY_MIRROR, SNAPSHOT_DATE (AAAAMMJJTHHMMSSZ), GPG_KEY, SKIP_PACKAGE_CHECK=1
 
 Sur Ubuntu : ./build-docker.sh --variant core
 EOF

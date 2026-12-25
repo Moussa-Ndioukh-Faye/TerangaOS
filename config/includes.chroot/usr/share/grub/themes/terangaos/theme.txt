@@ -1,81 +1,56 @@
-# =============================================================================
-# TérangaOS - GRUB Theme Configuration
-# Codename: Djolof
-# =============================================================================
+# TérangaOS — thème GRUB « Djolof » (EF-06)
+# Images et polices générées par tools/branding/theme_grub.py
+# Syntaxe : https://www.gnu.org/software/grub/manual/grub/html_node/Theme-file-format.html
 
-# Theme title
-title-text: "TérangaOS 1.0 Djolof"
-title-font: "Sans Bold"
-title-color: "#FFBE00"
+title-text: ""
+desktop-image: "background.png"
+desktop-image-scale-method: "stretch"
+desktop-color: "#1F1208"
+terminal-font: "Ubuntu Mono Regular 16"
+terminal-left: "10%"
+terminal-top: "10%"
+terminal-width: "80%"
+terminal-height: "80%"
+terminal-border: "0"
 
-# Menu appearance
 + boot_menu {
-    left = 35%
-    top = 50%
-    width = 30%
+    left = 30%
+    top = 42%
+    width = 40%
     height = 40%
-    item_font = "Sans Regular 15"
+    item_font = "Ubuntu Regular 20"
     item_color = "#F5EDD8"
-    selected_item_color = "#FFBE00"
-    item_height = 35
-    item_padding = 10
-    item_icon_space = 10
-    icon = "terminal"
-    selected_icon = "forward"
-
-    # Boot menu properties
-    border = 2 solid "#FFBE00"
-    border_color = "#C85200"
-    border_radius = 8
-    
-    # Scrollbar
-    scrollbar = true
-    scrollbar_width = 5
-    scrollbar_theme = "dark"
+    selected_item_font = "Ubuntu Bold 20"
+    selected_item_color = "#FFFFFF"
+    selected_item_pixmap_style = "select_*.png"
+    item_height = 42
+    item_padding = 4
+    item_spacing = 28
+    icon_width = 0
+    icon_height = 0
+    item_icon_space = 0
+    scrollbar = false
 }
 
-# Progress bar
-+ progress_bar {
++ label {
     id = "__timeout__"
-    left = 10%
-    top = 90%
-    width = 80%
-    height = 8
-    border = 1 solid "#FFBE00"
-    border_color = "#C85200"
-    fill = "#C85200"
-    bg_color = "#1A1408"
-    highlight_overlay = 0%
-    overlay_color = "#FFBE00"
-    overlay_text = " "
+    left = 0
+    top = 84%
+    width = 100%
+    height = 24
+    align = "center"
+    font = "Ubuntu Regular 16"
+    color = "#FDEF42"
+    text = "Démarrage automatique dans %d s"
 }
 
-# Terminal appearance
-+ terminal_box {
-    left = 20%
-    top = 80%
-    width = 60%
-    height = 15
-    border = 1 solid "#FFBE00"
-    bg_color = "#0A0702"
-    border_color = "#C85200"
-}
-
-# Label style
-label {
-    id = "__timeout_label__"
-    font = "Sans Regular"
-    color = "#F5EDD8"
-}
-
-# Message style
-message_font = "Sans Regular 14"
-message_color = "#F5EDD8"
-
-# Component colors for selection
-+ common {
-    selected = "#FFBE00"
-    failed = "#FF7A30"
-    hotkey = "#FFBE00"
-    hotkey_color = "#FFBE00"
++ label {
+    left = 0
+    top = 89%
+    width = 100%
+    height = 24
+    align = "center"
+    font = "Ubuntu Regular 16"
+    color = "#CDB894"
+    text = "Flèches : choisir   ·   Entrée : démarrer   ·   e : modifier   ·   c : console"
 }

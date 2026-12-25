@@ -1,0 +1,312 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: TérangaOS 1.1\n"
+"Report-Msgid-Bugs-To: https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues\n"
+"POT-Creation-Date: 2026-12-25 00:54+0000\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:82
+msgid "Jour de l'An"
+msgstr "New Year's Day"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:83
+msgid "Fête de l'Indépendance"
+msgstr "Independence Day"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:84
+msgid "Fête du Travail"
+msgstr "Labour Day"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:85
+msgid "Assomption"
+msgstr "Assumption Day"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:86
+msgid "Toussaint"
+msgstr "All Saints' Day"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:87
+msgid "Noël"
+msgstr "Christmas Day"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:88
+msgid "Lundi de Pâques"
+msgstr "Easter Monday"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:89
+msgid "Ascension"
+msgstr "Ascension Day"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:90
+msgid "Lundi de Pentecôte"
+msgstr "Whit Monday"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:91
+msgid "Tamkharit (Achoura)"
+msgstr "Tamkharit (Ashura)"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:92
+msgid "Magal de Touba"
+msgstr "Grand Magal of Touba"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:93
+msgid "Gamou (Maouloud)"
+msgstr "Gamou (Mawlid)"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:94
+msgid "Korité (Aïd el-Fitr)"
+msgstr "Korité (Eid al-Fitr)"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:95
+msgid "Tabaski (Aïd el-Kébir)"
+msgstr "Tabaski (Eid al-Adha)"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:130
+msgid "(date indicative)"
+msgstr "(estimated date)"
+
+#: config/includes.chroot/usr/local/bin/teranga-calendar:149
+msgid "Férié :"
+msgstr "Public holiday:"
+
+#: config/includes.chroot/usr/local/bin/teranga-check:11
+#: config/includes.chroot/usr/local/bin/teranga-welcome:163
+msgid "inconnue"
+msgstr "unknown"
+
+#: config/includes.chroot/usr/local/bin/teranga-check:17
+msgid "MANQUANT"
+msgstr "MISSING"
+
+#: config/includes.chroot/usr/local/bin/teranga-check:21
+msgid "variante :"
+msgstr "variant:"
+
+#: config/includes.chroot/usr/local/bin/teranga-check:23
+msgid "Interface"
+msgstr "Desktop"
+
+#: config/includes.chroot/usr/local/bin/teranga-check:26
+#: config/includes.chroot/usr/local/bin/teranga-welcome:165
+msgid "Développement"
+msgstr "Development"
+
+#: config/includes.chroot/usr/local/bin/teranga-check:30
+#: config/includes.chroot/usr/local/bin/teranga-welcome:167
+msgid "Cybersécurité"
+msgstr "Cybersecurity"
+
+#: config/includes.chroot/usr/local/bin/teranga-check:35
+#: config/includes.chroot/usr/local/bin/teranga-welcome:169
+msgid "Intelligence artificielle"
+msgstr "Artificial intelligence"
+
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:17
+msgid "ÉCO"
+msgstr "SAVER"
+
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:19
+msgid "NORMAL"
+msgstr "NORMAL"
+
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:27
+msgid "Aucune connexion active"
+msgstr "No active connection"
+
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:32
+msgid "Économie de données désactivée"
+msgstr "Data saver off"
+
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:36
+msgid "Économie de données activée"
+msgstr "Data saver on"
+
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:43
+msgid "Usage :"
+msgstr "Usage:"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:7
+#: config/includes.chroot/usr/local/bin/teranga-welcome:185
+msgid "Services Sénégal"
+msgstr "Senegal Services"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:8
+msgid "Choisissez un service :"
+msgstr "Choose a service:"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:8
+msgid "Service"
+msgstr "Service"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:8
+msgid "Adresse"
+msgstr "Address"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:9
+msgid "Service public (gouv.sn)"
+msgstr "Public services (gouv.sn)"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:10
+msgid "Teledac (urbanisme)"
+msgstr "Teledac (building permits)"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:11
+msgid "Senelec (électricité)"
+msgstr "Senelec (electricity)"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:12
+msgid "Sen'Eau (eau)"
+msgstr "Sen'Eau (water)"
+
+#: config/includes.chroot/usr/local/bin/teranga-services:15
+msgid "Actualités (RTS)"
+msgstr "News (RTS)"
+
+#: config/includes.chroot/usr/local/bin/teranga-theme-engine:14
+msgid "Djolof (jour)"
+msgstr "Djolof (day)"
+
+#: config/includes.chroot/usr/local/bin/teranga-theme-engine:18
+msgid "Harmattan (soir)"
+msgstr "Harmattan (evening)"
+
+#: config/includes.chroot/usr/local/bin/teranga-theme-engine:27
+msgid "Mode activé :"
+msgstr "Mode enabled:"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:80
+msgid "À propos"
+msgstr "About"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:81
+msgid "Fonctionnalités"
+msgstr "Features"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:82
+#: config/includes.chroot/usr/local/bin/teranga-welcome:197
+msgid "Licence"
+msgstr "License"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:75
+msgid "Accueil — TérangaOS"
+msgstr "Welcome — TérangaOS"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:124
+msgid "Une distribution Linux africaine, pensée pour vous."
+msgstr "An African Linux distribution, designed for you."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:128
+msgid ""
+"TérangaOS allie performance, simplicité et identité africaine pour une "
+"expérience numérique souveraine."
+msgstr ""
+"TérangaOS combines performance, simplicity and African identity for a "
+"sovereign digital experience."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:135
+msgid "Performances optimales"
+msgstr "Optimised performance"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:136
+msgid "Sécurité renforcée"
+msgstr "Stronger security"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:137
+msgid "Personnalisation avancée"
+msgstr "Advanced customisation"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:138
+msgid "Communauté active"
+msgstr "Active community"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:143
+msgid "Découvrir plus →"
+msgstr "Learn more →"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:162
+msgid "Les piliers de TérangaOS"
+msgstr "The pillars of TérangaOS"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:166
+msgid "Python, Node.js, Git et Docker prêts à l'emploi."
+msgstr "Python, Node.js, Git and Docker ready to use."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:168
+msgid ""
+"nmap, Wireshark, hashcat, sqlmap, Metasploit (variantes cyber et full)."
+msgstr ""
+"nmap, Wireshark, hashcat, sqlmap, Metasploit (cyber and full variants)."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:170
+msgid "Ollama pour les modèles locaux, Jupyter et PyTorch (variante full)."
+msgstr "Ollama for local models, Jupyter and PyTorch (full variant)."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:171
+msgid "Services sénégalais"
+msgstr "Senegalese services"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:172
+msgid "Accès rapide aux services publics : SUPER + ALT + S."
+msgstr "Quick access to public services: SUPER + ALT + S."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:173
+msgid "Économie de données"
+msgstr "Data saver"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:174
+msgid ""
+"Marque la connexion comme limitée pour stopper les téléchargements en "
+"arrière-plan."
+msgstr "Marks the connection as metered to stop background downloads."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:175
+msgid "Thème Djolof / Harmattan"
+msgstr "Djolof / Harmattan theme"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:176
+msgid "Clair le jour, sombre le soir, et les jours fériés du Sénégal."
+msgstr "Light by day, dark in the evening, and Senegal's public holidays."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:184
+msgid "Raccourcis"
+msgstr "Shortcuts"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:186
+msgid "Vérifier le système"
+msgstr "Check the system"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:187
+msgid "Logiciels"
+msgstr "Software"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:199
+msgid ""
+"TérangaOS est un logiciel libre distribué sous licence GNU GPL version 3. Il est basé sur Debian GNU/Linux et intègre de nombreux logiciels libres, chacun sous sa propre licence (voir /usr/share/doc/*/copyright).\n"
+"\n"
+"Le logo « croissant et baobab », les fonds d'écran et les icônes sont des créations originales du projet TérangaOS."
+msgstr ""
+"TérangaOS is free software distributed under the GNU GPL version 3. It is based on Debian GNU/Linux and includes many free software packages, each under its own licence (see /usr/share/doc/*/copyright).\n"
+"\n"
+"The “crescent and baobab” logo, the wallpapers and the icons are original works of the TérangaOS project."
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:209
+msgid "Texte de la licence GPL-3.0"
+msgstr "GPL-3.0 licence text"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:210
+msgid "Code source de TérangaOS"
+msgstr "TérangaOS source code"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:151
+msgid "Installer TérangaOS"
+msgstr "Install TérangaOS"
+
+#: config/includes.chroot/usr/local/bin/teranga-welcome:163
+msgid "Variante installée : {}"
+msgstr "Installed variant: {}"

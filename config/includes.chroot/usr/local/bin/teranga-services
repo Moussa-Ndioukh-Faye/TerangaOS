@@ -1,13 +1,17 @@
 #!/bin/bash
-# TérangaOS — accès rapide aux services sénégalais
-CHOIX=$(zenity --list --title="Services Sénégal" --width=420 --height=420 \
-    --text="Choisissez un service :" --column="Service" --column="Adresse" --print-column=2 \
-    "Service Public (gouv.sn)" "https://www.service-public.gouv.sn" \
-    "Teledac (urbanisme)"      "https://www.teledac.sn" \
-    "Senelec (électricité)"    "https://www.senelec.sn" \
-    "Sen'Eau (eau)"            "https://www.seneau.sn" \
-    "Wave"                     "https://www.wave.com" \
-    "ESP / UCAD"               "https://esp.sn" \
-    "Actualités (RTS)"         "https://www.rts.sn") || exit 0
+# TérangaOS — accès rapide aux services sénégalais (EF-08)
+# Traductions (EF-21) : fichiers /usr/share/locale/*/LC_MESSAGES/terangaos.mo
+export TEXTDOMAIN=terangaos
+if command -v gettext >/dev/null 2>&1; then _() { gettext "$1"; }; else _() { printf '%s' "$1"; }; fi
+
+CHOIX=$(zenity --list --title="$(_ "Services Sénégal")" --width=460 --height=440 \
+    --text="$(_ "Choisissez un service :")" --column="$(_ "Service")" --column="$(_ "Adresse")" --print-column=2 \
+    "$(_ "Service public (gouv.sn)")"   "https://www.service-public.gouv.sn" \
+    "$(_ "Teledac (urbanisme)")"        "https://www.teledac.sn" \
+    "$(_ "Senelec (électricité)")"      "https://www.senelec.sn" \
+    "$(_ "Sen'Eau (eau)")"              "https://www.seneau.sn" \
+    "Wave"                              "https://www.wave.com" \
+    "ESP / UCAD"                        "https://esp.sn" \
+    "$(_ "Actualités (RTS)")"           "https://www.rts.sn") || exit 0
 
 [ -n "$CHOIX" ] && xdg-open "$CHOIX"

@@ -11,6 +11,7 @@ if [ ! -f /etc/calamares/settings.conf ] || [ ! -d /etc/calamares/branding/debia
     exit 0
 fi
 
+TOS_VERSION=$(cat /etc/terangaos/version 2>/dev/null || echo 1.1)
 BRAND=/etc/calamares/branding/terangaos
 rm -rf "$BRAND"
 cp -a /etc/calamares/branding/debian "$BRAND"
@@ -19,12 +20,12 @@ sed -i \
     -e 's/^\(\s*componentName:\s*\).*/\1terangaos/' \
     -e 's/^\(\s*productName:\s*\).*/\1TérangaOS/' \
     -e 's/^\(\s*shortProductName:\s*\).*/\1Téranga/' \
-    -e 's/^\(\s*version:\s*\).*/\11.0/' \
-    -e 's/^\(\s*shortVersion:\s*\).*/\11.0/' \
-    -e 's/^\(\s*versionedName:\s*\).*/\1TérangaOS 1.0 "Djolof"/' \
-    -e 's/^\(\s*shortVersionedName:\s*\).*/\1TérangaOS 1.0/' \
+    -e "s/^\(\s*version:\s*\).*/\1$TOS_VERSION/" \
+    -e "s/^\(\s*shortVersion:\s*\).*/\1$TOS_VERSION/" \
+    -e "s/^\(\s*versionedName:\s*\).*/\1TérangaOS $TOS_VERSION \"Djolof\"/" \
+    -e "s/^\(\s*shortVersionedName:\s*\).*/\1TérangaOS $TOS_VERSION/" \
     -e 's/^\(\s*bootloaderEntryName:\s*\).*/\1TerangaOS/' \
-    -e 's/^\(\s*productUrl:\s*\).*/\1https:\/\/github.com\/Moussa-Ndioukh-Faye\/TerangaOS/' \
+    -e 's/^\(\s*productUrl:\s*\).*/\1https:\/\/terangaos.vercel.app/' \
     -e 's/^\(\s*supportUrl:\s*\).*/\1https:\/\/github.com\/Moussa-Ndioukh-Faye\/TerangaOS\/issues/' \
     -e 's/^\(\s*sidebarBackground:\s*\).*/\1"#0A0702"/' \
     -e 's/^\(\s*sidebarText:\s*\).*/\1"#F5EDD8"/' \
@@ -33,6 +34,21 @@ sed -i \
     "$BRAND/branding.desc"
 
 sed -i 's/^branding:.*/branding: terangaos/' /etc/calamares/settings.conf
+
+# Diaporama TérangaOS pendant la copie des fichiers (paquet terangaos-branding)
+if [ -f /usr/share/terangaos/calamares/show.qml ]; then
+    cp /usr/share/terangaos/calamares/show.qml /usr/share/terangaos/calamares/diapo-*.png "$BRAND/"
+    if grep -q '^\s*slideshow:' "$BRAND/branding.desc"; then
+        sed -i 's/^\(\s*slideshow:\s*\).*/\1"show.qml"/' "$BRAND/branding.desc"
+    else
+        echo 'slideshow: "show.qml"' >> "$BRAND/branding.desc"
+    fi
+    if grep -q '^\s*slideshowAPI:' "$BRAND/branding.desc"; then
+        sed -i 's/^\(\s*slideshowAPI:\s*\).*/\12/' "$BRAND/branding.desc"
+    else
+        echo 'slideshowAPI: 2' >> "$BRAND/branding.desc"
+    fi
+fi
 
 # Logo TérangaOS à la place des images Debian (même nom de fichier)
 for key in productLogo productIcon productWelcome; do

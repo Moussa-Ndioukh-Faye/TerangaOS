@@ -23,6 +23,20 @@ if [ -n "$bad" ]; then
     exit 1
 fi
 
+echo "[TEST] Thème de démarrage (EF-06)"
+test -s config/includes.chroot/usr/share/grub/themes/terangaos/theme.txt
+test -s config/includes.chroot/usr/share/grub/themes/terangaos/background.png
+compgen -G "config/includes.chroot/usr/share/grub/themes/terangaos/*.pf2" >/dev/null
+test -s config/bootloader/isolinux-splash.png
+grep -q 'GRUB_THEME=' config/includes.chroot/etc/default/grub.d/50-terangaos.cfg
+
+echo "[TEST] Traductions (EF-21)"
+test -s po/terangaos.pot
+for lang in en wo; do
+    test -s "po/$lang.po"
+    test -s "config/includes.chroot/usr/share/locale/$lang/LC_MESSAGES/terangaos.mo"
+done
+
 echo "[TEST] Lanceurs .desktop"
 for desktop in config/includes.chroot/usr/share/applications/*.desktop; do
     cmd=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$desktop" | head -n 1)

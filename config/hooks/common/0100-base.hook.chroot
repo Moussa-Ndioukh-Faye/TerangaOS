@@ -15,19 +15,22 @@ ln -sf /usr/share/zoneinfo/Africa/Dakar /etc/localtime
 echo "Africa/Dakar" > /etc/timezone
 
 # --- Identité du système ------------------------------------------------------
+TOS_VERSION=$(cat /etc/terangaos/version 2>/dev/null || echo 1.1)
+BUILD_DATE=$(date -u ${SOURCE_DATE_EPOCH:+-d "@$SOURCE_DATE_EPOCH"} +%Y%m%d)
+sed -i "s/@VERSION@/$TOS_VERSION/" /etc/motd 2>/dev/null || true
 cat > /usr/lib/os-release <<EOF
-PRETTY_NAME="TérangaOS 1.0 (Djolof)"
+PRETTY_NAME="TérangaOS $TOS_VERSION (Djolof)"
 NAME="TérangaOS"
-VERSION_ID="1.0"
-VERSION="1.0 (Djolof)"
+VERSION_ID="$TOS_VERSION"
+VERSION="$TOS_VERSION (Djolof)"
 VERSION_CODENAME=djolof
 ID=terangaos
 ID_LIKE=debian
-HOME_URL="https://github.com/Moussa-Ndioukh-Faye/TerangaOS"
-SUPPORT_URL="https://github.com/Moussa-Ndioukh-Faye/TerangaOS"
+HOME_URL="https://terangaos.vercel.app"
+SUPPORT_URL="https://terangaos.vercel.app/documentation"
 BUG_REPORT_URL="https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues"
 ANSI_COLOR="1;33"
-BUILD_ID="$(date -u +%Y%m%d)"
+BUILD_ID="$BUILD_DATE"
 LOGO=terangaos-logo
 EOF
 ln -sf ../usr/lib/os-release /etc/os-release

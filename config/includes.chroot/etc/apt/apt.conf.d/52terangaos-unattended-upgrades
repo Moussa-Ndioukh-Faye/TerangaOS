@@ -1,0 +1,17 @@
+// TérangaOS — mises à jour de sécurité automatiques (ENF-04, ENF-16)
+// Ce fichier passe après 20auto-upgrades (créé par le paquet
+// unattended-upgrades) : ses réglages l'emportent. Les origines autorisées
+// (sécurité Debian) restent celles de 50unattended-upgrades, fourni par Debian.
+
+// Liste des paquets mise à jour chaque jour, correctifs installés chaque jour
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+APT::Periodic::AutocleanInterval "7";
+
+// Pas de téléchargement sur une connexion marquée « limitée »
+// (mode Économie de données, forfaits mobiles).
+Unattended-Upgrade::Skip-Updates-On-Metered-Connections "true";
+// Ne jamais redémarrer l'ordinateur sans l'accord de l'utilisateur.
+Unattended-Upgrade::Automatic-Reboot "false";
+// Supprimer les dépendances devenues inutiles après une mise à jour.
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
