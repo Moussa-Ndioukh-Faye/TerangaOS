@@ -1,0 +1,47 @@
+#!/bin/sh
+# TérangaOS — habille le menu de démarrage de l'ISO live (EF-06)
+#  - GRUB (démarrage UEFI) : thème Djolof, polices Ubuntu
+#  - isolinux (démarrage BIOS) : image de fond
+# Les fichiers sont préparés par build.sh dans config/terangaos-boot/.
+# live-build exécute ce hook dans le dossier binary/ (ou à la racine du build
+# selon la version) : on cherche les deux emplacements.
+set -e
+
+for base in . ..; do
+    [ -d "$base/config/terangaos-boot" ] && SRC="$base/config/terangaos-boot" && break
+done
+for base in . binary; do
+    [ -d "$base/boot" ] || [ -d "$base/isolinux" ] && BIN="$base" && break
+done
+if [ -z "${SRC:-}" ] || [ -z "${BIN:-}" ]; then
+    echo "W: thème de démarrage non appliqué (fichiers introuvables)" >&2
+    exit 0
+fi
+
+# --- GRUB ---------------------------------------------------------------
+if [ -f "$BIN/boot/grub/grub.cfg" ]; then
+    THEME_DIR="$BIN/boot/grub/terangaos"
+    rm -rf "$THEME_DIR"
+    cp -R "$SRC/grub" "$THEME_DIR"
+    {
+        echo ""
+        echo "# --- TérangaOS : thème Djolof (ajouté par 0500-boot-theme) ---"
+        echo "insmod all_video"
+        echo "insmod gfxterm"
+        echo "insmod png"
+        for f in "$THEME_DIR"/*.pf2; do
+            echo "loadfont /boot/grub/terangaos/$(basename "$f")"
+        done
+        echo "terminal_output gfxterm"
+        echo "set theme=/boot/grub/terangaos/theme.txt"
+    } >> "$BIN/boot/grub/grub.cfg"
+    echo "I: thème GRUB TérangaOS appliqué"
+fi
+
+# --- isolinux / syslinux -------------------------------------------------
+for d in isolinux syslinux; do
+    if [ -f "$BIN/$d/splash.png" ]; then
+        cp "$SRC/isolinux-splash.png" "$BIN/$d/splash.png"
+        echo "I: fond isolinux TérangaOS appliqué ($d)"
+    fi
+done
