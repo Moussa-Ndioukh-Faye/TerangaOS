@@ -1,0 +1,21 @@
+#!/bin/sh
+# TérangaOS — lance l'installateur Calamares avec les droits administrateur.
+# Sans ces droits, Calamares ne voit pas les disques : il affiche « pas assez
+# d'espace disque » et « pas des droits administrateur ».
+# Le script de Debian (calamares-install-debian) s'occupe de pkexec, de
+# l'accès de root à l'affichage (XWayland) et du fichier /etc/fstab du live.
+
+if command -v calamares-install-debian >/dev/null 2>&1; then
+    exec calamares-install-debian "$@"
+fi
+if command -v install-debian >/dev/null 2>&1; then
+    exec install-debian "$@"
+fi
+
+# Repli : même principe que le script de Debian
+xhost +si:localuser:root >/dev/null 2>&1 || true
+pkexec env DISPLAY="${DISPLAY:-}" WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-}" \
+    XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-}" QT_AUTO_SCREEN_SCALE_FACTOR=1 calamares "$@"
+code=$?
+xhost -si:localuser:root >/dev/null 2>&1 || true
+exit $code
