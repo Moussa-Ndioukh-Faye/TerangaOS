@@ -109,6 +109,16 @@ if [ -f "$PKGS" ] && ! grep -q "'user-setup'" "$PKGS"; then
     sed -i "/'calamares-settings-debian'/a\\      - 'user-setup'\n      - 'calamares'" "$PKGS"
 fi
 
+# Dossier EFI « debian » (comme Linux Mint garde « ubuntu ») : le chargeur
+# signé de Debian (Secure Boot) et les mises à jour de GRUB (grub-install)
+# utilisent ce nom. Un autre nom pourrait rendre le système impossible à
+# démarrer après une mise à jour de GRUB. Le menu GRUB garde le thème TérangaOS.
+BOOTCONF=/etc/calamares/modules/bootloader.conf
+if [ -f "$BOOTCONF" ]; then
+    sed -i '/^efiBootloaderId:/d' "$BOOTCONF"
+    echo 'efiBootloaderId: "debian"' >> "$BOOTCONF"
+fi
+
 # Exigences de l'installateur : 15 Gio par défaut chez Debian, adapté à
 # l'édition installée (core ≈ 8 Gio, cyber ≈ 11 Gio, full ≈ 20 Gio).
 WELCOME=/etc/calamares/modules/welcome.conf
