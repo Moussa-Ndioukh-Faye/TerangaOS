@@ -104,6 +104,18 @@ def emblem(c, light_bg=True):
         c.arc(0, 0, rnd.uniform(14, 24), 0, 2 * math.pi); c.restore(); c.fill()
 
 
+def etoile(c, cx, cy, r, col=(0, 0.52, 0.25)):
+    """Étoile verte à cinq branches du drapeau du Sénégal."""
+    c.new_path()
+    for k in range(10):
+        rr = r if k % 2 == 0 else r * 0.382
+        a = -math.pi / 2 + k * math.pi / 5
+        (c.move_to if k == 0 else c.line_to)(cx + rr * math.cos(a), cy + rr * math.sin(a))
+    c.close_path()
+    c.set_source_rgb(*col)
+    c.fill()
+
+
 def wordmark(c, x, y, size, light_bg=True, tagline="Innover. Partager. Avancer."):
     """« TerangaOS » + devise, centrés sur x, ligne de base à y."""
     c.select_font_face("Ubuntu", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
@@ -136,6 +148,14 @@ def wordmark(c, x, y, size, light_bg=True, tagline="Innover. Partager. Avancer."
             c.set_line_width(size * 0.05)
             c.set_line_cap(cairo.LINE_CAP_ROUND)
             c.stroke()
+        # étoile verte au centre de la bande jaune, comme sur le drapeau
+        p0 = (x - tw * 0.14, yy - 2)
+        p1 = (x - tw * 0.02, yy - 9)
+        p2 = (x + tw * 0.06, yy - 11)
+        p3 = (x + tw * 0.14, yy - 13)
+        mx = (p0[0] + 3 * p1[0] + 3 * p2[0] + p3[0]) / 8
+        my = (p0[1] + 3 * p1[1] + 3 * p2[1] + p3[1]) / 8
+        etoile(c, mx, my, size * 0.09)
 
 
 def render(name, w, h, draw):
