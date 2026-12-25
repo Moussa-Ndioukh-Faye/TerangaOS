@@ -2,8 +2,8 @@
 # TérangaOS — test de démarrage de l'ISO dans QEMU (ticket #16)
 #
 # 1. Démarrage du noyau de l'ISO avec une console série : le test échoue si
-#    systemd n'atteint pas « graphical.target » (session graphique prête).
-#    Une capture du bureau est prise à la fin.
+#    le gestionnaire de connexion (GDM) ne démarre pas, puis si l'écran ne
+#    montre pas une session graphique (capture analysée).
 # 2. Démarrage par les chargeurs de l'ISO, BIOS (isolinux) puis UEFI (GRUB) :
 #    captures d'écran du menu de démarrage, l'écran ne doit pas être noir.
 #
@@ -59,25 +59,36 @@ QEMU=$!
 ok=0
 for ((t = 0; t < ATTENTE; t += 5)); do
     sleep 5
-    if grep -aqE "Reached target .*[Gg]raphical" "$OUT/console-serie.log" 2>/dev/null; then
+    if grep -aqE "Started .*gdm\.service|Reached target .*[Gg]raphical" "$OUT/console-serie.log" 2>/dev/null; then
         ok=1
-        echo "Session graphique atteinte après ~${t} s"
+        echo "GDM démarré après ~${t} s"
         break
     fi
     kill -0 "$QEMU" 2>/dev/null || break
 done
 if [ "$ok" = 1 ]; then
-    sleep 60   # laisse GDM ouvrir la session d'essai et GNOME Shell s'afficher
+    sleep 120  # laisse GDM ouvrir la session d'essai et GNOME Shell s'afficher
     capture "$WORK/mon" "$OUT/bureau.png"
 fi
 kill "$QEMU" 2>/dev/null || true
 wait "$QEMU" 2>/dev/null || true
 if [ "$ok" != 1 ]; then
-    echo "ÉCHEC : graphical.target non atteint en ${ATTENTE} s. Fin de la console :"
+    echo "ÉCHEC : GDM non démarré en ${ATTENTE} s. Fin de la console :"
     tail -n 40 "$OUT/console-serie.log" || true
     exit 1
 fi
-non_noir "$OUT/bureau.png"
+python3 - "$OUT/bureau.png" <<'PY'
+import sys
+from PIL import Image, ImageStat
+img = Image.open(sys.argv[1]).convert("RGB")
+couleurs = len(img.resize((320, 180)).getcolors(1 << 16) or [])
+ecart = ImageStat.Stat(img.convert("L")).stddev[0]
+print(f"Capture du bureau : {img.size[0]}x{img.size[1]}, {couleurs} couleurs, contraste {ecart:.1f}")
+# Une session graphique (fond d'écran, barre, dock) a des centaines de
+# couleurs ; un écran noir ou une console texte en a très peu.
+if couleurs < 200 or ecart < 8:
+    sys.exit("ÉCHEC : aucune session graphique à l'écran")
+PY
 if grep -aE "\[FAILED\]" "$OUT/console-serie.log"; then
     echo "Attention : des services ont échoué (voir console-serie.log)"
 fi
