@@ -2,7 +2,7 @@
 
 <img src="docs/images/banner.jpg" alt="TérangaOS — Innover. Partager. Avancer." width="100%">
 
-# TérangaOS 1.0 « Djolof »
+# TérangaOS 1.1 « Djolof »
 
 **La distribution Linux africaine, pensée au Sénégal.**
 Cybersécurité · Développement · Intelligence artificielle
@@ -14,11 +14,25 @@ Cybersécurité · Développement · Intelligence artificielle
 ![Fait au Sénégal](https://img.shields.io/badge/fait%20au-S%C3%A9n%C3%A9gal%20%F0%9F%87%B8%F0%9F%87%B3-2A1408)
 [![Contributions bienvenues](https://img.shields.io/badge/contributions-bienvenues-00853F)](CONTRIBUTING.md)
 
-[Démarrage rapide](#-démarrage-rapide) · [Aperçu](#-aperçu) · [Variantes](#-variantes) · [Construire](#-construire-liso) · [Tester](#-tester-liso) · [Dépannage](#-dépannage) · [Contribuer](#-contribuer) · [Feuille de route](ROADMAP.md) · [Changelog](CHANGELOG.md)
+[Télécharger](#-télécharger) · [Démarrage rapide](#-démarrage-rapide) · [Aperçu](#-aperçu) · [Variantes](#-variantes) · [Construire](#-construire-liso) · [Tester](#-tester-liso) · [Dépannage](#-dépannage) · [Contribuer](#-contribuer) · [Feuille de route](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 </div>
 
 ---
+
+## 📥 Télécharger
+
+Les ISO officiels sont publiés dans les [**versions GitHub**](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases/latest), avec le fichier `SHA256SUMS` et les notes de version.
+
+| Variante | Contenu |
+|---|---|
+| `core` | Bureau GNOME 48 TérangaOS + outils de développement |
+| `cyber` | `core` + outils de cybersécurité (nmap, Wireshark, Metasploit…) |
+| `full` | `cyber` + IA locale (à construire soi-même, trop lourde pour GitHub) |
+
+Vérifiez toujours le téléchargement : `sha256sum -c SHA256SUMS --ignore-missing`.
+
+Sur un système installé, TérangaOS se met à jour comme Debian : `sudo apt update && sudo apt upgrade` (dépôt APT signé des paquets `terangaos-*`).
 
 ## ⚡ Démarrage rapide
 
@@ -27,13 +41,13 @@ Sur Ubuntu, avec Docker installé, trois commandes suffisent :
 ```bash
 git clone https://github.com/Moussa-Ndioukh-Faye/TerangaOS.git ~/TerangaOS
 cd ~/TerangaOS
-./build-docker.sh --variant core      # ≈ 30–45 min → build/terangaos-1.0-core-amd64.iso
+./build-docker.sh --variant core      # ≈ 30–45 min → build/terangaos-1.1-core-amd64.iso
 ```
 
 Vous ne voulez pas construire ? Chaque mise à jour de `main` lance un build sur GitHub : l'ISO `core` se télécharge dans l'onglet [**Actions**](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/actions/workflows/build-iso.yml) → dernier build réussi → section *Artifacts* (conservée 14 jours).
 
 > [!NOTE]
-> TérangaOS 1.0 est un projet étudiant en cours de validation : testez-le d'abord dans une machine virtuelle avant de l'installer sur un vrai ordinateur.
+> TérangaOS est un projet étudiant en cours de validation : testez-le d'abord dans une machine virtuelle avant de l'installer sur un vrai ordinateur.
 
 ## 🌍 Aperçu
 
@@ -112,7 +126,7 @@ cd TerangaOS
 ./build-docker.sh --variant core
 ```
 
-L'ISO arrive dans `build/terangaos-1.0-core-amd64.iso`, avec son fichier `.sha256`.
+L'ISO arrive dans `build/terangaos-1.1-core-amd64.iso`, avec son fichier `.sha256`.
 Prévoyez **25 Go libres** pour `core` et **40 Go** pour `full`.
 
 ### Sur Debian 13
@@ -143,11 +157,11 @@ GPG_KEY=<id> sudo -E ./build.sh         # signer l'ISO
 
 ```bash
 sudo apt install qemu-system-x86 ovmf
-qemu-system-x86_64 -enable-kvm -m 4G -smp 2 -cdrom build/terangaos-1.0-core-amd64.iso
+qemu-system-x86_64 -enable-kvm -m 4G -smp 2 -cdrom build/terangaos-1.1-core-amd64.iso
 ```
 
 Vous pouvez aussi utiliser VirtualBox ou VMware (4 Go de RAM minimum), ou une clé USB :
-`sudo dd if=build/terangaos-1.0-core-amd64.iso of=/dev/sdX bs=4M status=progress` (vérifiez bien `/dev/sdX`).
+`sudo dd if=build/terangaos-1.1-core-amd64.iso of=/dev/sdX bs=4M status=progress` (vérifiez bien `/dev/sdX`).
 
 La session d'essai s'ouvre directement (utilisateur `teranga`, mot de passe `live` si demandé). Pour installer, cliquez sur **Installer TérangaOS** dans le dock.
 

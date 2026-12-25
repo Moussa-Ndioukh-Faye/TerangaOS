@@ -1,0 +1,108 @@
+#!/bin/bash
+# TérangaOS — test de démarrage de l'ISO dans QEMU (ticket #16)
+#
+# 1. Démarrage du noyau de l'ISO avec une console série : le test échoue si
+#    systemd n'atteint pas « graphical.target » (session graphique prête).
+#    Une capture du bureau est prise à la fin.
+# 2. Démarrage par les chargeurs de l'ISO, BIOS (isolinux) puis UEFI (GRUB) :
+#    captures d'écran du menu de démarrage, l'écran ne doit pas être noir.
+#
+# Usage : tests/test-demarrage-qemu.sh <fichier.iso> [dossier_captures]
+# Dépendances : qemu-system-x86, xorriso, ovmf, python3-pil ; KVM conseillé.
+set -euo pipefail
+
+ISO=$(realpath "${1:?ISO à tester}")
+OUT=$(realpath -m "${2:-build/captures}")
+ATTENTE=${ATTENTE:-300}
+mkdir -p "$OUT"
+WORK=$(mktemp -d)
+trap 'kill $(jobs -p) 2>/dev/null || true; rm -rf "$WORK"' EXIT
+
+ACCEL=(-accel tcg)
+if [ -w /dev/kvm ]; then ACCEL=(-accel kvm -cpu host); else ATTENTE=$((ATTENTE * 3)); fi
+
+capture() {  # capture <socket_moniteur> <fichier.png>
+    python3 - "$1" "$2" <<'PY'
+import socket, sys, time
+from PIL import Image
+s = socket.socket(socket.AF_UNIX)
+s.connect(sys.argv[1]); time.sleep(0.3); s.recv(65536)
+ppm = sys.argv[2].replace(".png", ".ppm")
+s.send(f"screendump {ppm}\n".encode()); time.sleep(2)
+Image.open(ppm).convert("RGB").save(sys.argv[2])
+PY
+    rm -f "${2%.png}.ppm"
+}
+
+non_noir() {  # non_noir <fichier.png>
+    python3 - "$1" <<'PY'
+import sys
+from PIL import Image, ImageStat
+img = Image.open(sys.argv[1]).convert("L")
+ecart = ImageStat.Stat(img).stddev[0]
+print(f"{sys.argv[1]} : contraste {ecart:.1f}")
+sys.exit(0 if ecart > 8 else "ÉCHEC : écran vide")
+PY
+}
+
+# --- 1. Noyau + console série ---------------------------------------------
+echo "== Démarrage du système (console série)"
+xorriso -osirrox on -indev "$ISO" -extract /live/vmlinuz "$WORK/vmlinuz" \
+    -extract /live/initrd.img "$WORK/initrd.img" >/dev/null 2>&1 \
+    || { echo "ÉCHEC : noyau introuvable dans l'ISO (/live/vmlinuz)"; exit 1; }
+qemu-system-x86_64 "${ACCEL[@]}" -m 4096 -smp 2 -cdrom "$ISO" \
+    -kernel "$WORK/vmlinuz" -initrd "$WORK/initrd.img" \
+    -append "boot=live components username=teranga hostname=terangaos locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Africa/Dakar console=tty0 console=ttyS0,115200 systemd.show_status=1" \
+    -vga std -display none -serial "file:$OUT/console-serie.log" \
+    -monitor "unix:$WORK/mon,server,nowait" -no-reboot &
+QEMU=$!
+ok=0
+for ((t = 0; t < ATTENTE; t += 5)); do
+    sleep 5
+    if grep -aqE "Reached target .*[Gg]raphical" "$OUT/console-serie.log" 2>/dev/null; then
+        ok=1
+        echo "Session graphique atteinte après ~${t} s"
+        break
+    fi
+    kill -0 "$QEMU" 2>/dev/null || break
+done
+if [ "$ok" = 1 ]; then
+    sleep 60   # laisse GDM ouvrir la session d'essai et GNOME Shell s'afficher
+    capture "$WORK/mon" "$OUT/bureau.png"
+fi
+kill "$QEMU" 2>/dev/null || true
+wait "$QEMU" 2>/dev/null || true
+if [ "$ok" != 1 ]; then
+    echo "ÉCHEC : graphical.target non atteint en ${ATTENTE} s. Fin de la console :"
+    tail -n 40 "$OUT/console-serie.log" || true
+    exit 1
+fi
+non_noir "$OUT/bureau.png"
+if grep -aE "\[FAILED\]" "$OUT/console-serie.log"; then
+    echo "Attention : des services ont échoué (voir console-serie.log)"
+fi
+
+# --- 2. Chargeurs de démarrage (BIOS puis UEFI) --------------------------
+chargeur() {  # chargeur <nom> [options qemu…]
+    local nom=$1
+    shift
+    rm -f "$WORK/mon"
+    qemu-system-x86_64 "${ACCEL[@]}" -m 2048 -cdrom "$ISO" -boot d -vga std -display none \
+        -monitor "unix:$WORK/mon,server,nowait" -no-reboot "$@" &
+    local pid=$!
+    sleep 25
+    capture "$WORK/mon" "$OUT/menu-$nom.png"
+    kill "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+    non_noir "$OUT/menu-$nom.png"
+}
+
+echo "== Menu de démarrage BIOS"
+chargeur bios
+OVMF=/usr/share/OVMF/OVMF_CODE_4M.fd
+[ -f "$OVMF" ] || OVMF=/usr/share/OVMF/OVMF_CODE.fd
+if [ -f "$OVMF" ]; then
+    echo "== Menu de démarrage UEFI"
+    chargeur uefi -drive if=pflash,format=raw,readonly=on,file="$OVMF"
+fi
+echo "OK — captures et console : $OUT"

@@ -15,7 +15,7 @@ if dpkg -s wireshark-common >/dev/null 2>&1; then
 fi
 
 # Lanceur Metasploit (msfconsole) via Docker
-if [ -x /usr/local/bin/teranga-msf ]; then
-    ln -sf /usr/local/bin/teranga-msf /usr/local/bin/msfconsole
+if [ -x /usr/bin/teranga-msf ]; then
+    ln -sf /usr/bin/teranga-msf /usr/local/bin/msfconsole
     echo "[OK] Metasploit disponible via Docker : teranga-msf (ou msfconsole)"
 fi

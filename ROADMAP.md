@@ -2,14 +2,14 @@
 
 Objectif : atteindre la qualité d'Ubuntu en gardant l'identité TérangaOS. Les critères détaillés sont dans le [plan qualité](docs/QUALITE.md). Chaque étape correspond à un jalon GitHub ; les tâches sont des tickets que chacun peut prendre.
 
-## v1.0 (Djolof) — en cours
+## v1.0 (Djolof) — publiée
 - [x] Build live-build sur Debian 13 (trixie)
 - [x] Build depuis Ubuntu via conteneur Docker (`build-docker.sh`)
 - [x] Variantes core / cyber / full
 - [x] Bureau GNOME 48 (Dash to Dock, AppIndicator) aux couleurs TérangaOS
 - [ ] Hyprland en option (disponible dans trixie-backports)
 - [x] Installateur graphique Calamares aux couleurs TérangaOS
-- [x] Cybersécurité (nmap, Wireshark, hashcat, sqlmap… ; Metasploit optionnel, compatibilité trixie à valider)
+- [x] Cybersécurité (nmap, Wireshark, hashcat, sqlmap, Metasploit via Docker)
 - [x] IA locale (Ollama, PyTorch CPU, Jupyter) dans un environnement isolé
 - [x] Services Sénégal, calendrier, mode économie de données
 - [x] Thème dynamique Djolof / Harmattan
@@ -28,21 +28,21 @@ Objectif : atteindre la qualité d'Ubuntu en gardant l'identité TérangaOS. Les
 - [x] GNOME Logiciels + Flathub
 - [x] Widgets Système (CPU, mémoire, disque) et Réseau sur le bureau
 
-## v1.1 — Stabilisation
-- [ ] Empaqueter les éléments TérangaOS en paquets Debian (`terangaos-branding`, `terangaos-desktop`, `terangaos-apps`) et publier un dépôt APT signé
-- [ ] Tests automatiques de démarrage de l'ISO dans QEMU (bureau visible, `teranga-check`)
-- [ ] Mises à jour de sécurité automatiques (`unattended-upgrades`)
-- [ ] Traductions anglais et wolof de l'interface TérangaOS
+## v1.1 — Stabilisation (publiée)
+- [x] Empaqueter les éléments TérangaOS en paquets Debian (`terangaos-branding`, `terangaos-desktop`, méta-paquets) et publier un dépôt APT signé
+- [x] Tests automatiques de démarrage de l’ISO dans QEMU (session graphique atteinte, menus BIOS et UEFI, captures)
+- [x] Mises à jour de sécurité automatiques (`unattended-upgrades`)
+- [x] Traductions anglais et wolof de l'interface TérangaOS (wolof à relire par des locuteurs natifs)
 - [ ] Liste des ordinateurs testés
-- [ ] Thème GRUB du menu de démarrage de l'ISO
-- [ ] Diaporama Calamares propre à TérangaOS
-- [ ] Miroirs Debian figés (snapshot.debian.org) pour des builds reproductibles
+- [x] Thème GRUB du menu de démarrage de l'ISO
+- [x] Diaporama Calamares propre à TérangaOS
+- [x] Miroirs Debian figés (snapshot.debian.org) pour des builds reproductibles
 - [ ] Documentation hors ligne complète
 - [ ] Volatility 3 et autres outils forensics hors Debian
 
 ## v2.0 — Professionnel
 - [ ] Secure Boot (signature noyau + GRUB)
-- [ ] Dépôt APT TérangaOS
+- [x] Dépôt APT TérangaOS (fait en v1.1)
 - [ ] SBOM CycloneDX automatisé
 - [ ] Builds reproductibles (reproducible-builds.org)
 - [ ] Portage ARM64 (Raspberry Pi, etc.)

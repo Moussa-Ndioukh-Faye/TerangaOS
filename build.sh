@@ -28,8 +28,11 @@ if [ -n "$SNAPSHOT_DATE" ]; then
     MIRROR="http://snapshot.debian.org/archive/debian/$SNAPSHOT_DATE/"
     SECURITY_MIRROR="http://snapshot.debian.org/archive/debian-security/$SNAPSHOT_DATE/"
 fi
-VERSION="1.0"
+# Version unique du projet : fichier VERSION à la racine du dépôt
+VERSION="$(tr -d '[:space:]' < "$TERANGA_DIR/VERSION")"
 CODENAME="Djolof"
+# Dépôt APT des paquets TérangaOS (publié par .github/workflows/release.yml)
+APT_URL="${APT_URL:-https://moussa-ndioukh-faye.github.io/TerangaOS/apt}"
 
 # Paquets sans lesquels l'ISO n'a pas de sens : le build s'arrête s'ils
 # n'existent pas dans la version de Debian ciblée.
@@ -105,7 +108,7 @@ check_host() {
     esac
 
     local missing=()
-    for cmd in lb debootstrap xorriso mksquashfs; do
+    for cmd in lb debootstrap xorriso mksquashfs dpkg-deb; do
         command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
     done
     if [ ${#missing[@]} -ne 0 ]; then
@@ -199,6 +202,7 @@ stage_includes_and_hooks() {
     cp -a config/includes.chroot/. "$inc/"
     mkdir -p "$inc/etc/terangaos"
     echo "$VARIANT" > "$inc/etc/terangaos/variant"
+    echo "$VERSION" > "$inc/etc/terangaos/version"
     [ -z "$SNAPSHOT_DATE" ] || echo "$SNAPSHOT_DATE" > "$inc/etc/terangaos/snapshot"
 
     local dir hook
@@ -217,6 +221,39 @@ stage_includes_and_hooks() {
     cp config/bootloader/isolinux-splash.png "$boot/"
 
     log "OK : $(ls "$hooks" | wc -l) hooks ($(hook_dirs_for_variant | xargs))"
+}
+
+stage_terangaos_packages() {
+    # EF-16 : les fichiers TérangaOS sont installés sous forme de paquets Debian,
+    # ce qui permet de les mettre à jour sur les systèmes installés (dépôt APT).
+    log "Paquets Debian TérangaOS..."
+    local out="$WORK_DIR/config/packages.chroot" inc="$WORK_DIR/config/includes.chroot" p
+    rm -rf "$out"
+    VERSION="$VERSION" packaging/build-debs.sh "$out" >> "$LOG_FILE" 2>&1 \
+        || die "échec de la construction des paquets (voir $LOG_FILE)"
+    # Dépôt APT TérangaOS pour les mises à jour, seulement s'il est signé
+    if [ -s packaging/terangaos-archive-keyring.asc ]; then
+        mkdir -p "$inc/usr/share/keyrings" "$inc/etc/apt/sources.list.d"
+        gpg --dearmor < packaging/terangaos-archive-keyring.asc > "$inc/usr/share/keyrings/terangaos-archive-keyring.gpg"
+        cat > "$inc/etc/apt/sources.list.d/terangaos.sources" <<EOF
+Types: deb
+URIs: $APT_URL
+Suites: $SUITE
+Components: main
+Signed-By: /usr/share/keyrings/terangaos-archive-keyring.gpg
+EOF
+        log "Dépôt APT TérangaOS configuré ($APT_URL)"
+    fi
+    # Un seul méta-paquet de variante : core, cyber (core + cyber) ou full (tout)
+    case "$VARIANT" in
+        core)  rm -f "$out"/terangaos-cyber_*.deb "$out"/terangaos-full_*.deb ;;
+        cyber) rm -f "$out"/terangaos-full_*.deb ;;
+    esac
+    # Ces fichiers sont désormais fournis par les paquets : on les retire des includes
+    while read -r p; do
+        rm -rf "${inc:?}/$p"
+    done < <(packaging/build-debs.sh --liste-chemins)
+    log "OK : $(cd "$out" && echo *.deb)"
 }
 
 configure_live_build() {
@@ -270,6 +307,7 @@ prepare() {
     configure_live_build
     stage_package_lists
     stage_includes_and_hooks
+    stage_terangaos_packages
 }
 
 # =============================================================================
