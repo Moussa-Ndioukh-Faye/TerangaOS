@@ -24,7 +24,7 @@ const METER_WIDTH = 218;
 
 // Libellés courts sous les icônes du dock (comme sur la maquette)
 const DOCK_LABELS = {
-    'teranga-welcome.desktop': 'Accueil',
+    'org.terangaos.Welcome.desktop': 'Accueil',
     'firefox-esr.desktop': 'Navigateur',
     'firefox.desktop': 'Navigateur',
     'org.gnome.Nautilus.desktop': 'Fichiers',
@@ -89,7 +89,7 @@ class LogoButton extends PanelMenu.Button {
         box.add_child(new St.Label({text: 'TerangaOS', style_class: 'teranga-logo-label', y_align: Clutter.ActorAlign.CENTER}));
         this.add_child(box);
         this.connect('button-press-event', () => {
-            launchApp('teranga-welcome.desktop');
+            launchApp('org.terangaos.Welcome.desktop');
             return Clutter.EVENT_STOP;
         });
     }
@@ -171,7 +171,7 @@ function buildSystemMenu(menu) {
     addItem(menu, 'Services Sénégal', 'mark-location-symbolic', () => spawn(['teranga-services']));
     addItem(menu, 'Économie de données', 'network-cellular-signal-weak-symbolic', () => spawn(['teranga-data-saver', 'toggle']));
     menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-    addItem(menu, 'À propos de TérangaOS', 'help-about-symbolic', () => launchApp('teranga-welcome.desktop'));
+    addItem(menu, 'À propos de TérangaOS', 'help-about-symbolic', () => launchApp('org.terangaos.Welcome.desktop'));
 }
 
 // ---------------------------------------------------------------------------

@@ -145,6 +145,17 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
           tests/test-demarrage-qemu.sh build/terangaos-*.iso build/captures
 
+      - name: Aperçu des captures dans le journal (étiquette « captures-journal »)
+        if: always() && contains(github.event.pull_request.labels.*.name, 'captures-journal')
+        run: |
+          cd build/captures 2>/dev/null || exit 0
+          for f in *.png; do
+            [ -f "$f" ] || continue
+            echo "=== CAPTURE $f"
+            python3 -c "import sys,io,base64;from PIL import Image;i=Image.open(sys.argv[1]).convert('RGB');i.thumbnail((960,960));b=io.BytesIO();i.save(b,'JPEG',quality=70);print(base64.b64encode(b.getvalue()).decode())" "$f"
+            echo "=== FIN $f"
+          done
+
       - name: Publier les captures du test de démarrage
         if: always()
         uses: actions/upload-artifact@v4

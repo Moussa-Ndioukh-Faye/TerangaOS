@@ -41,53 +41,11 @@ if update-alternatives --query vendor-logos >/dev/null 2>&1; then
 fi
 [ -x /usr/share/gdm/generate-config ] && /usr/share/gdm/generate-config || true
 
-# --- Fond de l'écran de connexion (thème GDM) -----------------------------------
-# Debian choisit le thème de GDM via l'alternative « gdm-theme.gresource » :
-# on recompile le thème de GNOME Shell avec notre fond et on l'enregistre.
-gdm_theme() {
-    local src=/usr/share/gnome-shell/gnome-shell-theme.gresource
-    local dst=/usr/share/gnome-shell/terangaos-gdm-theme.gresource
-    local prefix=/org/gnome/shell/theme
-    [ -f "$src" ] || { echo "[WARN] $src absent"; return 1; }
-    update-alternatives --query gdm-theme.gresource >/dev/null 2>&1 \
-        || { echo "[WARN] alternative gdm-theme.gresource absente"; return 1; }
-
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libglib2.0-dev-bin || return 1
-    local work; work=$(mktemp -d)
-    local res rel
-    for res in $(gresource list "$src"); do
-        rel=${res#"$prefix"/}
-        mkdir -p "$work/$(dirname "$rel")"
-        gresource extract "$src" "$res" > "$work/$rel"
-    done
-    cp /usr/share/backgrounds/terangaos/terangaos-login.jpg "$work/terangaos-login.jpg"
-    local css
-    for css in "$work"/*.css; do
-        cat >> "$css" <<'CSS'
-
-/* TérangaOS — fond de l'écran de connexion */
-#lockDialogGroup {
-  background: #2a1408 url("resource:///org/gnome/shell/theme/terangaos-login.jpg");
-  background-size: cover;
-  background-position: center;
-}
-.login-dialog-button.default-button,
-.unlock-dialog .button.default-button { background-color: #e07a1f; color: #1e0f06; }
-CSS
-    done
-    {
-        echo '<?xml version="1.0" encoding="UTF-8"?>'
-        echo "<gresources><gresource prefix=\"$prefix\">"
-        (cd "$work" && find . -type f ! -name '*.xml' | sed 's|^\./||' | sort | while read -r f; do echo "<file>$f</file>"; done)
-        echo '</gresource></gresources>'
-    } > "$work/terangaos.gresource.xml"
-    glib-compile-resources --sourcedir="$work" --target="$dst" "$work/terangaos.gresource.xml" || return 1
-    update-alternatives --install /usr/share/gnome-shell/gdm-theme.gresource gdm-theme.gresource "$dst" 100
-    update-alternatives --set gdm-theme.gresource "$dst"
-    rm -rf "$work"
-    DEBIAN_FRONTEND=noninteractive apt-get purge -y libglib2.0-dev-bin || true
-}
-if gdm_theme; then echo "[OK] Fond de l'écran de connexion"; else echo "[WARN] Écran de connexion : thème par défaut conservé"; fi
+# --- Fond de l'écran de connexion --------------------------------------------
+# Depuis GNOME 48, le fond de l'écran de connexion de GDM n'est plus
+# configurable (choix de GNOME et de Debian) : on garde le fond par défaut,
+# avec le logo TérangaOS ci-dessus. L'écran de verrouillage utilise le fond
+# « Savane » de TérangaOS (réglage dconf org.gnome.desktop.screensaver).
 
 # --- Écran de démarrage (Plymouth) ---------------------------------------------
 plymouth_theme() {
@@ -109,6 +67,13 @@ plymouth_theme() {
         || sed -i '/^\[two-step\]/a WatermarkHorizontalAlignment=.5\nWatermarkVerticalAlignment=.45' "$dir/terangaos.plymouth"
     grep -q '^BackgroundStartColor' "$dir/terangaos.plymouth" \
         || sed -i '/^\[two-step\]/a BackgroundStartColor=0x2a1408\nBackgroundEndColor=0x2a1408' "$dir/terangaos.plymouth"
+    # Debian affiche son logo (« debian 13 ») sous l'animation : remplacé par
+    # celui de TérangaOS, en détournant le fichier pour survivre aux mises à jour.
+    local logo=/usr/share/plymouth/debian-logo.png
+    if [ -e "$logo" ] && [ "$(dpkg-divert --truename "$logo")" = "$logo" ]; then
+        dpkg-divert --local --rename --divert "$logo.debian" --add "$logo"
+    fi
+    cp "$BRAND/terangaos-plymouth.png" "$logo"
     plymouth-set-default-theme terangaos || return 1
     update-initramfs -u -k all || true
 }

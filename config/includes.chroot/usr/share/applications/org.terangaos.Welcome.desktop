@@ -9,3 +9,5 @@ Icon=teranga-accueil
 Terminal=false
 Categories=System;GTK;
 StartupNotify=true
+StartupWMClass=org.terangaos.Welcome
+Keywords=bienvenue;accueil;aide;terangaos;

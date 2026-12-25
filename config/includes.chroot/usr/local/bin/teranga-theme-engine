@@ -21,7 +21,7 @@ gsettings set org.gnome.desktop.interface accent-color 'orange' 2>/dev/null || t
 
 FERIE=$(teranga-calendar)
 if [ "$FERIE" != "Dakar, Sénégal" ]; then
-    notify-send -i terangaos-logo "TérangaOS" "$FERIE"
+    notify-send -a "TérangaOS" -i terangaos-logo "TérangaOS" "$FERIE"
 fi
 
-[ "${1:-}" = "--quiet" ] || notify-send -i terangaos-logo "TérangaOS" "$(_ "Mode activé :") $MODE"
+[ "${1:-}" = "--quiet" ] || notify-send -a "TérangaOS" -i terangaos-logo "TérangaOS" "$(_ "Mode activé :") $MODE"

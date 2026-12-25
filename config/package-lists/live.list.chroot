@@ -1,2 +1,5 @@
 # Session live
 live-boot live-config live-config-systemd
+# user-setup : indispensable à live-config pour créer l’utilisateur de la session
+# d’essai (sans lui : pas de compte « teranga », pas de connexion automatique)
+user-setup
