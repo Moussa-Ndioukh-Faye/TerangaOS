@@ -19,7 +19,7 @@ cp -a /etc/calamares/branding/debian "$BRAND"
 sed -i \
     -e 's/^\(\s*componentName:\s*\).*/\1terangaos/' \
     -e 's/^\(\s*productName:\s*\).*/\1TérangaOS/' \
-    -e 's/^\(\s*shortProductName:\s*\).*/\1Téranga/' \
+    -e 's/^\(\s*shortProductName:\s*\).*/\1TérangaOS/' \
     -e "s/^\(\s*version:\s*\).*/\1$TOS_VERSION/" \
     -e "s/^\(\s*shortVersion:\s*\).*/\1$TOS_VERSION/" \
     -e "s/^\(\s*versionedName:\s*\).*/\1TérangaOS $TOS_VERSION \"Djolof\"/" \
@@ -74,18 +74,49 @@ if [ -f /etc/calamares/modules/users.conf ]; then
     printf 'doAutologin: false\nsetRootPassword: false\n' >> /etc/calamares/modules/users.conf
 fi
 
-# Lanceur "Installer TérangaOS" (menu des applications et dock GNOME)
-LAUNCHER=calamares
-command -v install-debian >/dev/null 2>&1 && LAUNCHER=install-debian
+# Lanceur "Installer TérangaOS" (menu des applications et dock GNOME).
+# teranga-installer lance Calamares avec les droits administrateur : lancé
+# directement, Calamares ne voit pas les disques (« pas assez d'espace »).
 cat > /usr/share/applications/install-terangaos.desktop <<EOF
 [Desktop Entry]
 Type=Application
 Name=Installer TérangaOS
 Comment=Installer TérangaOS sur le disque
-Exec=$LAUNCHER
+Exec=teranga-installer
+TryExec=calamares
 Icon=terangaos-logo
 Terminal=false
 Categories=System;
+StartupWMClass=calamares
 EOF
+
+# Le lanceur « Install Debian » et son icône sur le bureau font doublon
+for f in /usr/share/applications/calamares-install-debian.desktop \
+         /usr/share/applications/calamares.desktop; do
+    [ -f "$f" ] && ! grep -q '^NoDisplay=true' "$f" && sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "$f"
+done
+if [ -f /etc/xdg/autostart/calamares-desktop-icon.desktop ]; then
+    sed -i '/^\[Desktop Entry\]/a Hidden=true' /etc/xdg/autostart/calamares-desktop-icon.desktop
+fi
+
+# Système installé : on retire aussi l'installateur et user-setup (utiles
+# seulement dans la session d'essai). Le lanceur ci-dessus disparaît avec eux.
+PKGS=/etc/calamares/modules/packages.conf
+if [ -f "$PKGS" ] && ! grep -q "'user-setup'" "$PKGS"; then
+    sed -i "/'calamares-settings-debian'/a\\      - 'user-setup'\n      - 'calamares'" "$PKGS"
+fi
+
+# Exigences de l'installateur : 15 Gio par défaut chez Debian, adapté à
+# l'édition installée (core ≈ 8 Gio, cyber ≈ 11 Gio, full ≈ 20 Gio).
+WELCOME=/etc/calamares/modules/welcome.conf
+if [ -f "$WELCOME" ]; then
+    case "$(cat /etc/terangaos/variant 2>/dev/null)" in
+        full)  STOCKAGE=30 ;;
+        cyber) STOCKAGE=20 ;;
+        *)     STOCKAGE=15 ;;
+    esac
+    sed -i "s/^\(\s*requiredStorage:\s*\).*/\1$STOCKAGE/" "$WELCOME"
+    sed -i 's/^\(\s*requiredRam:\s*\).*/\12.0/' "$WELCOME"
+fi
 
 echo "[OK] Calamares personnalisé"

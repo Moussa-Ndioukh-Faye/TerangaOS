@@ -18,6 +18,20 @@ echo "Africa/Dakar" > /etc/timezone
 TOS_VERSION=$(cat /etc/terangaos/version 2>/dev/null || echo 1.1)
 BUILD_DATE=$(date -u ${SOURCE_DATE_EPOCH:+-d "@$SOURCE_DATE_EPOCH"} +%Y%m%d)
 sed -i "s/@VERSION@/$TOS_VERSION/" /etc/motd 2>/dev/null || true
+
+# Ces fichiers appartiennent au paquet base-files de Debian : sans
+# détournement, la prochaine mise à jour de base-files remettrait « Debian ».
+detourner() {
+    if [ "$(dpkg-divert --truename "$1")" = "$1" ]; then
+        dpkg-divert --local --rename --divert "$1.debian" --add "$1"
+    fi
+}
+detourner /usr/lib/os-release
+detourner /etc/issue
+detourner /etc/issue.net
+printf 'TérangaOS %s (Djolof) \\n \\l\n\n' "$TOS_VERSION" > /etc/issue
+printf 'TérangaOS %s (Djolof)\n' "$TOS_VERSION" > /etc/issue.net
+
 cat > /usr/lib/os-release <<EOF
 PRETTY_NAME="TérangaOS $TOS_VERSION (Djolof)"
 NAME="TérangaOS"
@@ -89,14 +103,13 @@ systemctl enable gdm3 || true
 dconf update
 
 # --- Écran de connexion GDM ---------------------------------------------------
-# Connexion automatique de l'utilisateur live. Sur un système installé,
-# le module "displaymanager" de Calamares réécrit ces deux valeurs selon
-# le choix fait pendant l'installation.
+# La connexion automatique n'est PAS écrite dans l'image : elle est activée au
+# démarrage de la session d'essai seulement (live-config, 9990-terangaos-*).
+# Sinon, le système installé tenterait de connecter « teranga », un compte qui
+# n'y existe pas.
 GDM_CONF=/etc/gdm3/daemon.conf
 if [ -f "$GDM_CONF" ]; then
     sed -i -e '/^#\? *AutomaticLoginEnable *=/d' -e '/^#\? *AutomaticLogin *=/d' "$GDM_CONF"
-    sed -i '/^\[daemon\]/a AutomaticLogin=teranga' "$GDM_CONF"
-    sed -i '/^\[daemon\]/a AutomaticLoginEnable=true' "$GDM_CONF"
 fi
 
 echo "[OK] Configuration de base terminée"
