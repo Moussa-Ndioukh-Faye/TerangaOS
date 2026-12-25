@@ -164,7 +164,11 @@ jobs:
       - name: Sommes de contrôle
         run: |
           cd dist
-          ls ./*.iso ./*.iso.part* >/dev/null 2>&1 || { echo "Aucun ISO construit : rien à publier."; exit 1; }
+          # Un ISO entier ou ses morceaux (.part0, .part1…) au-delà de 2 Gio
+          if ! compgen -G "*.iso" >/dev/null && ! compgen -G "*.iso.part*" >/dev/null; then
+            echo "Aucun ISO construit : rien à publier."; exit 1
+          fi
+          ls -la
           cat *.sha256 > SHA256SUMS
           sha256sum ./*.deb | sed 's| \./| |' >> SHA256SUMS
           cat SHA256SUMS
