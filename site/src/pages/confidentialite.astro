@@ -1,0 +1,26 @@
+---
+import Base from "../layouts/Base.astro";
+import { DEPOT } from "../data/site.js";
+---
+<Base titre="Confidentialité" description="Politique de confidentialité du site et du système TérangaOS : aucun cookie, aucun pisteur, aucune télémétrie.">
+  <header class="entete-page"><div class="conteneur"><h1>Confidentialité</h1><p class="chapeau">En bref : ni cookie, ni pisteur, ni publicité. Ni sur ce site, ni dans le système.</p></div></header>
+  <div class="section">
+    <div class="conteneur etroit contenu-texte">
+      <h2>Ce site</h2>
+      <ul>
+        <li>Aucun cookie, aucune mesure d'audience, aucun outil publicitaire ni réseau social intégré.</li>
+        <li>L'hébergeur (Vercel) enregistre des journaux techniques (adresse IP, page demandée, date) pour assurer le fonctionnement et la sécurité du service, pendant une durée limitée.</li>
+        <li>La page Télécharger interroge l'API publique de GitHub depuis votre navigateur pour afficher la dernière version ; GitHub reçoit alors votre adresse IP, comme pour toute visite de github.com.</li>
+        <li>Les polices et images sont servies par ce site : aucune ressource n'est chargée depuis Google ou un autre tiers.</li>
+      </ul>
+      <h2>Le système TérangaOS</h2>
+      <ul>
+        <li>Aucune télémétrie : TérangaOS n'envoie aucune donnée d'utilisation.</li>
+        <li>Les connexions réseau du système servent aux mises à jour (miroirs Debian et dépôt TérangaOS) et aux services que vous ouvrez vous-même.</li>
+        <li>Les applications installées (navigateur, Flathub…) ont leur propre politique de confidentialité.</li>
+      </ul>
+      <h2>Vos droits</h2>
+      <p>Ce site ne collecte pas de données personnelles. Pour toute question, conformément à la loi sénégalaise n° 2008-12 sur la protection des données à caractère personnel, ouvrez un <a href={`${DEPOT}/issues`}>ticket</a> ou utilisez le <a href={`${DEPOT}/security/advisories/new`}>signalement privé</a> pour une demande confidentielle.</p>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,45 @@
+---
+import { DEPOT, VERSIONS_GITHUB } from "../data/site.js";
+const { version } = Astro.props;
+const annee = new Date().getFullYear();
+---
+<footer class="pied">
+  <div class="conteneur pied__grille">
+    <div class="pied__marque">
+      <img src="/images/logo-full-light.webp" alt="TérangaOS — Innover. Partager. Avancer." width="150" height="154" loading="lazy" decoding="async" />
+      <p>Distribution Linux libre, basée sur Debian, pensée au Sénégal.</p>
+    </div>
+    <nav aria-label="Produit">
+      <h2>Produit</h2>
+      <ul>
+        <li><a href="/fonctionnalites">Fonctionnalités</a></li>
+        <li><a href="/telecharger">Télécharger</a></li>
+        <li><a href={`/notes-de-version/${version}`}>Notes de version {version}</a></li>
+        <li><a href={VERSIONS_GITHUB}>Toutes les versions</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Aide">
+      <h2>Aide</h2>
+      <ul>
+        <li><a href="/documentation">Documentation</a></li>
+        <li><a href="/documentation#faq">Questions fréquentes</a></li>
+        <li><a href={`${DEPOT}/issues`}>Signaler un problème</a></li>
+        <li><a href="/securite">Sécurité</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Projet">
+      <h2>Projet</h2>
+      <ul>
+        <li><a href="/a-propos">À propos</a></li>
+        <li><a href="/communaute">Contribuer</a></li>
+        <li><a href={DEPOT}>Code source (GitHub)</a></li>
+        <li><a href="/mentions-legales">Mentions légales</a></li>
+        <li><a href="/confidentialite">Confidentialité</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="conteneur pied__bas">
+    <p>© {annee} Moussa Ndioukh Faye et les contributeurs de TérangaOS. Code sous licence <a href={`${DEPOT}/blob/main/LICENSE`}>GPL-3.0</a>.</p>
+    <p>Debian est une marque déposée de Software in the Public Interest, Inc. GNOME est une marque de la GNOME Foundation. TérangaOS n'est affilié à aucun de ces projets.</p>
+  </div>
+</footer>

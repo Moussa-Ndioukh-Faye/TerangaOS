@@ -1,0 +1,187 @@
+---
+import Base from "../layouts/Base.astro";
+import Icone from "../components/Icone.astro";
+import { VERSION, NOM_CODE, DATE_VERSION, DEPOT, VARIANTES } from "../data/site.js";
+
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "TérangaOS",
+  applicationCategory: "OperatingSystem",
+  operatingSystem: "Linux",
+  softwareVersion: VERSION,
+  datePublished: DATE_VERSION,
+  description: "Distribution Linux libre basée sur Debian 13 et GNOME 48, pensée au Sénégal.",
+  license: "https://www.gnu.org/licenses/gpl-3.0.html",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "XOF" },
+  downloadUrl: new URL("/telecharger", Astro.site).href,
+  codeRepository: DEPOT,
+  inLanguage: ["fr", "en", "wo"],
+};
+
+const atouts = [
+  { icone: "bureau", titre: "Un bureau simple et beau", texte: "GNOME 48 aux couleurs « Djolof » : dock avec libellés, menus clairs, thème clair le jour et sombre le soir." },
+  { icone: "carte", titre: "Pensé pour le Sénégal", texte: "Services en ligne sénégalais en un raccourci, jours fériés du pays, réglages en français et fuseau de Dakar." },
+  { icone: "donnees", titre: "Économe en données", texte: "Un clic suffit pour arrêter les téléchargements en arrière-plan sur une connexion limitée ou un partage de téléphone." },
+  { icone: "maj", titre: "Toujours à jour", texte: "Correctifs de sécurité automatiques et paquets TérangaOS signés, sur la base solide de Debian 13." },
+  { icone: "code", titre: "Prêt pour coder", texte: "Python, Node.js, Git et Docker installés : ouvrez le terminal et commencez votre projet." },
+  { icone: "libre", titre: "Libre et gratuit", texte: "Code ouvert sous licence GPL-3.0, sans publicité ni collecte de données. À vous de l'étudier, le partager, l'améliorer." },
+];
+---
+<Base
+  titre={`TérangaOS — la distribution Linux pensée au Sénégal`}
+  description="TérangaOS est une distribution Linux libre et gratuite basée sur Debian 13 et GNOME 48 : un bureau simple, économe en données, avec des outils de développement, de cybersécurité et d'IA."
+  jsonld={jsonld}
+  imageHeros={{ href: "/images/fond-savane-1920.webp", srcset: "/images/fond-savane-960.webp 960w, /images/fond-savane-1920.webp 1920w", sizes: "100vw" }}
+>
+  <section class="heros" aria-labelledby="titre-heros">
+    <img class="heros__fond" src="/images/fond-savane-1920.webp" srcset="/images/fond-savane-960.webp 960w, /images/fond-savane-1920.webp 1920w" sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high" />
+    <div class="conteneur heros__contenu">
+      <div>
+        <p class="surtitre">Nouveau · TérangaOS {VERSION} « {NOM_CODE} »</p>
+        <h1 id="titre-heros">Le Linux de la <span>Teranga</span>.</h1>
+        <p class="chapeau">Une distribution libre et gratuite, basée sur Debian, pensée au Sénégal pour étudier, travailler, coder et apprendre la cybersécurité, même avec une petite connexion.</p>
+        <div class="boutons">
+          <a class="bouton bouton--grand" href="/telecharger">
+            <Icone nom="telecharger" /> Télécharger TérangaOS {VERSION}
+          </a>
+          <a class="bouton bouton--grand bouton--contour" href="/fonctionnalites">Découvrir</a>
+        </div>
+        <p class="heros__meta">Debian 13 « trixie » · GNOME 48 · 64 bits · Licence GPL-3.0</p>
+      </div>
+      <picture>
+        <source type="image/webp" srcset="/images/bureau-640.webp 640w, /images/bureau-1280.webp 1280w" sizes="(max-width: 900px) 100vw, 560px" />
+        <img class="capture" src="/images/bureau-1280.webp" alt="Bureau TérangaOS : barre du haut avec le logo et les menus, dock à gauche avec libellés, widgets Système et Réseau sur un fond de savane" width="1280" height="720" />
+      </picture>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-atouts">
+    <div class="conteneur">
+      <div class="section__entete section__entete--centre">
+        <p class="surtitre">Pourquoi TérangaOS</p>
+        <h2 id="titre-atouts">Tout ce qu'il faut, rien de compliqué</h2>
+        <p class="chapeau">La fiabilité de Debian, la simplicité d'un bureau moderne, et des outils pensés pour notre quotidien.</p>
+      </div>
+      <div class="grille grille--3">
+        {atouts.map((a) => (
+          <article class="carte">
+            <div class="carte__icone"><Icone nom={a.icone} /></div>
+            <h3>{a.titre}</h3>
+            <p>{a.texte}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sable" aria-labelledby="titre-apercu">
+    <div class="conteneur">
+      <div class="alterne">
+        <div>
+          <p class="surtitre">Le bureau « Djolof »</p>
+          <h2 id="titre-apercu">Familier dès la première minute</h2>
+          <p>Le logo et les menus <strong>Applications</strong>, <strong>Raccourcis</strong> et <strong>Système</strong> en haut à gauche, la date complète au centre, un dock vertical avec le nom de chaque application : on trouve tout sans chercher.</p>
+          <ul class="liste-coches">
+            <li>Widgets Système et Réseau sur le bureau</li>
+            <li>GNOME Logiciels et Flathub pour installer des applications</li>
+            <li>Application Accueil pour bien démarrer</li>
+          </ul>
+          <a href="/fonctionnalites">Voir toutes les fonctionnalités</a>
+        </div>
+        <figure class="figure">
+          <img class="capture" src="/images/menu-systeme-1280.webp" srcset="/images/menu-systeme-640.webp 640w, /images/menu-systeme-1280.webp 1280w" sizes="(max-width: 860px) 100vw, 560px" alt="Menu Système de TérangaOS ouvert depuis la barre du haut" width="1280" height="720" loading="lazy" decoding="async" />
+          <figcaption>Le menu Système : réglages, verrouillage et extinction en un clic.</figcaption>
+        </figure>
+      </div>
+      <div class="alterne alterne--inverse">
+        <div>
+          <p class="surtitre">Fait pour chez nous</p>
+          <h2>Les services du pays à portée de clavier</h2>
+          <p><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd> ouvre les services en ligne sénégalais : service-public.gouv.sn, Senelec, Sen'Eau, Wave, l'ESP… Le calendrier connaît la Tabaski, la Korité, le Gamou, le Magal de Touba et la fête de l'Indépendance.</p>
+          <p>Interface en <strong>français</strong>, traduite en <strong>anglais</strong> et en <strong>wolof</strong>.</p>
+        </div>
+        <figure class="figure">
+          <img class="capture" src="/images/calendrier-1280.webp" srcset="/images/calendrier-640.webp 640w, /images/calendrier-1280.webp 1280w" sizes="(max-width: 860px) 100vw, 560px" alt="Calendrier et notifications de TérangaOS" width="1280" height="720" loading="lazy" decoding="async" />
+          <figcaption>Calendrier, notifications et jours fériés du Sénégal.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-variantes">
+    <div class="conteneur">
+      <div class="section__entete section__entete--centre">
+        <p class="surtitre">Trois éditions</p>
+        <h2 id="titre-variantes">Choisissez votre TérangaOS</h2>
+        <p class="chapeau">Même système, mêmes mises à jour : seuls les outils installés changent.</p>
+      </div>
+      <div class="grille grille--3">
+        {VARIANTES.map((v) => (
+          <article class={`carte variante${v.recommande ? " variante--recommandee" : ""}`}>
+            {v.recommande && <span class="pastille">Recommandée</span>}
+            <h3>{v.nom}</h3>
+            <p>{v.resume}</p>
+            <ul class="liste-coches">{v.contenu.map((c) => <li>{c}</li>)}</ul>
+            <div class="boutons"><a class="bouton bouton--contour" href={`/telecharger#${v.id}`}>Télécharger {v.id}</a></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sombre" aria-labelledby="titre-confiance">
+    <div class="conteneur">
+      <div class="section__entete section__entete--centre">
+        <p class="surtitre">Construit sérieusement</p>
+        <h2 id="titre-confiance">Ouvert, vérifiable, documenté</h2>
+      </div>
+      <div class="chiffres">
+        <div><strong>100 %</strong> code ouvert</div>
+        <div><strong>Debian 13</strong> base stable</div>
+        <div><strong>SHA256</strong> pour chaque ISO</div>
+        <div><strong>0</strong> pisteur, 0 publicité</div>
+      </div>
+      <hr />
+      <div class="grille grille--3">
+        <div><h3>Construit en public</h3><p>Chaque modification passe par une pull request relue et des tests automatiques, y compris un démarrage complet de l'ISO.</p></div>
+        <div><h3>Reproductible</h3><p>Instantanés Debian figés, inventaire des logiciels (SBOM) et sommes de contrôle pour vérifier ce que vous installez.</p></div>
+        <div><h3>Documenté selon les normes</h3><p>Cahier des charges ISO/IEC/IEEE 29148 et dossier de conception IEEE 1016, publiés avec le code.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sable" aria-labelledby="titre-contribuer" id="contribuer">
+    <div class="conteneur">
+      <div class="alterne">
+        <div>
+          <p class="surtitre">Appel à contributions</p>
+          <h2 id="titre-contribuer">TérangaOS a besoin de vous</h2>
+          <p class="chapeau">TérangaOS est un projet libre, construit en public. Pas besoin d'être expert : une heure de test, une traduction ou une correction de texte fait avancer le projet.</p>
+          <p>Étudiants, enseignants, développeurs, designers, passionnés de Linux du Sénégal, d'Afrique et d'ailleurs : venez construire avec nous le système d'exploitation de la Teranga.</p>
+          <div class="boutons">
+            <a class="bouton" href="/communaute">Je veux contribuer</a>
+            <a class="bouton bouton--contour" href="https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22">Bons premiers tickets</a>
+          </div>
+        </div>
+        <ul class="grille grille--2 liste-besoins">
+          <li class="carte"><div class="carte__icone"><Icone nom="bureau" /></div><h3>Testeurs</h3><p>Essayez l'ISO sur votre ordinateur et dites-nous ce qui marche.</p></li>
+          <li class="carte"><div class="carte__icone"><Icone nom="langues" /></div><h3>Traducteurs</h3><p>Relisez le wolof, ajoutez le pulaar, le sérère, le diola…</p></li>
+          <li class="carte"><div class="carte__icone"><Icone nom="code" /></div><h3>Développeurs</h3><p>Bash, Python, GTK, extension GNOME, chaîne de build.</p></li>
+          <li class="carte"><div class="carte__icone"><Icone nom="logiciels" /></div><h3>Designers et rédacteurs</h3><p>Icônes, fonds d'écran, guides et tutoriels pour débutants.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-appel">
+    <div class="conteneur etroit centre">
+      <h2 id="titre-appel">Essayez sans rien installer</h2>
+      <p class="chapeau">Démarrez TérangaOS depuis une clé USB ou une machine virtuelle : la session d'essai ne touche pas à votre disque.</p>
+      <div class="boutons boutons--centre">
+        <a class="bouton bouton--grand" href="/telecharger">Télécharger</a>
+        <a class="bouton bouton--grand bouton--contour" href="/documentation#installer">Guide d'installation</a>
+      </div>
+    </div>
+  </section>
+</Base>

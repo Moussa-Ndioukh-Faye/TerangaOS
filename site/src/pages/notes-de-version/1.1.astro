@@ -1,0 +1,42 @@
+---
+import Base from "../../layouts/Base.astro";
+import { DEPOT } from "../../data/site.js";
+---
+<Base titre="Notes de version 1.1 « Djolof »" description="Nouveautés de TérangaOS 1.1 : mises à jour automatiques, paquets Debian signés, menu de démarrage Djolof, traductions anglais et wolof, calendrier complet, Metasploit." type="article">
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">Notes de version · 25 décembre 2026</p>
+      <h1>TérangaOS 1.1 « Djolof »</h1>
+      <p class="chapeau">Une version qui rend TérangaOS maintenable dans la durée : mises à jour automatiques, paquets signés et traductions.</p>
+    </div>
+  </header>
+  <div class="section">
+    <article class="conteneur etroit contenu-texte">
+      <div class="encadre encadre--info"><p>Version de validation : testez-la d'abord en session d'essai ou dans une machine virtuelle, et <a href={`${DEPOT}/issues/new/choose`}>partagez vos résultats</a>.</p></div>
+      <h2>Nouveautés</h2>
+      <ul>
+        <li><strong>Mises à jour de sécurité automatiques</strong>, suspendues sur une connexion limitée.</li>
+        <li><strong>Paquets Debian TérangaOS</strong> (<code>terangaos-branding</code>, <code>terangaos-desktop</code>, <code>terangaos-core</code>, <code>terangaos-cyber</code>, <code>terangaos-full</code>) dans un dépôt APT signé : TérangaOS se met à jour avec <code>apt upgrade</code>.</li>
+        <li><strong>Menu de démarrage « Djolof »</strong> pour l'ISO et le système installé.</li>
+        <li><strong>Diaporama de l'installateur</strong> présentant TérangaOS pendant la copie des fichiers.</li>
+        <li><strong>Traductions anglais et wolof</strong> des applications TérangaOS (wolof à relire par des locuteurs natifs).</li>
+        <li><strong>Calendrier complet</strong> : Pâques, Ascension et Pentecôte calculées ; Tamkharit, Magal, Gamou, Korité et Tabaski jusqu'en 2035 (dates indicatives).</li>
+        <li><strong>Metasploit</strong> par son image Docker officielle : <code>teranga-msf</code> ou <code>msfconsole</code>.</li>
+        <li><strong>Builds reproductibles</strong> à partir d'un instantané figé de Debian.</li>
+        <li>Pages de manuel pour toutes les commandes <code>teranga-*</code>.</li>
+        <li>Étoile verte du drapeau sénégalais sur les bandes tricolores.</li>
+      </ul>
+      <h2>Mise à jour depuis la 1.0</h2>
+      <p>Les commandes passent de <code>/usr/local/bin</code> à <code>/usr/bin</code> ; l'installation du paquet <code>terangaos-desktop</code> retire les anciennes copies.</p>
+      <h2>Problèmes connus</h2>
+      <ul>
+        <li>Encore peu testé sur ordinateurs réels.</li>
+        <li>Secure Boot non vérifié sur toutes les cartes mères.</li>
+        <li>Les fêtes musulmanes peuvent varier d'un jour selon l'observation de la lune.</li>
+        <li>L'édition full n'est pas publiée en téléchargement (taille) : elle se construit soi-même.</li>
+      </ul>
+      <p><a class="bouton" href="/telecharger">Télécharger TérangaOS 1.1</a></p>
+      <p>Historique complet : <a href={`${DEPOT}/blob/main/CHANGELOG.md`}>CHANGELOG</a>.</p>
+    </article>
+  </div>
+</Base>
