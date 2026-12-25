@@ -1,0 +1,10 @@
+// TérangaOS — réglages des mises à jour automatiques (ENF-04, ENF-16)
+// Les origines autorisées (sécurité Debian) restent celles de
+// 50unattended-upgrades, fourni par Debian.
+// Pas de téléchargement sur une connexion marquée « limitée »
+// (mode Économie de données, forfaits mobiles).
+Unattended-Upgrade::Skip-Updates-On-Metered-Connections "true";
+// Ne jamais redémarrer l'ordinateur sans l'accord de l'utilisateur.
+Unattended-Upgrade::Automatic-Reboot "false";
+// Supprimer les dépendances devenues inutiles après une mise à jour.
+Unattended-Upgrade::Remove-Unused-Dependencies "true";

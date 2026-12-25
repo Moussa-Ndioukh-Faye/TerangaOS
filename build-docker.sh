@@ -42,6 +42,7 @@ echo "[TERANGA] Conteneur $IMAGE — build.sh $*"
     -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
     -e SUITE="$SUITE" \
     -e MIRROR="${MIRROR:-http://deb.debian.org/debian/}" \
+    -e SNAPSHOT_DATE="${SNAPSHOT_DATE:-}" \
     -e VARIANT="${VARIANT:-full}" \
     "$IMAGE" bash -euo pipefail -c '
         # Active contrib / non-free pour que la vérification des paquets
