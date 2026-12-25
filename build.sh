@@ -203,11 +203,19 @@ stage_includes_and_hooks() {
 
     local dir hook
     for dir in $(hook_dirs_for_variant); do
-        for hook in config/hooks/"$dir"/*.hook.chroot; do
+        for hook in config/hooks/"$dir"/*.hook.chroot config/hooks/"$dir"/*.hook.binary; do
             [ -e "$hook" ] || continue
             install -m 0755 "$hook" "$hooks/"
         done
     done
+
+    # Thème du menu de démarrage de l'ISO (utilisé par 0500-boot-theme.hook.binary)
+    local boot="$WORK_DIR/config/terangaos-boot"
+    rm -rf "$boot"
+    mkdir -p "$boot"
+    cp -R config/includes.chroot/usr/share/grub/themes/terangaos "$boot/grub"
+    cp config/bootloader/isolinux-splash.png "$boot/"
+
     log "OK : $(ls "$hooks" | wc -l) hooks ($(hook_dirs_for_variant | xargs))"
 }
 

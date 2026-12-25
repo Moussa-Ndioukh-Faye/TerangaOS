@@ -37,7 +37,7 @@ jobs:
 
       - name: Syntaxe bash
         run: |
-          for f in build.sh build-docker.sh clean.sh config/hooks/*/*.hook.chroot \
+          for f in build.sh build-docker.sh clean.sh config/hooks/*/*.hook.chroot config/hooks/*/*.hook.binary \
                    $(grep -l '^#!/bin/bash' config/includes.chroot/usr/local/bin/teranga-*); do
             bash -n "$f" && echo "OK $f"
           done
@@ -97,7 +97,7 @@ jobs:
       - name: ShellCheck
         run: |
           shellcheck -S warning build.sh build-docker.sh clean.sh \
-            config/hooks/*/*.hook.chroot $(grep -l '^#!/bin/bash' config/includes.chroot/usr/local/bin/teranga-*)
+            config/hooks/*/*.hook.chroot config/hooks/*/*.hook.binary $(grep -l '^#!/bin/bash' config/includes.chroot/usr/local/bin/teranga-*)
 
       - name: Hooks exécutables
         run: |
