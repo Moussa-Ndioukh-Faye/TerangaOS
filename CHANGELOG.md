@@ -4,6 +4,20 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+## [1.1.1 « Djolof »] — 2026-12-25
+
+### Corrigé
+- Installateur lancé sans droits administrateur : « pas assez d'espace disque » et « pas des droits administrateur » même avec 40 Go (commande `teranga-installer`).
+- Installation du chargeur de démarrage sans Internet (paquets GRUB, shim et chiffrement dans le dépôt de l'ISO).
+- Dossier EFI « debian » pour Secure Boot et les mises à jour de GRUB.
+- Système installé : Calamares et user-setup retirés, pas de connexion automatique vers le compte de la session d'essai.
+- Identité TérangaOS protégée des mises à jour de base-files (dpkg-divert).
+- Couleurs, liens et lanceur de l'installateur.
+
+### Ajouté
+- Outils invités VMware, SPICE et QEMU.
+- Test QEMU de l'installateur avec un disque de 40 Go et contrôle du dépôt de l'ISO.
+
 ## [1.1 « Djolof »] — 2026-12-25
 
 ### Ajouté
