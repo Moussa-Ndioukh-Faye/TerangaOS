@@ -1,0 +1,43 @@
+---
+import Base from "../layouts/Base.astro";
+import { DEPOT } from "../data/site.js";
+---
+<Base titre="À propos" description="TérangaOS est une distribution Linux libre née à l'École Supérieure Polytechnique de Dakar : sa mission, son nom, son histoire et sa licence.">
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">À propos</p>
+      <h1>Innover. Partager. Avancer.</h1>
+      <p class="chapeau">TérangaOS veut offrir aux étudiants, aux entreprises et aux administrations un système libre, sûr et adapté à leurs réalités.</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="conteneur">
+      <div class="alterne">
+        <div class="contenu-texte">
+          <h2>Notre mission</h2>
+          <p>Rendre l'informatique libre accessible et utile au Sénégal et en Afrique : un système qui fonctionne sur des ordinateurs modestes, qui consomme peu de données, qui parle nos langues et qui donne les outils pour apprendre le développement, la cybersécurité et l'intelligence artificielle.</p>
+          <h2>Pourquoi « Teranga » ?</h2>
+          <p>La <em>teranga</em>, c'est l'hospitalité sénégalaise : accueillir, partager, faire une place à chacun. C'est l'esprit du logiciel libre. Le nom de code « Djolof » rappelle le royaume du Djolof, et le logo associe le croissant au baobab, arbre de la sagesse et de la longévité.</p>
+        </div>
+        <img src="/images/logo-full.webp" alt="Logo TérangaOS : un baobab dans un croissant, avec la devise Innover. Partager. Avancer." width="480" height="491" loading="lazy" decoding="async" />
+      </div>
+    </div>
+  </section>
+  <section class="section section--sable">
+    <div class="conteneur etroit contenu-texte">
+      <h2>Le projet</h2>
+      <p>TérangaOS est né en 2026 à l'<strong>École Supérieure Polytechnique (ESP) de Dakar</strong>, Université Cheikh Anta Diop, à l'initiative de <strong>Moussa Ndioukh Faye</strong>, étudiant en génie logiciel et systèmes d'information, qui en est le mainteneur principal. Il est ouvert à tous les contributeurs.</p>
+      <h2>Technique</h2>
+      <ul>
+        <li>Base : Debian 13 « trixie », noyau Linux, bureau GNOME 48.</li>
+        <li>Construction : <code>live-build</code> dans un conteneur Docker, intégration continue GitHub Actions.</li>
+        <li>Installateur : Calamares. Paquets propres : <code>terangaos-*</code>, dépôt APT signé.</li>
+      </ul>
+      <h2>Licence et marques</h2>
+      <p>Le code de TérangaOS est distribué sous <a href={`${DEPOT}/blob/main/LICENSE`}>licence GNU GPL version 3</a>. Le logo, les fonds d'écran et les icônes sont des créations originales du projet. Les logiciels inclus gardent chacun leur propre licence (voir <code>/usr/share/doc/*/copyright</code> dans le système).</p>
+      <p>TérangaOS n'est ni affilié au projet Debian, ni à Canonical, ni à la GNOME Foundation.</p>
+      <h2>Contact</h2>
+      <p>Questions et propositions : <a href={`${DEPOT}/issues`}>tickets GitHub</a>. Sécurité : <a href="/securite">page dédiée</a>.</p>
+    </div>
+  </section>
+</Base>

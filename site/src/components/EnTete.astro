@@ -1,0 +1,28 @@
+---
+import { NAVIGATION } from "../data/site.js";
+const chemin = Astro.url.pathname.replace(/\/$/, "") || "/";
+const actif = (href: string) => chemin === href || chemin.startsWith(href + "/");
+---
+<header class="entete">
+  <div class="conteneur entete__barre">
+    <a class="marque" href="/">
+      <img src="/images/embleme.webp" alt="" width="40" height="36" />
+      <span class="marque__nom">Teranga<span>OS</span></span>
+    </a>
+    <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="navigation-principale">
+      <span class="menu-bouton__icone" aria-hidden="true"></span>
+      <span class="sr-only">Menu</span>
+    </button>
+    <nav id="navigation-principale" class="navigation" aria-label="Navigation principale">
+      <ul>
+        {NAVIGATION.map((l) => (
+          <li>
+            <a href={l.href} aria-current={actif(l.href) ? "page" : undefined}>{l.texte}</a>
+          </li>
+        ))}
+      </ul>
+      <a class="bouton bouton--petit" href="/telecharger">Télécharger</a>
+    </nav>
+  </div>
+  <div class="bande-drapeau" aria-hidden="true"><span></span></div>
+</header>
