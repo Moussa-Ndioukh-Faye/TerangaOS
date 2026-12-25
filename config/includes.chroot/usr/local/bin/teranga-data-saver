@@ -2,6 +2,9 @@
 # TérangaOS — mode économie de données
 # Marque la connexion active comme « limitée » (metered) : GNOME Logiciels
 # et les mises à jour automatiques arrêtent alors de télécharger en fond.
+# Traductions (EF-21) : fichiers /usr/share/locale/*/LC_MESSAGES/terangaos.mo
+export TEXTDOMAIN=terangaos
+if command -v gettext >/dev/null 2>&1; then _() { gettext "$1"; }; else _() { printf '%s' "$1"; }; fi
 
 active_connection() {
     nmcli -t -f NAME,DEVICE connection show --active | awk -F: '$2 != "lo" {print $1; exit}'
@@ -11,9 +14,9 @@ status() {
     local con
     con=$(active_connection)
     if [ -n "$con" ] && [ "$(nmcli -g connection.metered connection show "$con")" = "yes" ]; then
-        echo "📡 ÉCO"
+        echo "📡 $(_ "ÉCO")"
     else
-        echo "🌐 NORMAL"
+        echo "🌐 $(_ "NORMAL")"
     fi
 }
 
@@ -21,21 +24,21 @@ toggle() {
     local con
     con=$(active_connection)
     if [ -z "$con" ]; then
-        notify-send -i network-offline "TérangaOS" "Aucune connexion active"
+        notify-send -i network-offline "TérangaOS" "$(_ "Aucune connexion active")"
         return 1
     fi
     if [ "$(nmcli -g connection.metered connection show "$con")" = "yes" ]; then
         nmcli connection modify "$con" connection.metered no
-        notify-send -i network-transmit-receive "TérangaOS" "Économie de données DÉSACTIVÉE ($con)"
+        notify-send -i network-transmit-receive "TérangaOS" "$(_ "Économie de données désactivée") ($con)"
     else
         nmcli connection modify "$con" connection.metered yes
         pkill -f "ollama serve" 2>/dev/null || true
-        notify-send -i network-cellular-signal-weak "TérangaOS" "Économie de données ACTIVÉE ($con)"
+        notify-send -i network-cellular-signal-weak "TérangaOS" "$(_ "Économie de données activée") ($con)"
     fi
 }
 
 case "${1:-toggle}" in
     toggle) toggle ;;
     status) status ;;
-    *) echo "Usage : $0 {toggle|status}" ;;
+    *) echo "$(_ "Usage :") $0 {toggle|status}" ;;
 esac

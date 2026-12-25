@@ -13,8 +13,8 @@
 \renewcommand{\docSousTitre}{Besoins, exigences et critères d'acceptation\\ d'une distribution Linux pensée pour le Sénégal}
 \renewcommand{\docType}{CAHIER DES CHARGES}
 \renewcommand{\docReference}{TOS-CDC-001}
-\renewcommand{\docVersion}{1.0}
-\renewcommand{\docStatut}{Validé pour la version 1.0 — vivant (mis à jour à chaque jalon)}
+\renewcommand{\docVersion}{1.1}
+\renewcommand{\docStatut}{Validé pour la version 1.1 — vivant (mis à jour à chaque jalon)}
 \renewcommand{\docDate}{24 décembre 2026}
 \renewcommand{\docNorme}{ISO/IEC/IEEE 29148:2018 (exigences des parties prenantes et du système) ; NF X50-151 (expression fonctionnelle du besoin)}
 \hypersetup{pdftitle={TérangaOS — Cahier des charges},pdfsubject={TOS-CDC-001}}
@@ -33,6 +33,7 @@
 
 \begin{historique}
 1.0 & 24/12/2026 & M. N. Faye & Création : besoins, 21 exigences fonctionnelles, 16 exigences non fonctionnelles, contraintes, jalons, critères d'acceptation, risques, traçabilité. \\
+1.1 & 25/12/2026 & M. N. Faye & Mise à jour de la traçabilité pour TérangaOS 1.1 : EF-06, EF-10, EF-12, EF-16, EF-21, ENF-04 et ENF-07 réalisées ; jalon v1.1 atteint. \\
 \end{historique}
 
 \begin{approbation}
@@ -68,7 +69,7 @@ Le produit est \textbf{TérangaOS}, une distribution GNU/Linux libre basée sur 
   \item Chaque exigence a un \textbf{identifiant unique} (\texttt{EF-nn} : fonctionnelle, \texttt{ENF-nn} : non fonctionnelle), un titre, une \textbf{priorité}, une description, un \textbf{critère d'acceptation vérifiable} et sa \textbf{source} (le besoin d'origine).
   \item Priorités (méthode MoSCoW adaptée) : \prioHaute{} indispensable à la version visée ; \prioMoyenne{} attendue, peut être reportée d'un jalon ; \prioBasse{} amélioration.
   \item Le verbe «~doit~» exprime une obligation ; «~devrait~» une recommandation.
-  \item État de réalisation au 24/12/2026 : \fait, \partiel, \averif{} (réalisé mais pas encore testé en conditions réelles), \afaire.
+  \item État de réalisation au 25/12/2026 : \fait, \partiel, \averif{} (réalisé mais pas encore testé en conditions réelles), \afaire.
 \end{itemize}
 
 \section{Documents de référence}
@@ -372,7 +373,7 @@ Ressources & Intégration continue gratuite de GitHub (durée maximale d'un buil
 \midrule
 v1.0 «~Djolof~» & Build Debian 13, 3 variantes, design, extension, applications, installateur, CI & \fait{} (validation réelle en cours) \\
 v1.0.1 Validation & Tests sur ordinateurs réels, corrections bloquantes, vérification GNOME 48 et GDM & En cours \\
-v1.1 Stabilisation & Paquets Debian et dépôt APT, tests de démarrage automatiques, mises à jour automatiques, traductions, thème GRUB, diaporama de l'installateur & Prévu \\
+v1.1 Stabilisation & Paquets Debian et dépôt APT, tests de démarrage automatiques, mises à jour automatiques, traductions, thème GRUB, diaporama de l'installateur & \fait \\
 v2.0 Professionnel & Secure Boot vérifié, builds reproductibles, SBOM standard, ARM64 & Prévu \\
 \bottomrule
 \end{tabularx}
@@ -425,7 +426,7 @@ Manque de contributeurs & Moyenne & Élevé & Documentation de contribution, tic
 Fuite de la clé de signature & Faible & Très élevé & Clé hors du dépôt, secret GitHub, double authentification du mainteneur \\
 Modification malveillante du code & Faible & Très élevé & \texttt{main} protégée, relecture obligatoire, CI, droits minimaux de la CI \\
 Images ou contenus sans droits & Faible & Moyen & Images créées par code ; vérification des licences en relecture \\
-Builds non reproductibles & Moyenne & Moyen & Miroirs Debian figés (v2.0), SBOM \\
+Builds non reproductibles & Moyenne & Moyen & Miroirs Debian figés (\texttt{SNAPSHOT\_DATE}), SBOM \\
 \bottomrule
 \caption{Risques et mesures.}
 \end{longtable}
@@ -444,29 +445,29 @@ EF-02 & Session d'essai & \texttt{lb config --bootappend-live}, script live-conf
 EF-03 & Installation graphique & Calamares, hook 0300 & \averif \\
 EF-04 & Compte personnel & hook 0300 (\texttt{users.conf}) & \fait \\
 EF-05 & Interface «~Djolof~» & extension TérangaOS Shell, thème, dconf & \averif{} (GNOME 48) \\
-EF-06 & Identité visuelle & hook 0200, \texttt{tools/branding} & \partiel{} (GRUB) \\
+EF-06 & Identité visuelle & hook 0200, thème GRUB, hook 0500 binaire, \texttt{tools/branding} & \fait \\
 EF-07 & Accueil & \texttt{teranga-welcome} & \fait \\
 EF-08 & Services sénégalais & \texttt{teranga-services} & \fait \\
 EF-09 & Économie de données & \texttt{teranga-data-saver} & \fait \\
-EF-10 & Jours fériés & \texttt{teranga-calendar} & \partiel{} (fixes) \\
+EF-10 & Jours fériés & \texttt{teranga-calendar} (fêtes calculées, dates indicatives) & \fait \\
 EF-11 & Développement & \texttt{dev.list.chroot} & \fait \\
-EF-12 & Cybersécurité & \texttt{cybersec.list.chroot}, hook 0400 & \partiel{} (Metasploit) \\
+EF-12 & Cybersécurité & \texttt{cybersec.list.chroot}, \texttt{teranga-msf} (ADR-0007) & \fait \\
 EF-13 & IA locale & \texttt{ai.list.chroot}, hook 0500 & \averif \\
 EF-14 & Logiciels & GNOME Logiciels, Flathub (hook 0200) & \fait \\
 EF-15 & Mises à jour Debian & dépôts Debian & \fait \\
-EF-16 & Mises à jour TérangaOS & paquets + dépôt APT & \afaire{} (v1.1) \\
+EF-16 & Mises à jour TérangaOS & \texttt{packaging/}, dépôt APT signé (ADR-0008) & \fait \\
 EF-17 & Vérification & \texttt{teranga-check} & \fait \\
 EF-18 & Doc hors ligne & \texttt{guide\_fr.md} & \fait \\
 EF-19 & Construction & \texttt{build-docker.sh}, CI & \fait \\
 EF-20 & Traçabilité ISO & \texttt{finalize}, hook 9900 & \fait \\
-EF-21 & Langues & — & \afaire{} (v1.1) \\
+EF-21 & Langues & \texttt{po/}, \texttt{tools/i18n} (wolof à relire) & \fait \\
 ENF-01 & Matériel & choix des paquets, zram & \averif \\
 ENF-02 & Performance & — & \afaire{} (mesure) \\
 ENF-03 & Taille ISO & \texttt{--apt-recommends false} & \fait{} (≈ 2~Go) \\
-ENF-04 & Mises à jour auto & — & \afaire \\
+ENF-04 & Mises à jour auto & \texttt{unattended-upgrades} & \fait \\
 ENF-05 & Approvisionnement & hooks 0100, 0500 & \partiel \\
 ENF-06 & Fiabilité du build & \texttt{stage\_package\_lists} & \fait \\
-ENF-07 & Reproductibilité & — & \afaire{} (v2.0) \\
+ENF-07 & Reproductibilité & \texttt{SNAPSHOT\_DATE}, \texttt{SOURCE\_DATE\_EPOCH} & \fait \\
 ENF-08 & Maintenabilité & CI, ShellCheck, PR & \fait \\
 ENF-09 & Compatibilité GNOME & \texttt{metadata.json} & \averif \\
 ENF-10 & Utilisabilité & Calamares, Accueil & \afaire{} (test) \\
@@ -477,11 +478,11 @@ ENF-14 & Secure Boot & shim et GRUB signés & \averif \\
 ENF-15 & Confidentialité & aucun composant de collecte & \fait \\
 ENF-16 & Bande passante & connexion limitée (NetworkManager) & \fait \\
 \bottomrule
-\caption{Matrice de traçabilité au 24/12/2026.}
+\caption{Matrice de traçabilité au 25/12/2026 (version 1.1).}
 \end{longtable}
 
 \begin{resume}
-Sur 37 exigences : 18 réalisées, 9 réalisées mais à vérifier en conditions réelles, 4 partielles et 6 à faire (dont la plus importante, EF-16 : livrer TérangaOS en paquets Debian mis à jour par un dépôt APT). Ces écarts sont suivis par des tickets GitHub, rattachés aux jalons v1.0.1, v1.1 et v2.0.
+Sur 37 exigences : 25 réalisées, 9 réalisées mais à vérifier en conditions réelles (tests sur ordinateurs réels), 1 partielle (ENF-05) et 2 à faire, qui demandent des personnes et du matériel : la mesure des performances (ENF-02) et le test d'utilisabilité (ENF-10). Ces écarts sont suivis par des tickets GitHub, rattachés aux jalons v1.0.1 et v2.0.
 \end{resume}
 
 \appendix

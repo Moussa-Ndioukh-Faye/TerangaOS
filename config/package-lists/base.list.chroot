@@ -16,3 +16,8 @@ firefox-esr firefox-esr-l10n-fr
 libnotify-bin
 zram-tools
 python3
+
+# Mises à jour de sécurité automatiques (ENF-04) et traductions (EF-21)
+unattended-upgrades
+apt-listchanges
+gettext-base
