@@ -14,9 +14,9 @@ terminal-height: "80%"
 terminal-border: "0"
 
 + boot_menu {
-    left = 30%
+    left = 24%
     top = 42%
-    width = 40%
+    width = 52%
     height = 40%
     item_font = "Ubuntu Regular 20"
     item_color = "#F5EDD8"
