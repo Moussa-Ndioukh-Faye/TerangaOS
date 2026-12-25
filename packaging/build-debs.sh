@@ -45,7 +45,6 @@ DESKTOP_PATHS=(
     usr/share/gnome-shell/extensions/terangaos-shell@terangaos.org
     usr/share/locale/en/LC_MESSAGES/terangaos.mo
     usr/share/locale/wo/LC_MESSAGES/terangaos.mo
-    etc/apt/apt.conf.d/20auto-upgrades
     etc/apt/apt.conf.d/52terangaos-unattended-upgrades
     etc/dconf/db/local.d
     etc/dconf/profile
