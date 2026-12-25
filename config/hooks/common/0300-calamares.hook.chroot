@@ -25,7 +25,7 @@ sed -i \
     -e "s/^\(\s*versionedName:\s*\).*/\1TérangaOS $TOS_VERSION \"Djolof\"/" \
     -e "s/^\(\s*shortVersionedName:\s*\).*/\1TérangaOS $TOS_VERSION/" \
     -e 's/^\(\s*bootloaderEntryName:\s*\).*/\1TerangaOS/' \
-    -e 's/^\(\s*productUrl:\s*\).*/\1https:\/\/github.com\/Moussa-Ndioukh-Faye\/TerangaOS/' \
+    -e 's/^\(\s*productUrl:\s*\).*/\1https:\/\/terangaos.vercel.app/' \
     -e 's/^\(\s*supportUrl:\s*\).*/\1https:\/\/github.com\/Moussa-Ndioukh-Faye\/TerangaOS\/issues/' \
     -e 's/^\(\s*sidebarBackground:\s*\).*/\1"#0A0702"/' \
     -e 's/^\(\s*sidebarText:\s*\).*/\1"#F5EDD8"/' \

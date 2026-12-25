@@ -7,6 +7,8 @@
 **La distribution Linux africaine, pensée au Sénégal.**
 Cybersécurité · Développement · Intelligence artificielle
 
+🌐 **Site officiel : [terangaos.vercel.app](https://terangaos.vercel.app)** · [Télécharger](https://terangaos.vercel.app/telecharger) · [Contribuer](https://terangaos.vercel.app/communaute)
+
 [![Vérification](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/actions/workflows/build-iso.yml/badge.svg)](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/actions/workflows/build-iso.yml)
 ![Debian 13](https://img.shields.io/badge/base-Debian%2013%20trixie-A81D33?logo=debian&logoColor=white)
 ![GNOME 48](https://img.shields.io/badge/bureau-GNOME%2048-4A86CF?logo=gnome&logoColor=white)
@@ -22,7 +24,7 @@ Cybersécurité · Développement · Intelligence artificielle
 
 ## 📥 Télécharger
 
-Les ISO officiels sont publiés dans les [**versions GitHub**](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases/latest), avec le fichier `SHA256SUMS` et les notes de version.
+Rendez-vous sur la page [**Télécharger** du site officiel](https://terangaos.vercel.app/telecharger) : elle pointe toujours vers la dernière version. Les ISO officiels sont publiés dans les [**versions GitHub**](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases/latest), avec le fichier `SHA256SUMS` et les notes de version.
 
 | Variante | Contenu |
 |---|---|
