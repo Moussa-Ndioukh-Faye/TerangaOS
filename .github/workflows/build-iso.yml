@@ -112,7 +112,7 @@ jobs:
           if [ -n "$bad" ]; then echo "Fichiers non exécutables :"; echo "$bad"; exit 1; fi
 
   iso:
-    name: ISO ${{ inputs.variant || 'core' }}
+    name: ISO ${{ inputs.variant || 'cyber' }}
     # Build complet à la demande (onglet Actions > Run workflow), sur main, ou
     # sur une pull request portant l'étiquette « build-iso » : pas 1 h de build
     # à chaque pull request.
@@ -134,7 +134,7 @@ jobs:
           df -h /
 
       - name: Construire l'ISO
-        run: ./build-docker.sh --variant "${{ inputs.variant || 'core' }}"
+        run: ./build-docker.sh --variant "${{ inputs.variant || 'cyber' }}"
 
       - name: Taille de l'ISO (limite GitHub de 2 Gio par fichier)
         run: |
@@ -170,7 +170,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: captures-demarrage-${{ inputs.variant || 'core' }}
+          name: captures-demarrage-${{ inputs.variant || 'cyber' }}
           path: build/captures/
           retention-days: 14
           if-no-files-found: ignore
@@ -178,7 +178,7 @@ jobs:
       - name: Publier l'ISO
         uses: actions/upload-artifact@v7
         with:
-          name: terangaos-${{ inputs.variant || 'core' }}-iso
+          name: terangaos-${{ inputs.variant || 'cyber' }}-iso
           path: |
             build/terangaos-*.iso
             build/terangaos-*.sha256
@@ -189,7 +189,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: build-log-${{ inputs.variant || 'core' }}
+          name: build-log-${{ inputs.variant || 'cyber' }}
           path: build/build-*.log
           retention-days: 7
           if-no-files-found: ignore
