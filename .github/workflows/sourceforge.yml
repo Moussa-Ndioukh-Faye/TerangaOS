@@ -1,0 +1,86 @@
+name: SourceForge
+
+# Copie les ISO entières d'une version GitHub vers SourceForge, qui n'impose
+# pas la découpe en morceaux (GitHub : 2 Gio par fichier).
+#
+# Lancement : après chaque « Publication » réussie, ou à la main (Actions >
+# SourceForge > Run workflow). Ne fait rien tant que l'accès n'est pas réglé :
+#   - secret   SF_CLE_SSH      clé privée réservée à cet envoi
+#   - variable SF_UTILISATEUR  nom d'utilisateur SourceForge
+#   - variable SF_PROJET       nom du projet SourceForge (ex. terangaos)
+
+on:
+  workflow_run:
+    workflows: [Publication]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sourceforge
+  cancel-in-progress: false
+
+jobs:
+  envoyer:
+    name: Envoyer les ISO
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      SF_UTILISATEUR: ${{ vars.SF_UTILISATEUR }}
+      SF_PROJET: ${{ vars.SF_PROJET }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Accès à SourceForge
+        id: acces
+        env:
+          SF_CLE_SSH: ${{ secrets.SF_CLE_SSH }}
+        run: |
+          if [ -z "$SF_CLE_SSH" ] || [ -z "$SF_UTILISATEUR" ] || [ -z "$SF_PROJET" ]; then
+            echo "::notice::Accès SourceForge non réglé : rien à envoyer."
+            echo "pret=non" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [[ "$SF_UTILISATEUR" =~ ^[a-z0-9-]+$ && "$SF_PROJET" =~ ^[a-z0-9-]+$ ]] || { echo "Nom d'utilisateur ou de projet invalide"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          (umask 077; printf '%s\n' "$SF_CLE_SSH" > ~/.ssh/sourceforge)
+          # Empreinte publiée par SourceForge (documentation « SSH Key Fingerprints »)
+          ssh-keyscan -t ed25519 frs.sourceforge.net > ~/.ssh/known_hosts 2>/dev/null
+          ssh-keygen -lf ~/.ssh/known_hosts | grep -qF "SHA256:209BDmH3jsRyO9UeGPPgLWPSegKmYCBIya0nR/AWWCY" \
+            || { echo "L'empreinte du serveur SourceForge ne correspond pas : envoi annulé."; exit 1; }
+          echo "pret=oui" >> "$GITHUB_OUTPUT"
+      - name: Rassembler, vérifier et envoyer
+        if: steps.acces.outputs.pret == 'oui'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(tr -d '[:space:]' < VERSION)
+          mkdir -p "envoi/$VERSION" && cd "envoi/$VERSION"
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern "*.iso*"
+          for somme in *.iso.sha256; do
+            iso=${somme%.sha256}
+            if [ ! -e "$iso" ]; then
+              cat "$iso".part* > "$iso"
+              rm "$iso".part*
+            fi
+            sha256sum -c "$somme"
+          done
+          cat ./*.iso.sha256 > SHA256SUMS
+          rm ./*.iso.sha256
+          cp "$GITHUB_WORKSPACE/docs/notes-de-version/$VERSION.md" README.md
+          ls -la
+          cd ..
+          for essai in 1 2 3; do
+            rsync -rtv --partial --timeout=300 \
+              -e "ssh -i $HOME/.ssh/sourceforge -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+              "$VERSION" "$SF_UTILISATEUR@frs.sourceforge.net:/home/frs/project/$SF_PROJET/" && exit 0
+            echo "Essai $essai interrompu, reprise dans 30 s"
+            sleep 30
+          done
+          exit 1
+      - name: Effacer la clé
+        if: always()
+        run: rm -f ~/.ssh/sourceforge

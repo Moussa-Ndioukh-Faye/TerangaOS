@@ -40,6 +40,7 @@
         const total = fichiers.reduce((s, a) => s + a.size, 0);
         const tailleCase = carte.querySelector("[data-taille]");
         if (tailleCase) tailleCase.textContent = taille(total);
+        if (lien.dataset.lienIso === "direct") return; // un seul fichier, déjà relié
         if (fichiers.length === 1) {
           lien.href = fichiers[0].browser_download_url;
           lien.setAttribute("download", "");
