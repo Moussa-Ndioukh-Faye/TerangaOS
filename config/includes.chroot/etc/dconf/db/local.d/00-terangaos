@@ -1,8 +1,8 @@
 # TérangaOS — réglages GNOME par défaut (modifiables par chaque utilisateur)
 
 [org/gnome/desktop/background]
-picture-uri='file:///usr/share/backgrounds/terangaos/terangaos-dore-signe.jpg'
-picture-uri-dark='file:///usr/share/backgrounds/terangaos/terangaos-dore-signe.jpg'
+picture-uri='file:///usr/share/backgrounds/terangaos/terangaos-baobab-dore-signe.jpg'
+picture-uri-dark='file:///usr/share/backgrounds/terangaos/terangaos-baobab-dore-signe.jpg'
 picture-options='zoom'
 primary-color='#2a1408'
 
