@@ -8,17 +8,17 @@ Ce document fixe des critères **mesurables**. Une case n'est cochée que lorsqu
 
 | Domaine | Ubuntu | TérangaOS aujourd'hui | Écart à combler |
 | :--- | :--- | :--- | :--- |
-| Base et sécurité | Archive propre, équipe sécurité Canonical | Debian 13 et son équipe sécurité | ✅ Équivalent pour les paquets Debian |
-| Mises à jour des éléments propres | Paquets dans l'archive Ubuntu | Personnalisations copiées dans l'ISO seulement | ❌ Un système installé ne reçoit pas les corrections de TérangaOS |
-| Démarrage sécurisé (Secure Boot) | shim et noyau signés | shim et GRUB signés par Debian dans l'ISO, non vérifié | ⚠️ À tester |
-| Installateur | Installateur maison, très testé | Calamares personnalisé | ⚠️ Fonctionne, peu testé |
-| Tests automatiques | Tests d'installation et de démarrage à chaque image | Vérification des scripts et build de l'ISO | ❌ Pas de test de démarrage automatique |
-| Compatibilité matérielle | Programme de certification | Aucune liste | ❌ |
-| Cycle de versions | Une version tous les 6 mois, LTS de 5 ans | Version 1.0, pas de calendrier | ❌ |
-| Traductions | Des dizaines de langues | Français | ⚠️ Anglais et wolof à ajouter |
-| Accessibilité | Lecteur d'écran, contraste, zoom | Ceux de GNOME, non vérifiés | ⚠️ À vérifier |
-| Documentation | Site complet, aide en ligne | README, guide hors ligne, document de conception | ⚠️ Site à créer |
-| Communauté et support | Forums, Ask Ubuntu, équipes | GitHub (tickets, Discussions) | ⚠️ À faire vivre |
+| Base et sécurité | Archive propre, équipe sécurité Canonical | Debian 13 et son équipe sécurité | Équivalent pour les paquets Debian |
+| Mises à jour des éléments propres | Paquets dans l'archive Ubuntu | Paquets `terangaos-*` construits, dépôt APT pas encore publié | En cours |
+| Démarrage sécurisé (Secure Boot) | shim et noyau signés | shim et GRUB signés par Debian, démarrage de l'ISO vérifié dans QEMU | À confirmer sur matériel réel |
+| Installateur | Installateur maison, très testé | Calamares personnalisé | Fonctionne, peu testé |
+| Tests automatiques | Tests d'installation et de démarrage à chaque image | Scripts, build et démarrage de l'ISO dans QEMU | En place, sans test d'installation complète |
+| Compatibilité matérielle | Programme de certification | Aucune liste | À faire |
+| Cycle de versions | Une version tous les 6 mois, LTS de 5 ans | Version 1.0, pas de calendrier | À faire |
+| Traductions | Des dizaines de langues | Français, anglais, wolof | Wolof à relire |
+| Accessibilité | Lecteur d'écran, contraste, zoom | Ceux de GNOME, non vérifiés | À vérifier |
+| Documentation | Site complet, aide en ligne | Site, guide hors ligne, dossier de conception | En place |
+| Communauté et support | Forums, Ask Ubuntu, équipes | GitHub (tickets, Discussions) | À faire vivre |
 
 ## 2. Les sept chantiers
 
