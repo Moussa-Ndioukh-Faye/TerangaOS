@@ -8,6 +8,13 @@ echo "[TERANGA] Hook 0100 : configuration de base"
 sed -i -e 's/^# *\(fr_FR.UTF-8 UTF-8\)/\1/' -e 's/^# *\(en_US.UTF-8 UTF-8\)/\1/' /etc/locale.gen
 grep -q '^fr_FR.UTF-8 UTF-8' /etc/locale.gen || echo 'fr_FR.UTF-8 UTF-8' >> /etc/locale.gen
 grep -q '^en_US.UTF-8 UTF-8' /etc/locale.gen || echo 'en_US.UTF-8 UTF-8' >> /etc/locale.gen
+# Français du Sénégal (dates en français, franc CFA) : absent de la glibc, il
+# est fourni par TérangaOS dans /usr/local/share/i18n/locales. Calamares lit la
+# liste SUPPORTED ; sans fr_SN il proposait les dates en wolof avec le français.
+mkdir -p /usr/local/share/i18n
+echo 'fr_SN.UTF-8 UTF-8' > /usr/local/share/i18n/SUPPORTED
+grep -q '^fr_SN' /usr/share/i18n/SUPPORTED || echo 'fr_SN.UTF-8 UTF-8' >> /usr/share/i18n/SUPPORTED
+grep -q '^fr_SN' /etc/locale.gen || echo 'fr_SN.UTF-8 UTF-8' >> /etc/locale.gen
 locale-gen
 update-locale LANG=fr_FR.UTF-8
 

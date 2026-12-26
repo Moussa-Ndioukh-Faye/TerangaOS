@@ -4,6 +4,18 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+## [1.1.3 « Djolof »] — 2026-12-26
+
+### Corrigé
+- Installation impossible : « error loading dictionary » à la page Utilisateurs (`cracklib-runtime`) et « Mauvaise configuration unpackfs » au début de la copie (`squashfs-tools`).
+- Fuseau proposé : Dakar au lieu de New York ; dates en français et franc CFA (nouvelle langue système `fr_SN`).
+- Diaporama et aperçu du clavier de l'installateur, vides auparavant.
+- Logo Debian qui revenait à l'écran de démarrage du système installé.
+- Shell zsh du compte créé, mise à l'heure de l'horloge, espace d'échange limité à 4 Gio.
+
+### Ajouté
+- Test d'installation complète (`tests/test-installation-qemu.py`) : UEFI avec Internet, BIOS sans Internet, puis contrôle du système installé. Une ISO qui échoue n'est pas publiée.
+
 ## [1.1.2 « Djolof »] — 2026-12-26
 
 ### Modifié

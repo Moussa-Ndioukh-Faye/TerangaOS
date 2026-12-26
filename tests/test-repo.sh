@@ -12,6 +12,17 @@ done
 test -s config/package-lists/cybersec.list.chroot
 test -s config/package-lists/ai.list.chroot
 
+echo "[TEST] Paquets indispensables à l'installateur"
+for paquet in calamares squashfs-tools cracklib-runtime qml6-module-qtquick console-setup util-linux-extra; do
+    grep -qw "$paquet" config/package-lists/installer.list.chroot \
+        || { echo "Paquet manquant dans installer.list.chroot : $paquet"; exit 1; }
+done
+if command -v localedef >/dev/null && [ -e /usr/share/i18n/locales/wo_SN ]; then
+    tmp_locale=$(mktemp -d)
+    localedef -i config/includes.chroot/usr/local/share/i18n/locales/fr_SN -f UTF-8 --no-archive "$tmp_locale/fr_SN.UTF-8"
+    rm -rf "$tmp_locale"
+fi
+
 echo "[TEST] Hooks"
 for dir in common cyber full; do
     compgen -G "config/hooks/$dir/*.hook.chroot" >/dev/null

@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""TérangaOS — test d'installation complète dans QEMU.
+
+Démarre l'ISO avec un disque vide, parcourt l'installateur Calamares au
+clavier et à la souris comme un utilisateur, attend la fin de la copie, puis
+démarre le système installé sans l'ISO.
+
+Usage : tests/test-installation-qemu.py <iso> <dossier_captures> [bios|uefi]
+Dépendances : qemu-system-x86, qemu-utils, xorriso, ovmf, python3-pil.
+"""
+import base64
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+
+from PIL import Image
+
+iso, sortie, mode = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), (sys.argv[3:] or ["uefi"])[0]
+os.makedirs(sortie, exist_ok=True)
+travail = tempfile.mkdtemp()
+disque = f"{travail}/disque.qcow2"
+
+
+class Machine:
+    def __init__(self, nom, options):
+        self.nom = nom
+        kvm = ["-accel", "kvm", "-cpu", "host"] if os.access("/dev/kvm", os.W_OK) else ["-accel", "tcg"]
+        self.qmp_chemin, self.agent_chemin = f"{travail}/{nom}.qmp", f"{travail}/{nom}.qga"
+        commande = [
+            "qemu-system-x86_64", *kvm, "-machine", "q35", "-m", "4096", "-smp", "2", "-vga", "std", "-display", "none",
+            "-device", "qemu-xhci", "-device", "usb-tablet",
+            "-drive", f"file={disque},if=virtio,format=qcow2",
+            "-qmp", f"unix:{self.qmp_chemin},server,nowait",
+            "-chardev", f"socket,path={self.agent_chemin},server=on,wait=off,id=qga",
+            "-device", "virtio-serial", "-device", "virtserialport,chardev=qga,name=org.qemu.guest_agent.0",
+            "-serial", f"file:{sortie}/console-{nom}.log", *options]
+        if mode == "uefi":
+            vars_ = f"{travail}/vars.fd"
+            if not os.path.exists(vars_):
+                shutil.copy("/usr/share/OVMF/OVMF_VARS_4M.fd", vars_)
+            commande += ["-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
+                         "-drive", f"if=pflash,format=raw,file={vars_}"]
+        self.processus = subprocess.Popen(commande)
+        for _ in range(50):
+            time.sleep(0.2)
+            if os.path.exists(self.qmp_chemin):
+                break
+        self.s = socket.socket(socket.AF_UNIX)
+        self.s.connect(self.qmp_chemin)
+        self.f = self.s.makefile("rw")
+        self.f.readline()
+        self.qmp("qmp_capabilities")
+
+    def qmp(self, commande, **arguments):
+        self.f.write(json.dumps({"execute": commande, "arguments": arguments}) + "\n")
+        self.f.flush()
+        while True:
+            r = json.loads(self.f.readline())
+            if "return" in r:
+                return r["return"]
+            if "error" in r:
+                raise RuntimeError(f"{commande} : {r['error']}")
+
+    def capture(self, nom):
+        ppm = f"{travail}/c.ppm"
+        self.qmp("screendump", filename=ppm)
+        time.sleep(1)
+        image = Image.open(ppm).convert("RGB")
+        image.save(f"{sortie}/{nom}.png")
+        print("capture", nom, image.size, flush=True)
+        return image
+
+    def touche(self, touches):
+        self.qmp("send-key", keys=[{"type": "qcode", "data": t} for t in touches.split("-")])
+        time.sleep(0.15)
+
+    def ecrire(self, texte):
+        # Lettres placées au même endroit en AZERTY et en QWERTY seulement
+        assert not set(texte) & set("aqzwm"), texte
+        for c in texte:
+            self.touche(c)
+
+    def clic(self, x, y, largeur=1280, hauteur=800):
+        self.qmp("input-send-event", events=[
+            {"type": "abs", "data": {"axis": "x", "value": int(x * 32767 / largeur)}},
+            {"type": "abs", "data": {"axis": "y", "value": int(y * 32767 / hauteur)}}])
+        time.sleep(0.4)
+        for bas in (True, False):
+            self.qmp("input-send-event", events=[{"type": "btn", "data": {"down": bas, "button": "left"}}])
+            time.sleep(0.15)
+        time.sleep(1)
+
+    def agent(self, commande, delai=60):
+        """Exécute une commande dans la machine (agent invité QEMU, droits root)."""
+        s = socket.socket(socket.AF_UNIX)
+        s.settimeout(15)
+        s.connect(self.agent_chemin)
+        f = s.makefile("rw")
+
+        def demander(nom, **arguments):
+            f.write(json.dumps({"execute": nom, "arguments": arguments}) + "\n")
+            f.flush()
+            r = json.loads(f.readline())
+            if "error" in r:
+                raise RuntimeError(r["error"])
+            return r["return"]
+
+        pid = demander("guest-exec", path="/bin/sh", arg=["-c", commande], **{"capture-output": True})["pid"]
+        for _ in range(delai):
+            etat = demander("guest-exec-status", pid=pid)
+            if etat["exited"]:
+                s.close()
+                texte = base64.b64decode(etat.get("out-data", "")) + base64.b64decode(etat.get("err-data", ""))
+                return etat.get("exitcode", -1), texte.decode(errors="replace")
+            time.sleep(1)
+        s.close()
+        return -1, "délai dépassé"
+
+    def attendre_agent(self, delai):
+        fin = time.time() + delai
+        while time.time() < fin:
+            try:
+                return self.agent("echo pret")
+            except (OSError, RuntimeError, ValueError) as e:
+                erreur = repr(e)
+                time.sleep(5)
+        self.capture(f"{self.nom}-sans-reponse")
+        print(erreur)
+        console = open(f"{sortie}/console-{self.nom}.log", errors="replace").read()
+        print("\n".join(x for x in console.splitlines() if "qemu" in x.lower() or "agent" in x.lower()), console[-1500:])
+        raise SystemExit(f"ÉCHEC ({self.nom}) : le système ne répond pas après {delai} s")
+
+    def arreter(self):
+        try:
+            self.qmp("quit")
+        except (OSError, ValueError, RuntimeError):
+            pass
+        self.processus.wait(30)
+
+
+subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", disque, "25G"], check=True)
+subprocess.run(["xorriso", "-osirrox", "on", "-indev", iso, "-extract", "/live/vmlinuz", f"{travail}/vmlinuz",
+                "-extract", "/live/initrd.img", f"{travail}/initrd.img"], check=True, capture_output=True)
+RESEAU = ["-nic", "user,model=virtio-net-pci"] if mode == "uefi" else ["-nic", "none"]
+JOURNAL = "/root/.cache/calamares/session.log"
+MOT_DE_PASSE = "fleuvebruntortueverte"
+print(f"== Installation complète ({mode}, {'avec' if mode == 'uefi' else 'sans'} Internet)", flush=True)
+
+m = Machine("live", [*RESEAU, "-cdrom", iso, "-kernel", f"{travail}/vmlinuz", "-initrd", f"{travail}/initrd.img",
+                     "-append", "boot=live components username=teranga hostname=terangaos locales=fr_FR.UTF-8 "
+                                "keyboard-layouts=fr terangaos.test-installateur console=ttyS0,115200"])
+m.attendre_agent(240)
+if os.environ.get("HOOKS_A_ESSAYER"):  # mise au point : essaie des hooks sur une ISO déjà construite
+    for hook in os.environ["HOOKS_A_ESSAYER"].split():
+        contenu = open(hook).read()
+        for k in range(0, len(contenu), 3000):
+            bloc = base64.b64encode(contenu[k:k + 3000].encode()).decode()
+            m.agent(f"echo {bloc} | base64 -d >> /tmp/{os.path.basename(hook)}")
+        print(m.agent(f"bash /tmp/{os.path.basename(hook)} 2>&1 | tail -5", 300)[1])
+    print(m.agent("pkill calamares; sleep 2; systemd-run --machine=teranga@.host --user teranga-installer", 30))
+for _ in range(60):
+    if m.agent(f"grep -q 'All requirements have been checked' {JOURNAL}")[0] == 0:
+        break
+    time.sleep(3)
+else:
+    m.capture(f"{mode}-0-bloque")
+    raise SystemExit("ÉCHEC : l'installateur ne s'est pas ouvert")
+time.sleep(12)
+m.capture(f"{mode}-1-bienvenue")
+for nom in ("2-emplacement", "3-clavier", "4-partitions"):
+    m.touche("alt-s")
+    time.sleep(8)
+    m.capture(f"{mode}-{nom}")
+m.clic(334, 233)  # « Effacer le disque »
+time.sleep(3)
+m.capture(f"{mode}-5-effacer")
+m.touche("alt-s")
+time.sleep(5)
+m.ecrire("testeur")
+for _ in range(3):
+    m.touche("tab")
+m.ecrire(MOT_DE_PASSE)
+m.touche("tab")
+m.ecrire(MOT_DE_PASSE)
+time.sleep(3)
+m.capture(f"{mode}-6-utilisateurs")
+m.touche("alt-s")
+time.sleep(6)
+m.capture(f"{mode}-7-resume")
+m.touche("alt-i")
+time.sleep(4)
+m.touche("alt-i")
+time.sleep(40)
+m.capture(f"{mode}-8-copie")
+debut = time.time()
+resultat = ""
+while time.time() - debut < 1500 and not resultat:
+    time.sleep(15)
+    resultat = m.agent(f"grep -aoE 'completion: (succeeded|failed)' {JOURNAL}")[1].strip()
+time.sleep(5)
+m.capture(f"{mode}-9-fin")
+print(f"{resultat or 'installation non terminée'} après {int(time.time() - debut)} s", flush=True)
+if "succeeded" not in resultat:
+    print(m.agent(f"grep -v libpwquality {JOURNAL} | tail -n 60")[1])
+    raise SystemExit("ÉCHEC : l'installation ne s'est pas terminée")
+print(m.agent(f"grep -aE 'QML component|KERNEL BUG|Kernel BUG|ckbcomp|No such file' {JOURNAL} | sort -u | head")[1])
+m.agent("sync")
+m.arreter()
+
+print("== Démarrage du système installé, sans l'ISO", flush=True)
+d = Machine("installe", RESEAU)
+time.sleep(9)
+d.capture(f"{mode}-demarrage")
+d.attendre_agent(240)
+time.sleep(40)
+d.capture(f"{mode}-connexion")
+d.touche("ret")
+time.sleep(4)
+d.ecrire(MOT_DE_PASSE)
+d.touche("ret")
+time.sleep(45)
+d.capture(f"{mode}-bureau")
+CONTROLES = {
+    "identité TérangaOS": "grep -q '^NAME=\"TérangaOS\"' /etc/os-release",
+    "système sur le disque": "findmnt -n -o SOURCE / | grep -q /dev/vda",
+    "session ouverte avec le mot de passe": "loginctl list-sessions --no-legend | grep -q 'testeur.*seat0'",
+    "bureau GNOME lancé": "pgrep -u testeur gnome-shell >/dev/null",
+    "aucun service en échec": "[ -z \"$(systemctl --failed --no-legend)\" ]",
+    "shell zsh": "getent passwd testeur | grep -q zsh",
+    "fuseau de Dakar": "[ \"$(readlink -f /etc/localtime)\" = \"$(readlink -f /usr/share/zoneinfo/Africa/Dakar)\" ]",
+    "formats en français": ". /etc/default/locale; case \"${LC_TIME:-$LANG}\" in fr_*) ;; *) exit 1 ;; esac",
+    "logo TérangaOS au démarrage": "cd /tmp && unmkinitramfs /boot/initrd.img-$(uname -r) i && "
+                                   "cmp $(find i -name watermark.png) /usr/share/terangaos/branding/terangaos-plymouth.png",
+    "espace d'échange": "[ -n \"$(swapon --show --noheadings | grep -v zram)\" ]",
+    "installateur retiré": "! command -v calamares >/dev/null",
+    "pas de connexion automatique": "! grep -qE '^AutomaticLoginEnable *= *true' /etc/gdm3/daemon.conf",
+    "pas de sudo sans mot de passe": "! grep -rq NOPASSWD /etc/sudoers.d",
+    "dépôts Debian": "grep -rqE 'deb.debian.org' /etc/apt/sources.list /etc/apt/sources.list.d",
+}
+echecs = []
+for nom, commande in CONTROLES.items():
+    bon = d.agent(commande)[0] == 0
+    print("  OK   " if bon else "  NON  ", nom, flush=True)
+    if not bon:
+        echecs.append(nom)
+if echecs:
+    print(d.agent("cat /etc/default/locale; ls -l /etc/localtime; systemctl --failed --no-legend; getent passwd testeur; "
+                  "swapon --show; loginctl list-sessions; cat /etc/gdm3/daemon.conf | grep -v '^#'; cat /etc/fstab")[1])
+    raise SystemExit(f"ÉCHEC : {', '.join(echecs)}")
+d.arreter()
+shutil.rmtree(travail)
+print(f"OK — installation complète validée ({mode})")

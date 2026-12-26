@@ -66,11 +66,8 @@ done
 
 # Shell zsh pour l'utilisateur créé à l'installation
 if [ -f /etc/calamares/modules/users.conf ]; then
-    if grep -q '^userShell:' /etc/calamares/modules/users.conf; then
-        sed -i 's|^userShell:.*|userShell: /bin/zsh|' /etc/calamares/modules/users.conf
-    else
-        echo 'userShell: /bin/zsh' >> /etc/calamares/modules/users.conf
-    fi
+    sed -i '/^userShell:/d' /etc/calamares/modules/users.conf
+    printf 'user:\n    shell: /bin/zsh\n    forbidden_names: [ root ]\n' >> /etc/calamares/modules/users.conf
     # Chacun crée son compte et son mot de passe : pas de connexion automatique
     # proposée par défaut ni de mot de passe root (sudo pour l'administration).
     sed -i -e '/^doAutologin:/d' -e '/^setRootPassword:/d' /etc/calamares/modules/users.conf
@@ -118,6 +115,29 @@ if [ -f "$BOOTCONF" ]; then
     sed -i '/^efiBootloaderId:/d' "$BOOTCONF"
     echo 'efiBootloaderId: "debian"' >> "$BOOTCONF"
 fi
+
+# Fuseau horaire proposé par défaut : Dakar (et non New York)
+cat > /etc/calamares/modules/locale.conf <<EOF
+---
+region: "Africa"
+zone: "Dakar"
+EOF
+
+# Espace d'échange limité à 4 Gio, au lieu du double de la mémoire : sinon un
+# tiers d'un disque de 25 Go était perdu.
+cat > /etc/calamares/modules/partition.conf <<EOF
+---
+efi:
+    mountPoint: "/boot/efi"
+    recommendedSize: 300MiB
+    minimumSize: 32MiB
+    label: "EFI"
+userSwapChoices: [ none, small, file ]
+initialSwapChoice: small
+luksGeneration: luks1
+defaultFileSystemType: "ext4"
+initialPartitioningChoice: none
+EOF
 
 # Exigences de l'installateur : 15 Gio par défaut chez Debian, adapté à
 # l'édition installée (core ≈ 8 Gio, cyber ≈ 11 Gio, full ≈ 20 Gio).
