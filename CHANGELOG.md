@@ -42,7 +42,7 @@ Toutes les dates sont au format AAAA-MM-JJ.
 ## [Ouverture du projet] — 2026-12-24
 
 ### Ajouté
-- Projet ouvert aux contributions : code de conduite, guide de contribution détaillé, gouvernance, support, modèles de tickets (bug, idée, test matériel) et de pull request, `CODEOWNERS`, Dependabot pour les actions GitHub.
+- Projet ouvert aux contributions : code de conduite, guide de contribution détaillé, gouvernance, support, modèles de tickets (bug, idée, test matériel) et de pull request, `CODEOWNERS`.
 - Plan qualité « niveau Ubuntu » (`docs/QUALITE.md`) et décisions d'architecture (`docs/decisions/`).
 - Documentation officielle en LaTeX et PDF : cahier des charges `TOS-CDC-001` (ISO/IEC/IEEE 29148, NF X50-151) et document de conception `TOS-DOC-CONC-001` v2.0 (IEEE 1016, ISO/IEC/IEEE 42010).
 - 15 tickets, 4 jalons et des étiquettes par domaine pour organiser les contributions.

@@ -1,9 +1,0 @@
-# Met à jour automatiquement les actions GitHub utilisées par l'intégration continue
-version: 2
-updates:
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: monthly
-    commit-message:
-      prefix: ci
