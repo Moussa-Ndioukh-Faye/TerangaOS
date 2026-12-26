@@ -79,4 +79,7 @@ if [ -d config/includes.chroot/usr/lib/terangaos ]; then
     done
 fi
 
+echo "[TEST] Chargeur de démarrage"
+python3 tests/test-chargeur.py
+
 echo "[TEST] OK"

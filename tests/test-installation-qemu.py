@@ -9,7 +9,7 @@ Usage : tests/test-installation-qemu.py <iso> <dossier_captures> [bios|uefi]
 Variables d'environnement :
   DISQUE=virtio|sata|sas  contrôleur du disque (virtio par défaut ; sata et sas donnent /dev/sda)
   INTERNET=oui|non        par défaut : oui en UEFI, non en BIOS
-  PARCOURS=droit|retour|sans-chargeur|manuel
+  PARCOURS=droit|retour|sans-chargeur
                           retour : revient à la page du disque avant de continuer
                           sans-chargeur : aucun disque choisi pour GRUB (BIOS)
 Dépendances : qemu-system-x86, qemu-utils, xorriso, ovmf, python3-pil.
@@ -184,20 +184,13 @@ else:
     m.capture(f"{mode}-0-bloque")
     raise SystemExit("ÉCHEC : l'installateur ne s'est pas ouvert")
 time.sleep(12)
+m.agent("pkill -f teranga-welcome")  # l'Accueil peut s'ouvrir devant l'installateur
+time.sleep(2)
 m.capture(f"{mode}-1-bienvenue")
 for nom in ("2-emplacement", "3-clavier", "4-partitions"):
     m.touche("alt-s")
     time.sleep(8)
     m.capture(f"{mode}-{nom}")
-if PARCOURS == "manuel":
-    m.clic(334, 341)
-    m.touche("alt-s")
-    time.sleep(8)
-    m.capture(f"{mode}-5-manuel")
-    m.clic(1100, 183)
-    time.sleep(4)
-    m.capture(f"{mode}-5-manuel-table")
-    raise SystemExit("exploration")
 m.clic(334, 233)  # « Effacer le disque »
 time.sleep(3)
 if PARCOURS == "sans-chargeur":
@@ -231,6 +224,8 @@ time.sleep(4)
 m.touche("alt-i")
 time.sleep(40)
 m.capture(f"{mode}-8-copie")
+if m.agent(f"grep -q 'Starting job' {JOURNAL}")[0]:
+    raise SystemExit("ÉCHEC : la copie n'a pas commencé")
 debut = time.time()
 resultat = ""
 while time.time() - debut < 1500 and not resultat:

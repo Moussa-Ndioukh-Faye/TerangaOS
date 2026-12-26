@@ -46,6 +46,20 @@ def disque_de(partition):
     return None
 
 
+def accord(disque, autres):
+    """Demande s'il faut installer le démarrage à côté d'un autre système."""
+    texte = (f"Aucun chargeur de démarrage n'est prévu, et un autre système est présent ({', '.join(autres)}).\n\n"
+             f"Sans chargeur, TérangaOS ne démarrera pas tout seul. L'installer sur {disque} "
+             "remplace le démarrage actuel de ce disque.")
+    try:
+        return subprocess.run(["zenity", "--question", "--title=Démarrage de TérangaOS", "--width=460",
+                               "--text=" + texte, "--ok-label=Installer le démarrage",
+                               "--cancel-label=Continuer sans"],
+                              env={**os.environ, "GDK_BACKEND": "x11", "GSK_RENDERER": "cairo"}, timeout=900).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def run():
     gs = libcalamares.globalstorage
     if os.path.isdir("/sys/firmware/efi"):
@@ -64,8 +78,9 @@ def run():
               if not p.get("mountPoint") and p.get("fs", "").lower() in SYSTEMES and disque_de(p["device"]) == disque]
     if autres:
         libcalamares.utils.warning("TerangaOS : chargeur non demandé, autre système présent sur " + ", ".join(autres))
-        gs.insert("terangaosSansChargeur", True)
-        return None
+        if not accord(disque, autres):
+            gs.insert("terangaosSansChargeur", True)
+            return None
     libcalamares.utils.warning("TerangaOS : aucun disque choisi pour le chargeur, utilisation de " + disque)
     gs.insert("bootLoader", {"installPath": disque})
     return None
@@ -120,8 +135,8 @@ if ! grep -q 'terangaos-chargeur' "$REGLAGES"; then
 fi
 grep -q 'terangaos-verification' "$REGLAGES" || { echo "[ERREUR] étape « bootloader » introuvable dans $REGLAGES"; exit 1; }
 
-# Clavier : garder l'AZERTY français de la session. Calamares proposait la
-# disposition wolof, déduite du pays.
+# Clavier : garder celui de la session (AZERTY français), transmis par
+# teranga-installer. Calamares proposait la disposition wolof, déduite du pays.
 CLAVIER=/etc/calamares/modules/keyboard.conf
 [ -f "$CLAVIER" ] || printf -- '---\n' > "$CLAVIER"
 sed -i '/^guessLayout:/d' "$CLAVIER"

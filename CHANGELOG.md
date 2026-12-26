@@ -4,6 +4,17 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+## [1.2.1 « Djolof »] — 2026-12-26
+
+### Corrigé
+- Ordinateur en mode BIOS : si aucun disque n'était choisi pour le chargeur de démarrage, l'installation était annoncée réussie mais le système ne démarrait pas. Le disque du système est maintenant choisi, et l'installateur refuse d'annoncer une réussite sans chargeur.
+- Clavier proposé par l'installateur : celui de la session (AZERTY français) au lieu de la disposition wolof.
+
+### Ajouté
+- Avertissement quand un autre système est présent et qu'aucun chargeur n'est prévu.
+- Journal de l'installation gardé dans `/var/log/installation-terangaos.log`.
+- Tests : installation BIOS sans chargeur demandé, décisions du module de démarrage.
+
 ## [1.2 « Djolof »] — 2026-12-26
 
 ### Ajouté
