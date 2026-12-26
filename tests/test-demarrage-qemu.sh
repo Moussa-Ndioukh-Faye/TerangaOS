@@ -194,7 +194,8 @@ grep -aiE "calamares|pkexec|polkit" "$OUT/console-installateur.log" | sed 's/\x1
 python3 - "$OUT/installateur.png" <<'PY'
 import sys
 from PIL import Image
-img = Image.open(sys.argv[1]).convert("RGB").resize((320, 200))
+# Contenu de la fenêtre de l'installateur, sans le fond d'écran
+img = Image.open(sys.argv[1]).convert("RGB").resize((320, 200)).crop((84, 45, 282, 180))
 px = list(img.getdata())
 # Les erreurs d'exigences de Calamares sont des bandeaux rose saumon
 rose = sum(1 for r, g, b in px if r > 220 and 120 < g < 190 and 110 < b < 180) / len(px)
