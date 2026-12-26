@@ -244,6 +244,8 @@ d.capture(f"{mode}-calendrier")
 d.touche("esc")
 d.agent("loginctl lock-sessions")
 time.sleep(6)
+d.touche("shift")  # rallume l'écran sans quitter l'heure
+time.sleep(1)
 d.capture(f"{mode}-verrouillage")
 d.touche("ret")
 time.sleep(4)
@@ -252,6 +254,13 @@ d.ecrire(MOT_DE_PASSE)
 d.touche("ret")
 time.sleep(8)
 d.capture(f"{mode}-deverrouille")
+d.agent("systemd-run --machine=testeur@.host --user gsettings set org.gnome.desktop.interface color-scheme default", 30)
+d.touche("alt-f4")
+time.sleep(4)
+d.capture(f"{mode}-clair")
+d.agent("systemd-run --machine=testeur@.host --user --setenv=WAYLAND_DISPLAY=wayland-0 nautilus --new-window /usr", 30)
+time.sleep(12)
+d.capture(f"{mode}-clair-fichiers")
 CONTROLES = {
     "identité TérangaOS": "grep -q '^NAME=\"TérangaOS\"' /etc/os-release",
     "système sur le disque": "findmnt -n -o SOURCE / | grep -q /dev/vda",
@@ -259,7 +268,7 @@ CONTROLES = {
     "bureau GNOME lancé": "pgrep -u testeur gnome-shell >/dev/null",
     "session déverrouillée": "loginctl show-session $(loginctl list-sessions --no-legend | awk '/testeur.*seat0/ {print $1}') "
                              "-p LockedHint | grep -q no",
-    "écran de connexion TérangaOS sans erreur": "! journalctl -b | grep -q 'TérangaOS Connexion :'",
+    "écran de connexion TérangaOS sans erreur": "! journalctl -b _COMM=gnome-shell | grep 'TérangaOS Connexion :'",
     "couleurs des fenêtres": "test -e /home/testeur/.config/gtk-4.0/gtk.css",
     "aucun service en échec": "[ -z \"$(systemctl --failed --no-legend)\" ]",
     "shell zsh": "getent passwd testeur | grep -q zsh",
@@ -282,6 +291,7 @@ for nom, commande in CONTROLES.items():
 if echecs:
     print(d.agent("cat /etc/default/locale; ls -l /etc/localtime; systemctl --failed --no-legend; getent passwd testeur; "
                   "swapon --show; loginctl list-sessions; cat /etc/gdm3/daemon.conf | grep -v '^#'; cat /etc/fstab")[1])
+    print(d.agent("journalctl -b _COMM=gnome-shell --no-pager | grep -A6 -iE 'TérangaOS|JS ERROR' | tail -n 60")[1])
     raise SystemExit(f"ÉCHEC : {', '.join(echecs)}")
 d.arreter()
 shutil.rmtree(travail)

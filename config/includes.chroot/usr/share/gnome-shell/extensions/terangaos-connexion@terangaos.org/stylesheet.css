@@ -42,6 +42,10 @@
 .teranga-connexion-valider:active { background-color: #c96c10; }
 .teranga-connexion-valider:focus { box-shadow: inset 0 0 0 2px #fff0d8; }
 
+/* Bouton Retour, à gauche du mot de passe */
+.login-dialog .login-dialog-button.cancel-button,
+.unlock-dialog .login-dialog-button.cancel-button { background-color: rgba(56, 30, 14, 0.72); color: #fff6e8; }
+
 /* Liste des comptes */
 .login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item,
 .login-dialog .login-dialog-not-listed-button {

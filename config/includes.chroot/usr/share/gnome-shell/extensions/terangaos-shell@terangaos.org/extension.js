@@ -553,16 +553,24 @@ export default class TerangaShellExtension extends Extension {
     _addUserRow() {
         try {
             const menu = Main.panel.statusArea.quickSettings.menu;
-            const first = menu.getFirstItem?.() ?? menu._grid.get_first_child();
             const user = AccountsService.UserManager.get_default().get_user(GLib.get_user_name());
             const row = new St.Button({style_class: 'teranga-user-row', can_focus: true, x_expand: true});
-            row.set_child(new UserWidget(user, Clutter.Orientation.HORIZONTAL));
+            const widget = new UserWidget(user, Clutter.Orientation.HORIZONTAL);
+            widget.x_align = Clutter.ActorAlign.START;
+            widget.x_expand = true;
+            row.set_child(widget);
             row.connect('clicked', () => {
                 menu.close();
                 spawn(['gnome-control-center', 'system', 'users']);
             });
-            menu.insertItemBefore(row, first, 2);
+            menu.addItem(row, 2);
             this._userRow = row;
+            // GNOME remplit ce menu après coup : remettre la ligne en tête à l'ouverture
+            this._userRowSignal = menu.connect('open-state-changed', (_m, open) => {
+                const parent = this._userRow?.get_parent();
+                if (open && parent && parent.get_first_child() !== this._userRow)
+                    parent.set_child_at_index(this._userRow, 0);
+            });
         } catch (e) {
             logError(e, 'TérangaOS: menu rapide');
         }
@@ -611,6 +619,9 @@ export default class TerangaShellExtension extends Extension {
             this._interface.disconnect(this._schemeSignal);
         this._schemeSignal = 0;
         this._interface = null;
+        if (this._userRowSignal)
+            Main.panel.statusArea.quickSettings.menu.disconnect(this._userRowSignal);
+        this._userRowSignal = 0;
         this._userRow?.destroy();
         this._userRow = null;
 

@@ -62,6 +62,10 @@ EOF
 fi
 [ -x /usr/share/gdm/generate-config ] && /usr/share/gdm/generate-config || true
 
+# Debian donne son logo comme photo de profil à chaque nouveau compte : sans ce
+# fichier, GNOME montre la silhouette standard, que chacun remplace par sa photo.
+rm -f /etc/skel/.face /etc/skel/.face.icon
+
 # --- Écran de démarrage (Plymouth) ---------------------------------------------
 plymouth_theme() {
     local base=/usr/share/plymouth/themes/spinner
