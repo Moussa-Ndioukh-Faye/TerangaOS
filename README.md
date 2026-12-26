@@ -28,11 +28,11 @@ fériés et réduction de la consommation de données.
 <table>
   <tr>
     <td width="50%"><img src="docs/images/capture-bureau.jpg" alt="Bureau de TérangaOS"></td>
-    <td width="50%"><img src="docs/images/capture-menu-systeme.jpg" alt="Menu Système de TérangaOS"></td>
+    <td width="50%"><img src="docs/images/capture-connexion.jpg" alt="Écran de connexion de TérangaOS"></td>
   </tr>
   <tr>
     <td align="center"><sub>Bureau</sub></td>
-    <td align="center"><sub>Menu Système</sub></td>
+    <td align="center"><sub>Connexion et verrouillage</sub></td>
   </tr>
   <tr>
     <td><img src="docs/images/capture-bureau-qemu.jpg" alt="Application Accueil dans la session d'essai"></td>
@@ -81,7 +81,7 @@ pour `full`), 25 Go de disque, BIOS ou UEFI.
 vérifier l'image :
 
 ```bash
-sha256sum -c terangaos-1.1.3-core-amd64.iso.sha256
+sha256sum -c terangaos-1.2-core-amd64.iso.sha256
 ```
 
 **2. Créer une clé USB** avec [balenaEtcher](https://etcher.balena.io), ou
