@@ -4,6 +4,18 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+## [1.2 « Djolof »] — 2026-12-26
+
+### Ajouté
+- Fonds d'écran photographiques, baobab doré par défaut.
+- Écran de connexion et de verrouillage de TérangaOS (extension `terangaos-connexion`).
+- Couleurs brun, crème et orange pour les fenêtres, en clair et en sombre ; dossiers orange.
+- Nom et photo de l'utilisateur dans le menu rapide.
+- Test : verrouillage et déverrouillage de la session installée.
+
+### Retiré
+- Fonds dessinés « Savane » et « Baobab » sans logo ; les versions avec logo restent.
+
 ## [1.1.3 « Djolof »] — 2026-12-26
 
 ### Corrigé

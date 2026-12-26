@@ -34,6 +34,7 @@ BRANDING_PATHS=(
     usr/share/gnome-background-properties
     usr/share/grub/themes/terangaos
     usr/share/icons/hicolor
+    usr/share/icons/TerangaOS
     usr/share/pixmaps
     usr/share/terangaos
     usr/share/themes/TerangaOS
@@ -43,6 +44,7 @@ DESKTOP_PATHS=(
     usr/local/bin
     usr/share/applications
     usr/share/gnome-shell/extensions/terangaos-shell@terangaos.org
+    usr/share/gnome-shell/extensions/terangaos-connexion@terangaos.org
     usr/share/locale/en/LC_MESSAGES/terangaos.mo
     usr/share/locale/wo/LC_MESSAGES/terangaos.mo
     etc/apt/apt.conf.d/52terangaos-unattended-upgrades
@@ -144,6 +146,7 @@ set -e
 if [ "$1" = configure ]; then
     if command -v gtk-update-icon-cache >/dev/null 2>&1; then
         gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
+        gtk-update-icon-cache -q -t -f /usr/share/icons/TerangaOS || true
     fi
     # Applique le thème GRUB sur un système installé (pas dans une image en construction)
     if [ -f /boot/grub/grub.cfg ] && command -v update-grub >/dev/null 2>&1; then

@@ -1,0 +1,81 @@
+/* TérangaOS Connexion — écran de connexion et écran de verrouillage */
+
+#lockDialogGroup {
+  background-color: #2a1408;
+  background-image: url("file:///usr/share/backgrounds/terangaos/terangaos-login.jpg");
+  background-size: cover;
+}
+#lockDialogGroup .login-dialog { background-color: transparent; }
+
+/* Nom et photo */
+.login-dialog .user-widget.vertical .user-widget-label,
+.unlock-dialog .user-widget.vertical .user-widget-label { color: #fff6e8; font-weight: 700; }
+.login-dialog .user-icon,
+.unlock-dialog .user-icon { color: #4a2a16; background-color: #f7e3c8; }
+
+/* Champ du mot de passe */
+.login-dialog .login-dialog-prompt-entry,
+.unlock-dialog .login-dialog-prompt-entry {
+  background-color: rgba(56, 30, 14, 0.82);
+  color: #fff6e8;
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+.login-dialog .login-dialog-prompt-entry:hover,
+.unlock-dialog .login-dialog-prompt-entry:hover { background-color: rgba(70, 38, 18, 0.88); }
+.login-dialog .login-dialog-prompt-entry:focus,
+.unlock-dialog .login-dialog-prompt-entry:focus { box-shadow: inset 0 0 0 2px #f28a1e; }
+.login-dialog .login-dialog-prompt-entry StLabel.hint-text,
+.unlock-dialog .login-dialog-prompt-entry StLabel.hint-text { color: rgba(255, 240, 220, 0.72); }
+
+/* Bouton « Se connecter » */
+.teranga-connexion-valider {
+  background-color: #e8851c;
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 9px 12px;
+  min-width: 210px;
+  margin-top: 10px;
+}
+.teranga-connexion-valider:hover { background-color: #f29a35; }
+.teranga-connexion-valider:active { background-color: #c96c10; }
+.teranga-connexion-valider:focus { box-shadow: inset 0 0 0 2px #fff0d8; }
+
+/* Bouton Retour, à gauche du mot de passe */
+.login-dialog .login-dialog-button.cancel-button,
+.unlock-dialog .login-dialog-button.cancel-button { background-color: rgba(56, 30, 14, 0.72); color: #fff6e8; }
+
+/* Liste des comptes */
+.login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item,
+.login-dialog .login-dialog-not-listed-button {
+  background-color: rgba(56, 30, 14, 0.72);
+  color: #fff6e8;
+  border-radius: 14px;
+}
+.login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:hover,
+.login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus,
+.login-dialog .login-dialog-not-listed-button:hover { background-color: rgba(224, 122, 31, 0.75); }
+
+/* Boutons en bas à droite */
+/* (les boutons de GNOME, choix de la session par exemple, se placent à leur gauche) */
+.login-dialog .login-dialog-menu-button-box,
+.unlock-dialog .login-dialog-menu-button-box { margin-right: 170px; }
+.teranga-connexion-boutons { spacing: 8px; }
+.teranga-connexion-bouton {
+  color: #fff6e8;
+  border-radius: 99px;
+  padding: 12px;
+  background-color: rgba(56, 30, 14, 0.55);
+}
+.teranga-connexion-bouton StIcon { icon-size: 18px; }
+.teranga-connexion-bouton:hover,
+.teranga-connexion-bouton:focus { background-color: rgba(224, 122, 31, 0.80); }
+
+/* Logo en bas à gauche */
+.teranga-connexion-logo { spacing: 10px; }
+.teranga-connexion-nom { color: #fff6e8; font-size: 20pt; font-weight: 800; }
+
+/* Heure du verrouillage */
+.unlock-dialog-clock .unlock-dialog-clock-time,
+.unlock-dialog-clock .unlock-dialog-clock-date { color: #fff6e8; }
