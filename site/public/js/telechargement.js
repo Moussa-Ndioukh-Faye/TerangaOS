@@ -45,8 +45,22 @@
           lien.setAttribute("download", "");
           if (etat) etat.textContent = fichiers[0].name;
         } else {
-          lien.href = version.html_url;
-          if (etat) etat.textContent = fichiers.length + " morceaux à rassembler (voir « Vérifier le téléchargement »).";
+          // Un bouton par morceau : le fichier se télécharge sans quitter le site.
+          let precedent = lien;
+          fichiers.forEach((f, i) => {
+            const bouton = i === 0 ? lien : lien.cloneNode(true);
+            bouton.href = f.browser_download_url;
+            bouton.lastChild.textContent = " Partie " + (i + 1) + " sur " + fichiers.length + " (" + taille(f.size) + ")";
+            bouton.setAttribute("aria-label", "Télécharger l'ISO " + id + ", partie " + (i + 1) + " sur " + fichiers.length);
+            if (i > 0) precedent.after(bouton);
+            precedent = bouton;
+          });
+          if (etat) {
+            const guide = document.createElement("a");
+            guide.href = "#rassembler";
+            guide.textContent = "rassemblez-les en un seul fichier";
+            etat.replaceChildren("Téléchargez les " + fichiers.length + " parties, puis ", guide, ".");
+          }
         }
       });
     })

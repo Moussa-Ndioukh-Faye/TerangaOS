@@ -38,7 +38,7 @@ import { VERSION, NOM_CODE, DEPOT, VERSIONS_GITHUB, VARIANTES } from "../data/si
                   <Icone nom="telecharger" /> Télécharger l'ISO {v.id}
                 </a>
               ) : (
-                <a class="bouton bouton--contour" href={`${DEPOT}#-construire-liso`}>Construire l'ISO full</a>
+                <a class="bouton bouton--contour" href={`${DEPOT}#construire-limage`}>Construire l'ISO full</a>
               )}
             </div>
             <p class="telechargement-etat" data-etat aria-live="polite">
@@ -81,6 +81,13 @@ import { VERSION, NOM_CODE, DEPOT, VERSIONS_GITHUB, VARIANTES } from "../data/si
 
   <section class="section" aria-labelledby="titre-verifier">
     <div class="conteneur etroit">
+      <h2 id="rassembler">Rassembler les deux parties</h2>
+      <p>Chaque ISO dépasse la taille maximale d'un fichier chez notre hébergeur : elle est donc publiée en deux parties. Placez-les dans le même dossier, ouvrez un terminal dans ce dossier, puis lancez la commande de votre système. Pour l'édition cyber, remplacez <code>core</code> par <code>cyber</code>.</p>
+      <h3>Sous Windows (invite de commandes)</h3>
+      <pre><code>copy /b terangaos-{VERSION}-core-amd64.iso.part0 + terangaos-{VERSION}-core-amd64.iso.part1 terangaos-{VERSION}-core-amd64.iso</code></pre>
+      <h3>Sous Linux ou macOS</h3>
+      <pre><code>cat terangaos-{VERSION}-core-amd64.iso.part* &gt; terangaos-{VERSION}-core-amd64.iso</code></pre>
+
       <h2 id="titre-verifier">Vérifier le téléchargement</h2>
       <p>Avant d'utiliser l'ISO, vérifiez qu'il est complet et authentique en comparant sa somme SHA256 à celle du fichier <code>SHA256SUMS</code> publié avec la version.</p>
       <h3>Sous Linux ou macOS</h3>
@@ -89,12 +96,7 @@ import { VERSION, NOM_CODE, DEPOT, VERSIONS_GITHUB, VARIANTES } from "../data/si
       <h3>Sous Windows (PowerShell)</h3>
       <pre><code>Get-FileHash .\terangaos-{VERSION}-core-amd64.iso -Algorithm SHA256</code></pre>
       <p>Comparez la valeur affichée avec la ligne correspondante de <code>SHA256SUMS</code>. Si elles diffèrent, ne l'utilisez pas : téléchargez-le à nouveau.</p>
-      <div class="encadre">
-        <p><strong>ISO en plusieurs morceaux ?</strong> Si un fichier dépasse la limite de GitHub (2 Gio), il est publié en morceaux <code>.part0</code>, <code>.part1</code>… Rassemblez-les avant la vérification :</p>
-        <pre><code>cat terangaos-{VERSION}-cyber-amd64.iso.part* &gt; terangaos-{VERSION}-cyber-amd64.iso</code></pre>
-        <p>Sous Windows : <code>copy /b fichier.iso.part0 + fichier.iso.part1 fichier.iso</code></p>
-      </div>
-    </div>
+          </div>
   </section>
 
   <section class="section section--sable" aria-labelledby="titre-usb" id="cle-usb">
