@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { DEPOT, DEPOT_APT } from "../data/site.js";
+import { DEPOT } from "../data/site.js";
 ---
 <Base titre="Sécurité" description="Signaler une faille de sécurité dans TérangaOS, versions prises en charge, mises à jour de sécurité et vérification des téléchargements.">
   <header class="entete-page">
@@ -22,7 +22,7 @@ import { DEPOT, DEPOT_APT } from "../data/site.js";
         <thead><tr><th scope="col">Version</th><th scope="col">Base</th><th scope="col">Correctifs</th></tr></thead>
         <tbody>
           <tr><td>1.1 « Djolof »</td><td>Debian 13</td><td>Oui</td></tr>
-          <tr><td>1.0 « Djolof »</td><td>Debian 13</td><td>Mettez à jour vers 1.1 avec <code>apt upgrade</code></td></tr>
+          <tr><td>1.0 « Djolof »</td><td>Debian 13</td><td>Correctifs Debian seulement ; installez la 1.1.1</td></tr>
         </tbody>
       </table>
 
@@ -30,7 +30,7 @@ import { DEPOT, DEPOT_APT } from "../data/site.js";
       <ul>
         <li>Les paquets viennent des dépôts officiels Debian, dont le dépôt <code>trixie-security</code>, suivi par l'équipe de sécurité Debian.</li>
         <li>Les correctifs s'installent automatiquement chaque jour (<code>unattended-upgrades</code>), sauf sur connexion limitée.</li>
-        <li>Les paquets TérangaOS sont publiés dans un <a href={DEPOT_APT}>dépôt APT</a> signé par une clé dont la partie privée n'est jamais dans le code.</li>
+        <li>Les paquets propres à TérangaOS n'ont pas encore de dépôt de mise à jour en ligne : leurs corrections arrivent avec une nouvelle image ISO.</li>
       </ul>
 
       <h2>Vérifier ce que vous installez</h2>

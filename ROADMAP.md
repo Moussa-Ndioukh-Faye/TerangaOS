@@ -29,7 +29,8 @@ Objectif : atteindre la qualité d'Ubuntu en gardant l'identité TérangaOS. Les
 - [x] Widgets Système (CPU, mémoire, disque) et Réseau sur le bureau
 
 ## v1.1 — Stabilisation (publiée)
-- [x] Empaqueter les éléments TérangaOS en paquets Debian (`terangaos-branding`, `terangaos-desktop`, méta-paquets) et publier un dépôt APT signé
+- [x] Empaqueter les éléments TérangaOS en paquets Debian (`terangaos-branding`, `terangaos-desktop`, méta-paquets)
+- [ ] Publier le dépôt APT signé (outils prêts, clé du projet à créer)
 - [x] Tests automatiques de démarrage de l’ISO dans QEMU (session graphique atteinte, menus BIOS et UEFI, captures)
 - [x] Mises à jour de sécurité automatiques (`unattended-upgrades`)
 - [x] Traductions anglais et wolof de l'interface TérangaOS (wolof à relire par des locuteurs natifs)
@@ -42,7 +43,7 @@ Objectif : atteindre la qualité d'Ubuntu en gardant l'identité TérangaOS. Les
 
 ## v2.0 — Professionnel
 - [ ] Secure Boot (signature noyau + GRUB)
-- [x] Dépôt APT TérangaOS (fait en v1.1)
+- [ ] Dépôt APT TérangaOS (outils prêts depuis la v1.1, publication à faire)
 - [ ] SBOM CycloneDX automatisé
 - [ ] Builds reproductibles (reproducible-builds.org)
 - [ ] Portage ARM64 (Raspberry Pi, etc.)
