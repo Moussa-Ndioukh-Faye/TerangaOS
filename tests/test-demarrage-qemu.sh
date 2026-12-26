@@ -69,6 +69,18 @@ sys.exit(0 if ecart > 8 else "ÉCHEC : écran vide")
 PY
 }
 
+capture_menu() {  # capture_menu <socket_moniteur> <fichier.png>
+    # Le menu apparaît plus ou moins vite selon la machine : on reprend la
+    # capture tant que l'écran est noir (60 s au plus).
+    local essai
+    for essai in $(seq 1 20); do
+        capture "$1" "$2"
+        non_noir "$2" >/dev/null 2>&1 && return 0
+        sleep 1
+    done
+    echo "Écran toujours noir après $essai essais"
+}
+
 # --- 0. Dépôt de l'ISO pour l'installation hors ligne ----------------------
 echo "== Dépôt de l'ISO (chargeur de démarrage hors ligne)"
 contenu=$(xorriso -indev "$ISO" -find / -type f 2>/dev/null || true)
@@ -195,7 +207,7 @@ chargeur() {  # chargeur <nom> <secondes avant la capture> [options qemu…]
     local pid=$!
     # Le menu démarre seul après 10 s : capture avant
     sleep "$delai"
-    capture "$WORK/mon" "$OUT/menu-$nom.png"
+    capture_menu "$WORK/mon" "$OUT/menu-$nom.png"
     kill "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
     non_noir "$OUT/menu-$nom.png"
@@ -224,7 +236,7 @@ if [ -f "$OVMF_SB" ] && [ -f "$VARS_SB" ]; then
         -cdrom "$ISO" -vga std -display none -monitor "unix:$WORK/mon,server,nowait" -no-reboot &
     QEMU=$!
     sleep 9
-    capture "$WORK/mon" "$OUT/secureboot-menu.png"
+    capture_menu "$WORK/mon" "$OUT/secureboot-menu.png"
     # Le menu se ferme seul : on attend le bureau de la session d'essai.
     sleep $((ATTENTE / 2 + 90))
     capture "$WORK/mon" "$OUT/secureboot-bureau.png"

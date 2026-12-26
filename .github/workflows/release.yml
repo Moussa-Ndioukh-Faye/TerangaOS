@@ -43,6 +43,7 @@ jobs:
     outputs:
       version: ${{ steps.v.outputs.version }}
       publier: ${{ steps.existe.outputs.publier }}
+      variantes: ${{ steps.existe.outputs.variantes }}
     steps:
       - uses: actions/checkout@v7
       - id: v
@@ -58,11 +59,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.v.outputs.version }}
         run: |
-          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "La version v$VERSION existe déjà : rien à publier."
+          # Variantes dont l'ISO manque : toutes si la version n'existe pas,
+          # sinon celles qui ont échoué lors d'une publication précédente.
+          fichiers=$(gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null || true)
+          manquantes=()
+          for v in core cyber; do
+            grep -qE "^terangaos-$VERSION-$v-amd64\.iso(\.part0)?$" <<<"$fichiers" || manquantes+=("\"$v\"")
+          done
+          if [ ${#manquantes[@]} -eq 0 ]; then
+            echo "La version v$VERSION est complète : rien à publier."
             echo "publier=non" >> "$GITHUB_OUTPUT"
+            echo 'variantes=["core"]' >> "$GITHUB_OUTPUT"
           else
+            echo "À publier : ${manquantes[*]}"
             echo "publier=oui" >> "$GITHUB_OUTPUT"
+            echo "variantes=[$(IFS=,; echo "${manquantes[*]}")]" >> "$GITHUB_OUTPUT"
           fi
       - name: Tests du dépôt
         run: ./tests/test-repo.sh
@@ -99,7 +110,7 @@ jobs:
       matrix:
         # La variante full (~7 Go) dépasse la place d'un runner GitHub et la
         # limite de 2 Gio par fichier : elle se construit en local.
-        variant: [core, cyber]
+        variant: ${{ fromJSON(needs.preparer.outputs.variantes) }}
     steps:
       - uses: actions/checkout@v7
       - name: Libérer de l'espace disque
@@ -161,6 +172,8 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      - name: Écarter les journaux de build
+        run: rm -f dist/*.log
       - name: Sommes de contrôle
         run: |
           cd dist
@@ -179,6 +192,17 @@ jobs:
           # Publication automatique : toujours en pré-version
           PRERELEASE: ${{ github.event_name != 'workflow_dispatch' || inputs.prerelease }}
         run: |
+          # Version déjà publiée : on ajoute seulement les ISO qui manquaient.
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            rm -f dist/*.deb dist/SHA256SUMS
+            gh release download "v$VERSION" --pattern SHA256SUMS --dir anciennes
+            cat anciennes/SHA256SUMS dist/*.sha256 | sort -u -k2 > dist/SHA256SUMS
+            gh release upload "v$VERSION" dist/* --clobber
+            for f in $(gh release view "v$VERSION" --json assets --jq '.assets[].name | select(endswith(".log"))'); do
+              gh release delete-asset "v$VERSION" "$f" --yes
+            done
+            exit 0
+          fi
           flags=()
           [ "$PRERELEASE" = "true" ] && flags+=(--prerelease)
           gh release create "v$VERSION" dist/* \
