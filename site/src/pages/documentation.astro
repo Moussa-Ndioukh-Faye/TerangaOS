@@ -8,7 +8,7 @@ const faq = [
   { q: "Quel est le mot de passe de la session d'essai ?", r: "Il n'y en a pas : la session d'essai s'ouvre automatiquement. Le mot de passe, c'est vous qui le créez pendant l'installation, avec votre compte." },
   { q: "Quelle différence avec Ubuntu ou Debian ?", r: "TérangaOS est construit sur Debian 13 et en garde la stabilité et les mises à jour. Il ajoute un bureau prêt à l'emploi, des outils pour le Sénégal (services, calendrier, économie de données) et trois éditions selon votre usage." },
   { q: "Comment installer des logiciels ?", r: "Ouvrez l'application Logiciels : elle donne accès aux paquets Debian et à Flathub. En terminal : sudo apt install nom-du-paquet." },
-  { q: "Comment mettre à jour ?", r: "Les correctifs de sécurité s'installent automatiquement. Pour tout mettre à jour : Logiciels > Mises à jour, ou sudo apt update && sudo apt upgrade." },
+  { q: "Comment mettre à jour ?", r: "Les correctifs de sécurité s'installent automatiquement. Pour mettre à jour tous les paquets Debian : Logiciels > Mises à jour, ou sudo apt update && sudo apt upgrade." },
   { q: "Mon ordinateur ne démarre pas sur la clé USB", r: "Ouvrez le menu de démarrage (F12, F9, Échap ou F2 selon la marque). Si la clé n'apparaît pas, désactivez temporairement le « Fast Boot » dans le BIOS/UEFI et réécrivez l'ISO en mode DD avec Rufus." },
   { q: "L'écran reste noir dans VirtualBox", r: "Choisissez le contrôleur graphique VMSVGA, activez l'accélération 3D et donnez au moins 128 Mo de mémoire vidéo et 4 Go de RAM." },
   { q: "Comment vérifier que tout fonctionne ?", r: "Ouvrez un terminal et tapez teranga-check : la commande liste les outils de votre édition et signale ce qui manque." },
@@ -58,9 +58,9 @@ const faq = [
       </ul>
 
       <h2 id="mises-a-jour">Mises à jour</h2>
-      <p>Les correctifs de sécurité de Debian s'installent automatiquement chaque jour, sauf sur une connexion limitée. Pour tout mettre à jour, y compris TérangaOS :</p>
+      <p>Les correctifs de sécurité de Debian s'installent automatiquement chaque jour, sauf sur une connexion limitée. Pour mettre à jour tous les paquets Debian :</p>
       <pre><code>sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
-      <p>Les paquets TérangaOS (<code>terangaos-desktop</code>, <code>terangaos-branding</code>…) viennent d'un dépôt APT signé ; leur clé est installée avec le système.</p>
+      <p>Les paquets TérangaOS (<code>terangaos-desktop</code>, <code>terangaos-branding</code>…) n'ont pas encore de dépôt de mise à jour en ligne. Pour l'instant, une nouvelle version de TérangaOS s'obtient avec une nouvelle image ISO.</p>
 
       <h2 id="commandes">Commandes TérangaOS</h2>
       <table>

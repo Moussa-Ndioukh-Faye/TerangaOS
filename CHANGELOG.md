@@ -22,7 +22,7 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ### Ajouté
 - Mises à jour de sécurité automatiques (`unattended-upgrades`), suspendues sur connexion limitée (ENF-04).
-- Paquets Debian `terangaos-branding`, `terangaos-desktop`, `terangaos-core`, `terangaos-cyber`, `terangaos-full` (`packaging/build-debs.sh`, vérifiés par lintian) et dépôt APT signé publié par la CI (EF-16, ADR-0008).
+- Paquets Debian `terangaos-branding`, `terangaos-desktop`, `terangaos-core`, `terangaos-cyber`, `terangaos-full` (`packaging/build-debs.sh`, vérifiés par lintian) et outils de publication d'un dépôt APT signé, activé dès que la clé du projet sera créée (EF-16, ADR-0008).
 - Workflow « Publication » : ISO core et cyber, paquets, `SHA256SUMS` et notes de version dans une version GitHub.
 - Thème GRUB « Djolof » pour l'ISO et le système installé, fond isolinux (EF-06).
 - Diaporama de l'installateur Calamares.
