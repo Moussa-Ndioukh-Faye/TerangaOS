@@ -6,6 +6,12 @@ clavier et à la souris comme un utilisateur, attend la fin de la copie, puis
 démarre le système installé sans l'ISO.
 
 Usage : tests/test-installation-qemu.py <iso> <dossier_captures> [bios|uefi]
+Variables d'environnement :
+  DISQUE=virtio|sata|sas  contrôleur du disque (virtio par défaut ; sata et sas donnent /dev/sda)
+  INTERNET=oui|non        par défaut : oui en UEFI, non en BIOS
+  PARCOURS=droit|retour|sans-chargeur|manuel
+                          retour : revient à la page du disque avant de continuer
+                          sans-chargeur : aucun disque choisi pour GRUB (BIOS)
 Dépendances : qemu-system-x86, qemu-utils, xorriso, ovmf, python3-pil.
 """
 import base64
@@ -24,6 +30,13 @@ iso, sortie, mode = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), 
 os.makedirs(sortie, exist_ok=True)
 travail = tempfile.mkdtemp()
 disque = f"{travail}/disque.qcow2"
+DISQUE = os.environ.get("DISQUE", "virtio")
+INTERNET = os.environ.get("INTERNET", "oui" if mode == "uefi" else "non") == "oui"
+PARCOURS = os.environ.get("PARCOURS", "droit")
+CONTROLEUR = {"virtio": ["-device", "virtio-blk-pci,drive=systeme,bootindex=1"],
+              "sata": ["-device", "ide-hd,drive=systeme,bus=ide.0,bootindex=1"],
+              "sas": ["-device", "mptsas1068,id=sas", "-device", "scsi-hd,drive=systeme,bus=sas.0,bootindex=1"]}[DISQUE]
+NOM_DISQUE = "/dev/vda" if DISQUE == "virtio" else "/dev/sda"
 
 
 class Machine:
@@ -34,7 +47,7 @@ class Machine:
         commande = [
             "qemu-system-x86_64", *kvm, "-machine", "q35", "-m", "4096", "-smp", "2", "-vga", "std", "-display", "none",
             "-device", "qemu-xhci", "-device", "usb-tablet",
-            "-drive", f"file={disque},if=virtio,format=qcow2",
+            "-drive", f"file={disque},if=none,id=systeme,format=qcow2", *CONTROLEUR,
             "-qmp", f"unix:{self.qmp_chemin},server,nowait",
             "-chardev", f"socket,path={self.agent_chemin},server=on,wait=off,id=qga",
             "-device", "virtio-serial", "-device", "virtserialport,chardev=qga,name=org.qemu.guest_agent.0",
@@ -146,10 +159,10 @@ class Machine:
 subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", disque, "25G"], check=True)
 subprocess.run(["xorriso", "-osirrox", "on", "-indev", iso, "-extract", "/live/vmlinuz", f"{travail}/vmlinuz",
                 "-extract", "/live/initrd.img", f"{travail}/initrd.img"], check=True, capture_output=True)
-RESEAU = ["-nic", "user,model=virtio-net-pci"] if mode == "uefi" else ["-nic", "none"]
+RESEAU = ["-nic", "user,model=virtio-net-pci"] if INTERNET else ["-nic", "none"]
 JOURNAL = "/root/.cache/calamares/session.log"
 MOT_DE_PASSE = "fleuvebruntortueverte"
-print(f"== Installation complète ({mode}, {'avec' if mode == 'uefi' else 'sans'} Internet)", flush=True)
+print(f"== Installation complète ({mode}, disque {DISQUE}, {'avec' if INTERNET else 'sans'} Internet, parcours {PARCOURS})", flush=True)
 
 m = Machine("live", [*RESEAU, "-cdrom", iso, "-kernel", f"{travail}/vmlinuz", "-initrd", f"{travail}/initrd.img",
                      "-append", "boot=live components username=teranga hostname=terangaos locales=fr_FR.UTF-8 "
@@ -176,11 +189,32 @@ for nom in ("2-emplacement", "3-clavier", "4-partitions"):
     m.touche("alt-s")
     time.sleep(8)
     m.capture(f"{mode}-{nom}")
+if PARCOURS == "manuel":
+    m.clic(334, 341)
+    m.touche("alt-s")
+    time.sleep(8)
+    m.capture(f"{mode}-5-manuel")
+    m.clic(1100, 183)
+    time.sleep(4)
+    m.capture(f"{mode}-5-manuel-table")
+    raise SystemExit("exploration")
 m.clic(334, 233)  # « Effacer le disque »
 time.sleep(3)
+if PARCOURS == "sans-chargeur":
+    m.clic(778, 699)  # « Emplacement du chargeur de démarrage » : dernier choix
+    time.sleep(1)
+    m.touche("end")
+    m.touche("ret")
+    time.sleep(2)
 m.capture(f"{mode}-5-effacer")
 m.touche("alt-s")
 time.sleep(5)
+if PARCOURS == "retour":  # l'utilisateur hésite : page précédente, puis suivante
+    m.touche("alt-p")
+    time.sleep(8)
+    m.capture(f"{mode}-5-retour")
+    m.touche("alt-s")
+    time.sleep(5)
 m.ecrire("testeur")
 for _ in range(3):
     m.touche("tab")
@@ -209,6 +243,9 @@ if "succeeded" not in resultat:
     print(m.agent(f"grep -v libpwquality {JOURNAL} | tail -n 60")[1])
     raise SystemExit("ÉCHEC : l'installation ne s'est pas terminée")
 print(m.agent(f"grep -aE 'QML component|KERNEL BUG|Kernel BUG|ckbcomp|No such file' {JOURNAL} | sort -u | head")[1])
+print(m.agent(f"grep -aiE 'boot ?loader|grub|firmware' {JOURNAL} | grep -v 'ResetModel' | cut -c1-200 | tail -n 40")[1])
+if mode == "bios" and m.agent(f"dd if={NOM_DISQUE} bs=446 count=1 2>/dev/null | grep -aq GRUB")[0]:
+    raise SystemExit("ÉCHEC : le chargeur de démarrage n'a pas été écrit sur le disque")
 m.agent("sync")
 m.arreter()
 
@@ -263,13 +300,14 @@ time.sleep(12)
 d.capture(f"{mode}-clair-fichiers")
 CONTROLES = {
     "identité TérangaOS": "grep -q '^NAME=\"TérangaOS\"' /etc/os-release",
-    "système sur le disque": "findmnt -n -o SOURCE / | grep -q /dev/vda",
+    "système sur le disque": f"findmnt -n -o SOURCE / | grep -q {NOM_DISQUE}",
     "session ouverte avec le mot de passe": "loginctl list-sessions --no-legend | grep -q 'testeur.*seat0'",
     "bureau GNOME lancé": "pgrep -u testeur gnome-shell >/dev/null",
     "session déverrouillée": "loginctl show-session $(loginctl list-sessions --no-legend | awk '/testeur.*seat0/ {print $1}') "
                              "-p LockedHint | grep -q no",
     "écran de connexion TérangaOS sans erreur": "! journalctl -b _COMM=gnome-shell | grep 'TérangaOS Connexion :'",
     "couleurs des fenêtres": "test -e /home/testeur/.config/gtk-4.0/gtk.css",
+    "clavier français": "grep -q 'XKBLAYOUT=\"\\?fr' /etc/default/keyboard",
     "aucun service en échec": "[ -z \"$(systemctl --failed --no-legend)\" ]",
     "shell zsh": "getent passwd testeur | grep -q zsh",
     "fuseau de Dakar": "[ \"$(readlink -f /etc/localtime)\" = \"$(readlink -f /usr/share/zoneinfo/Africa/Dakar)\" ]",
