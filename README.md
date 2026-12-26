@@ -81,7 +81,7 @@ pour `full`), 25 Go de disque, BIOS ou UEFI.
 vérifier l'image :
 
 ```bash
-sha256sum -c terangaos-1.1.2-core-amd64.iso.sha256
+sha256sum -c terangaos-1.1.3-core-amd64.iso.sha256
 ```
 
 **2. Créer une clé USB** avec [balenaEtcher](https://etcher.balena.io), ou
@@ -136,8 +136,7 @@ virtuelle avant de l'installer sur un ordinateur de travail.
 | :--- | :--- |
 | Session d'essai, menus BIOS et UEFI | Vérifiés automatiquement dans QEMU |
 | Démarrage de l'image avec Secure Boot | Vérifié automatiquement dans QEMU |
-| Ouverture de l'installateur | Vérifiée automatiquement dans QEMU |
-| Installation complète sur disque | À valider |
+| Installation complète sur disque (UEFI et BIOS, avec et sans Internet) | Vérifiée automatiquement dans QEMU |
 | Compatibilité avec des ordinateurs réels | À valider, [retours bienvenus](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues/11) |
 | Dépôt APT des paquets TérangaOS | Prêt, pas encore publié |
 | Traduction en wolof | À relire par des locuteurs natifs |

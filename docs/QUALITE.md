@@ -11,8 +11,8 @@ Ce document fixe des critères **mesurables**. Une case n'est cochée que lorsqu
 | Base et sécurité | Archive propre, équipe sécurité Canonical | Debian 13 et son équipe sécurité | Équivalent pour les paquets Debian |
 | Mises à jour des éléments propres | Paquets dans l'archive Ubuntu | Paquets `terangaos-*` construits, dépôt APT pas encore publié | En cours |
 | Démarrage sécurisé (Secure Boot) | shim et noyau signés | shim et GRUB signés par Debian, démarrage de l'ISO vérifié dans QEMU | À confirmer sur matériel réel |
-| Installateur | Installateur maison, très testé | Calamares personnalisé | Fonctionne, peu testé |
-| Tests automatiques | Tests d'installation et de démarrage à chaque image | Scripts, build et démarrage de l'ISO dans QEMU | En place, sans test d'installation complète |
+| Installateur | Installateur maison, très testé | Calamares personnalisé | Installation complète testée à chaque image |
+| Tests automatiques | Tests d'installation et de démarrage à chaque image | Scripts, build et démarrage de l'ISO dans QEMU | En place, installation complète comprise |
 | Compatibilité matérielle | Programme de certification | Aucune liste | À faire |
 | Cycle de versions | Une version tous les 6 mois, LTS de 5 ans | Version 1.0, pas de calendrier | À faire |
 | Traductions | Des dizaines de langues | Français, anglais, wolof | Wolof à relire |
