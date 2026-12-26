@@ -2,136 +2,160 @@
 
 <img src="docs/images/banner.jpg" alt="TérangaOS — Innover. Partager. Avancer." width="100%">
 
-# TérangaOS 1.1.1 « Djolof »
+# TérangaOS
 
-**La distribution Linux africaine, pensée au Sénégal.**
-Cybersécurité · Développement · Intelligence artificielle
+**Distribution GNU/Linux libre, basée sur Debian 13 et GNOME 48, conçue au Sénégal.**
 
-🌐 **Site officiel : [terangaos.vercel.app](https://terangaos.vercel.app)** · [Télécharger](https://terangaos.vercel.app/telecharger) · [Contribuer](https://terangaos.vercel.app/communaute)
+[Site officiel](https://terangaos.vercel.app) · [Télécharger](https://terangaos.vercel.app/telecharger) · [Documentation](https://terangaos.vercel.app/documentation) · [Notes de version](docs/notes-de-version/) · [Contribuer](CONTRIBUTING.md)
 
-[![Vérification](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/actions/workflows/build-iso.yml/badge.svg)](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/actions/workflows/build-iso.yml)
-![Debian 13](https://img.shields.io/badge/base-Debian%2013%20trixie-A81D33?logo=debian&logoColor=white)
-![GNOME 48](https://img.shields.io/badge/bureau-GNOME%2048-4A86CF?logo=gnome&logoColor=white)
-![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-E07A1F)
-![Fait au Sénégal](https://img.shields.io/badge/fait%20au-S%C3%A9n%C3%A9gal%20%F0%9F%87%B8%F0%9F%87%B3-2A1408)
-[![Contributions bienvenues](https://img.shields.io/badge/contributions-bienvenues-00853F)](CONTRIBUTING.md)
-
-[Télécharger](#-télécharger) · [Démarrage rapide](#-démarrage-rapide) · [Aperçu](#-aperçu) · [Variantes](#-variantes) · [Construire](#-construire-liso) · [Tester](#-tester-liso) · [Dépannage](#-dépannage) · [Contribuer](#-contribuer) · [Feuille de route](ROADMAP.md) · [Changelog](CHANGELOG.md)
+[![Build et tests](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/actions/workflows/build-iso.yml/badge.svg)](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/actions/workflows/build-iso.yml)
+[![Dernière version](https://img.shields.io/github/v/release/Moussa-Ndioukh-Faye/TerangaOS?include_prereleases&label=version&color=E07A1F)](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases)
+![Base Debian 13](https://img.shields.io/badge/base-Debian%2013%20trixie-A81D33)
+![Bureau GNOME 48](https://img.shields.io/badge/bureau-GNOME%2048-4A86CF)
+[![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-2A1408)](LICENSE)
 
 </div>
 
 ---
 
-## 📥 Télécharger
+## Sommaire
 
-Rendez-vous sur la page [**Télécharger** du site officiel](https://terangaos.vercel.app/telecharger) : elle pointe toujours vers la dernière version. Les ISO officiels sont publiés dans les [**versions GitHub**](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases/latest), avec le fichier `SHA256SUMS` et les notes de version.
+1. [Présentation](#présentation)
+2. [Télécharger](#télécharger)
+3. [Éditions](#éditions)
+4. [Fonctionnalités](#fonctionnalités)
+5. [Configuration requise](#configuration-requise)
+6. [Installer](#installer)
+7. [Construire l'ISO](#construire-liso)
+8. [Architecture](#architecture)
+9. [Qualité et tests](#qualité-et-tests)
+10. [Sécurité](#sécurité)
+11. [Documentation](#documentation)
+12. [Contribuer](#contribuer)
+13. [Licence](#licence)
 
-| Variante | Contenu |
-|---|---|
-| `core` | Bureau GNOME 48 TérangaOS + outils de développement |
-| `cyber` | `core` + outils de cybersécurité (nmap, Wireshark, Metasploit…) |
-| `full` | `cyber` + IA locale (à construire soi-même, trop lourde pour GitHub) |
+## Présentation
 
-Vérifiez toujours le téléchargement : `sha256sum -c SHA256SUMS --ignore-missing`.
+TérangaOS est une distribution GNU/Linux destinée aux étudiants, aux
+entreprises et aux administrations d'Afrique de l'Ouest. Elle reprend la base
+stable de **Debian 13 « trixie »** et y ajoute :
 
-Sur un système installé, TérangaOS se met à jour comme Debian : `sudo apt update && sudo apt upgrade` (dépôt APT signé des paquets `terangaos-*`).
+- un bureau **GNOME 48** prêt à l'emploi, à l'identité visuelle « Djolof » ;
+- des outils adaptés au contexte local : services en ligne sénégalais,
+  calendrier des jours fériés, économie de données sur connexion limitée ;
+- trois éditions selon l'usage : bureau et développement, cybersécurité,
+  intelligence artificielle ;
+- des mises à jour de sécurité automatiques et des paquets propres, publiés
+  dans un dépôt APT signé.
 
-## ⚡ Démarrage rapide
-
-Sur Ubuntu, avec Docker installé, trois commandes suffisent :
-
-```bash
-git clone https://github.com/Moussa-Ndioukh-Faye/TerangaOS.git ~/TerangaOS
-cd ~/TerangaOS
-./build-docker.sh --variant core      # ≈ 30–45 min → build/terangaos-1.1.1-core-amd64.iso
-```
-
-Vous ne voulez pas construire ? Chaque mise à jour de `main` lance un build sur GitHub : l'ISO `core` se télécharge dans l'onglet [**Actions**](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/actions/workflows/build-iso.yml) → dernier build réussi → section *Artifacts* (conservée 14 jours).
+<p align="center">
+  <img src="docs/images/capture-bureau.jpg" alt="Bureau de TérangaOS" width="100%"><br>
+  <sub>Bureau de TérangaOS : menus Applications, Raccourcis et Système, dock avec libellés, widgets Système et Réseau.</sub>
+</p>
 
 > [!NOTE]
-> TérangaOS est un projet étudiant en cours de validation : testez-le d'abord dans une machine virtuelle avant de l'installer sur un vrai ordinateur.
+> TérangaOS est en phase de validation (pré-versions). Testez-le d'abord en
+> session d'essai ou dans une machine virtuelle avant de l'installer sur un
+> ordinateur de travail.
 
-## 🌍 Aperçu
+## Télécharger
 
-TérangaOS est une distribution GNU/Linux basée sur **Debian 13**, avec un bureau **GNOME 48** façon Ubuntu aux couleurs de la terre de Djolof : brun profond, orange coucher de soleil, baobabs.
+Les images ISO sont publiées dans les
+[versions GitHub](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases),
+avec le fichier `SHA256SUMS` et les notes de version. La page
+[Télécharger](https://terangaos.vercel.app/telecharger) du site renvoie
+toujours vers la dernière version.
 
-<p align="center"><img src="docs/images/capture-bureau.jpg" alt="Bureau TérangaOS" width="100%"><br>
-<sub><b>Le bureau TérangaOS</b> — logo et menus dans la barre du haut, date complète, dock avec libellés, widgets Système et Réseau</sub></p>
-
-<table>
-<tr>
-<td width="50%"><img src="docs/images/capture-menu-systeme.jpg" alt="Menu Système"><br><sub><b>Menu Système</b></sub></td>
-<td width="50%"><img src="docs/images/capture-calendrier.jpg" alt="Calendrier et notifications"><br><sub><b>Calendrier et notifications</b></sub></td>
-</tr>
-<tr>
-<td width="50%"><img src="docs/images/fond-savane.jpg" alt="Fond d'écran Savane"><br><sub><b>Savane</b> — fond par défaut</sub></td>
-<td width="50%"><img src="docs/images/fond-baobab.jpg" alt="Fond d'écran Baobab"><br><sub><b>Baobab au bord de l'eau</b></sub></td>
-</tr>
-<tr>
-<td><img src="docs/images/accueil-a-propos.png" alt="Application Accueil — À propos"><br><sub><b>Accueil</b> — À propos</sub></td>
-<td><img src="docs/images/accueil-fonctionnalites.png" alt="Application Accueil — Fonctionnalités"><br><sub><b>Accueil</b> — Fonctionnalités</sub></td>
-</tr>
-</table>
-
-<sub>Captures faites dans un vrai GNOME Shell de test (les icônes de certaines applications y sont des icônes de remplacement). Les fonds d'écran et le logo sont des créations originales du projet, générées par code (<code>tools/branding/</code>) : ils peuvent être redistribués librement avec TérangaOS.</sub>
-
-### Ce qui fait TérangaOS
-
-| | |
-| :--- | :--- |
-| 🎨 **Design « Djolof »** | Thème Yaru et police Ubuntu, barre du haut brune avec le logo et les menus **Applications / Raccourcis / Système**, date complète (« Sam. 27 Déc. 2025 • 14:32 »), accent orange, logo au démarrage et à la connexion. |
-| 🧭 **Dock TérangaOS** | Dock vertical à gauche avec le nom sous chaque icône : Accueil, Navigateur, Fichiers, Terminal, Paramètres, Logiciels, Aide. |
-| 📊 **Widgets du bureau** | Système (CPU, mémoire, disque) et Réseau (débit montant/descendant avec courbe), mis à jour en direct. |
-| 🏠 **Application Accueil** | À propos, fonctionnalités et licence ; elle s'ouvre au premier démarrage, depuis le dock ou avec `SUPER + F1`. |
-| 🌗 **Thème Djolof / Harmattan** | Clair le jour, sombre le soir, avec une notification les jours fériés du Sénégal. |
-| 🇸🇳 **Services sénégalais** | Service Public, Teledac, Senelec, Sen'Eau, Wave, ESP/UCAD, RTS en un clic (`SUPER + ALT + S`). |
-| 📡 **Économie de données** | Marque la connexion comme « limitée » pour stopper les téléchargements en arrière-plan. |
-| 🛍️ **Logiciels** | GNOME Logiciels avec Flathub : Firefox, LibreOffice, VLC, GIMP, VS Code… |
-| 💻 **Terminal** | zsh + Oh My Zsh, et `fastfetch` (ou `neofetch`) qui affiche un baobab en ASCII. |
-| 🔐 **Installation simple** | Session d'essai sans mot de passe ; à l'installation, chacun crée son compte et son mot de passe avec Calamares. |
-
-## 🎭 Variantes
-
-| Variante | Contenu | ISO (environ) | Build (environ) |
-| :--- | :--- | :---: | :---: |
-| `core` | Bureau GNOME, Firefox, Python, Node.js, Git, Docker, installateur | 3 Go | 30–45 min |
-| `cyber` | `core` + nmap, Wireshark, hashcat, sqlmap, hydra, Metasploit… | 4,5 Go | 45–60 min |
-| `full` | `cyber` + Ollama, PyTorch (CPU), Jupyter, Transformers, LangChain | 7 Go | 60–120 min |
-
-La durée dépend surtout de la connexion Internet : tous les paquets sont téléchargés pendant le build.
-
-### Configuration requise
-
-| | Pour utiliser TérangaOS | Pour construire l'ISO |
-| :--- | :--- | :--- |
-| **Processeur** | 64 bits (x86-64), 2 cœurs | 64 bits, 4 cœurs conseillés |
-| **Mémoire** | 4 Go (8 Go pour `full`) | 8 Go |
-| **Disque** | 25 Go à l'installation | 25 Go libres (`core`) à 40 Go (`full`) |
-| **Système hôte** | — | Ubuntu 22.04+ avec Docker, ou Debian 13 |
-
-## 🚀 Construire l'ISO
-
-### Sur Ubuntu (recommandé)
-
-Le `live-build` d'Ubuntu est trop ancien pour Debian 13 : `build-docker.sh` construit donc dans un conteneur Debian.
+Les fichiers de plus de 2 Gio sont publiés en morceaux (`.part0`, `.part1`).
+Rassemblez-les, puis vérifiez l'intégrité de l'image :
 
 ```bash
-# 1. Docker (une seule fois, puis se déconnecter / se reconnecter)
-sudo apt install docker.io git
-sudo usermod -aG docker $USER
-
-# 2. Cloner dans le dossier personnel (pas sur une partition Windows)
-cd ~ && git clone https://github.com/Moussa-Ndioukh-Faye/TerangaOS.git
-cd TerangaOS
-
-# 3. Construire la variante la plus légère
-./build-docker.sh --variant core
+cat terangaos-1.1.1-core-amd64.iso.part* > terangaos-1.1.1-core-amd64.iso
+sha256sum -c terangaos-1.1.1-core-amd64.iso.sha256
 ```
 
-L'ISO arrive dans `build/terangaos-1.1.1-core-amd64.iso`, avec son fichier `.sha256`.
-Prévoyez **25 Go libres** pour `core` et **40 Go** pour `full`.
+Pour créer une clé USB démarrable : balenaEtcher, Rufus (mode DD) ou `dd`
+(remplacez `/dev/sdX` par la clé, après vérification) :
 
-### Sur Debian 13
+```bash
+sudo dd if=terangaos-1.1.1-core-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync
+```
+
+## Éditions
+
+| Édition | Contenu | Image ISO | Disque minimal |
+| :--- | :--- | :---: | :---: |
+| `core` | Bureau GNOME 48, Firefox, GNOME Logiciels, Python, Node.js, Git, Docker | ≈ 2,2 Go | 15 Go |
+| `cyber` | `core` + nmap, Wireshark, hashcat, John, hydra, sqlmap, nikto, Metasploit | ≈ 2,4 Go | 20 Go |
+| `full` | `cyber` + Ollama, PyTorch (CPU), Jupyter, Transformers, LangChain | ≈ 7 Go | 30 Go |
+
+Les éditions `core` et `cyber` sont publiées à chaque version. L'édition
+`full` dépasse les limites de GitHub et se construit localement.
+
+## Fonctionnalités
+
+| Domaine | Description |
+| :--- | :--- |
+| Bureau | GNOME 48 avec le thème Yaru et la police Ubuntu, barre supérieure avec menus Applications, Raccourcis et Système, dock vertical avec libellés, widgets Système et Réseau. |
+| Thème automatique | Thème clair « Djolof » le jour, sombre « Harmattan » le soir. |
+| Services sénégalais | Accès direct à service-public.gouv.sn, Teledac, Senelec, Sen'Eau, Wave, ESP/UCAD et RTS (`Super + Alt + S`). |
+| Jours fériés | Fêtes civiles, chrétiennes et musulmanes du Sénégal (dates musulmanes indicatives). |
+| Économie de données | Marque la connexion comme limitée pour suspendre les téléchargements en arrière-plan. |
+| Langues | Interface en français ; applications TérangaOS traduites en anglais et en wolof. |
+| Logiciels | GNOME Logiciels avec les dépôts Debian et Flathub. |
+| Mises à jour | Correctifs de sécurité Debian appliqués automatiquement ; paquets `terangaos-*` dans un dépôt APT signé. |
+| Installation | Installateur graphique Calamares : effacement du disque, installation à côté de Windows, partitionnement manuel, chiffrement complet du disque. Fonctionne sans connexion Internet. |
+| Machines virtuelles | Outils invités VMware, SPICE (VirtualBox, GNOME Boxes) et QEMU/KVM. |
+
+## Configuration requise
+
+| Élément | Minimum | Conseillé |
+| :--- | :--- | :--- |
+| Processeur | x86-64, 2 cœurs | 4 cœurs |
+| Mémoire | 4 Go (8 Go pour `full`) | 8 Go |
+| Disque | 15 Go (`core`), 20 Go (`cyber`), 30 Go (`full`) | 40 Go, SSD |
+| Micrologiciel | BIOS ou UEFI | UEFI, Secure Boot pris en charge |
+
+Les processeurs ARM (Raspberry Pi, Mac Apple Silicon) ne sont pas encore pris
+en charge.
+
+## Installer
+
+1. Démarrez sur la clé USB et choisissez **Essayer TérangaOS**. La session
+   d'essai s'ouvre sans mot de passe (utilisateur `teranga`).
+2. Lancez **Installer TérangaOS** depuis le dock.
+3. Choisissez la langue, le fuseau horaire, le clavier, puis le disque.
+   L'option « Chiffrer le système » protège les données en cas de vol.
+4. Créez votre compte et votre mot de passe, puis redémarrez.
+
+Guide détaillé et questions fréquentes :
+[terangaos.vercel.app/documentation](https://terangaos.vercel.app/documentation).
+Sur un système installé, la mise à jour se fait comme sous Debian :
+
+```bash
+sudo apt update && sudo apt upgrade
+```
+
+## Construire l'ISO
+
+### Depuis Ubuntu ou toute machine avec Docker (recommandé)
+
+Le paquet `live-build` d'Ubuntu est trop ancien pour Debian 13 : le script
+`build-docker.sh` construit l'image dans un conteneur Debian.
+
+```bash
+sudo apt install docker.io git
+sudo usermod -aG docker "$USER"        # puis se déconnecter et se reconnecter
+
+git clone https://github.com/Moussa-Ndioukh-Faye/TerangaOS.git ~/TerangaOS
+cd ~/TerangaOS
+./build-docker.sh --variant core       # environ 30 à 45 minutes
+```
+
+L'image est produite dans `build/terangaos-<version>-core-amd64.iso`, avec son
+fichier `.sha256`. Prévoir 25 Go libres pour `core` et 40 Go pour `full`.
+
+### Depuis Debian 13
 
 ```bash
 sudo apt install live-build debootstrap xorriso squashfs-tools isolinux \
@@ -139,174 +163,128 @@ sudo apt install live-build debootstrap xorriso squashfs-tools isolinux \
 sudo ./build.sh --variant core
 ```
 
-<details>
-<summary><b>Commandes utiles</b></summary>
+### Options
 
-```bash
-./build.sh help                         # toutes les options
-sudo ./build.sh check                   # vérifier la machine
-sudo ./build.sh clean --variant core    # supprimer un build
-sudo ./clean.sh                         # tout supprimer, cache compris
-GPG_KEY=<id> sudo -E ./build.sh         # signer l'ISO
-```
-
-</details>
+| Commande | Rôle |
+| :--- | :--- |
+| `./build.sh help` | Liste des options |
+| `sudo ./build.sh check` | Vérification de la machine de build |
+| `sudo ./build.sh clean --variant core` | Suppression d'un build |
+| `sudo ./clean.sh` | Suppression de tous les builds et du cache |
+| `SNAPSHOT_DATE=20261201T000000Z ./build-docker.sh` | Build reproductible à partir d'un instantané Debian |
+| `GPG_KEY=<id> sudo -E ./build.sh` | Signature de l'image |
 
 > [!WARNING]
-> Ne construisez pas depuis WSL ou un dossier Windows/OneDrive : ces systèmes de fichiers cassent `debootstrap` (erreur « tar failed »). `build.sh` refuse de démarrer dans ce cas.
+> Ne construisez pas depuis WSL ni depuis un dossier Windows ou OneDrive :
+> ces systèmes de fichiers ne conviennent pas à `debootstrap`.
 
-## 🧪 Tester l'ISO
+### Tester l'image
 
 ```bash
 sudo apt install qemu-system-x86 ovmf
-qemu-system-x86_64 -enable-kvm -m 4G -smp 2 -cdrom build/terangaos-1.1.1-core-amd64.iso
+qemu-system-x86_64 -enable-kvm -m 4G -smp 2 -cdrom build/terangaos-*-core-amd64.iso
 ```
 
-Vous pouvez aussi utiliser VirtualBox ou VMware (4 Go de RAM minimum), ou une clé USB :
-`sudo dd if=build/terangaos-1.1.1-core-amd64.iso of=/dev/sdX bs=4M status=progress` (vérifiez bien `/dev/sdX`).
-
-La session d'essai s'ouvre directement (utilisateur `teranga`, mot de passe `live` si demandé). Pour installer, cliquez sur **Installer TérangaOS** dans le dock.
-
-### Raccourcis
-
-| Raccourci | Action |
-| :--- | :--- |
-| `SUPER` | Vue d'ensemble et recherche d'applications |
-| `CTRL + ALT + T` | Terminal |
-| `SUPER + ALT + S` | Services sénégalais |
-| `SUPER + F1` | Application Accueil |
-
-Dans un terminal, `teranga-check` vérifie que les outils de la variante sont présents.
-
-## ⚙️ Comment l'ISO est construite
+## Architecture
 
 ```mermaid
 flowchart LR
     A[build-docker.sh] --> B[Conteneur Debian 13]
-    B --> C[build.sh<br/>lb config]
-    C --> D[package-lists<br/>paquets filtrés]
-    D --> E[hooks<br/>common · cyber · full]
-    E --> F[includes.chroot<br/>design, apps, réglages]
-    F --> G[(ISO hybride<br/>+ SHA256 + SBOM)]
+    B --> C[build.sh / live-build]
+    C --> D[Listes de paquets]
+    C --> E[Paquets terangaos-*]
+    D --> F[Hooks common, cyber, full]
+    E --> F
+    F --> G[(ISO hybride, SHA256, SBOM)]
+    G --> H[Test QEMU]
+    H --> I[Publication GitHub et dépôt APT]
 ```
 
-1. `build-docker.sh` lance un conteneur Debian 13, car le `live-build` d'Ubuntu est trop ancien.
-2. `build.sh` prépare la configuration `live-build` et vérifie les listes de paquets : un paquet absent est ignoré avec un avertissement.
-3. Les **hooks** s'exécutent dans l'image : langue et fuseau, zsh, design, installateur, puis les outils propres à chaque variante.
-4. Les fichiers de `config/includes.chroot/` sont copiés tels quels (thème, extension GNOME, application Accueil, fonds d'écran).
-5. Le résultat est une ISO hybride (utilisable sur clé USB ou DVD), avec son SHA256 et l'inventaire de ses paquets.
+| Chemin | Contenu |
+| :--- | :--- |
+| `build.sh`, `build-docker.sh` | Construction de l'image (live-build, Debian 13) |
+| `config/package-lists/` | Paquets Debian par domaine (base, bureau, développement, cybersécurité, IA) |
+| `config/hooks/` | Scripts exécutés dans l'image : base, design, installateur, outils par édition |
+| `config/includes.chroot/` | Fichiers du système : applications `teranga-*`, extension GNOME, thèmes, réglages |
+| `packaging/` | Construction des paquets Debian et du dépôt APT signé |
+| `po/`, `tools/i18n/` | Traductions anglais et wolof |
+| `tools/branding/` | Génération du logo, des fonds d'écran, du thème GRUB et du diaporama |
+| `tests/` | Tests du dépôt et test de démarrage de l'ISO dans QEMU |
+| `site/` | Site officiel (Astro, déployé sur Vercel) |
+| `docs/` | Cahier des charges, conception, décisions d'architecture, notes de version |
 
-## 🩺 Dépannage
+## Qualité et tests
 
-<details>
-<summary><b>« permission denied » en lançant <code>build-docker.sh</code></b></summary>
+Chaque modification passe par une pull request et des vérifications
+automatiques :
 
-Votre compte n'est pas encore dans le groupe `docker`. Après `sudo usermod -aG docker $USER`, déconnectez-vous puis reconnectez-vous (ou lancez `newgrp docker`).
-</details>
+- ShellCheck, `bash -n`, validation des lanceurs, tests du dépôt ;
+- construction des paquets Debian et contrôle `lintian` ;
+- construction complète de l'ISO, puis démarrage dans QEMU : bureau de la
+  session d'essai, écran de connexion, installateur avec un disque de 40 Go,
+  menus BIOS et UEFI, démarrage avec Secure Boot ;
+- vérification du dépôt de paquets embarqué pour l'installation hors ligne.
 
-<details>
-<summary><b>« tar failed » ou erreur <code>debootstrap</code></b></summary>
+Le plan qualité et les critères mesurables sont décrits dans
+[docs/QUALITE.md](docs/QUALITE.md).
 
-Le dépôt est sur une partition Windows (NTFS), dans WSL ou dans OneDrive. Clonez-le dans votre dossier personnel Linux (`~/TerangaOS`).
-</details>
+## Sécurité
 
-<details>
-<summary><b>« paquet indispensable absent »</b></summary>
+- Paquets issus des dépôts Debian signés, correctifs de sécurité automatiques.
+- Paquets TérangaOS publiés dans un dépôt APT signé ; la clé privée n'est
+  jamais stockée dans le dépôt.
+- Chaque image est livrée avec sa somme SHA256 et contient l'inventaire de
+  ses logiciels (`/etc/terangaos-sbom.json`).
+- Metasploit est fourni par son image Docker officielle ; Ollama et la pile
+  Python IA sont épinglés à des versions précises.
+- Aucune télémétrie.
 
-Un paquet essentiel n'existe pas dans Debian 13 ou le miroir est injoignable. Vérifiez la connexion, puis relancez avec `sudo ./build.sh clean --variant core` avant le build.
-</details>
+Pour signaler une vulnérabilité, utilisez le
+[signalement privé](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/security/advisories/new)
+et consultez [SECURITY.md](SECURITY.md).
 
-<details>
-<summary><b>« No space left on device »</b></summary>
-
-Il faut 25 Go libres pour `core`. Libérez de la place avec `sudo ./clean.sh` (supprime les anciens builds et le cache) et `docker system prune`.
-</details>
-
-<details>
-<summary><b>L'écran de connexion demande un mot de passe</b></summary>
-
-En session d'essai, l'utilisateur est `teranga` avec le mot de passe `live`. Sur un système installé, c'est le compte créé pendant l'installation.
-</details>
-
-<details>
-<summary><b>Écran noir ou très lent dans VirtualBox / VMware</b></summary>
-
-Donnez 4 Go de RAM et 2 processeurs à la machine virtuelle, et activez l'accélération 3D. Dans VirtualBox, choisissez le contrôleur graphique **VMSVGA**.
-</details>
-
-Un autre problème ? Ouvrez une [issue](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues) avec la fin du journal `build/build-core.log` (remplacez `core` par votre variante).
-
-## 🏗️ Organisation du dépôt
-
-```
-build.sh                    Build principal (live-build, Debian 13)
-build-docker.sh             Build depuis Ubuntu ou toute machine avec Docker
-clean.sh                    Nettoyage des builds
-config/
-  package-lists/            Paquets Debian par domaine (base, desktop, dev, cybersec, ai…)
-  hooks/common/             Scripts exécutés dans l'image, toutes variantes (base, design, installateur)
-  hooks/cyber/              … variantes cyber et full (Metasploit)
-  hooks/full/               … variante full (Ollama, pile IA)
-  includes.chroot/          Fichiers copiés tels quels : réglages GNOME, thème, logo,
-                            fonds d'écran, extension GNOME « TérangaOS Shell »,
-                            application Accueil, scripts teranga-*
-docs/                       Documentation (PDF + LaTeX), plan qualité, décisions, images
-tools/branding/             Génération du logo, des fonds d'écran et des icônes
-experimental/from-scratch/  Pipeline « Linux from scratch » (non fonctionnel)
-```
-
-Un paquet absent de Debian est signalé et ignoré au moment du build. Seuls quelques paquets indispensables (GNOME, GDM, Calamares…) arrêtent le build s'ils manquent.
-
-## 🛡️ Sécurité
-
-- Les paquets viennent des dépôts Debian signés.
-- Oh My Zsh et ses plugins sont épinglés à des commits précis, Ollama à une version fixe, et la pile Python IA à des versions figées (`requirements-ai.txt`, `requirements-torch-cpu.txt`).
-- Metasploit (dépôt Rapid7 historique `buster`), Ollama et les paquets Python IA viennent de sources externes : un échec n'empêche pas la création de l'ISO et il est signalé dans le journal. La compatibilité de Metasploit avec Debian 13 n'est pas garantie.
-- Chaque ISO contient l'inventaire de ses paquets (`/etc/terangaos-sbom.json`) et est livrée avec un fichier SHA256 ; une signature GPG optionnelle est disponible via `GPG_KEY`.
-
-Voir [SECURITY.md](SECURITY.md).
-
-## 📚 Documentation
+## Documentation
 
 | Document | Contenu |
 | :--- | :--- |
-| [Cahier des charges](docs/documentation/pdf/TerangaOS-cahier-des-charges.pdf) (PDF, 24 p.) | Besoins, 37 exigences numérotées, critères d'acceptation, risques, état de réalisation |
-| [Conception et architecture](docs/documentation/pdf/TerangaOS-conception.pdf) (PDF, 93 p.) | Fonctionnement complet du système, normes IEEE 1016 et ISO/IEC/IEEE 42010 |
-| [Présentation](docs/documentation/pdf/TerangaOS-presentation.pdf) (PDF, 20 diapositives) | Diaporama de présentation du projet |
-| [Plan qualité](docs/QUALITE.md) | Chemin vers la qualité d'Ubuntu, critères mesurables |
-| [Décisions d'architecture](docs/decisions/) | Pourquoi Debian, GNOME, Docker, l'extension maison… |
+| [Cahier des charges](docs/documentation/pdf/TerangaOS-cahier-des-charges.pdf) | Besoins, exigences numérotées, critères d'acceptation, traçabilité (ISO/IEC/IEEE 29148) |
+| [Dossier de conception](docs/documentation/pdf/TerangaOS-conception.pdf) | Architecture et fonctionnement détaillé (IEEE 1016, ISO/IEC/IEEE 42010) |
+| [Présentation](docs/documentation/pdf/TerangaOS-presentation.pdf) | Diaporama de présentation du projet |
+| [Décisions d'architecture](docs/decisions/) | Justification des choix techniques (ADR) |
+| [Notes de version](docs/notes-de-version/) et [CHANGELOG](CHANGELOG.md) | Historique des versions |
+| [Feuille de route](ROADMAP.md) | Évolutions prévues |
 
-Sources LaTeX et compilation : [`docs/documentation/`](docs/documentation/).
+## Contribuer
 
-## 🤝 Contribuer
+Les contributions sont les bienvenues : tests sur matériel réel, traductions,
+documentation, design, scripts et empaquetage. Pour commencer :
 
-TérangaOS est un **projet libre et communautaire** : tout le monde peut y contribuer, même sans être expert (tests, traduction, documentation, design, scripts, empaquetage).
+1. lisez le [guide de contribution](CONTRIBUTING.md) et le
+   [code de conduite](CODE_OF_CONDUCT.md) ;
+2. choisissez un ticket, par exemple parmi les
+   [bons premiers tickets](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/labels/good%20first%20issue) ;
+3. créez une branche depuis votre fork, puis ouvrez une pull request vers
+   `main`. Les vérifications automatiques doivent réussir et chaque
+   contribution est relue par un mainteneur.
 
-| Pour… | Lire |
-| :--- | :--- |
-| Faire une première contribution, pas à pas | [CONTRIBUTING.md](CONTRIBUTING.md) |
-| Savoir qui décide et comment | [GOVERNANCE.md](GOVERNANCE.md) |
-| Connaître les règles de la communauté | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
-| Voir où va le projet | [ROADMAP.md](ROADMAP.md) et [plan qualité](docs/QUALITE.md) |
-| Comprendre les choix techniques | [Décisions d'architecture](docs/decisions/) |
-| Obtenir de l'aide | [SUPPORT.md](SUPPORT.md) |
+Gouvernance du projet : [GOVERNANCE.md](GOVERNANCE.md). Aide :
+[SUPPORT.md](SUPPORT.md).
 
-En bref : **forkez** le dépôt, créez une branche, faites vos changements, puis ouvrez une **pull request** vers `main`. La branche `main` est protégée : les vérifications automatiques doivent passer, et le mainteneur principal relit et fusionne chaque contribution. Les tickets [`good first issue`](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/labels/good%20first%20issue) sont parfaits pour commencer.
+## Licence
 
-## 📜 Licence et crédits
+TérangaOS est distribué sous licence [GNU GPL version 3](LICENSE). Le système
+est basé sur Debian GNU/Linux et le bureau GNOME, avec le thème Yaru du projet
+Ubuntu ; chaque logiciel inclus conserve sa propre licence. Le logo, les fonds
+d'écran et l'extension « TérangaOS Shell » sont des créations originales du
+projet.
 
-- TérangaOS est distribué sous licence **GNU GPL v3** ([LICENSE](LICENSE)).
-- Basé sur **Debian GNU/Linux** et le bureau **GNOME** ; thème **Yaru** du projet Ubuntu.
-- Le logo « croissant et baobab », les fonds d'écran et l'extension GNOME « TérangaOS Shell » sont des créations originales du projet (sources dans `tools/branding/` et `config/includes.chroot/`).
+TérangaOS n'est affilié ni au projet Debian, ni à Canonical, ni à la GNOME
+Foundation.
 
-## 👤 Auteur
-
-**Moussa Ndioukh Faye** — étudiant en génie logiciel et systèmes d'information à l'École Supérieure Polytechnique (ESP / UCAD), Dakar.
-[GitHub](https://github.com/Moussa-Ndioukh-Faye)
+---
 
 <div align="center">
 
-**Projet ESP / UCAD · Dakar, Sénégal**
-*« Dalal ak diam » — Bienvenue en paix* 🌍
+Projet initié par **Moussa Ndioukh Faye** — École Supérieure Polytechnique (ESP / UCAD), Dakar, Sénégal.
 
 </div>
