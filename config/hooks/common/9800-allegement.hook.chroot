@@ -1,0 +1,27 @@
+#!/bin/sh
+# TérangaOS — retire ce qui ne sert pas sur un ordinateur personnel, pour que
+# chaque ISO tienne dans un seul fichier de moins de 2 Gio.
+set -e
+
+# Microprogrammes de commutateurs réseau et de cartes de centres de données.
+# Ceux des PC (Wi-Fi, Bluetooth, cartes graphiques) sont conservés.
+for p in firmware-marvell-prestera firmware-nvidia-tesla-535-gsp; do
+    if dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "ok installed"; then
+        apt-get purge -y "$p"
+    fi
+done
+
+# Fonds d'écran de GNOME : TérangaOS fournit les siens. Le paquet reste
+# installé (gnome-core en dépend), dpkg n'installe plus ses images.
+cat > /etc/dpkg/dpkg.cfg.d/terangaos-allegement <<'CFG'
+path-exclude=/usr/share/backgrounds/gnome/*
+path-exclude=/usr/share/gnome-background-properties/*
+path-include=/usr/share/gnome-background-properties/terangaos.xml
+CFG
+rm -rf /usr/share/backgrounds/gnome
+if [ -d /usr/share/gnome-background-properties ]; then
+    for f in /usr/share/gnome-background-properties/*.xml; do
+        [ -e "$f" ] || continue
+        case "$(dpkg -S "$f" 2>/dev/null)" in gnome-backgrounds:*) rm -f "$f" ;; esac
+    done
+fi

@@ -4,6 +4,15 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+## [1.1.2 « Djolof »] — 2026-12-26
+
+### Modifié
+- ISO core et cyber sous 2 Gio, publiées en un seul fichier : compression par blocs de 1 Mio.
+- Test QEMU : reconnaissance du bureau plus fiable ; la taille de l'ISO est affichée par la CI.
+
+### Retiré
+- Microprogrammes de centres de données (Marvell Prestera, NVIDIA Tesla) et fonds d'écran de GNOME.
+
 ## [1.1.1 « Djolof »] — 2026-12-25
 
 ### Corrigé

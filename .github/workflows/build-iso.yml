@@ -136,6 +136,16 @@ jobs:
       - name: Construire l'ISO
         run: ./build-docker.sh --variant "${{ inputs.variant || 'core' }}"
 
+      - name: Taille de l'ISO (limite GitHub de 2 Gio par fichier)
+        run: |
+          iso=$(ls build/terangaos-*.iso)
+          t=$(stat -c %s "$iso")
+          echo "$iso : $((t / 1048576)) Mio"
+          [ "$t" -lt 2147483648 ] || echo "::warning::L'ISO dépasse 2 Gio : elle sera publiée en deux parties."
+          sudo mkdir -p /mnt/iso && sudo mount -o loop,ro "$iso" /mnt/iso
+          find /mnt/iso -type f -size +5M -printf '%s %P\n' | sort -rn | head -n 20
+          sudo umount /mnt/iso
+
       - name: Tester le démarrage dans QEMU (BIOS et UEFI)
         run: |
           sudo apt-get update -qq

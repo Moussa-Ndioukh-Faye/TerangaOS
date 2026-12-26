@@ -321,6 +321,9 @@ prepare() {
 build_iso() {
     log "Construction de l'ISO $VARIANT (30 à 120 minutes selon la variante et la connexion)..."
     log "Journal complet : $LOG_FILE"
+    # Blocs de 1 Mio au lieu de 128 Kio : ISO nettement plus petite, sous la
+    # limite de 2 Gio par fichier de GitHub.
+    export MKSQUASHFS_OPTIONS="${MKSQUASHFS_OPTIONS:--b 1M}"
     if ! (cd "$WORK_DIR" && lb build) 2>&1 | tee -a "$LOG_FILE"; then
         log "=== 40 dernières lignes du journal ==="
         tail -n 40 "$LOG_FILE"
