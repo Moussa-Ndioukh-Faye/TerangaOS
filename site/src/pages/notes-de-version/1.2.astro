@@ -1,0 +1,31 @@
+---
+import Base from "../../layouts/Base.astro";
+import { DEPOT } from "../../data/site.js";
+---
+<Base titre="Notes de version 1.2 « Djolof »" description="TérangaOS 1.2 apporte un nouveau design : fonds d'écran du Sénégal, écran de connexion et de verrouillage, fenêtres brunes et crème, dossiers orange." type="article">
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">Notes de version · 26 décembre 2026</p>
+      <h1>TérangaOS 1.2 « Djolof »</h1>
+      <p class="chapeau">Un nouveau design, du bureau à l'écran de connexion.</p>
+    </div>
+  </header>
+  <div class="section">
+    <article class="conteneur etroit contenu-texte">
+      <h2>Nouveautés</h2>
+      <ul>
+        <li><strong>Fonds d'écran</strong> : le baobab doré par défaut, et dix autres images du Sénégal : Gorée, lac Rose, pirogues, Dakar la nuit…</li>
+        <li><strong>Connexion et verrouillage</strong> : le même écran, avec la photo, le mot de passe et un bouton « Se connecter ».</li>
+        <li><strong>Fenêtres</strong> : barre de titre brune, fond crème et sélection orange, avec une version pour le mode sombre.</li>
+        <li><strong>Dossiers orange</strong> dans Fichiers.</li>
+        <li><strong>Menu rapide, notifications et calendrier</strong> en brun et orange, avec le nom et la photo de l'utilisateur.</li>
+      </ul>
+      <h2>À savoir</h2>
+      <p>Quand vous changez entre style clair et style sombre, les applications déjà ouvertes gardent leurs couleurs jusqu'à leur prochain lancement.</p>
+      <h2>Validation automatique</h2>
+      <p>Chaque ISO est installée en entier dans QEMU avant d'être publiée, puis la session est ouverte, verrouillée et déverrouillée. Les essais sur des ordinateurs réels restent bienvenus : <a href={`${DEPOT}/issues/11`}>partagez le vôtre</a>.</p>
+      <p><a class="bouton" href="/telecharger">Télécharger TérangaOS 1.2</a></p>
+      <p>Version précédente : <a href="/notes-de-version/1.1.3">notes de la 1.1.3</a>. Historique complet : <a href={`${DEPOT}/blob/main/CHANGELOG.md`}>CHANGELOG</a>.</p>
+    </article>
+  </div>
+</Base>
