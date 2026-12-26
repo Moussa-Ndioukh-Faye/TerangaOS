@@ -1,0 +1,29 @@
+---
+import Base from "../../layouts/Base.astro";
+import { DEPOT } from "../../data/site.js";
+---
+<Base titre="Notes de version 1.1.3 « Djolof »" description="TérangaOS 1.1.3 corrige l'installation sur le disque et propose les réglages du Sénégal : fuseau de Dakar, dates en français, franc CFA." type="article">
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">Notes de version · 26 décembre 2026</p>
+      <h1>TérangaOS 1.1.3 « Djolof »</h1>
+      <p class="chapeau">L'installation sur le disque fonctionne. Remplacez les versions 1.1, 1.1.1 et 1.1.2.</p>
+    </div>
+  </header>
+  <div class="section">
+    <article class="conteneur etroit contenu-texte">
+      <h2>Corrections</h2>
+      <ul>
+        <li><strong>Création du compte</strong> : le mot de passe était toujours refusé (« error loading dictionary »).</li>
+        <li><strong>Copie du système</strong> : elle s'arrêtait avec « Mauvaise configuration unpackfs ».</li>
+        <li><strong>Réglages du Sénégal</strong> : fuseau de Dakar proposé par défaut, dates en français et franc CFA.</li>
+        <li><strong>Installateur</strong> : diaporama et aperçu du clavier visibles.</li>
+        <li><strong>Système installé</strong> : logo TérangaOS au démarrage, mise à l'heure par Internet, espace d'échange limité à 4 Go.</li>
+      </ul>
+      <h2>Validation automatique</h2>
+      <p>Chaque ISO est installée en entier dans QEMU avant d'être publiée, en mode UEFI avec Internet puis en mode BIOS sans Internet. Les essais sur des ordinateurs réels restent bienvenus : <a href={`${DEPOT}/issues/11`}>partagez le vôtre</a>.</p>
+      <p><a class="bouton" href="/telecharger">Télécharger TérangaOS 1.1.3</a></p>
+      <p>Version précédente : <a href="/notes-de-version/1.1.2">notes de la 1.1.2</a>. Historique complet : <a href={`${DEPOT}/blob/main/CHANGELOG.md`}>CHANGELOG</a>.</p>
+    </article>
+  </div>
+</Base>
