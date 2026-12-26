@@ -1,0 +1,70 @@
+/* TérangaOS — couleurs sombres (brun) des applications GNOME.
+ * Relié depuis ~/.config/gtk-4.0/gtk.css par l’extension terangaos-shell. */
+@define-color accent_color #f5a14a;
+@define-color accent_bg_color #e07a1f;
+@define-color accent_fg_color #ffffff;
+@define-color headerbar_bg_color #38200f;
+@define-color headerbar_fg_color #fdf3e4;
+@define-color headerbar_backdrop_color #2e1a0c;
+@define-color headerbar_border_color #fdf3e4;
+@define-color headerbar_shade_color rgba(30,15,5,0.30);
+@define-color window_bg_color #24140a;
+@define-color window_fg_color #f7e9d6;
+@define-color view_bg_color #1c0f07;
+@define-color view_fg_color #f7e9d6;
+@define-color sidebar_bg_color #2f1a0d;
+@define-color sidebar_fg_color #f7e9d6;
+@define-color sidebar_backdrop_color #2a170b;
+@define-color secondary_sidebar_bg_color #2a170b;
+@define-color secondary_sidebar_fg_color #f7e9d6;
+@define-color card_bg_color rgba(255,225,185,0.07);
+@define-color card_fg_color #f7e9d6;
+@define-color dialog_bg_color #2f1a0d;
+@define-color dialog_fg_color #f7e9d6;
+@define-color popover_bg_color #38200f;
+@define-color popover_fg_color #f7e9d6;
+@define-color overview_bg_color #2f1a0d;
+@define-color overview_fg_color #f7e9d6;
+:root {
+  --accent-color: #f5a14a;
+  --accent-bg-color: #e07a1f;
+  --accent-fg-color: #ffffff;
+  --headerbar-bg-color: #38200f;
+  --headerbar-fg-color: #fdf3e4;
+  --headerbar-backdrop-color: #2e1a0c;
+  --headerbar-border-color: #fdf3e4;
+  --headerbar-shade-color: rgba(30,15,5,0.30);
+  --window-bg-color: #24140a;
+  --window-fg-color: #f7e9d6;
+  --view-bg-color: #1c0f07;
+  --view-fg-color: #f7e9d6;
+  --sidebar-bg-color: #2f1a0d;
+  --sidebar-fg-color: #f7e9d6;
+  --sidebar-backdrop-color: #2a170b;
+  --secondary-sidebar-bg-color: #2a170b;
+  --secondary-sidebar-fg-color: #f7e9d6;
+  --card-bg-color: rgba(255,225,185,0.07);
+  --card-fg-color: #f7e9d6;
+  --dialog-bg-color: #2f1a0d;
+  --dialog-fg-color: #f7e9d6;
+  --popover-bg-color: #38200f;
+  --popover-fg-color: #f7e9d6;
+  --overview-bg-color: #2f1a0d;
+  --overview-fg-color: #f7e9d6;
+}
+
+/* Barre de titre brune, y compris au-dessus des panneaux latéraux */
+headerbar, .top-bar, toolbarview > .top-bar {
+  background-color: #38200f;
+  background-image: none;
+  color: #fdf3e4;
+}
+toolbarview > .top-bar headerbar { background: none; }
+headerbar:backdrop { color: rgba(253, 243, 228, 0.75); }
+/* Élément choisi dans les panneaux latéraux : orange plein */
+.navigation-sidebar > row:selected,
+.sidebar-pane row:selected,
+placessidebar row:selected {
+  background-color: #e07a1f;
+  color: #ffffff;
+}

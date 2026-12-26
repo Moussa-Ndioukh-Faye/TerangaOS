@@ -160,11 +160,17 @@ non_noir "$OUT/ecran-connexion.png"
 python3 - "$OUT/ecran-connexion.png" <<'PY'
 import sys
 from PIL import Image
-px = list(Image.open(sys.argv[1]).convert("RGB").resize((320, 200)).getdata())
+image = Image.open(sys.argv[1]).convert("RGB").resize((320, 200))
+px = list(image.getdata())
 chauds = sum(1 for r, g, b in px if r - b > 30) / len(px)
-print(f"Écran de connexion : {chauds:.0%} de tons chauds")
-if chauds > 0.6:
+# En session, la barre du haut est brun foncé ; à la connexion, elle laisse voir le fond
+barre = list(image.crop((60, 1, 120, 6)).getdata())
+clarte = sum(sum(p) for p in barre) / (3 * len(barre))
+print(f"Écran de connexion : {chauds:.0%} de tons chauds, barre du haut {clarte:.0f}/255")
+if clarte < 80:
     sys.exit("ÉCHEC : connexion automatique alors que « noautologin » est demandé")
+if chauds < 0.6:
+    sys.exit("ÉCHEC : l'écran de connexion n'a pas le fond de TérangaOS")
 PY
 
 # --- 2 bis. Installateur avec un disque de 40 Go --------------------------
@@ -188,7 +194,8 @@ grep -aiE "calamares|pkexec|polkit" "$OUT/console-installateur.log" | sed 's/\x1
 python3 - "$OUT/installateur.png" <<'PY'
 import sys
 from PIL import Image
-img = Image.open(sys.argv[1]).convert("RGB").resize((320, 200))
+# Contenu de la fenêtre de l'installateur, sans le fond d'écran
+img = Image.open(sys.argv[1]).convert("RGB").resize((320, 200)).crop((84, 45, 282, 180))
 px = list(img.getdata())
 # Les erreurs d'exigences de Calamares sont des bandeaux rose saumon
 rose = sum(1 for r, g, b in px if r > 220 and 120 < g < 190 and 110 < b < 180) / len(px)

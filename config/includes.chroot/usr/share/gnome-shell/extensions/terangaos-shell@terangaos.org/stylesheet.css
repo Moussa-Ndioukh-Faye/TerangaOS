@@ -5,6 +5,12 @@
 .teranga-logo-label { font-weight: 800; font-size: 11pt; color: #f5edd8; }
 .teranga-menu-box { spacing: 4px; }
 
+/* --- Menu rapide ------------------------------------------------------------- */
+.teranga-user-row { border-radius: 14px; padding: 4px 8px; margin-bottom: 4px; }
+.teranga-user-row:hover, .teranga-user-row:focus { background-color: rgba(242, 138, 30, 0.18); }
+.teranga-user-row .user-icon { icon-size: 36px; color: #4a2a16; background-color: #f7e3c8; }
+.teranga-user-row .user-widget-label { color: #fdf3e4; font-weight: 700; font-size: 11.5pt; margin-left: 10px; }
+
 /* --- Dock vertical ---------------------------------------------------------- */
 .teranga-dock {
   background-color: rgba(43, 22, 10, 0.86);

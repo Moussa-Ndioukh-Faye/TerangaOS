@@ -1,0 +1,9 @@
+{
+  "uuid": "terangaos-connexion@terangaos.org",
+  "name": "TérangaOS Connexion",
+  "description": "Écran de connexion et écran de verrouillage de TérangaOS : fond doré flou, logo, bouton « Se connecter », boutons Éteindre et Redémarrer.",
+  "shell-version": ["46", "47", "48"],
+  "session-modes": ["gdm", "unlock-dialog"],
+  "url": "https://github.com/Moussa-Ndioukh-Faye/TerangaOS",
+  "version": 1
+}

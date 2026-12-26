@@ -20,25 +20,59 @@
 /* Menus, réglages rapides, calendrier, notifications */
 .popup-menu-content,
 .quick-settings,
-.candidate-popup-content {
-  background-color: #2b160a;
-  border: 1px solid rgba(242, 138, 30, 0.18);
+.quick-toggle-menu,
+.candidate-popup-content,
+.osd-window,
+.modal-dialog {
+  background-color: #3a2010;
+  color: #fdf3e4;
+  border: 1px solid rgba(242, 158, 70, 0.28);
 }
+.quick-toggle-menu { background-color: #4a2a16; }
+.popup-sub-menu { background-color: #4a2a16; }
+.popup-menu-item:hover, .popup-menu-item:focus, .popup-menu-item:selected { background-color: rgba(242, 138, 30, 0.24); color: #fff6e8; }
 .message,
 .events-button,
 .world-clocks-button,
-.weather-button {
-  background-color: #3b2112;
+.weather-button,
+.notification-banner {
+  background-color: #4a2a16;
+  color: #fdf3e4;
 }
-.message:hover,
-.events-button:hover { background-color: #4a2b17; }
+.message:hover, .message:focus,
+.events-button:hover, .world-clocks-button:hover, .weather-button:hover { background-color: #5c3820; }
+.quick-toggle,
+.quick-menu-toggle .quick-toggle,
+.quick-menu-toggle .quick-toggle-arrow,
+.quick-settings .icon-button { background-color: #56341d; color: #fdf3e4; }
+.quick-toggle:hover, .quick-menu-toggle .quick-toggle:hover,
+.quick-menu-toggle .quick-toggle-arrow:hover, .quick-settings .icon-button:hover { background-color: #6a4327; }
 .quick-toggle:checked,
-.quick-menu-toggle .quick-toggle:checked {
-  background-color: #e07a1f;
-  color: #1e0f06;
+.quick-menu-toggle .quick-toggle:checked,
+.quick-menu-toggle .quick-toggle-arrow:checked {
+  background-color: #e8851c;
+  color: #ffffff;
 }
-.calendar .calendar-today { background-color: #e07a1f; color: #1e0f06; }
-.slider { -barlevel-active-background-color: #e07a1f; }
+.quick-toggle:checked:hover,
+.quick-menu-toggle .quick-toggle:checked:hover { background-color: #f29a35; color: #ffffff; }
+.calendar .calendar-day,
+.calendar .calendar-day-heading,
+.calendar .calendar-month-header .calendar-month-label { background-color: transparent; color: #fdf3e4; }
+.calendar .calendar-day-heading { color: #d9b78f; }
+.calendar .calendar-day.calendar-other-month { color: rgba(253, 243, 228, 0.42); }
+.calendar .calendar-month-header .pager-button,
+.message-list .button,
+.message-list-clear-button,
+.message-list-controls .button,
+.message .message-header .message-close-button,
+.message .message-header .message-expand-button,
+.modal-dialog-linked-button { background-color: #5c3820; color: #fdf3e4; }
+.datemenu-today-button, .datemenu-today-button .day-label, .datemenu-today-button .date-label { color: #fdf3e4; }
+.calendar .calendar-day.calendar-today,
+.calendar .calendar-day.calendar-today:hover { background-color: #e8851c; color: #ffffff; }
+.calendar .calendar-day:hover { background-color: rgba(242, 138, 30, 0.24); }
+.slider { -barlevel-active-background-color: #f0921f; -barlevel-background-color: #6a4327; color: #f0921f; }
+.toggle-switch:checked { background-color: #e8851c; }
 
 /* Vue d'ensemble et lanceur d'applications */
 .search-entry:focus { border-color: #e07a1f; }

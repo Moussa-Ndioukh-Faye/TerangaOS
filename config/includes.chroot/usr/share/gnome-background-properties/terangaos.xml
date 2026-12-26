@@ -2,7 +2,115 @@
 <!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
 <wallpapers>
   <wallpaper deleted="false">
-    <name>TérangaOS — Savane (signé)</name>
+    <name>TérangaOS — Baobab doré (signé)</name>
+    <filename>/usr/share/backgrounds/terangaos/terangaos-baobab-dore-signe.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/terangaos/terangaos-baobab-dore-signe.jpg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#2a1408</pcolor>
+    <scolor>#2a1408</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>TérangaOS — Baobab doré</name>
+    <filename>/usr/share/backgrounds/terangaos/terangaos-baobab-dore.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/terangaos/terangaos-baobab-dore.jpg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#2a1408</pcolor>
+    <scolor>#2a1408</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>TérangaOS — Baobab et Dakar</name>
+    <filename>/usr/share/backgrounds/terangaos/terangaos-baobab-dakar.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/terangaos/terangaos-baobab-dakar.jpg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#2a1408</pcolor>
+    <scolor>#2a1408</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>TérangaOS — Baobab au bord du fleuve</name>
+    <filename>/usr/share/backgrounds/terangaos/terangaos-baobab-fleuve.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/terangaos/terangaos-baobab-fleuve.jpg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#2a1408</pcolor>
+    <scolor>#2a1408</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>TérangaOS — Crépuscule</name>
+    <filename>/usr/share/backgrounds/terangaos/terangaos-crepuscule.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/terangaos/terangaos-crepuscule.jpg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#2a1408</pcolor>
+    <scolor>#2a1408</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>TérangaOS — Île de Gorée</name>
+    <filename>/usr/share/backgrounds/terangaos/terangaos-goree.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/terangaos/terangaos-goree.jpg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#2a1408</pcolor>
+    <scolor>#2a1408</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>TérangaOS — Lac Rose</name>
+    <filename>/usr/share/backgrounds/terangaos/terangaos-lac-rose.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/terangaos/terangaos-lac-rose.jpg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#2a1408</pcolor>
+    <scolor>#2a1408</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>TérangaOS — Pirogues</name>
+    <filename>/usr/share/backgrounds/terangaos/terangaos-pirogues.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/terangaos/terangaos-pirogues.jpg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#2a1408</pcolor>
+    <scolor>#2a1408</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>TérangaOS — Plage</name>
+    <filename>/usr/share/backgrounds/terangaos/terangaos-plage.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/terangaos/terangaos-plage.jpg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#2a1408</pcolor>
+    <scolor>#2a1408</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>TérangaOS — Dakar la nuit</name>
+    <filename>/usr/share/backgrounds/terangaos/terangaos-dakar-nuit.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/terangaos/terangaos-dakar-nuit.jpg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#2a1408</pcolor>
+    <scolor>#2a1408</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>TérangaOS — Baobab numérique</name>
+    <filename>/usr/share/backgrounds/terangaos/terangaos-baobab-numerique.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/terangaos/terangaos-baobab-numerique.jpg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#2a1408</pcolor>
+    <scolor>#2a1408</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>TérangaOS — Vagues</name>
+    <filename>/usr/share/backgrounds/terangaos/terangaos-vagues.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/terangaos/terangaos-vagues.jpg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#2a1408</pcolor>
+    <scolor>#2a1408</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>TérangaOS — Savane (dessin)</name>
     <filename>/usr/share/backgrounds/terangaos/terangaos-savane-signe.jpg</filename>
     <filename-dark>/usr/share/backgrounds/terangaos/terangaos-savane-signe.jpg</filename-dark>
     <options>zoom</options>
@@ -11,27 +119,9 @@
     <scolor>#2a1408</scolor>
   </wallpaper>
   <wallpaper deleted="false">
-    <name>TérangaOS — Savane</name>
-    <filename>/usr/share/backgrounds/terangaos/terangaos-savane.jpg</filename>
-    <filename-dark>/usr/share/backgrounds/terangaos/terangaos-savane.jpg</filename-dark>
-    <options>zoom</options>
-    <shade_type>solid</shade_type>
-    <pcolor>#2a1408</pcolor>
-    <scolor>#2a1408</scolor>
-  </wallpaper>
-  <wallpaper deleted="false">
-    <name>TérangaOS — Baobab (signé)</name>
+    <name>TérangaOS — Baobab (dessin)</name>
     <filename>/usr/share/backgrounds/terangaos/terangaos-baobab-signe.jpg</filename>
     <filename-dark>/usr/share/backgrounds/terangaos/terangaos-baobab-signe.jpg</filename-dark>
-    <options>zoom</options>
-    <shade_type>solid</shade_type>
-    <pcolor>#2a1408</pcolor>
-    <scolor>#2a1408</scolor>
-  </wallpaper>
-  <wallpaper deleted="false">
-    <name>TérangaOS — Baobab</name>
-    <filename>/usr/share/backgrounds/terangaos/terangaos-baobab.jpg</filename>
-    <filename-dark>/usr/share/backgrounds/terangaos/terangaos-baobab.jpg</filename-dark>
     <options>zoom</options>
     <shade_type>solid</shade_type>
     <pcolor>#2a1408</pcolor>
