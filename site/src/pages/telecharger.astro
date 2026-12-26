@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Icone from "../components/Icone.astro";
-import { VERSION, NOM_CODE, DEPOT, VERSIONS_GITHUB, VARIANTES } from "../data/site.js";
+import { VERSION, NOM_CODE, DEPOT, VERSIONS_GITHUB, VARIANTES, PROJET_SOURCEFORGE, lienIso } from "../data/site.js";
 ---
 <Base
   titre="Télécharger"
@@ -34,7 +34,7 @@ import { VERSION, NOM_CODE, DEPOT, VERSIONS_GITHUB, VARIANTES } from "../data/si
             </dl>
             <div class="boutons">
               {v.publiee ? (
-                <a class="bouton" href={VERSIONS_GITHUB} data-lien-iso>
+                <a class="bouton" href={PROJET_SOURCEFORGE ? lienIso(v.id) : VERSIONS_GITHUB} data-lien-iso={PROJET_SOURCEFORGE ? "direct" : "github"}>
                   <Icone nom="telecharger" /> Télécharger l'ISO {v.id}
                 </a>
               ) : (
@@ -42,7 +42,7 @@ import { VERSION, NOM_CODE, DEPOT, VERSIONS_GITHUB, VARIANTES } from "../data/si
               )}
             </div>
             <p class="telechargement-etat" data-etat aria-live="polite">
-              {v.publiee ? "Fichiers publiés dans les versions GitHub." : "Trop lourde pour GitHub (≈ 7 Go) : à construire avec une seule commande."}
+              {v.publiee ? (PROJET_SOURCEFORGE ? "Un seul fichier, hébergé par SourceForge." : "Fichiers publiés dans les versions GitHub.") : "Trop lourde pour GitHub (≈ 7 Go) : à construire avec une seule commande."}
             </p>
           </article>
         ))}
@@ -81,12 +81,14 @@ import { VERSION, NOM_CODE, DEPOT, VERSIONS_GITHUB, VARIANTES } from "../data/si
 
   <section class="section" aria-labelledby="titre-verifier">
     <div class="conteneur etroit">
+      {!PROJET_SOURCEFORGE && <Fragment>
       <h2 id="rassembler">Rassembler les deux parties</h2>
       <p>Chaque ISO dépasse la taille maximale d'un fichier chez notre hébergeur : elle est donc publiée en deux parties. Placez-les dans le même dossier, ouvrez un terminal dans ce dossier, puis lancez la commande de votre système. Pour l'édition cyber, remplacez <code>core</code> par <code>cyber</code>.</p>
       <h3>Sous Windows (invite de commandes)</h3>
       <pre><code>copy /b terangaos-{VERSION}-core-amd64.iso.part0 + terangaos-{VERSION}-core-amd64.iso.part1 terangaos-{VERSION}-core-amd64.iso</code></pre>
       <h3>Sous Linux ou macOS</h3>
       <pre><code>cat terangaos-{VERSION}-core-amd64.iso.part* &gt; terangaos-{VERSION}-core-amd64.iso</code></pre>
+      </Fragment>}
 
       <h2 id="titre-verifier">Vérifier le téléchargement</h2>
       <p>Avant d'utiliser l'ISO, vérifiez qu'il est complet et authentique en comparant sa somme SHA256 à celle du fichier <code>SHA256SUMS</code> publié avec la version.</p>

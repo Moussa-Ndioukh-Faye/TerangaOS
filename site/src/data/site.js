@@ -5,6 +5,11 @@ export const DATE_VERSION = "2026-12-25";
 export const DEPOT = "https://github.com/Moussa-Ndioukh-Faye/TerangaOS";
 export const DEPOT_API = "https://api.github.com/repos/Moussa-Ndioukh-Faye/TerangaOS";
 export const VERSIONS_GITHUB = `${DEPOT}/releases`;
+// Projet SourceForge qui héberge les ISO entières (ex. "terangaos").
+// Vide : les ISO viennent de GitHub, en deux parties.
+export const PROJET_SOURCEFORGE = "";
+export const lienIso = (id) =>
+  `https://sourceforge.net/projects/${PROJET_SOURCEFORGE}/files/${VERSION}/terangaos-${VERSION}-${id}-amd64.iso/download`;
 export const DEPOT_APT = "https://moussa-ndioukh-faye.github.io/TerangaOS/apt";
 
 export const VARIANTES = [
