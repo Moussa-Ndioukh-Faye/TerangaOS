@@ -1,19 +1,14 @@
 name: SourceForge
 
-# Copie les ISO entières d'une version GitHub vers SourceForge, qui n'impose
-# pas la découpe en morceaux (GitHub : 2 Gio par fichier).
+# Copie les ISO d'une version GitHub vers SourceForge (miroir facultatif).
 #
-# Lancement : après chaque « Publication » réussie, ou à la main (Actions >
-# SourceForge > Run workflow). Ne fait rien tant que l'accès n'est pas réglé :
+# Lancement à la main : Actions > SourceForge > Run workflow, une fois le
+# projet créé sur SourceForge. Accès :
 #   - secret   SF_CLE_SSH      clé privée réservée à cet envoi
 #   - variable SF_UTILISATEUR  nom d'utilisateur SourceForge
 #   - variable SF_PROJET       nom du projet SourceForge (ex. terangaos)
 
 on:
-  workflow_run:
-    workflows: [Publication]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -26,7 +21,6 @@ concurrency:
 jobs:
   envoyer:
     name: Envoyer les ISO
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
