@@ -4,8 +4,11 @@
 //    date complète « Sam. 27 Déc. 2025 • 14:32 »
 //  - dock vertical à gauche avec le nom sous chaque icône
 //  - widgets « Système » (CPU, mémoire, disque) et « Réseau » sur le bureau
+//  - nom et photo de l'utilisateur en tête du menu rapide
+//  - couleurs brun et crème des fenêtres, claires ou sombres selon le mode choisi
 //  - ouverture de session directement sur le bureau (pas sur la vue d'ensemble)
 
+import AccountsService from 'gi://AccountsService';
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -17,6 +20,7 @@ import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {UserWidget} from 'resource:///org/gnome/shell/ui/userWidget.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const LOGO_PATH = '/usr/share/terangaos/branding/terangaos-emblem-light.png';
@@ -437,6 +441,37 @@ class Widgets extends St.BoxLayout {
 });
 
 // ---------------------------------------------------------------------------
+// Couleurs des fenêtres
+// ---------------------------------------------------------------------------
+const GTK_DIR = '/usr/share/terangaos/gtk';
+
+// Relie ~/.config/gtk-N.0/gtk.css aux couleurs de TérangaOS. Un gtk.css écrit
+// par l'utilisateur n'est jamais remplacé.
+function linkWindowColors(dark) {
+    for (const version of ['3', '4']) {
+        const source = `${GTK_DIR}/gtk${version}-${dark ? 'sombre' : 'clair'}.css`;
+        const dir = Gio.File.new_for_path(`${GLib.get_user_config_dir()}/gtk-${version}.0`);
+        const link = dir.get_child('gtk.css');
+        try {
+            if (!GLib.file_test(source, GLib.FileTest.EXISTS))
+                continue;
+            if (GLib.file_test(link.get_path(), GLib.FileTest.IS_SYMLINK)) {
+                const target = GLib.file_read_link(link.get_path());
+                if (!target.startsWith(GTK_DIR) || target === source)
+                    continue;
+                link.delete(null);
+            } else if (link.query_exists(null)) {
+                continue;
+            }
+            GLib.mkdir_with_parents(dir.get_path(), 0o755);
+            link.make_symbolic_link(source, null);
+        } catch (e) {
+            logError(e, 'TérangaOS: couleurs des fenêtres');
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Extension
 // ---------------------------------------------------------------------------
 export default class TerangaShellExtension extends Extension {
@@ -474,6 +509,14 @@ export default class TerangaShellExtension extends Extension {
             this._updateClock();
         }
 
+        // Couleurs des fenêtres, mises à jour avec le bouton « Style sombre »
+        this._interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        this._schemeSignal = this._interface.connect('changed::color-scheme', () => this._updateColors());
+        this._updateColors();
+
+        // Nom et photo en tête du menu rapide
+        this._addUserRow();
+
         // Dock à gauche
         this._dock = new Dock();
         Main.layoutManager.addChrome(this._dock, {affectsStruts: true, trackFullscreen: true});
@@ -496,6 +539,32 @@ export default class TerangaShellExtension extends Extension {
                 this._placeDock();
                 this._placeWidgets();
             });
+        }
+    }
+
+    _updateColors() {
+        const dark = this._interface.get_string('color-scheme') === 'prefer-dark';
+        linkWindowColors(dark);
+        const theme = this._interface.get_string('gtk-theme');
+        if (theme === 'Yaru' || theme === 'Yaru-dark')
+            this._interface.set_string('gtk-theme', dark ? 'Yaru-dark' : 'Yaru');
+    }
+
+    _addUserRow() {
+        try {
+            const menu = Main.panel.statusArea.quickSettings.menu;
+            const first = menu.getFirstItem?.() ?? menu._grid.get_first_child();
+            const user = AccountsService.UserManager.get_default().get_user(GLib.get_user_name());
+            const row = new St.Button({style_class: 'teranga-user-row', can_focus: true, x_expand: true});
+            row.set_child(new UserWidget(user, Clutter.Orientation.HORIZONTAL));
+            row.connect('clicked', () => {
+                menu.close();
+                spawn(['gnome-control-center', 'system', 'users']);
+            });
+            menu.insertItemBefore(row, first, 2);
+            this._userRow = row;
+        } catch (e) {
+            logError(e, 'TérangaOS: menu rapide');
         }
     }
 
@@ -538,6 +607,13 @@ export default class TerangaShellExtension extends Extension {
             this._clockSignal = null;
             this._clockLabel.text = this._dateMenu._clock.clock;
         }
+        if (this._schemeSignal)
+            this._interface.disconnect(this._schemeSignal);
+        this._schemeSignal = 0;
+        this._interface = null;
+        this._userRow?.destroy();
+        this._userRow = null;
+
         this._widgets?.destroy();
         this._widgets = null;
         if (this._dock) {

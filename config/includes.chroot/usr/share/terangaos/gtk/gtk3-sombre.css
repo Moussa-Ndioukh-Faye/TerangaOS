@@ -1,0 +1,5 @@
+/* TérangaOS — couleurs des applications GTK 3 */
+@define-color theme_selected_bg_color #e07a1f;
+@define-color accent_bg_color #e07a1f;
+headerbar, .titlebar { background: #38200f; color: #fdf3e4; border-color: rgba(30, 15, 5, 0.4); }
+headerbar button:not(.suggested-action):not(.destructive-action) { color: #fdf3e4; }

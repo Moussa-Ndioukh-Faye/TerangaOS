@@ -10,6 +10,7 @@ BRAND=/usr/share/terangaos/branding
 # --- Icônes et logo système (« À propos » de GNOME lit LOGO=) -------------------
 grep -q '^LOGO=' /usr/lib/os-release || echo 'LOGO=terangaos-logo' >> /usr/lib/os-release
 gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
+gtk-update-icon-cache -f -t /usr/share/icons/TerangaOS 2>/dev/null || true
 chmod 0755 /usr/local/bin/teranga-* 2>/dev/null || true
 
 # --- Logo sur l'écran de connexion ---------------------------------------------
@@ -41,11 +42,25 @@ if update-alternatives --query vendor-logos >/dev/null 2>&1; then
 fi
 [ -x /usr/share/gdm/generate-config ] && /usr/share/gdm/generate-config || true
 
-# --- Fond de l'écran de connexion --------------------------------------------
-# Depuis GNOME 48, le fond de l'écran de connexion de GDM n'est plus
-# configurable (choix de GNOME et de Debian) : on garde le fond par défaut,
-# avec le logo TérangaOS ci-dessus. L'écran de verrouillage utilise le fond
-# « Savane » de TérangaOS (réglage dconf org.gnome.desktop.screensaver).
+# --- Écran de connexion et de verrouillage --------------------------------------
+# GNOME ne permet pas de choisir le fond de l'écran de connexion : l'extension
+# « terangaos-connexion » habille cet écran et celui du verrouillage de la même
+# façon. Si elle ne se charge pas, l'écran standard reste utilisable.
+if [ -f "$GREETER" ] && ! grep -q 'terangaos-connexion' "$GREETER"; then
+    cat >> "$GREETER" <<'EOF'
+
+[org/gnome/shell]
+enabled-extensions=['terangaos-connexion@terangaos.org']
+disable-user-extensions=false
+
+[org/gnome/desktop/interface]
+accent-color='orange'
+icon-theme='TerangaOS'
+cursor-theme='Yaru'
+font-name='Ubuntu 11'
+EOF
+fi
+[ -x /usr/share/gdm/generate-config ] && /usr/share/gdm/generate-config || true
 
 # --- Écran de démarrage (Plymouth) ---------------------------------------------
 plymouth_theme() {

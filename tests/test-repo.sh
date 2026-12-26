@@ -41,6 +41,15 @@ compgen -G "config/includes.chroot/usr/share/grub/themes/terangaos/*.pf2" >/dev/
 test -s config/bootloader/isolinux-splash.png
 grep -q 'GRUB_THEME=' config/includes.chroot/etc/default/grub.d/50-terangaos.cfg
 
+echo "[TEST] Design (fonds, dossiers, couleurs des fenêtres, connexion)"
+partage=config/includes.chroot/usr/share
+grep -oh 'file://[^"'"'"' ]*' config/includes.chroot/etc/dconf/db/local.d/00-terangaos \
+    "$partage"/gnome-shell/extensions/terangaos-*/stylesheet.css | sort -u | while read -r uri; do
+    test -s "config/includes.chroot${uri#file://}" || { echo "Image absente : $uri"; exit 1; }
+done
+for f in gtk3-clair gtk3-sombre gtk4-clair gtk4-sombre; do test -s "$partage/terangaos/gtk/$f.css"; done
+for m in "$partage"/gnome-shell/extensions/terangaos-*/metadata.json "$partage"/icons/TerangaOS/index.theme; do test -s "$m"; done
+
 echo "[TEST] Traductions (EF-21)"
 test -s po/terangaos.pot
 for lang in en wo; do

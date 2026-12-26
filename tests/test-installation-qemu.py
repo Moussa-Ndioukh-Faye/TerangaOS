@@ -221,15 +221,46 @@ time.sleep(40)
 d.capture(f"{mode}-connexion")
 d.touche("ret")
 time.sleep(4)
+d.capture(f"{mode}-connexion-mot-de-passe")
 d.ecrire(MOT_DE_PASSE)
 d.touche("ret")
 time.sleep(45)
 d.capture(f"{mode}-bureau")
+# Aspect : fenêtres, menu rapide, calendrier, puis écran de verrouillage
+d.touche("esc")
+for nom, application in (("fichiers", "nautilus --new-window"), ("parametres", "gnome-control-center"),
+                         ("terminal", "kgx -e fastfetch")):
+    d.agent(f"systemd-run --machine=testeur@.host --user --setenv=WAYLAND_DISPLAY=wayland-0 {application}", 30)
+    time.sleep(12)
+    d.capture(f"{mode}-{nom}")
+d.touche("meta_l-s")
+time.sleep(4)
+d.capture(f"{mode}-menu-rapide")
+d.touche("esc")
+time.sleep(2)
+d.touche("meta_l-v")
+time.sleep(4)
+d.capture(f"{mode}-calendrier")
+d.touche("esc")
+d.agent("loginctl lock-sessions")
+time.sleep(6)
+d.capture(f"{mode}-verrouillage")
+d.touche("ret")
+time.sleep(4)
+d.capture(f"{mode}-verrouillage-mot-de-passe")
+d.ecrire(MOT_DE_PASSE)
+d.touche("ret")
+time.sleep(8)
+d.capture(f"{mode}-deverrouille")
 CONTROLES = {
     "identité TérangaOS": "grep -q '^NAME=\"TérangaOS\"' /etc/os-release",
     "système sur le disque": "findmnt -n -o SOURCE / | grep -q /dev/vda",
     "session ouverte avec le mot de passe": "loginctl list-sessions --no-legend | grep -q 'testeur.*seat0'",
     "bureau GNOME lancé": "pgrep -u testeur gnome-shell >/dev/null",
+    "session déverrouillée": "loginctl show-session $(loginctl list-sessions --no-legend | awk '/testeur.*seat0/ {print $1}') "
+                             "-p LockedHint | grep -q no",
+    "écran de connexion TérangaOS sans erreur": "! journalctl -b | grep -q 'TérangaOS Connexion :'",
+    "couleurs des fenêtres": "test -e /home/testeur/.config/gtk-4.0/gtk.css",
     "aucun service en échec": "[ -z \"$(systemctl --failed --no-legend)\" ]",
     "shell zsh": "getent passwd testeur | grep -q zsh",
     "fuseau de Dakar": "[ \"$(readlink -f /etc/localtime)\" = \"$(readlink -f /usr/share/zoneinfo/Africa/Dakar)\" ]",
