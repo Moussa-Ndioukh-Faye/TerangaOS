@@ -4,8 +4,8 @@
 
 | Version | Correctifs de sécurité |
 | :--- | :--- |
-| 1.0.x « Djolof » | ✅ Oui |
-| < 1.0 | ❌ Non (préversions) |
+| 1.1.x « Djolof » | Oui |
+| 1.0 et antérieures | Non |
 
 TérangaOS repose sur Debian 13 : les failles des paquets Debian sont corrigées par l'[équipe sécurité de Debian](https://www.debian.org/security/) et arrivent par les mises à jour normales (`sudo apt update && sudo apt upgrade`). Cette politique concerne les éléments propres à TérangaOS (scripts de build, hooks, applications `teranga-*`, extension GNOME, configuration).
 
