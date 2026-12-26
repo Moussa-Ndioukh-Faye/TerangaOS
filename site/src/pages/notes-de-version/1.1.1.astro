@@ -7,7 +7,7 @@ import { DEPOT } from "../../data/site.js";
     <div class="conteneur">
       <p class="surtitre">Notes de version · 25 décembre 2026</p>
       <h1>TérangaOS 1.1.1 « Djolof »</h1>
-      <p class="chapeau">Version corrective : l'installation sur le disque fonctionne. Mettez à jour vos clés USB et vos ISO.</p>
+      <p class="chapeau">Version corrective : l'installateur s'ouvre avec les bons droits et détecte le disque. Mettez à jour vos clés USB et vos ISO.</p>
     </div>
   </header>
   <div class="section">
@@ -26,7 +26,7 @@ import { DEPOT } from "../../data/site.js";
       <p>Chaque ISO est démarrée dans QEMU : bureau, écran de connexion, menus BIOS et UEFI, Secure Boot, et ouverture de l'installateur avec un disque de 40 Go sans aucune exigence en erreur.</p>
       <h2>Mise à jour depuis la 1.1</h2>
       <p><code>sudo apt update &amp;&amp; sudo apt upgrade</code> met à jour les paquets Debian. Le dépôt des paquets TérangaOS n'est pas encore publié : les corrections propres à la 1.1.1 demandent une nouvelle installation.</p>
-      <p><a class="bouton" href="/telecharger">Télécharger TérangaOS 1.1.1</a></p>
+      <p><a class="bouton" href="/telecharger">Télécharger la dernière version</a></p>
       <p>Version précédente : <a href="/notes-de-version/1.1">notes de la 1.1</a>. Historique complet : <a href={`${DEPOT}/blob/main/CHANGELOG.md`}>CHANGELOG</a>.</p>
     </article>
   </div>

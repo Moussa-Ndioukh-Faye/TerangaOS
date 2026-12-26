@@ -1,0 +1,28 @@
+---
+import Base from "../../layouts/Base.astro";
+import { DEPOT } from "../../data/site.js";
+---
+<Base titre="Notes de version 1.1.2 « Djolof »" description="TérangaOS 1.1.2 : des images ISO plus légères, chacune dans un seul fichier à télécharger." type="article">
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">Notes de version · 26 décembre 2026</p>
+      <h1>TérangaOS 1.1.2 « Djolof »</h1>
+      <p class="chapeau">Chaque édition se télécharge maintenant en un seul fichier.</p>
+    </div>
+  </header>
+  <div class="section">
+    <article class="conteneur etroit contenu-texte">
+      <h2>Changements</h2>
+      <ul>
+        <li><strong>ISO plus légères</strong> : environ 1,8 Go pour core (au lieu de 2,1) et 2 Go pour cyber (au lieu de 2,3), grâce à une meilleure compression.</li>
+        <li><strong>Éléments retirés</strong> : microprogrammes de commutateurs réseau et de centres de données, fonds d'écran de GNOME. Ceux des ordinateurs personnels et les fonds d'écran de TérangaOS sont conservés.</li>
+      </ul>
+      <h2>Validation automatique</h2>
+      <p>Chaque ISO est démarrée dans QEMU : bureau, écran de connexion, menus BIOS et UEFI, Secure Boot, et ouverture de l'installateur avec un disque de 40 Go. L'installation complète sur le disque reste à valider : <a href={`${DEPOT}/issues/11`}>partagez votre essai</a>.</p>
+      <h2>Mise à jour depuis la 1.1.1</h2>
+      <p>Aucune réinstallation n'est nécessaire : cette version ne change que la taille des images.</p>
+      <p><a class="bouton" href="/telecharger">Télécharger TérangaOS 1.1.2</a></p>
+      <p>Version précédente : <a href="/notes-de-version/1.1.1">notes de la 1.1.1</a>. Historique complet : <a href={`${DEPOT}/blob/main/CHANGELOG.md`}>CHANGELOG</a>.</p>
+    </article>
+  </div>
+</Base>
