@@ -36,7 +36,8 @@ PY
 
 bureau_ok() {  # bureau_ok <capture.png> [capture_à_différencier.png]
     # Le bureau TérangaOS (fond Savane, barre et dock bruns) est dominé par des
-    # tons chauds ; l'écran de connexion de GDM et les consoles sont gris.
+    # tons chauds (22 à 27 % mesurés selon les fenêtres et notifications) ;
+    # l'écran de connexion de GDM (1 %) et les consoles sont gris.
     python3 - "$@" <<'PY'
 import sys
 from PIL import Image, ImageChops, ImageStat
@@ -46,7 +47,7 @@ px = list(petit.getdata())
 chauds = sum(1 for r, g, b in px if r - b > 30) / len(px)
 couleurs = len(petit.getcolors(1 << 16) or [])
 print(f"{sys.argv[1]} : {couleurs} couleurs, {chauds:.0%} de tons chauds")
-if couleurs < 200 or chauds < 0.25:
+if couleurs < 200 or chauds < 0.15:
     sys.exit("ÉCHEC : le bureau TérangaOS n'est pas affiché (écran de connexion ou console ?)")
 if len(sys.argv) > 2:
     autre = Image.open(sys.argv[2]).convert("RGB").resize(img.size)
