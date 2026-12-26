@@ -126,7 +126,7 @@ jobs:
           (cd build && sha256sum "$name") > "dist/$name.sha256"
           # Limite GitHub : 2 Gio par fichier. Au-delà, l'ISO est découpé en
           # morceaux à rassembler avec « cat » (expliqué dans les notes).
-          if [ "$(stat -c %s "$iso")" -lt 2000000000 ]; then
+          if [ "$(stat -c %s "$iso")" -lt 2147483648 ]; then
             mv "$iso" dist/
           else
             split -b 1900M -d -a 1 "$iso" "dist/$name.part"
