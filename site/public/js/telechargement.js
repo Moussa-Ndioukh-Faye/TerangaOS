@@ -1,6 +1,6 @@
 // TérangaOS — liens de téléchargement vers la dernière version publiée sur GitHub.
 // Sans JavaScript ou si l'API GitHub ne répond pas, les boutons mènent à la
-// page des versions GitHub : rien n'est cassé.
+// version indiquée dans la page : rien n'est cassé.
 (function () {
   "use strict";
   const section = document.querySelector("[data-depot-api]");
@@ -40,11 +40,10 @@
         const total = fichiers.reduce((s, a) => s + a.size, 0);
         const tailleCase = carte.querySelector("[data-taille]");
         if (tailleCase) tailleCase.textContent = taille(total);
-        if (lien.dataset.lienIso === "direct") return; // un seul fichier, déjà relié
         if (fichiers.length === 1) {
           lien.href = fichiers[0].browser_download_url;
           lien.setAttribute("download", "");
-          if (etat) etat.textContent = fichiers[0].name;
+          if (etat) etat.textContent = "Un seul fichier : " + fichiers[0].name;
         } else {
           // Un bouton par morceau : le fichier se télécharge sans quitter le site.
           let precedent = lien;
@@ -58,7 +57,7 @@
           });
           if (etat) {
             const guide = document.createElement("a");
-            guide.href = "#rassembler";
+            guide.href = version.html_url;
             guide.textContent = "rassemblez-les en un seul fichier";
             etat.replaceChildren("Téléchargez les " + fichiers.length + " parties, puis ", guide, ".");
           }

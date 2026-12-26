@@ -62,8 +62,8 @@ fériés et réduction de la consommation de données.
 
 | Édition | Usage | Contenu principal | ISO |
 | :--- | :--- | :--- | ---: |
-| `core` | Bureau et développement | GNOME, Firefox, Python, Node.js, Git, Docker | 2,2 Go |
-| `cyber` | Cybersécurité | `core`, nmap, Wireshark, hashcat, sqlmap, Metasploit (Docker) | 2,4 Go |
+| `core` | Bureau et développement | GNOME, Firefox, Python, Node.js, Git, Docker | 1,8 Go |
+| `cyber` | Cybersécurité | `core`, nmap, Wireshark, hashcat, sqlmap, Metasploit (Docker) | 2 Go |
 | `full` | Intelligence artificielle | `cyber`, Ollama, PyTorch, Jupyter | environ 7 Go |
 
 Les éditions `core` et `cyber` sont disponibles au téléchargement. L'édition
@@ -74,13 +74,14 @@ pour `full`), 25 Go de disque, BIOS ou UEFI.
 
 ## Installation
 
-**1. Télécharger** les fichiers de l'édition choisie depuis la page des
+**1. Télécharger** l'édition choisie depuis le
+[site officiel](https://terangaos.vercel.app/telecharger), avec son fichier
+`.sha256` depuis les
 [versions](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases), puis
-rassembler et vérifier l'image :
+vérifier l'image :
 
 ```bash
-cat terangaos-1.1.1-core-amd64.iso.part* > terangaos-1.1.1-core-amd64.iso
-sha256sum -c terangaos-1.1.1-core-amd64.iso.sha256
+sha256sum -c terangaos-1.1.2-core-amd64.iso.sha256
 ```
 
 **2. Créer une clé USB** avec [balenaEtcher](https://etcher.balena.io), ou
