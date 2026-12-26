@@ -1,0 +1,83 @@
+comment_char %
+escape_char /
+
+% TérangaOS — français du Sénégal : textes, dates et nombres comme en
+% français, monnaie (franc CFA) et téléphone du Sénégal.
+
+LC_IDENTIFICATION
+title      "French locale for Senegal"
+source     "TerangaOS"
+address    "https:////terangaos.vercel.app"
+contact    ""
+email      "fayemoussandioukh@gmail.com"
+tel        ""
+fax        ""
+language   "French"
+territory  "Senegal"
+revision   "1.0"
+date       "2026-12-26"
+category   "i18n:2012";LC_IDENTIFICATION
+category   "i18n:2012";LC_CTYPE
+category   "i18n:2012";LC_COLLATE
+category   "i18n:2012";LC_TIME
+category   "i18n:2012";LC_NUMERIC
+category   "i18n:2012";LC_MONETARY
+category   "i18n:2012";LC_MESSAGES
+category   "i18n:2012";LC_PAPER
+category   "i18n:2012";LC_NAME
+category   "i18n:2012";LC_ADDRESS
+category   "i18n:2012";LC_TELEPHONE
+category   "i18n:2012";LC_MEASUREMENT
+END LC_IDENTIFICATION
+
+LC_CTYPE
+copy "fr_FR"
+END LC_CTYPE
+
+LC_COLLATE
+copy "fr_FR"
+END LC_COLLATE
+
+LC_MESSAGES
+copy "fr_FR"
+END LC_MESSAGES
+
+LC_MONETARY
+copy "wo_SN"
+END LC_MONETARY
+
+LC_NUMERIC
+copy "fr_FR"
+END LC_NUMERIC
+
+LC_TIME
+copy "fr_FR"
+END LC_TIME
+
+LC_PAPER
+copy "fr_FR"
+END LC_PAPER
+
+LC_NAME
+copy "fr_FR"
+END LC_NAME
+
+LC_ADDRESS
+postal_fmt    "%f%N%a%N%d%N%b%N%s %h %e %r%N%z %T%N%c%N"
+country_name  "Sénégal"
+country_ab2   "SN"
+country_ab3   "SEN"
+country_num   686
+lang_name     "français"
+lang_ab       "fr"
+lang_term     "fra"
+lang_lib      "fre"
+END LC_ADDRESS
+
+LC_TELEPHONE
+copy "wo_SN"
+END LC_TELEPHONE
+
+LC_MEASUREMENT
+copy "fr_FR"
+END LC_MEASUREMENT

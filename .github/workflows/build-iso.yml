@@ -155,6 +155,12 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
           tests/test-demarrage-qemu.sh build/terangaos-*.iso build/captures
 
+      - name: Installation complète dans QEMU (UEFI avec Internet, BIOS sans Internet)
+        run: |
+          for mode in uefi bios; do
+            tests/test-installation-qemu.py build/terangaos-*.iso build/captures "$mode"
+          done
+
       - name: Aperçu des captures dans le journal (étiquette « captures-journal »)
         if: always() && contains(github.event.pull_request.labels.*.name, 'captures-journal')
         run: |

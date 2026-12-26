@@ -1,5 +1,11 @@
 # Installateur graphique Calamares
 calamares calamares-settings-debian
+# Recommandés par Calamares (les « Recommends » ne sont pas installés) :
+# copie du système, dictionnaire du contrôle des mots de passe, diaporama,
+# aperçu du clavier, réglage de l'horloge
+squashfs-tools cracklib-runtime
+qml6-module-qtquick qml6-module-qtquick-window
+console-setup keyboard-configuration util-linux-extra
 # Outils disques et systèmes de fichiers
 parted dosfstools ntfs-3g btrfs-progs xfsprogs cryptsetup
 # Chargeurs d'amorçage : uniquement les variantes "-bin", qui peuvent
