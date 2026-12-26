@@ -34,14 +34,14 @@ def importer(nom, source):
 def composer():
     fond = Image.open(FONDS / "terangaos-baobab-dore.jpg").convert("RGB")
     logo = Image.open(PARTAGE / "terangaos/branding/terangaos-logo-full.png")
-    hauteur = int(0.21 * H)
+    hauteur = int(0.195 * H)
     logo = logo.resize((round(logo.width * hauteur / logo.height), hauteur), Image.LANCZOS)
     px = np.asarray(logo).copy()                  # « OS » en crème, lisible sur le ciel
     texte = px[int(px.shape[0] * 0.62):int(px.shape[0] * 0.86)]
     texte[(texte[..., 0] > 190) & (texte[..., 2] < 110), :3] = (255, 244, 226)
     logo = Image.fromarray(px)
     signe = fond.copy()
-    signe.paste(logo, (int(0.9 * W) - logo.width // 2, int(0.435 * H)), logo)
+    signe.paste(logo, (int(0.87 * W) - logo.width // 2, int(0.45 * H)), logo)
     signe.save(FONDS / "terangaos-baobab-dore-signe.jpg", quality=88, optimize=True, progressive=True)
 
     petit = cv2.resize(np.asarray(fond), (960, 540), interpolation=cv2.INTER_AREA)

@@ -54,6 +54,10 @@
 .login-dialog .login-dialog-not-listed-button:hover { background-color: rgba(224, 122, 31, 0.75); }
 
 /* Boutons en bas à droite */
+/* (les boutons de GNOME, choix de la session par exemple, se placent à leur gauche) */
+.login-dialog .login-dialog-menu-button-box,
+.unlock-dialog .login-dialog-menu-button-box { margin-right: 170px; }
+.teranga-connexion-boutons { spacing: 8px; }
 .teranga-connexion-bouton {
   color: #fff6e8;
   border-radius: 99px;

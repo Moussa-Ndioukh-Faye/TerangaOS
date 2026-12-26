@@ -37,9 +37,15 @@ export default class TerangaConnexionExtension extends Extension {
         this._logo = this._creerLogo();
         this._groupe.add_child(this._logo);
         this._ajouts.push(this._logo);
-        this._ecouter(Main.layoutManager, 'monitors-changed', () => this._placerLogo());
-        this._ecouter(this._logo, 'notify::height', () => this._placerLogo());
-        this._placerLogo();
+        essayer('boutons', () => {
+            this._boutons = this._creerBoutons();
+            this._groupe.add_child(this._boutons);
+            this._ajouts.push(this._boutons);
+            this._ecouter(this._boutons, 'notify::width', () => this._placer());
+        });
+        this._ecouter(Main.layoutManager, 'monitors-changed', () => this._placer());
+        this._ecouter(this._logo, 'notify::height', () => this._placer());
+        this._placer();
 
         // L'écran est recréé à chaque verrouillage : l'habiller une fois construit
         this._ecouter(this._groupe, 'child-added', () => this._programmer());
@@ -59,7 +65,7 @@ export default class TerangaConnexionExtension extends Extension {
         this._logoGdm = null;
         this._signaux = [];
         this._ajouts = [];
-        this._logo = this._groupe = this._dialogue = null;
+        this._logo = this._boutons = this._groupe = this._dialogue = null;
     }
 
     _ecouter(objet, signal, fonction) {
@@ -72,17 +78,6 @@ export default class TerangaConnexionExtension extends Extension {
                 this._ajouts = this._ajouts.filter(a => a !== objet);
             });
         }
-    }
-
-    _ajouter(parent, acteur, index = -1) {
-        if (index < 0)
-            parent.add_child(acteur);
-        else
-            parent.insert_child_at_index(acteur, index);
-        this._ajouts.push(acteur);
-        acteur.connect('destroy', () => {
-            this._ajouts = this._ajouts.filter(a => a !== acteur);
-        });
     }
 
     _programmer() {
@@ -113,11 +108,11 @@ export default class TerangaConnexionExtension extends Extension {
             });
         });
 
-        essayer('boutons', () => {
-            const boite = dialogue._menuButtons ?? dialogue._menuButtonBox;
-            if (boite)
-                this._ajouterBoutons(boite);
-        });
+        // Le nouvel écran vient de se placer au-dessus : remettre logo et boutons devant
+        for (const acteur of [this._logo, this._boutons]) {
+            if (acteur)
+                this._groupe.set_child_above_sibling(acteur, null);
+        }
 
         essayer('mot de passe', () => {
             if (dialogue._authPrompt)
@@ -156,7 +151,8 @@ export default class TerangaConnexionExtension extends Extension {
         });
     }
 
-    _ajouterBoutons(boite) {
+    _creerBoutons() {
+        const boite = new St.BoxLayout({style_class: 'teranga-connexion-boutons'});
         const actions = SystemActions.getDefault();
         const creer = (icone, nom, propriete, action) => {
             const bouton = new St.Button({
@@ -164,12 +160,11 @@ export default class TerangaConnexionExtension extends Extension {
                 icon_name: icone,
                 accessible_name: nom,
                 can_focus: true,
-                y_align: Clutter.ActorAlign.END,
             });
             if (propriete)
                 actions.bind_property(propriete, bouton, 'visible', GObject.BindingFlags.SYNC_CREATE);
             bouton.connect('clicked', () => essayer(nom, action));
-            this._ajouter(boite, bouton);
+            boite.add_child(bouton);
         };
         actions.forceUpdate?.();
         creer('system-shutdown-symbolic', 'Éteindre', 'can-power-off', () => actions.activatePowerOff());
@@ -177,6 +172,7 @@ export default class TerangaConnexionExtension extends Extension {
         const acces = Main.panel.statusArea.a11y;
         if (acces)
             creer('org.gnome.Settings-accessibility-symbolic', 'Accessibilité', null, () => acces.menu.toggle());
+        return boite;
     }
 
     _creerLogo() {
@@ -190,11 +186,19 @@ export default class TerangaConnexionExtension extends Extension {
         return boite;
     }
 
-    _placerLogo() {
+    _placer() {
         const ecran = Main.layoutManager.primaryMonitor;
-        if (!ecran || !this._logo)
+        if (!ecran)
             return;
-        const [, hauteur] = this._logo.get_preferred_height(-1);
-        this._logo.set_position(ecran.x + 32, ecran.y + ecran.height - hauteur - 28);
+        const bas = ecran.y + ecran.height - 28;
+        if (this._logo) {
+            const [, hauteur] = this._logo.get_preferred_height(-1);
+            this._logo.set_position(ecran.x + 32, bas - hauteur);
+        }
+        if (this._boutons) {
+            const [, largeur] = this._boutons.get_preferred_width(-1);
+            const [, hauteur] = this._boutons.get_preferred_height(-1);
+            this._boutons.set_position(ecran.x + ecran.width - 32 - largeur, bas - hauteur);
+        }
     }
 }
