@@ -12,6 +12,7 @@ Variables d'environnement :
   PARCOURS=droit|retour|sans-chargeur
                           retour : revient à la page du disque avant de continuer
                           sans-chargeur : aucun disque choisi pour GRUB (BIOS)
+  MISE_A_JOUR=<dossier>   met à jour le système installé (voir tests/preparer-mise-a-jour.sh)
 Dépendances : qemu-system-x86, qemu-utils, xorriso, ovmf, python3-pil.
 """
 import base64
@@ -160,6 +161,7 @@ subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", disque, "25G"], check
 subprocess.run(["xorriso", "-osirrox", "on", "-indev", iso, "-extract", "/live/vmlinuz", f"{travail}/vmlinuz",
                 "-extract", "/live/initrd.img", f"{travail}/initrd.img"], check=True, capture_output=True)
 RESEAU = ["-nic", "user,model=virtio-net-pci"] if INTERNET else ["-nic", "none"]
+MISE_A_JOUR = os.environ.get("MISE_A_JOUR", "")
 JOURNAL = "/root/.cache/calamares/session.log"
 MOT_DE_PASSE = "fleuvebruntortueverte"
 print(f"== Installation complète ({mode}, disque {DISQUE}, {'avec' if INTERNET else 'sans'} Internet, parcours {PARCOURS})", flush=True)
@@ -326,6 +328,40 @@ if echecs:
                   "swapon --show; loginctl list-sessions; cat /etc/gdm3/daemon.conf | grep -v '^#'; cat /etc/fstab")[1])
     print(d.agent("journalctl -b _COMM=gnome-shell --no-pager | grep -A6 -iE 'TérangaOS|JS ERROR' | tail -n 60")[1])
     raise SystemExit(f"ÉCHEC : {', '.join(echecs)}")
+
+if MISE_A_JOUR:
+    print("== Mise à jour vers la version suivante", flush=True)
+    subprocess.Popen([sys.executable, "-m", "http.server", "8765", "--directory", MISE_A_JOUR],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print(d.agent("cat /etc/os-release | head -4; dpkg-query -W 'terangaos-*'; dpkg -V $(dpkg-query -W -f '${Package} ' 'terangaos-*')")[1])
+    code, texte = d.agent(
+        "set -e; export DEBIAN_FRONTEND=noninteractive; cd /tmp; "
+        "wget -q http://10.0.2.2:8765/apt/terangaos-depot.deb; apt-get install -y ./terangaos-depot.deb; "
+        "apt-get update; apt-cache policy terangaos-desktop; "
+        "apt-get install -y --only-upgrade $(dpkg-query -W -f '${Package} ' 'terangaos-*')", 600)
+    print(texte[-3500:])
+    if code:
+        raise SystemExit("ÉCHEC : la mise à jour ne s'est pas installée")
+    attendue = open(f"{MISE_A_JOUR}/version").read().strip()
+    d.agent("systemd-run --on-active=3 systemctl reboot")
+    time.sleep(30)
+    d.attendre_agent(240)
+    time.sleep(40)
+    d.capture(f"{mode}-apres-mise-a-jour")
+    d.touche("ret")
+    time.sleep(4)
+    d.ecrire(MOT_DE_PASSE)
+    d.touche("ret")
+    time.sleep(45)
+    d.capture(f"{mode}-apres-mise-a-jour-bureau")
+    etat = d.agent(f"grep -qx 'VERSION_ID=\"{attendue}\"' /etc/os-release && grep -q '{attendue}' /etc/issue "
+                   "&& loginctl list-sessions --no-legend | grep -q 'testeur.*seat0' "
+                   "&& [ -z \"$(systemctl --failed --no-legend)\" ]; r=$?; head -4 /etc/os-release; cat /etc/issue; "
+                   "dpkg-query -W 'terangaos-*'; systemctl --failed --no-legend; dpkg -V $(dpkg-query -W -f '${Package} ' 'terangaos-*'); exit $r")
+    print(etat[1])
+    if etat[0]:
+        raise SystemExit("ÉCHEC : système incorrect après la mise à jour")
+    print("  OK    mise à jour installée et session ouverte", flush=True)
 d.arreter()
 shutil.rmtree(travail)
 print(f"OK — installation complète validée ({mode})")

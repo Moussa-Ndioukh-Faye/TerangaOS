@@ -28,6 +28,7 @@
     }
   ],
   "redirects": [
+    { "source": "/apt/:path*", "destination": "https://moussa-ndioukh-faye.github.io/TerangaOS/apt/:path*", "permanent": false },
     { "source": "/download", "destination": "/telecharger", "permanent": true },
     { "source": "/docs", "destination": "/documentation", "permanent": true },
     { "source": "/notes-de-version", "destination": "/notes-de-version/1.2.1", "permanent": false }
