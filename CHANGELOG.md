@@ -4,6 +4,10 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+### Ajouté
+- Mises à jour de TérangaOS sans réinstaller : dépôt signé, paquet `terangaos-depot`, nouveau numéro de version affiché après la mise à jour.
+- Test : mise à jour d'un système installé vers une version plus récente.
+
 ## [1.2.1 « Djolof »] — 2026-12-26
 
 ### Corrigé

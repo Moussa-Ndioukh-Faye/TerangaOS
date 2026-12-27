@@ -1,0 +1,67 @@
+name: Dépôt APT
+
+# Publie le dépôt de mises à jour (GitHub Pages) avec les paquets de la version
+# actuelle, déjà publiée et validée. Adresse : https://terangaos.vercel.app/apt
+#
+# Lancement : par « Publication », à la main, ou quand la clé publique change.
+# Prérequis : secret APT_GPG_PRIVATE_KEY et Settings > Pages > Source :
+# « GitHub Actions » (voir packaging/creer-cle-apt.sh).
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - packaging/terangaos-archive-keyring.asc
+      - .github/workflows/depot-apt.yml
+
+permissions:
+  contents: read
+
+jobs:
+  publier:
+    name: Publier les mises à jour
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construire et signer le dépôt
+        id: depot
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$APT_GPG_PRIVATE_KEY" ] || [ ! -s packaging/terangaos-archive-keyring.asc ]; then
+            echo "::notice::Clé de signature absente : dépôt de mises à jour non publié."
+            echo "publier=non" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          version=$(tr -d '[:space:]' < VERSION)
+          gh release download "v$version" --pattern '*.deb' --dir debs
+          # Versions antérieures à terangaos-depot : on ajoute ce seul paquet
+          if ! compgen -G "debs/terangaos-depot_*.deb" >/dev/null; then
+            packaging/build-debs.sh build/debs
+            cp build/debs/terangaos-depot_*.deb debs/
+          fi
+          packaging/publier-depot-apt.sh debs site-apt/apt
+          # La clé secrète doit correspondre à la clé publique des utilisateurs
+          gpg --dearmor < packaging/terangaos-archive-keyring.asc > /tmp/cle.gpg
+          gpgv --keyring /tmp/cle.gpg site-apt/apt/dists/trixie/InRelease
+          echo "publier=oui" >> "$GITHUB_OUTPUT"
+      - if: steps.depot.outputs.publier == 'oui'
+        uses: actions/configure-pages@v5
+      - if: steps.depot.outputs.publier == 'oui'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site-apt
+      - if: steps.depot.outputs.publier == 'oui'
+        id: deploiement
+        uses: actions/deploy-pages@v4

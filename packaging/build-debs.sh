@@ -2,6 +2,7 @@
 # TérangaOS — construit les paquets Debian du projet (EF-16)
 #
 #   terangaos-branding  logo, fonds d'écran, icônes, thème GNOME Shell et GRUB
+#   terangaos-depot     adresse et clé du dépôt de mises à jour (si la clé existe)
 #   terangaos-desktop   applications teranga-*, extension, réglages, traductions
 #   terangaos-core      méta-paquet : bureau TérangaOS complet
 #   terangaos-cyber     méta-paquet : core + outils de cybersécurité
@@ -22,6 +23,8 @@ OUT=$(realpath -m "${1:-build/debs}")
 VERSION=${VERSION:-$(tr -d '[:space:]' < VERSION)}
 # Paquets natifs (pas de révision Debian) ; DEB_SUFFIXE permet « 1.1+2 » pour un correctif
 DEB_VERSION="$VERSION${DEB_SUFFIXE:-}"
+APT_URL=${APT_URL:-https://terangaos.vercel.app/apt}
+CLE_APT=${CLE_APT:-packaging/terangaos-archive-keyring.asc}
 MAINTAINER="Moussa Ndioukh Faye <fayemoussandioukh@gmail.com>"
 HOMEPAGE="https://github.com/Moussa-Ndioukh-Faye/TerangaOS"
 STAGE=$(mktemp -d)
@@ -138,12 +141,26 @@ rm -f "$OUT"/terangaos-*.deb
 # --- terangaos-branding --------------------------------------------------
 R="$STAGE/branding"
 copier "$R" "${BRANDING_PATHS[@]}"
+echo "$VERSION" > "$R/usr/share/terangaos/version"
 controle "$R" terangaos-branding all "identité visuelle de TérangaOS" \
     "Recommends: fonts-ubuntu, yaru-theme-gtk, yaru-theme-icon"
 cat > "$R/DEBIAN/postinst" <<'EOF'
 #!/bin/sh
 set -e
 if [ "$1" = configure ]; then
+    # Mise à jour d'un système installé : affiche le nouveau numéro de version
+    version=$(cat /usr/share/terangaos/version)
+    if [ -n "$2" ] && grep -q '^ID=terangaos$' /usr/lib/os-release; then
+        sed -i -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"TérangaOS $version (Djolof)\"/" \
+               -e "s/^VERSION_ID=.*/VERSION_ID=\"$version\"/" \
+               -e "s/^VERSION=.*/VERSION=\"$version (Djolof)\"/" /usr/lib/os-release
+        for f in /etc/issue /etc/issue.net /etc/motd; do
+            [ ! -f "$f" ] || sed -i "s/TérangaOS [0-9][0-9.]*/TérangaOS $version/" "$f"
+        done
+        if [ -f /etc/terangaos/version ]; then
+            echo "$version" > /etc/terangaos/version
+        fi
+    fi
     if command -v gtk-update-icon-cache >/dev/null 2>&1; then
         gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
         gtk-update-icon-cache -q -t -f /usr/share/icons/TerangaOS || true
@@ -157,6 +174,24 @@ exit 0
 EOF
 chmod 0755 "$R/DEBIAN/postinst"
 construire "$R" terangaos-branding
+
+# --- terangaos-depot -------------------------------------------------------
+# Sans clé publique, pas de dépôt signé : le paquet n'est pas construit.
+DEPOT=""
+if [ -s "$CLE_APT" ]; then
+    R="$STAGE/depot"
+    mkdir -p "$R/usr/share/keyrings" "$R/etc/apt/sources.list.d"
+    cp "$CLE_APT" "$R/usr/share/keyrings/terangaos-archive-keyring.asc"
+    printf 'Types: deb\nURIs: %s\nSuites: %s\nComponents: main\nSigned-By: /usr/share/keyrings/terangaos-archive-keyring.asc\n' \
+        "$APT_URL" "${SUITE:-trixie}" > "$R/etc/apt/sources.list.d/terangaos.sources"
+    chmod 0644 "$R/usr/share/keyrings/"* "$R/etc/apt/sources.list.d/"*
+    controle "$R" terangaos-depot all "dépôt de mises à jour de TérangaOS" "Depends: ca-certificates"
+    # Sa raison d'être : ajouter le dépôt signé de TérangaOS
+    mkdir -p "$R/usr/share/lintian/overrides"
+    echo "terangaos-depot: package-installs-apt-sources *" > "$R/usr/share/lintian/overrides/terangaos-depot"
+    construire "$R" terangaos-depot
+    DEPOT=", terangaos-depot"
+fi
 
 # --- terangaos-desktop ---------------------------------------------------
 R="$STAGE/desktop"
@@ -204,7 +239,7 @@ meta_override() {  # un méta-paquet est vide par définition
 
 R="$STAGE/core"
 controle "$R" terangaos-core all "méta-paquet : bureau TérangaOS" \
-    "Depends: terangaos-desktop (= $DEB_VERSION), terangaos-branding (= $DEB_VERSION)" \
+    "Depends: terangaos-desktop (= $DEB_VERSION), terangaos-branding (= $DEB_VERSION)$DEPOT" \
     "Recommends: $(depuis_listes base desktop dev)"
 meta_override "$R" terangaos-core
 construire "$R" terangaos-core

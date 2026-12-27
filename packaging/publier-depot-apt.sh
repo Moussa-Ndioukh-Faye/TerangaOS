@@ -46,6 +46,10 @@ apt-ftparchive \
 
 gpg --batch --yes --default-key "$KEY" --clearsign -o "dists/$SUITE/InRelease" "dists/$SUITE/Release"
 gpg --batch --yes --default-key "$KEY" -abs -o "dists/$SUITE/Release.gpg" "dists/$SUITE/Release"
+# Adresse fixe du paquet qui active les mises à jour
+for f in pool/main/t/terangaos/terangaos-depot_*.deb; do
+    [ ! -f "$f" ] || cp "$f" terangaos-depot.deb
+done
 gpg --armor --export "$KEY" > terangaos-archive-keyring.asc
 
 cat > index.html <<EOF

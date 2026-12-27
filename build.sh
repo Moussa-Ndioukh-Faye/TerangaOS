@@ -31,8 +31,6 @@ fi
 # Version unique du projet : fichier VERSION à la racine du dépôt
 VERSION="$(tr -d '[:space:]' < "$TERANGA_DIR/VERSION")"
 CODENAME="Djolof"
-# Dépôt APT des paquets TérangaOS (publié par .github/workflows/release.yml)
-APT_URL="${APT_URL:-https://moussa-ndioukh-faye.github.io/TerangaOS/apt}"
 
 # Paquets sans lesquels l'ISO n'a pas de sens : le build s'arrête s'ils
 # n'existent pas dans la version de Debian ciblée.
@@ -235,19 +233,6 @@ stage_terangaos_packages() {
     rm -rf "$out"
     VERSION="$VERSION" packaging/build-debs.sh "$out" >> "$LOG_FILE" 2>&1 \
         || die "échec de la construction des paquets (voir $LOG_FILE)"
-    # Dépôt APT TérangaOS pour les mises à jour, seulement s'il est signé
-    if [ -s packaging/terangaos-archive-keyring.asc ]; then
-        mkdir -p "$inc/usr/share/keyrings" "$inc/etc/apt/sources.list.d"
-        gpg --dearmor < packaging/terangaos-archive-keyring.asc > "$inc/usr/share/keyrings/terangaos-archive-keyring.gpg"
-        cat > "$inc/etc/apt/sources.list.d/terangaos.sources" <<EOF
-Types: deb
-URIs: $APT_URL
-Suites: $SUITE
-Components: main
-Signed-By: /usr/share/keyrings/terangaos-archive-keyring.gpg
-EOF
-        log "Dépôt APT TérangaOS configuré ($APT_URL)"
-    fi
     # Un seul méta-paquet de variante : core, cyber (core + cyber) ou full (tout)
     case "$VARIANT" in
         core)  rm -f "$out"/terangaos-cyber_*.deb "$out"/terangaos-full_*.deb ;;
