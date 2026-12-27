@@ -1,0 +1,145 @@
+#!/bin/bash
+# TérangaOS — le système installé doit démarrer, quel que soit le partitionnement.
+#
+# En mode BIOS avec « Partitionnement manuel », Calamares peut n'écrire GRUB nulle
+# part et annoncer quand même une installation réussie : l'ordinateur redémarre alors
+# sur l'ISO ou n'affiche rien. Deux étapes entourent donc son module « bootloader » :
+#   terangaos-chargeur      choisit le disque du système si aucun disque n'est choisi ;
+#   terangaos-verification  contrôle le résultat et signale clairement un échec.
+set -euo pipefail
+
+echo "[TERANGA] Hook 0310 : chargeur de démarrage"
+
+REGLAGES=/etc/calamares/settings.conf
+DESC=$(find /usr/lib -path '*calamares/modules/bootloader/module.desc' 2>/dev/null | head -n1)
+if [ ! -f "$REGLAGES" ] || [ -z "$DESC" ]; then
+    echo "[WARN] Calamares absent : étape ignorée"
+    exit 0
+fi
+MODULES=$(dirname "$(dirname "$DESC")")
+
+module() {  # module <nom> : crée le module, le code Python est lu sur l'entrée
+    mkdir -p "$MODULES/$1"
+    printf -- '---\ntype: "job"\nname: "%s"\ninterface: "python"\nscript: "main.py"\nnoconfig: true\n' "$1" > "$MODULES/$1/module.desc"
+    cat > "$MODULES/$1/main.py"
+}
+
+module terangaos-chargeur <<'PY'
+import os
+import subprocess
+
+import libcalamares
+
+SYSTEMES = ("ntfs", "ext2", "ext3", "ext4", "btrfs", "xfs", "f2fs", "jfs")
+
+
+def pretty_name():
+    return "Choix du disque de démarrage"
+
+
+def disque_de(partition):
+    nom = subprocess.run(["lsblk", "-rnso", "NAME,TYPE", partition], capture_output=True, text=True).stdout
+    for ligne in nom.splitlines():
+        nom_bloc, _, genre = ligne.partition(" ")
+        if genre == "disk":
+            return "/dev/" + nom_bloc
+    return None
+
+
+def accord(disque, autres):
+    """Demande s'il faut installer le démarrage à côté d'un autre système."""
+    texte = (f"Aucun chargeur de démarrage n'est prévu, et un autre système est présent ({', '.join(autres)}).\n\n"
+             f"Sans chargeur, TérangaOS ne démarrera pas tout seul. L'installer sur {disque} "
+             "remplace le démarrage actuel de ce disque.")
+    try:
+        return subprocess.run(["zenity", "--question", "--title=Démarrage de TérangaOS", "--width=460",
+                               "--text=" + texte, "--ok-label=Installer le démarrage",
+                               "--cancel-label=Continuer sans"],
+                              env={**os.environ, "GDK_BACKEND": "x11", "GSK_RENDERER": "cairo"}, timeout=900).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def run():
+    gs = libcalamares.globalstorage
+    if os.path.isdir("/sys/firmware/efi"):
+        return None
+    choix = gs.value("bootLoader") if gs.contains("bootLoader") else None
+    if choix and choix.get("installPath"):
+        libcalamares.utils.debug("TerangaOS : chargeur prévu sur " + choix["installPath"])
+        return None
+    partitions = gs.value("partitions") or []
+    racine = next((p["device"] for p in partitions if p.get("mountPoint") == "/"), None)
+    disque = disque_de(racine) if racine else None
+    if not disque:
+        return ("Chargeur de démarrage absent", "Le disque du système n'a pas été trouvé.")
+    # Un autre système sur ce disque : ne pas remplacer son démarrage sans accord
+    autres = [p["device"] for p in partitions
+              if not p.get("mountPoint") and p.get("fs", "").lower() in SYSTEMES and disque_de(p["device"]) == disque]
+    if autres:
+        libcalamares.utils.warning("TerangaOS : chargeur non demandé, autre système présent sur " + ", ".join(autres))
+        if not accord(disque, autres):
+            gs.insert("terangaosSansChargeur", True)
+            return None
+    libcalamares.utils.warning("TerangaOS : aucun disque choisi pour le chargeur, utilisation de " + disque)
+    gs.insert("bootLoader", {"installPath": disque})
+    return None
+PY
+
+module terangaos-verification <<'PY'
+import glob
+import os
+import re
+import shutil
+import subprocess
+
+import libcalamares
+
+
+def pretty_name():
+    return "Vérification du démarrage"
+
+
+def run():
+    gs = libcalamares.globalstorage
+    racine = gs.value("rootMountPoint")
+    # Journal gardé dans le système installé, lisible par l'administrateur seulement
+    for journal in ("/root/.cache/calamares/session.log",):
+        if os.path.exists(journal):
+            copie = racine + "/var/log/installation-terangaos.log"
+            shutil.copyfile(journal, copie)
+            os.chmod(copie, 0o600)
+    shutil.rmtree(racine + os.path.dirname(os.path.abspath(__file__)), ignore_errors=True)
+    if os.path.isdir("/sys/firmware/efi"):
+        if glob.glob(racine + "/boot/efi/EFI/*/*.efi"):
+            return None
+    elif gs.contains("terangaosSansChargeur"):
+        return None
+    elif os.path.exists(racine + "/boot/grub/i386-pc/core.img"):
+        disque = gs.value("bootLoader")["installPath"]
+        # Certains BIOS refusent un disque sans partition « active »
+        table = subprocess.run(["sfdisk", "-d", disque], capture_output=True, text=True).stdout
+        partition = next((p["device"] for p in gs.value("partitions") if p.get("mountPoint") == "/"), "")
+        numero = re.search(r"(\d+)$", partition)
+        if "label: dos" in table and "bootable" not in table and numero and int(numero[1]) <= 4:
+            subprocess.run(["sfdisk", "--no-reread", "--force", "--activate", disque, numero[1]], check=False)
+        return None
+    return ("Le système ne pourrait pas démarrer",
+            "Les fichiers sont copiés, mais le chargeur de démarrage n'a pas été installé. "
+            "Recommencez avec « Effacer le disque », ou choisissez le disque dans "
+            "« Emplacement du chargeur de démarrage ».")
+PY
+
+if ! grep -q 'terangaos-chargeur' "$REGLAGES"; then
+    sed -i 's/^\(\s*\)- bootloader\s*$/\1- terangaos-chargeur\n\1- bootloader\n\1- terangaos-verification/' "$REGLAGES"
+fi
+grep -q 'terangaos-verification' "$REGLAGES" || { echo "[ERREUR] étape « bootloader » introuvable dans $REGLAGES"; exit 1; }
+
+# Clavier : garder celui de la session (AZERTY français), transmis par
+# teranga-installer. Calamares proposait la disposition wolof, déduite du pays.
+CLAVIER=/etc/calamares/modules/keyboard.conf
+[ -f "$CLAVIER" ] || printf -- '---\n' > "$CLAVIER"
+sed -i '/^guessLayout:/d' "$CLAVIER"
+echo 'guessLayout: false' >> "$CLAVIER"
+
+echo "[OK] Démarrage du système installé garanti"

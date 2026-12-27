@@ -5,6 +5,18 @@
 # Le script de Debian (calamares-install-debian) s'occupe de pkexec, de
 # l'accès de root à l'affichage (XWayland) et du fichier /etc/fstab du live.
 
+# Calamares lit le clavier actuel dans XWayland, où GNOME ne l'inscrit pas.
+# XWayland revient à « us » en s'arrêtant : on répète pendant l'ouverture.
+clavier=$(gsettings get org.gnome.desktop.input-sources sources 2>/dev/null \
+    | sed -n "s/^\[('xkb', '\([^']*\)').*/\1/p")
+if [ -n "$clavier" ]; then
+    variante=${clavier#"${clavier%%+*}"}
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+        setxkbmap -layout "${clavier%%+*}" -variant "${variante#+}"
+        sleep 0.5
+    done >/dev/null 2>&1 &
+fi
+
 if command -v calamares-install-debian >/dev/null 2>&1; then
     exec calamares-install-debian "$@"
 fi
