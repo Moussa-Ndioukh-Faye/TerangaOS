@@ -15,7 +15,7 @@ jobs:
           sudo apt-get update -qq; sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf python3-pil xorriso apt-utils ntfs-3g dosfstools
           sudo chmod 666 /dev/kvm
           sudo tests/preparer-disque-windows.sh /tmp/w.raw ${{ matrix.mode }}
-cp tests/essai.hook /tmp/h.hook.chroot
+          cp tests/essai.hook /tmp/h.hook.chroot
           curl -sLo /tmp/t.iso https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases/download/v1.2.1/terangaos-1.2.1-core-amd64.iso
       - env: {DISQUE: sata, INTERNET: 'oui', PARCOURS: a-cote, DISQUE_WINDOWS: /tmp/w.raw, HOOKS_A_ESSAYER: /tmp/h.hook.chroot}
         timeout-minutes: 35
