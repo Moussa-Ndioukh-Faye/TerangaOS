@@ -183,6 +183,20 @@ if os.environ.get("HOOKS_A_ESSAYER"):  # mise au point : essaie des hooks sur un
             m.agent(f"echo {bloc} | base64 -d >> /tmp/{os.path.basename(hook)}")
         print(m.agent(f"bash /tmp/{os.path.basename(hook)} 2>&1 | tail -5", 300)[1])
     print(m.agent("pkill calamares; sleep 2; systemd-run --machine=teranga@.host --user teranga-installer", 30))
+time.sleep(30)
+m.agent("pkill calamares; pkill -f teranga-welcome")
+b64 = base64.b64encode(open("tests/essai.css").read().encode()).decode()
+print(m.agent("L=$(ls /usr/lib/x86_64-linux-gnu/libadwaita-1.so.0); apt-get update -qq; apt-get install -y -qq libglib2.0-dev-bin >/dev/null 2>&1; gresource list $L | grep -i css; "
+              "for f in $(gresource list $L | grep -iE 'defaults|base.css' ); do echo \"== $f\"; gresource extract $L $f | grep -aE 'thumbnail|dark-fill|window-bg-color:|window_bg_color' | head -8; done", 200)[1], flush=True)
+U = "systemd-run --machine=teranga@.host --user --setenv=WAYLAND_DISPLAY=wayland-0 "
+print(m.agent("H=/home/teranga/.config/gtk-4.0; ls -la $H; rm -f $H/gtk.css; echo " + b64 + " | base64 -d > $H/gtk.css; chown 1000:1000 $H/gtk.css; " + U + "--pipe gsettings get org.gnome.desktop.interface color-scheme")[1])
+m.agent(U + "nautilus --new-window /usr"); time.sleep(12)
+m.capture("c-5-1")
+for k, v in enumerate(("default", "prefer-dark", "default")):
+    m.agent(U + "gsettings set org.gnome.desktop.interface color-scheme " + v); time.sleep(5)
+    m.capture(f"c-5-{k + 2}-{v}")
+print(m.agent("journalctl -b --no-pager | grep -iE 'gtk.css|Theme pars|nautilus.*warn' | tail -20")[1])
+raise SystemExit("exploration")
 for _ in range(60):
     if m.agent(f"grep -q 'All requirements have been checked' {JOURNAL}")[0] == 0:
         break

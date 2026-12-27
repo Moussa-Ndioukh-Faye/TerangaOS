@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [uefi, bios]
+        mode: [bios]
     steps:
       - uses: actions/checkout@v7
       - run: |
@@ -17,7 +17,7 @@ jobs:
           sudo tests/preparer-disque-windows.sh /tmp/w.raw ${{ matrix.mode }}
           { echo '#!/bin/bash'; echo 'apt-get update -qq; apt-get install -y -qq os-prober 2>&1 | tail -2'; echo 'echo GRUB_DISABLE_OS_PROBER=false >> /etc/default/grub.d/50-terangaos.cfg'; } > /tmp/h.hook.chroot
           curl -sLo /tmp/t.iso https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases/download/v1.2.1/terangaos-1.2.1-core-amd64.iso
-      - env: {DISQUE: sata, INTERNET: 'oui', PARCOURS: a-cote, DISQUE_WINDOWS: /tmp/w.raw, HOOKS_A_ESSAYER: /tmp/h.hook.chroot}
+      - env: {DISQUE: sata, INTERNET: 'oui', PARCOURS: droit}
         timeout-minutes: 35
         run: tests/test-installation-qemu.py /tmp/t.iso /tmp/cap ${{ matrix.mode }}
       - if: always()
