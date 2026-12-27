@@ -138,7 +138,7 @@ virtuelle avant de l'installer sur un ordinateur de travail.
 | Démarrage de l'image avec Secure Boot | Vérifié automatiquement dans QEMU |
 | Installation complète sur disque (UEFI et BIOS, avec et sans Internet) | Vérifiée automatiquement dans QEMU |
 | Compatibilité avec des ordinateurs réels | À valider, [retours bienvenus](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues/11) |
-| Dépôt APT des paquets TérangaOS | Prêt, pas encore publié |
+| Mise à jour d'une version à l'autre sans réinstaller | Testée automatiquement, ouverture prévue avec la 1.2.2 ([détails](docs/MISES-A-JOUR.md)) |
 | Traduction en wolof | À relire par des locuteurs natifs |
 
 L'évolution prévue est décrite dans la [feuille de route](ROADMAP.md).

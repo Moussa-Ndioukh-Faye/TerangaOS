@@ -50,6 +50,21 @@ gpg --verify terangaos-1.0-core-amd64.iso.asc   # si une signature est fournie
 \subsection{Signaler une faille}
 Le fichier \fichier{SECURITY.md} du dépôt demande de signaler une vulnérabilité en privé plutôt que par une \emph{issue} publique, et de ne pas la divulguer avant la publication d'un correctif.
 
+\section{Les mises à jour de TérangaOS}\label{sec:maj}
+
+Un système installé doit pouvoir passer à une nouvelle version sans être réinstallé. TérangaOS utilise le mécanisme de Debian : un dépôt APT signé, dont l'ouverture est prévue avec la version 1.2.2.
+
+\begin{enumerate}
+  \item \fichier{packaging/build-debs.sh} construit les paquets \paquet{terangaos-branding}, \paquet{terangaos-desktop}, \paquet{terangaos-depot} et les méta-paquets de chaque édition. L'ISO contient ces mêmes paquets.
+  \item Les ISO sont installées et contrôlées automatiquement. Si un essai échoue, rien n'est publié.
+  \item \fichier{packaging/publier-depot-apt.sh} signe l'index du dépôt, publié ensuite sur GitHub Pages.
+  \item Sur l'ordinateur, \cmd{apt} vérifie la signature avec la clé publique de \paquet{terangaos-depot}, puis installe les nouveaux paquets. Le script \texttt{postinst} de \paquet{terangaos-branding} met à jour le numéro de version affiché.
+\end{enumerate}
+
+La clé privée n'existe que dans un secret GitHub et dans une copie hors ligne. L'adresse du dépôt passe par le site du projet, qui redirige vers l'hébergement : celui-ci peut changer sans toucher aux systèmes installés.
+
+Un test automatique installe TérangaOS dans une machine virtuelle, le met à jour depuis un dépôt d'essai, redémarre, puis contrôle la version, l'ouverture de session et les services.
+
 \section{Performances}\label{sec:perf}
 
 \subsection{zram : une mémoire d'échange compressée}
