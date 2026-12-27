@@ -9,9 +9,11 @@ Usage : tests/test-installation-qemu.py <iso> <dossier_captures> [bios|uefi]
 Variables d'environnement :
   DISQUE=virtio|sata|sas  contrôleur du disque (virtio par défaut ; sata et sas donnent /dev/sda)
   INTERNET=oui|non        par défaut : oui en UEFI, non en BIOS
-  PARCOURS=droit|retour|sans-chargeur
+  PARCOURS=droit|retour|sans-chargeur|a-cote
                           retour : revient à la page du disque avant de continuer
                           sans-chargeur : aucun disque choisi pour GRUB (BIOS)
+                          a-cote : installe à côté de Windows, qui doit rester intact
+  DISQUE_WINDOWS=<image>  disque de départ (voir tests/preparer-disque-windows.sh)
   MISE_A_JOUR=<dossier>   met à jour le système installé (voir tests/preparer-mise-a-jour.sh)
 Dépendances : qemu-system-x86, qemu-utils, xorriso, ovmf, python3-pil.
 """
@@ -157,7 +159,10 @@ class Machine:
         self.processus.wait(30)
 
 
-subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", disque, "25G"], check=True)
+if os.environ.get("DISQUE_WINDOWS"):
+    subprocess.run(["qemu-img", "convert", "-O", "qcow2", os.environ["DISQUE_WINDOWS"], disque], check=True)
+else:
+    subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", disque, "25G"], check=True)
 subprocess.run(["xorriso", "-osirrox", "on", "-indev", iso, "-extract", "/live/vmlinuz", f"{travail}/vmlinuz",
                 "-extract", "/live/initrd.img", f"{travail}/initrd.img"], check=True, capture_output=True)
 RESEAU = ["-nic", "user,model=virtio-net-pci"] if INTERNET else ["-nic", "none"]
@@ -193,8 +198,11 @@ for nom in ("2-emplacement", "3-clavier", "4-partitions"):
     m.touche("alt-s")
     time.sleep(8)
     m.capture(f"{mode}-{nom}")
-m.clic(334, 233)  # « Effacer le disque »
+m.clic(334, 233)  # « Effacer le disque » ; avec un autre système, « Installer à côté »
 time.sleep(3)
+if PARCOURS == "a-cote":
+    m.clic(900, 574 if mode == "uefi" else 565)  # la partition de Windows, à réduire
+    time.sleep(3)
 if PARCOURS == "sans-chargeur":
     m.clic(778, 699)  # « Emplacement du chargeur de démarrage » : dernier choix
     time.sleep(1)
@@ -317,6 +325,14 @@ CONTROLES = {
     "pas de sudo sans mot de passe": "! grep -rq NOPASSWD /etc/sudoers.d",
     "dépôts Debian": "grep -rqE 'deb.debian.org' /etc/apt/sources.list /etc/apt/sources.list.d",
 }
+if PARCOURS == "a-cote":
+    CONTROLES |= {
+        "Windows au menu de démarrage": "grep -q \"^menuentry 'Windows\" /boot/grub/grub.cfg",
+        "documents de Windows intacts": "mkdir -p /mnt/w && mount -t ntfs-3g -o ro /dev/disk/by-label/Windows /mnt/w && "
+                                        "cd /mnt/w/Users/Awa/Documents && sha256sum -c memoire.sha256",
+        "démarrage de Windows gardé": "[ -n \"$(find /boot/efi/EFI/Microsoft -name bootmgfw.efi 2>/dev/null)\" ]" if mode == "uefi"
+                                      else "mount -t ntfs-3g -o ro /dev/disk/by-label/Reserve /mnt && [ -f /mnt/bootmgr ]; r=$?; umount /mnt; exit $r",
+    }
 echecs = []
 for nom, commande in CONTROLES.items():
     bon = d.agent(commande)[0] == 0
@@ -326,6 +342,7 @@ for nom, commande in CONTROLES.items():
 if echecs:
     print(d.agent("cat /etc/default/locale; ls -l /etc/localtime; systemctl --failed --no-legend; getent passwd testeur; "
                   "swapon --show; loginctl list-sessions; cat /etc/gdm3/daemon.conf | grep -v '^#'; cat /etc/fstab")[1])
+    print(d.agent("lsblk -f; os-prober; grep -a '^menuentry' /boot/grub/grub.cfg; ls -R /boot/efi/EFI | head -30")[1])
     print(d.agent("journalctl -b _COMM=gnome-shell --no-pager | grep -A6 -iE 'TérangaOS|JS ERROR' | tail -n 60")[1])
     raise SystemExit(f"ÉCHEC : {', '.join(echecs)}")
 
