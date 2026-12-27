@@ -9,24 +9,46 @@ interface Props {
   description: string;
   image?: string;
   type?: "website" | "article";
-  jsonld?: Record<string, unknown> | null;
+  jsonld?: Record<string, unknown> | Record<string, unknown>[] | null;
   scripts?: string[];
+  noindex?: boolean;
   imageHeros?: { href: string; srcset: string; sizes: string } | null;
 }
 
-const { titre, description, image = "/images/og-terangaos.jpg", type = "website", jsonld = null, scripts = [], imageHeros = null } = Astro.props;
+const { titre, description, image = "/images/og-terangaos.jpg", type = "website", jsonld = null, scripts = [], noindex = false, imageHeros = null } = Astro.props;
 const site = Astro.site ?? new URL("https://terangaos.vercel.app");
-const canonique = new URL(Astro.url.pathname, site).href;
+// Sans barre finale : c'est l'adresse servie (trailingSlash: false sur Vercel)
+const chemin = Astro.url.pathname.replace(/(.)\/$/, "$1");
+const canonique = new URL(chemin, site).href;
 const imageAbsolue = new URL(image, site).href;
 const titreComplet = Astro.url.pathname === "/" ? titre : `${titre} | TérangaOS`;
 
 const organisation = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": new URL("/#organisation", site).href,
   name: "TérangaOS",
+  alternateName: ["TerangaOS", "Teranga OS"],
   url: site.href,
   logo: new URL("/icons/icon-512.png", site).href,
   sameAs: [DEPOT],
+};
+const siteWeb = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "TérangaOS",
+  alternateName: ["TerangaOS", "Teranga OS"],
+  url: site.href,
+  inLanguage: "fr",
+  publisher: { "@id": organisation["@id"] },
+};
+const filAriane = chemin === "/" ? null : {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "TérangaOS", item: site.href },
+    { "@type": "ListItem", position: 2, name: titre, item: canonique },
+  ],
 };
 ---
 <!doctype html>
@@ -36,6 +58,8 @@ const organisation = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titreComplet}</title>
     <meta name="description" content={description} />
+    {chemin === "/" && <meta name="google-site-verification" content="rrOhb6b7Fy9A6Y79oeQldlqJkINGLny6H3JLF4RmIXc" />}
+    <meta name="robots" content={noindex ? "noindex" : "max-image-preview:large, max-snippet:-1"} />
     <link rel="canonical" href={canonique} />
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#2a1408" />
@@ -66,6 +90,8 @@ const organisation = {
     <meta name="twitter:image" content={imageAbsolue} />
 
     <script type="application/ld+json" set:html={JSON.stringify(organisation)} />
+    {chemin === "/" && <script type="application/ld+json" set:html={JSON.stringify(siteWeb)} />}
+    {filAriane && <script type="application/ld+json" set:html={JSON.stringify(filAriane)} />}
     {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
     <script src="/js/site.js" defer is:inline></script>
     {scripts.map((s) => <script src={s} defer is:inline></script>)}

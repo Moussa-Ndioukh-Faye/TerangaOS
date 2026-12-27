@@ -2,6 +2,7 @@
 const PAGES = [
   ["/", "1.0", "weekly"],
   ["/telecharger", "0.9", "weekly"],
+  ["/systeme-exploitation-senegalais", "0.9", "monthly"],
   ["/fonctionnalites", "0.8", "monthly"],
   ["/documentation", "0.8", "monthly"],
   ["/notes-de-version/1.2.1", "0.7", "yearly"],

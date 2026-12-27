@@ -7,11 +7,12 @@ const jsonld = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   name: "TérangaOS",
+  alternateName: ["TerangaOS", "Teranga OS"],
   applicationCategory: "OperatingSystem",
   operatingSystem: "Linux",
   softwareVersion: VERSION,
   datePublished: DATE_VERSION,
-  description: "Distribution Linux libre basée sur Debian 13 et GNOME 48, pensée au Sénégal.",
+  description: "Système d'exploitation sénégalais : distribution Linux libre basée sur Debian 13 et GNOME 48, pensée au Sénégal.",
   license: "https://www.gnu.org/licenses/gpl-3.0.html",
   offers: { "@type": "Offer", price: "0", priceCurrency: "XOF" },
   downloadUrl: new URL("/telecharger", Astro.site).href,
@@ -29,8 +30,8 @@ const atouts = [
 ];
 ---
 <Base
-  titre={`TérangaOS — la distribution Linux pensée au Sénégal`}
-  description="TérangaOS est une distribution Linux libre et gratuite basée sur Debian 13 et GNOME 48 : un bureau simple, économe en données, avec des outils de développement, de cybersécurité et d'IA."
+  titre="TérangaOS : système d'exploitation sénégalais, libre et gratuit"
+  description="TérangaOS, le système d'exploitation conçu au Sénégal : une distribution Linux gratuite, en français, économe en données, pour étudier, travailler et coder. Téléchargez l'ISO."
   jsonld={jsonld}
   imageHeros={{ href: "/images/fond-baobab-dore-1920.webp", srcset: "/images/fond-baobab-dore-960.webp 960w, /images/fond-baobab-dore-1920.webp 1920w", sizes: "100vw" }}
 >
@@ -40,7 +41,7 @@ const atouts = [
       <div>
         <p class="surtitre">Nouveau · TérangaOS {VERSION} « {NOM_CODE} »</p>
         <h1 id="titre-heros">Le Linux de la <span>Teranga</span>.</h1>
-        <p class="chapeau">Une distribution libre et gratuite, basée sur Debian, pensée au Sénégal pour étudier, travailler, coder et apprendre la cybersécurité, même avec une petite connexion.</p>
+        <p class="chapeau">Un système d'exploitation sénégalais, libre et gratuit, basé sur Linux et Debian, pour étudier, travailler, coder et apprendre la cybersécurité, même avec une petite connexion.</p>
         <div class="boutons">
           <a class="bouton bouton--grand" href="/telecharger">
             <Icone nom="telecharger" /> Télécharger TérangaOS {VERSION}
@@ -87,7 +88,7 @@ const atouts = [
             <li>GNOME Logiciels et Flathub pour installer des applications</li>
             <li>Application Accueil pour bien démarrer</li>
           </ul>
-          <a href="/fonctionnalites">Voir toutes les fonctionnalités</a>
+          <a href="/fonctionnalites">Voir toutes les fonctionnalités</a> · <a href="/systeme-exploitation-senegalais">Un système d'exploitation sénégalais, pourquoi ?</a>
         </div>
         <figure class="figure">
           <img class="capture" src="/images/connexion-960.webp" srcset="/images/connexion-640.webp 640w, /images/connexion-960.webp 960w" sizes="(max-width: 860px) 100vw, 560px" alt="Écran de connexion de TérangaOS : photo, mot de passe et bouton Se connecter" width="960" height="600" loading="lazy" decoding="async" />

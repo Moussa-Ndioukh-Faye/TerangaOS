@@ -4,7 +4,7 @@
 
 <h1>TérangaOS</h1>
 
-<p><strong>Une distribution Linux libre, basée sur Debian 13 et GNOME 48, conçue au Sénégal.</strong></p>
+<p><strong>Le système d'exploitation sénégalais : une distribution Linux libre, basée sur Debian 13 et GNOME 48.</strong></p>
 
 [![Build](https://img.shields.io/github/actions/workflow/status/Moussa-Ndioukh-Faye/TerangaOS/build-iso.yml?branch=main&style=flat-square&label=build)](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/actions/workflows/build-iso.yml)
 [![Version](https://img.shields.io/github/v/release/Moussa-Ndioukh-Faye/TerangaOS?include_prereleases&style=flat-square&label=version&color=c85200)](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases)
