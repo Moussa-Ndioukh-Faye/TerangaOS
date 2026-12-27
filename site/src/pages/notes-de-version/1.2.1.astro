@@ -1,0 +1,35 @@
+---
+import Base from "../../layouts/Base.astro";
+import { DEPOT } from "../../data/site.js";
+const REPARATION = `sudo mount /dev/sda1 /mnt
+for d in dev proc sys; do sudo mount --bind /$d /mnt/$d; done
+sudo chroot /mnt grub-install /dev/sda
+sudo chroot /mnt update-grub`;
+---
+<Base titre="Notes de version 1.2.1 « Djolof »" description="TérangaOS 1.2.1 corrige l'installation en mode BIOS : le système installé démarre toujours. Réparation possible d'une 1.2 qui ne démarre pas." type="article">
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">Notes de version · 26 décembre 2026</p>
+      <h1>TérangaOS 1.2.1 « Djolof »</h1>
+      <p class="chapeau">Une correction importante de l'installation, surtout pour les ordinateurs et les machines virtuelles en mode BIOS.</p>
+    </div>
+  </header>
+  <div class="section">
+    <article class="conteneur etroit contenu-texte">
+      <h2>Corrections</h2>
+      <ul>
+        <li><strong>Le système installé démarre.</strong> Avec la 1.2, en mode BIOS, si aucun disque n'était choisi pour le chargeur de démarrage, l'installateur annonçait une réussite, mais l'ordinateur revenait sur l'ISO. TérangaOS choisit maintenant le disque du système, puis vérifie le résultat.</li>
+        <li><strong>Autre système déjà présent</strong> : l'installateur demande votre accord avant de remplacer le démarrage du disque.</li>
+        <li><strong>Clavier</strong> : l'installateur propose l'AZERTY français de la session.</li>
+      </ul>
+      <h2>Réparer une 1.2 qui ne démarre pas</h2>
+      <p>Démarrez sur l'ISO, choisissez l'essai, puis tapez ces lignes dans le Terminal. Elles supposent un seul disque, <code>/dev/sda</code>, avec le système sur <code>/dev/sda1</code> ; vérifiez avec <code>lsblk</code>.</p>
+      <pre><code>{REPARATION}</code></pre>
+      <p>Redémarrez ensuite sans l'ISO.</p>
+      <h2>Validation automatique</h2>
+      <p>Chaque ISO est installée en entier dans QEMU avant d'être publiée : en UEFI, en BIOS, puis en BIOS sans chargeur demandé. Les essais sur des ordinateurs réels restent bienvenus : <a href={`${DEPOT}/issues/11`}>partagez le vôtre</a>.</p>
+      <p><a class="bouton" href="/telecharger">Télécharger TérangaOS 1.2.1</a></p>
+      <p>Version précédente : <a href="/notes-de-version/1.2">notes de la 1.2</a>. Historique complet : <a href={`${DEPOT}/blob/main/CHANGELOG.md`}>CHANGELOG</a>.</p>
+    </article>
+  </div>
+</Base>

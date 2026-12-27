@@ -81,7 +81,7 @@ pour `full`), 25 Go de disque, BIOS ou UEFI.
 vérifier l'image :
 
 ```bash
-sha256sum -c terangaos-1.2-core-amd64.iso.sha256
+sha256sum -c terangaos-1.2.1-core-amd64.iso.sha256
 ```
 
 **2. Créer une clé USB** avec [balenaEtcher](https://etcher.balena.io), ou
