@@ -9,7 +9,7 @@ Ce document fixe des critères **mesurables**. Une case n'est cochée que lorsqu
 | Domaine | Ubuntu | TérangaOS aujourd'hui | Écart à combler |
 | :--- | :--- | :--- | :--- |
 | Base et sécurité | Archive propre, équipe sécurité Canonical | Debian 13 et son équipe sécurité | Équivalent pour les paquets Debian |
-| Mises à jour des éléments propres | Paquets dans l'archive Ubuntu | Paquets `terangaos-*` construits, dépôt APT pas encore publié | En cours |
+| Mises à jour des éléments propres | Paquets dans l'archive Ubuntu | Paquets `terangaos-*` construits, mise à jour testée, dépôt APT pas encore publié ([détails](MISES-A-JOUR.md)) | En cours |
 | Démarrage sécurisé (Secure Boot) | shim et noyau signés | shim et GRUB signés par Debian, démarrage de l'ISO vérifié dans QEMU | À confirmer sur matériel réel |
 | Installateur | Installateur maison, très testé | Calamares personnalisé | Installation complète testée à chaque image |
 | Tests automatiques | Tests d'installation et de démarrage à chaque image | Scripts, build et démarrage de l'ISO dans QEMU | En place, installation complète comprise |

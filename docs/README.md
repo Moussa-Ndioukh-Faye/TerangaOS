@@ -3,6 +3,7 @@
 | Pour… | Voir |
 | :--- | :--- |
 | Les documents officiels (cahier des charges, conception) en PDF | [`documentation/`](documentation/) |
+| Les mises à jour : utilisation, publication, clé de signature | [`MISES-A-JOUR.md`](MISES-A-JOUR.md) |
 | Le plan qualité « niveau Ubuntu » | [`QUALITE.md`](QUALITE.md) |
 | Les décisions d'architecture (ADR) | [`decisions/`](decisions/) |
 | Les images du README | [`images/`](images/) |

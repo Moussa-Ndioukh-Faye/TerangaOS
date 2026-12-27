@@ -102,7 +102,7 @@ Le plan qualité (\fichier{docs/QUALITE.md}) compare TérangaOS à Ubuntu domain
 \caption{Les chantiers du plan qualité.}
 \end{table}
 
-Le chantier le plus important est le premier : aujourd'hui, les éléments propres à TérangaOS sont copiés dans l'ISO, si bien qu'un système installé ne reçoit pas leurs corrections. Les livrer en paquets Debian, depuis un dépôt APT signé, est la condition pour qu'une distribution soit maintenue dans la durée, comme Ubuntu.
+Le chantier le plus important est le premier : livrer les éléments propres à TérangaOS en paquets Debian, depuis un dépôt APT signé, pour qu'un système installé reçoive leurs corrections. C'est la condition pour qu'une distribution soit maintenue dans la durée, comme Ubuntu. Les paquets existent et la mise à jour est testée ; l'ouverture du dépôt est prévue avec la version 1.2.2 (section~\ref{sec:maj}).
 
 \subsection*{Définition de «~prêt à publier~»}
 Une version n'est publiée que si les vérifications et les tests de démarrage sont verts, si l'installation a été testée sur une machine réelle et une machine virtuelle en BIOS et en UEFI, si aucun bug bloquant n'est ouvert, si la documentation est à jour, et si l'ISO est signée et accompagnée de son SHA256 et de son SBOM.
