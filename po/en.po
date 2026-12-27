@@ -310,3 +310,11 @@ msgstr "Install TérangaOS"
 #: config/includes.chroot/usr/local/bin/teranga-welcome:163
 msgid "Variante installée : {}"
 msgstr "Installed variant: {}"
+
+#: config/includes.chroot/usr/local/bin/teranga-check
+msgid "Rapport enregistré dans"
+msgstr "Report saved to"
+
+#: config/includes.chroot/usr/local/bin/teranga-check
+msgid "Copiez-le dans un rapport de test :"
+msgstr "Paste it into a test report:"

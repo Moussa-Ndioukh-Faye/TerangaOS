@@ -47,4 +47,8 @@ apt-ftparchive \
     -o APT::FTPArchive::Release::Architectures="amd64" \
     release "$BIN/dists/$SUITE" > "$BIN/dists/$SUITE/Release.tmp"
 mv "$BIN/dists/$SUITE/Release.tmp" "$BIN/dists/$SUITE/Release"
+# Sans ces paquets, l'installation échoue sur un ordinateur sans Internet
+for p in grub-pc grub-efi grub-efi-amd64 grub-efi-amd64-signed shim-signed os-prober cryptsetup; do
+    grep -qx "Package: $p" "$IDX/Packages" || { echo "E: $p absent du dépôt de l'ISO" >&2; exit 1; }
+done
 echo "I: dépôt de l'ISO indexé : $(grep -c '^Package:' "$IDX/Packages") paquets"

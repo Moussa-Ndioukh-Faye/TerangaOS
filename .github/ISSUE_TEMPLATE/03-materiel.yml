@@ -39,4 +39,4 @@ body:
     id: details
     attributes:
       label: Remarques
-      description: "Ce qui ne fonctionne pas, sortie de `lspci -nn` et `lsusb` si possible."
+      description: "Ce qui ne fonctionne pas, et le rapport de la commande `teranga-check --materiel` (à partir de la version 1.3)."

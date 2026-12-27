@@ -8,7 +8,7 @@ démarre le système installé sans l'ISO.
 Usage : tests/test-installation-qemu.py <iso> <dossier_captures> [bios|uefi]
 Variables d'environnement :
   DISQUE=virtio|sata|sas  contrôleur du disque (virtio par défaut ; sata et sas donnent /dev/sda)
-  INTERNET=oui|non        par défaut : oui en UEFI, non en BIOS
+  INTERNET=oui|non        par défaut : non, comme sur un ordinateur pas encore connecté
   PARCOURS=droit|retour|sans-chargeur|a-cote
                           retour : revient à la page du disque avant de continuer
                           sans-chargeur : aucun disque choisi pour GRUB (BIOS)
@@ -34,7 +34,7 @@ os.makedirs(sortie, exist_ok=True)
 travail = tempfile.mkdtemp()
 disque = f"{travail}/disque.qcow2"
 DISQUE = os.environ.get("DISQUE", "virtio")
-INTERNET = os.environ.get("INTERNET", "oui" if mode == "uefi" else "non") == "oui"
+INTERNET = os.environ.get("INTERNET", "non") == "oui"
 PARCOURS = os.environ.get("PARCOURS", "droit")
 CONTROLEUR = {"virtio": ["-device", "virtio-blk-pci,drive=systeme,bootindex=1"],
               "sata": ["-device", "ide-hd,drive=systeme,bus=ide.0,bootindex=1"],
@@ -296,7 +296,10 @@ d.ecrire(MOT_DE_PASSE)
 d.touche("ret")
 time.sleep(8)
 d.capture(f"{mode}-deverrouille")
-d.agent("systemd-run --machine=testeur@.host --user gsettings set org.gnome.desktop.interface color-scheme default", 30)
+print(d.agent("systemd-run --machine=testeur@.host --user --pipe --wait sh -c 'gsettings set org.gnome.desktop.interface color-scheme default; "
+              "sleep 2; gsettings get org.gnome.desktop.interface color-scheme; ls -l ~/.config/gtk-4.0/gtk.css'", 30)[1])
+time.sleep(4)
+d.capture(f"{mode}-clair-bascule")  # la fenêtre déjà ouverte doit changer aussi
 d.touche("alt-f4")
 time.sleep(4)
 d.capture(f"{mode}-clair")
@@ -312,6 +315,7 @@ CONTROLES = {
                              "-p LockedHint | grep -q no",
     "écran de connexion TérangaOS sans erreur": "! journalctl -b _COMM=gnome-shell | grep 'TérangaOS Connexion :'",
     "couleurs des fenêtres": "test -e /home/testeur/.config/gtk-4.0/gtk.css",
+    "rapport matériel": "runuser -u testeur -- teranga-check --materiel /tmp/r.md >/dev/null && grep -q '^- Processeur : .' /tmp/r.md",
     "clavier français": "grep -q 'XKBLAYOUT=\"\\?fr' /etc/default/keyboard",
     "aucun service en échec": "[ -z \"$(systemctl --failed --no-legend)\" ]",
     "shell zsh": "getent passwd testeur | grep -q zsh",
@@ -326,6 +330,8 @@ CONTROLES = {
     "dépôts Debian": "grep -rqE 'deb.debian.org' /etc/apt/sources.list /etc/apt/sources.list.d",
 }
 if PARCOURS == "a-cote":
+    # Ce mode ne crée pas de partition d'échange : la mémoire compressée (zram) suffit
+    CONTROLES["espace d'échange"] = "[ -n \"$(swapon --show --noheadings)\" ]"
     CONTROLES |= {
         "Windows au menu de démarrage": "grep -q \"^menuentry 'Windows\" /boot/grub/grub.cfg",
         "documents de Windows intacts": "mkdir -p /mnt/w && mount -t ntfs-3g -o ro /dev/disk/by-label/Windows /mnt/w && "
@@ -342,7 +348,8 @@ for nom, commande in CONTROLES.items():
 if echecs:
     print(d.agent("cat /etc/default/locale; ls -l /etc/localtime; systemctl --failed --no-legend; getent passwd testeur; "
                   "swapon --show; loginctl list-sessions; cat /etc/gdm3/daemon.conf | grep -v '^#'; cat /etc/fstab")[1])
-    print(d.agent("lsblk -f; os-prober; grep -a '^menuentry' /boot/grub/grub.cfg; ls -R /boot/efi/EFI | head -30")[1])
+    print(d.agent("runuser -u testeur -- teranga-check --materiel /tmp/r2.md 2>&1 | tail -40")[1])
+    print(d.agent("dpkg-query -W os-prober; cat /etc/default/grub /etc/default/grub.d/*; lsblk -f; os-prober; grep -a '^menuentry' /boot/grub/grub.cfg; ls -R /boot/efi/EFI | head -30")[1])
     print(d.agent("journalctl -b _COMM=gnome-shell --no-pager | grep -A6 -iE 'TérangaOS|JS ERROR' | tail -n 60")[1])
     raise SystemExit(f"ÉCHEC : {', '.join(echecs)}")
 
