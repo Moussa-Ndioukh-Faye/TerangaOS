@@ -4,6 +4,8 @@
 # chiffrement de disque. grub-pc (BIOS) est en conflit avec grub-efi-amd64 :
 # il est ajouté à part par le hook 0510-depot-iso.
 grub-pc-bin
-grub-efi-amd64 grub-efi-amd64-bin grub-efi-amd64-signed shim-signed
+# grub-efi : méta-paquet demandé par l'installateur de Debian ; absent, une
+# installation UEFI sans Internet échouait
+grub-efi grub-efi-amd64 grub-efi-amd64-bin grub-efi-amd64-signed shim-signed
 grub-common grub2-common efibootmgr mokutil os-prober
 cryptsetup cryptsetup-initramfs keyutils

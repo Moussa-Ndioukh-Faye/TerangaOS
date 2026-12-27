@@ -5,17 +5,24 @@
         "type": "file",
         "source": "/usr/share/terangaos/fastfetch/baobab.txt",
         "color": { "1": "38;5;208", "2": "38;5;130", "3": "38;5;179" },
-        "padding": { "top": 1, "right": 3 }
+        "padding": { "top": 1, "right": 2 }
     },
     "display": {
         "separator": " : ",
         "color": { "keys": "38;5;208", "title": "38;5;208" }
     },
+    // Lignes courtes : elles tiennent à côté du baobab dans un terminal de 80 colonnes
     "modules": [
         "title", "separator",
-        "os", "kernel", "uptime", "packages", "shell",
-        "display", "de", "wm", "theme", "icons", "terminal",
-        "cpu", "memory", "disk",
+        { "type": "os", "key": "Système", "format": "{pretty-name}" },
+        { "type": "kernel", "key": "Noyau", "format": "{release}" },
+        { "type": "uptime", "key": "Allumé" , "format": "{?days}{days} j {?}{hours} h {minutes} min" },
+        { "type": "packages", "key": "Paquets", "format": "{all}" },
+        { "type": "display", "key": "Écran", "format": "{width}x{height}" },
+        { "type": "de", "key": "Bureau", "format": "{pretty-name} {version}" },
+        { "type": "cpu", "key": "CPU", "format": "{name}" },
+        { "type": "memory", "key": "Mémoire", "format": "{used} / {total}" },
+        { "type": "disk", "key": "Disque", "folders": "/", "format": "{size-used} / {size-total}" },
         "break", "colors"
     ]
 }

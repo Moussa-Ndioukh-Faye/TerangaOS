@@ -11,6 +11,5 @@ parted dosfstools ntfs-3g btrfs-progs xfsprogs cryptsetup
 # Chargeurs d'amorçage : uniquement les variantes "-bin", qui peuvent
 # coexister (grub-pc et grub-efi-amd64 sont en conflit entre eux)
 grub-pc-bin grub-efi-amd64-bin grub-efi-amd64-signed shim-signed efibootmgr
-# Détection de Windows et des autres systèmes, dans l'installateur et dans le menu
-# de démarrage du système installé
+# Détection de Windows et des autres systèmes par l'installateur
 os-prober

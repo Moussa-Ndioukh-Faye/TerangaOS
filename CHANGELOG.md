@@ -4,7 +4,18 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+## [1.3 « Djolof »] — 2026-12-28
+
+### Corrigé
+- Ordinateur en mode UEFI sans connexion Internet : l'installation échouait à l'étape du démarrage (paquet `grub-efi` absent de l'ISO).
+- Bouton « Style sombre » : les fenêtres déjà ouvertes changent de couleurs sans être relancées.
+- Démarrage : plus de cadre bleu de Debian après le menu.
+- Installateur : bouton « À propos » illisible, couleurs crème et orange.
+- Informations système du terminal (`fastfetch`) qui débordaient à la ligne.
+
 ### Ajouté
+- `teranga-check --materiel` : rapport sur l'ordinateur pour les tests matériels, sans numéro de série.
+- Tests : installation UEFI sans Internet ; installation à côté de Windows, en UEFI et en BIOS, avec contrôle de ses fichiers.
 - Mises à jour de TérangaOS sans réinstaller : dépôt signé, paquet `terangaos-depot`, nouveau numéro de version affiché après la mise à jour.
 - Test : mise à jour d'un système installé vers une version plus récente.
 

@@ -1,0 +1,46 @@
+/* TérangaOS — couleurs des applications GNOME, claires (crème) et sombres (brun).
+ * Généré par tools/branding/couleurs_fenetres.py : ne pas modifier à la main.
+ * Relié depuis ~/.config/gtk-4.0/gtk.css par l'extension terangaos-shell. */
+:root {
+  --accent-color: rgb(from var(--thumbnail-bg-color) calc(259.6818 + r * -0.25758) calc(179.1364 + r * -0.31818) calc(92.4242 + r * -0.32323) / 1);
+  --accent-bg-color: #e07a1f;
+  --accent-fg-color: #ffffff;
+  --headerbar-bg-color: rgb(from var(--thumbnail-bg-color) calc(50.8182 + r * 0.09091) calc(29.1212 + r * 0.05051) calc(12.9848 + r * 0.03535) / 1);
+  --headerbar-fg-color: #fdf3e4;
+  --headerbar-backdrop-color: rgb(from var(--thumbnail-bg-color) calc(32.7576 + r * 0.23232) calc(17.3636 + r * 0.15152) calc(6.2424 + r * 0.10101) / 1);
+  --headerbar-border-color: #fdf3e4;
+  --headerbar-shade-color: rgba(30,15,5,0.30);
+  --window-bg-color: rgb(from var(--thumbnail-bg-color) calc(-25.0303 + r * 1.07071) calc(-43.0455 + r * 1.10606) calc(-52.7576 + r * 1.10101) / 1);
+  --window-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.4242 + r * -0.98990) calc(290.8636 + r * -1.01515) calc(271.2879 + r * -1.00505) / 1);
+  --view-bg-color: rgb(from var(--thumbnail-bg-color) calc(-36.7727 + r * 1.13636) calc(-51.7879 + r * 1.17172) calc(-59.7879 + r * 1.17172) / 1);
+  --view-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.4242 + r * -0.98990) calc(290.8636 + r * -1.01515) calc(271.2879 + r * -1.00505) / 1);
+  --sidebar-bg-color: rgb(from var(--thumbnail-bg-color) calc(-8.2727 + r * 0.96970) calc(-31.0000 + r * 1.00000) calc(-42.8485 + r * 0.97980) / 1);
+  --sidebar-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.4242 + r * -0.98990) calc(290.8636 + r * -1.01515) calc(271.2879 + r * -1.00505) / 1);
+  --sidebar-backdrop-color: rgb(from var(--thumbnail-bg-color) calc(-15.8636 + r * 1.01515) calc(-36.8788 + r * 1.05051) calc(-48.3030 + r * 1.04040) / 1);
+  --secondary-sidebar-bg-color: rgb(from var(--thumbnail-bg-color) calc(-15.8636 + r * 1.01515) calc(-36.8788 + r * 1.05051) calc(-48.3030 + r * 1.04040) / 1);
+  --secondary-sidebar-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.4242 + r * -0.98990) calc(290.8636 + r * -1.01515) calc(271.2879 + r * -1.00505) / 1);
+  --card-bg-color: rgb(from var(--thumbnail-bg-color) 255 calc(217.8030 + r * 0.12626) calc(168.3030 + r * 0.29293) / calc(-0.1977 + r * 0.00470));
+  --card-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.4242 + r * -0.98990) calc(290.8636 + r * -1.01515) calc(271.2879 + r * -1.00505) / 1);
+  --dialog-bg-color: rgb(from var(--thumbnail-bg-color) calc(-10.8636 + r * 1.01515) calc(-35.3182 + r * 1.07576) calc(-48.8939 + r * 1.08586) / 1);
+  --dialog-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.4242 + r * -0.98990) calc(290.8636 + r * -1.01515) calc(271.2879 + r * -1.00505) / 1);
+  --popover-bg-color: rgb(from var(--thumbnail-bg-color) calc(-1.2879 + r * 1.00505) calc(-30.7576 + r * 1.10101) calc(-50.6364 + r * 1.15152) / 1);
+  --popover-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.4242 + r * -0.98990) calc(290.8636 + r * -1.01515) calc(271.2879 + r * -1.00505) / 1);
+  --overview-bg-color: rgb(from var(--thumbnail-bg-color) calc(-8.2727 + r * 0.96970) calc(-31.0000 + r * 1.00000) calc(-42.8485 + r * 0.97980) / 1);
+  --overview-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.4242 + r * -0.98990) calc(290.8636 + r * -1.01515) calc(271.2879 + r * -1.00505) / 1);
+}
+
+/* Barre de titre brune, y compris au-dessus des panneaux latéraux */
+headerbar, .top-bar, toolbarview > .top-bar {
+  background-color: var(--headerbar-bg-color);
+  background-image: none;
+  color: #fdf3e4;
+}
+toolbarview > .top-bar headerbar { background: none; }
+headerbar:backdrop { color: rgba(253, 243, 228, 0.75); }
+/* Élément choisi dans les panneaux latéraux : orange plein */
+.navigation-sidebar > row:selected,
+.sidebar-pane row:selected,
+placessidebar row:selected {
+  background-color: #e07a1f;
+  color: #ffffff;
+}
