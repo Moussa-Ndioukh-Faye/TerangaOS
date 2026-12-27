@@ -4,7 +4,16 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+## [1.3 « Djolof »] — 2026-12-28
+
+### Corrigé
+- Installation à côté de Windows : Windows apparaît maintenant au menu de démarrage (`os-prober` absent auparavant).
+- Bouton « Style sombre » : les fenêtres déjà ouvertes changent de couleurs sans être relancées.
+- Démarrage : plus de cadre bleu de Debian après le menu.
+
 ### Ajouté
+- `teranga-check --materiel` : rapport sur l'ordinateur pour les tests matériels, sans numéro de série.
+- Tests : installation à côté de Windows, en UEFI et en BIOS, avec contrôle de ses fichiers.
 - Mises à jour de TérangaOS sans réinstaller : dépôt signé, paquet `terangaos-depot`, nouveau numéro de version affiché après la mise à jour.
 - Test : mise à jour d'un système installé vers une version plus récente.
 

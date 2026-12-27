@@ -1,0 +1,29 @@
+/* TérangaOS — couleurs de l'installateur (Calamares) */
+#mainApp { background-color: #F8EFE4; }
+#mainApp QLabel, #mainApp QCheckBox, #mainApp QRadioButton { color: #33200F; }
+
+/* Colonne brune des étapes : le bouton « À propos » était noir sur brun */
+#sidebarApp QPushButton { color: #CDB894; background: transparent; border: none; padding: 4px; }
+#sidebarApp QPushButton:hover { color: #FFFFFF; }
+
+QPushButton {
+    color: #33200F; background-color: #EFE0CF;
+    border: 1px solid #CDB094; border-radius: 6px; padding: 4px 14px;
+}
+QPushButton:hover { background-color: #F6D3AC; border-color: #E07A1F; }
+QPushButton:focus { border-color: #C2620A; }
+QPushButton:disabled { color: #A8937C; background-color: #F3E7D9; border-color: #E2D0BB; }
+#view-button-next, #view-button-quit:enabled:focus { font-weight: bold; }
+#view-button-next:enabled { color: #FFFFFF; background-color: #C2620A; border-color: #A85208; }
+#view-button-next:enabled:hover { background-color: #A85208; }
+
+QLineEdit {
+    color: #33200F; background-color: #FFFFFF;
+    border: 1px solid #CDB094; border-radius: 6px; padding: 3px 6px;
+}
+QLineEdit:focus { border-color: #E07A1F; }
+QProgressBar {
+    color: #33200F; background-color: #EFE0CF; text-align: center;
+    border: 1px solid #CDB094; border-radius: 6px;
+}
+QProgressBar::chunk { background-color: #F28A1E; border-radius: 5px; }

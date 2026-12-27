@@ -47,7 +47,8 @@ grep -oh 'file://[^"'"'"' ]*' config/includes.chroot/etc/dconf/db/local.d/00-ter
     "$partage"/gnome-shell/extensions/terangaos-*/stylesheet.css | sort -u | while read -r uri; do
     test -s "config/includes.chroot${uri#file://}" || { echo "Image absente : $uri"; exit 1; }
 done
-for f in gtk3-clair gtk3-sombre gtk4-clair gtk4-sombre; do test -s "$partage/terangaos/gtk/$f.css"; done
+for f in gtk3-clair gtk3-sombre gtk4; do test -s "$partage/terangaos/gtk/$f.css"; done
+test -s "$partage/terangaos/calamares/stylesheet.qss"
 for m in "$partage"/gnome-shell/extensions/terangaos-*/metadata.json "$partage"/icons/TerangaOS/index.theme; do test -s "$m"; done
 
 echo "[TEST] Traductions (EF-21)"

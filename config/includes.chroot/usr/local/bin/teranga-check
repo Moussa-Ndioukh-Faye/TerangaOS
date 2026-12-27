@@ -1,5 +1,6 @@
 #!/bin/bash
 # TérangaOS — vérifie que les outils de chaque pilier sont présents
+# teranga-check --materiel [fichier] : décrit l'ordinateur pour un rapport de test
 
 GREEN='\033[0;32m'
 YELLOW='\033[0;33m'
@@ -8,6 +9,64 @@ NC='\033[0m'
 # Traductions (EF-21) : fichiers /usr/share/locale/*/LC_MESSAGES/terangaos.mo
 export TEXTDOMAIN=terangaos
 if command -v gettext >/dev/null 2>&1; then _() { gettext "$1"; }; else _() { printf '%s' "$1"; }; fi
+
+# Rapport matériel : ni numéro de série, ni adresse réseau, ni nom d'utilisateur
+rapport_materiel() {
+    # shellcheck disable=SC1091
+    . /etc/os-release
+    dmi() { cat "/sys/class/dmi/id/$1" 2>/dev/null || true; }
+    # Périphériques PCI d'une famille, avec leur pilote
+    pci() {
+        lspci -nnk 2>/dev/null | awk -v famille="$1" '
+            function ecrire() { if (nom) print "  - " nom " — " (pilote ? pilote : "aucun pilote"); nom = pilote = "" }
+            /^[0-9a-f]/ { ecrire(); if ($0 ~ famille) { sub(/^[^ ]+ /, ""); nom = $0 } }
+            /Kernel driver in use/ { pilote = $NF }
+            END { ecrire() }'
+    }
+    echo "## Rapport matériel TérangaOS"
+    echo
+    echo "- Version : $VERSION_ID, édition $VARIANT"
+    echo "- Ordinateur : $(dmi sys_vendor) $(dmi product_name)"
+    echo "- Démarrage : $([ -d /sys/firmware/efi ] && echo UEFI || echo BIOS)$(LC_ALL=C mokutil --sb-state 2>/dev/null | grep -q '^SecureBoot enabled' && echo ', Secure Boot activé')"
+    echo "- Session : $(grep -q 'boot=live' /proc/cmdline && echo essai || echo 'système installé')"
+    echo "- Processeur : $(sed -n 's/^model name[^:]*: //p' /proc/cpuinfo | head -n1) ($(nproc) cœurs)"
+    echo "- Mémoire : $(awk '/MemTotal/ { printf "%.1f Go", $2 / 1048576 }' /proc/meminfo)"
+    echo "- Noyau : $(uname -r)"
+    echo "- Disques :"
+    lsblk -dno SIZE,MODEL,TRAN,TYPE 2>/dev/null | grep ' disk$' | grep -v '^ *0B' | sed -e 's/ disk$//' -e 's/  */ /g' -e 's/^ */  - /'
+    echo "- Affichage :"
+    pci 'VGA|3D controller|Display'
+    for e in /sys/class/drm/card*-*; do
+        [ "$(cat "$e/status" 2>/dev/null)" = connected ] || continue
+nom=${e##*/}
+        echo "  - écran ${nom#card*-} : $(head -n1 "$e/modes")"
+    done
+    echo "- Réseau :"
+    pci 'Network controller|Ethernet controller'
+    echo "- Son :"
+    pci 'Audio'
+    echo "- Périphériques USB :"
+    lsusb 2>/dev/null | sed -e 's/^Bus.*: ID /  - /' | grep -v 'root hub' | sort -u
+    echo "- Bluetooth : $([ -n "$(ls /sys/class/bluetooth 2>/dev/null)" ] && echo détecté || echo 'non détecté')"
+    echo "- Webcam : $(ls /dev/video* >/dev/null 2>&1 && echo détectée || echo 'non détectée')"
+    echo "- Batterie : $(ls -d /sys/class/power_supply/BAT* >/dev/null 2>&1 && echo oui || echo non)"
+    echo "- Micrologiciels manquants :"
+    journalctl -kb --no-pager -o cat 2>/dev/null | grep -iE 'firmware.*(failed|not found|error)|failed to load.*firmware' \
+        | sort -u | head -n 10 | sed 's/^/  - /' || true
+}
+
+if [ "${1:-}" = --materiel ]; then
+    fichier=${2:-$HOME/rapport-materiel.md}
+    export VARIANT
+    VARIANT=$(cat /etc/terangaos/variant 2>/dev/null || echo inconnue)
+    rapport_materiel > "$fichier" || exit 1
+    cat "$fichier"
+    printf '\n%s %s\n' "$(_ "Rapport enregistré dans")" "$fichier"
+    printf '%s\n%s\n' "$(_ "Copiez-le dans un rapport de test :")" \
+        "https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues/new?template=03-materiel.yml"
+    exit 0
+fi
+
 VARIANT=$(cat /etc/terangaos/variant 2>/dev/null || _ "inconnue")
 
 check_bin() {

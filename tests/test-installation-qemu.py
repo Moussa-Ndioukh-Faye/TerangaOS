@@ -297,6 +297,8 @@ d.touche("ret")
 time.sleep(8)
 d.capture(f"{mode}-deverrouille")
 d.agent("systemd-run --machine=testeur@.host --user gsettings set org.gnome.desktop.interface color-scheme default", 30)
+time.sleep(4)
+d.capture(f"{mode}-clair-bascule")  # la fenêtre déjà ouverte doit changer aussi
 d.touche("alt-f4")
 time.sleep(4)
 d.capture(f"{mode}-clair")
@@ -312,6 +314,7 @@ CONTROLES = {
                              "-p LockedHint | grep -q no",
     "écran de connexion TérangaOS sans erreur": "! journalctl -b _COMM=gnome-shell | grep 'TérangaOS Connexion :'",
     "couleurs des fenêtres": "test -e /home/testeur/.config/gtk-4.0/gtk.css",
+    "rapport matériel": "runuser -u testeur -- teranga-check --materiel /tmp/r.md >/dev/null && grep -q '^- Processeur : .' /tmp/r.md",
     "clavier français": "grep -q 'XKBLAYOUT=\"\\?fr' /etc/default/keyboard",
     "aucun service en échec": "[ -z \"$(systemctl --failed --no-legend)\" ]",
     "shell zsh": "getent passwd testeur | grep -q zsh",
@@ -326,6 +329,8 @@ CONTROLES = {
     "dépôts Debian": "grep -rqE 'deb.debian.org' /etc/apt/sources.list /etc/apt/sources.list.d",
 }
 if PARCOURS == "a-cote":
+    # Ce mode ne crée pas de partition d'échange : la mémoire compressée (zram) suffit
+    CONTROLES["espace d'échange"] = "[ -n \"$(swapon --show --noheadings)\" ]"
     CONTROLES |= {
         "Windows au menu de démarrage": "grep -q \"^menuentry 'Windows\" /boot/grub/grub.cfg",
         "documents de Windows intacts": "mkdir -p /mnt/w && mount -t ntfs-3g -o ro /dev/disk/by-label/Windows /mnt/w && "

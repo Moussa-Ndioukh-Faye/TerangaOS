@@ -11,6 +11,7 @@ gvfs gvfs-backends udisks2
 xdg-utils xdg-user-dirs
 fonts-noto-core fonts-noto-color-emoji fonts-font-awesome fonts-jetbrains-mono
 ca-certificates gnupg curl wget git unzip zip
+pciutils usbutils mokutil
 htop btop fastfetch glow
 firefox-esr firefox-esr-l10n-fr
 libnotify-bin

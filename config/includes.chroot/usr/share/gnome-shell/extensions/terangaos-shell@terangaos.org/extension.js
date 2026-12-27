@@ -449,7 +449,9 @@ const GTK_DIR = '/usr/share/terangaos/gtk';
 // par l'utilisateur n'est jamais remplacé.
 function linkWindowColors(dark) {
     for (const version of ['3', '4']) {
-        const source = `${GTK_DIR}/gtk${version}-${dark ? 'sombre' : 'clair'}.css`;
+        // Le fichier GTK 4 contient les deux modes : les fenêtres ouvertes suivent
+        const name = version === '4' ? 'gtk4' : `gtk3-${dark ? 'sombre' : 'clair'}`;
+        const source = `${GTK_DIR}/${name}.css`;
         const dir = Gio.File.new_for_path(`${GLib.get_user_config_dir()}/gtk-${version}.0`);
         const link = dir.get_child('gtk.css');
         try {
