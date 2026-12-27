@@ -301,3 +301,11 @@ msgstr ""
 #: config/includes.chroot/usr/local/bin/teranga-welcome:163
 msgid "Variante installée : {}"
 msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-check
+msgid "Rapport enregistré dans"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-check
+msgid "Copiez-le dans un rapport de test :"
+msgstr ""

@@ -3,9 +3,16 @@
 teranga-check \- vérifie les outils de chaque pilier de TérangaOS
 .SH SYNOPSIS
 .B teranga-check
+.br
+.B teranga-check \-\-materiel
+.RI [ fichier ]
 
 .SH DESCRIPTION
 Affiche, pour la variante installée (core, cyber ou full), la présence des outils d'interface, de développement, de cybersécurité et d'intelligence artificielle.
+.SH OPTIONS
+.TP
+.B \-\-materiel
+Décrit l'ordinateur (processeur, carte graphique, réseau, son, pilotes) pour un rapport de test. Aucun numéro de série ni adresse réseau. Le rapport est enregistré dans ~/rapport-materiel.md ou dans le fichier indiqué.
 .SH VOIR AUSSI
 Documentation : /etc/terangaos/docs/guide_fr.md, https://github.com/Moussa-Ndioukh-Faye/TerangaOS
 .SH AUTEUR

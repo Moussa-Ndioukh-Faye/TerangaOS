@@ -22,7 +22,7 @@ sed -i \
     -e 's/^\(\s*shortProductName:\s*\).*/\1TérangaOS/' \
     -e "s/^\(\s*version:\s*\).*/\1$TOS_VERSION/" \
     -e "s/^\(\s*shortVersion:\s*\).*/\1$TOS_VERSION/" \
-    -e "s/^\(\s*versionedName:\s*\).*/\1TérangaOS $TOS_VERSION \"Djolof\"/" \
+    -e "s/^\(\s*versionedName:\s*\).*/\1TérangaOS $TOS_VERSION « Djolof »/" \
     -e "s/^\(\s*shortVersionedName:\s*\).*/\1TérangaOS $TOS_VERSION/" \
     -e 's/^\(\s*bootloaderEntryName:\s*\).*/\1TerangaOS/' \
     -e 's/^\(\s*productUrl:\s*\).*/\1https:\/\/terangaos.vercel.app/' \
@@ -37,6 +37,11 @@ sed -i \
     "$BRAND/branding.desc"
 
 sed -i 's/^branding:.*/branding: terangaos/' /etc/calamares/settings.conf
+
+# « Bienvenue dans le programme d'installation », sans parler de Calamares, et
+# couleurs crème et orange (paquet terangaos-branding)
+sed -i 's/^\(\s*welcomeStyleCalamares:\s*\).*/\1false/' "$BRAND/branding.desc"
+cp /usr/share/terangaos/calamares/stylesheet.qss "$BRAND/"
 
 # Diaporama TérangaOS pendant la copie des fichiers (paquet terangaos-branding)
 if [ -f /usr/share/terangaos/calamares/show.qml ]; then

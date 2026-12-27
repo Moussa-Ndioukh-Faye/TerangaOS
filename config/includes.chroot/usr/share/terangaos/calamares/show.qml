@@ -6,6 +6,13 @@ import calamares.slideshow 1.0
 Presentation {
     id: presentation
 
+    // Fond crème autour des images, comme le reste de l'installateur
+    Rectangle {
+        anchors.fill: parent
+        color: "#F8EFE4"
+        z: -1
+    }
+
     Timer {
         interval: 12000
         running: presentation.activatedInCalamares
