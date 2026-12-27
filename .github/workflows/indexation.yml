@@ -1,0 +1,37 @@
+name: Indexation
+
+# Signale les pages du site aux moteurs de recherche compatibles IndexNow
+# (Bing, Yandex, Seznam…). Google lit le plan du site par la Search Console.
+# La clé IndexNow est publique par principe : elle prouve seulement que la
+# demande vient du site (site/public/<clé>.txt).
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/src/**", .github/workflows/indexation.yml]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  indexnow:
+    name: IndexNow
+    runs-on: ubuntu-latest
+    env:
+      SITE: https://terangaos.vercel.app
+      CLE: 0f86c09dffebd0b459da733e6bbc250c
+    steps:
+      - name: Attendre la mise en ligne
+        run: |
+          sleep 180
+          curl -fsS --retry 5 --retry-delay 30 --retry-all-errors "$SITE/$CLE.txt" | grep -qx "$CLE"
+      - name: Envoyer le plan du site
+        run: |
+          curl -fsS "$SITE/sitemap.xml" | grep -oP '(?<=<loc>)[^<]+' | jq -R . | jq -s \
+            --arg h "${SITE#https://}" --arg k "$CLE" --arg l "$SITE/$CLE.txt" \
+            '{host:$h, key:$k, keyLocation:$l, urlList:.}' > demande.json
+          cat demande.json
+          curl -sS -o reponse.txt -w "%{http_code}\n" -H "Content-Type: application/json; charset=utf-8" \
+            --data @demande.json https://api.indexnow.org/indexnow | tee code.txt
+          cat reponse.txt
+          grep -qE '^(200|202)$' code.txt

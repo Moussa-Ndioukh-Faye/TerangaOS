@@ -13,8 +13,13 @@ const faq = [
   { q: "L'écran reste noir dans VirtualBox", r: "Choisissez le contrôleur graphique VMSVGA, activez l'accélération 3D et donnez au moins 128 Mo de mémoire vidéo et 4 Go de RAM." },
   { q: "Comment vérifier que tout fonctionne ?", r: "Ouvrez un terminal et tapez teranga-check : la commande liste les outils de votre édition et signale ce qui manque." },
 ];
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faq.map(({ q, r }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: r } })),
+};
 ---
-<Base titre="Documentation" description="Guide d'installation de TérangaOS, premiers pas, mises à jour, questions fréquentes, dépannage et documents techniques du projet.">
+<Base titre="Documentation et guide d'installation" description="Guide d'installation de TérangaOS, premiers pas, mises à jour, questions fréquentes, dépannage et documents techniques du projet." jsonld={jsonld}>
   <header class="entete-page">
     <div class="conteneur">
       <p class="surtitre">Documentation</p>
