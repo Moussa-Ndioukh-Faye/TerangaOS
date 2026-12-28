@@ -101,6 +101,7 @@ class FenetreServices(Adw.ApplicationWindow):
         self.champ = Gtk.SearchEntry(placeholder_text=_("Rechercher un service"), hexpand=True)
         self.champ.connect("search-changed", self.filtrer)
         self.champ.connect("activate", self.ouvrir_premier)
+        self.champ.set_key_capture_widget(self)  # taper n'importe où lance la recherche
 
         self.page = Adw.PreferencesPage()
         self.ajouter_groupe(_("Urgences"), [self.ligne_urgence(*u) for u in URGENCES],
@@ -211,6 +212,7 @@ class AppServices(Adw.Application):
         else:
             fenetre = FenetreServices(self, recherche)
         fenetre.present()
+        fenetre.champ.grab_focus()
         return 0
 
 
