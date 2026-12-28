@@ -11,7 +11,7 @@ TérangaOS ajoute à Debian une série de petits programmes, tous installés dan
 \rowcolor{creme}\normalfont\bfseries Programme & \bfseries Langage & \bfseries Rôle \\
 \midrule
 teranga-welcome & Python, GTK 4 & Application Accueil : présentation, fonctionnalités, licence \\
-teranga-services & Bash, zenity & Accès rapide aux services en ligne sénégalais \\
+teranga-services & Python, GTK 4 & Numéros d'urgence et services en ligne sénégalais \\
 teranga-data-saver & Bash, nmcli & Mode économie de données \\
 teranga-theme-engine & Bash & Mode jour / soir, notification des jours fériés \\
 teranga-calendar & Bash & Jours fériés fixes du Sénégal \\
@@ -42,15 +42,15 @@ Elle s'ouvre depuis le premier élément du dock (icône maison orange), le logo
 
 \section{Services Sénégal (\texttt{teranga-services})}
 
-Une fenêtre (outil \cmd{zenity}) liste des services en ligne utiles au quotidien ; un double-clic ouvre le site dans le navigateur :
+La fenêtre affiche d'abord les numéros d'urgence (112, 1515, 18, 17, 123), consultables sans Internet, puis 27 services classés par thème, avec une recherche. Un clic ouvre le site dans le navigateur. Un contrôle automatique mensuel vérifie que chaque adresse répond. Quelques exemples :
 
 \begin{center}\small
 \begin{tabular}{>{\bfseries\color{brunmoyen}}l >{\ttfamily\footnotesize}l}
 \toprule
-Service Public (gouv.sn) & www.service-public.gouv.sn \\
-Teledac (urbanisme) & www.teledac.sn \\
+e-Sénégal (démarches) & e-senegal.sn \\
+Teledac (urbanisme) & teledac.sec.gouv.sn \\
 Senelec (électricité) & www.senelec.sn \\
-Sen'Eau (eau) & www.seneau.sn \\
+Sen'Eau (eau) & 800 00 11 11 (appel gratuit) \\
 Wave & www.wave.com \\
 ESP / UCAD & esp.sn \\
 Actualités (RTS) & www.rts.sn \\

@@ -208,6 +208,7 @@ class Dock extends St.BoxLayout {
         });
         this.add_child(grid);
 
+        this._launching = new Map();
         this._appSystem = Shell.AppSystem.get_default();
         this._signals = [
             [AppFavorites.getAppFavorites(), AppFavorites.getAppFavorites().connect('changed', () => this._redisplay())],
@@ -227,11 +228,14 @@ class Dock extends St.BoxLayout {
         this._appsBox.destroy_all_children();
         this._items = [];
         for (const app of this._apps()) {
+            if (app.state === Shell.AppState.RUNNING)
+                this._launchEnded(app);
+            const launching = this._launching.has(app);
             const button = new St.Button({style_class: 'teranga-dock-item', can_focus: true, reactive: true});
             const box = new St.BoxLayout({vertical: true, x_align: Clutter.ActorAlign.CENTER});
             box.add_child(app.create_icon_texture(40));
             const label = new St.Label({
-                text: DOCK_LABELS[app.get_id()] || app.get_name(),
+                text: launching ? 'Ouverture…' : DOCK_LABELS[app.get_id()] || app.get_name(),
                 style_class: 'teranga-dock-label',
                 x_align: Clutter.ActorAlign.CENTER,
             });
@@ -241,6 +245,8 @@ class Dock extends St.BoxLayout {
             dot.visible = app.state === Shell.AppState.RUNNING;
             box.add_child(dot);
             button.set_child(box);
+            if (launching)
+                button.add_style_class_name('teranga-dock-launching');
             button.connect('clicked', () => this._activate(app));
             this._appsBox.add_child(button);
             this._items.push([app, button]);
@@ -248,13 +254,35 @@ class Dock extends St.BoxLayout {
         this._updateFocus();
     }
 
+    // Un ordinateur lent met plusieurs secondes à ouvrir une application : le dock
+    // montre que le clic est pris en compte, et un second clic ne la relance pas.
+    _launchStarted(app) {
+        this._launching.set(app, GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 20, () => {
+            this._launching.delete(app);
+            this._redisplay();
+            return GLib.SOURCE_REMOVE;
+        }));
+        this._redisplay();
+    }
+
+    _launchEnded(app) {
+        const timer = this._launching.get(app);
+        if (timer)
+            GLib.source_remove(timer);
+        this._launching.delete(app);
+    }
+
     _activate(app) {
+        if (this._launching.has(app))
+            return;
         const windows = app.get_windows();
         const focus = global.display.focus_window;
         if (windows.length > 0 && focus && windows.includes(focus))
             focus.minimize();
         else
             app.activate();
+        if (app.state !== Shell.AppState.RUNNING)
+            this._launchStarted(app);
         Main.overview.hide();
     }
 
@@ -273,6 +301,9 @@ class Dock extends St.BoxLayout {
         for (const [obj, id] of this._signals)
             obj.disconnect(id);
         this._signals = [];
+        for (const timer of this._launching.values())
+            GLib.source_remove(timer);
+        this._launching.clear();
         super.destroy();
     }
 });
@@ -543,6 +574,13 @@ export default class TerangaShellExtension extends Extension {
         Main.layoutManager._backgroundGroup.add_child(this._widgets);
         this._placeWidgets();
 
+        if (Main.sessionMode.currentMode === 'user') {
+            this._slowTimer = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, 20, () => {
+                this._warnSlowDisplay();
+                return GLib.SOURCE_REMOVE;
+            });
+        }
+
         // Ouvrir la session sur le bureau, comme Ubuntu
         if (Main.layoutManager._startingUp) {
             this._startupSignal = Main.layoutManager.connect('startup-complete', () => {
@@ -551,6 +589,21 @@ export default class TerangaShellExtension extends Extension {
                 this._placeWidgets();
             });
         }
+    }
+
+    // Sans carte graphique, le processeur dessine tout : le bureau et les vidéos
+    // sont lents. C'est surtout un réglage oublié de VMware ou VirtualBox.
+    _warnSlowDisplay() {
+        this._slowTimer = 0;
+        const seen = GLib.build_filenamev([GLib.get_user_config_dir(), 'terangaos', 'affichage-lent']);
+        if (global.backend?.is_rendering_hardware_accelerated?.() !== false ||
+            GLib.file_test(seen, GLib.FileTest.EXISTS))
+            return;
+        GLib.mkdir_with_parents(GLib.path_get_dirname(seen), 0o755);
+        GLib.file_set_contents(seen, '');
+        Main.notify('Affichage lent : accélération 3D absente',
+            'Machine virtuelle : éteignez-la, puis activez l’accélération 3D dans ses réglages d’affichage. ' +
+            'Voir « lent » dans le Guide.');
     }
 
     _updateColors() {
@@ -614,6 +667,9 @@ export default class TerangaShellExtension extends Extension {
     }
 
     disable() {
+        if (this._slowTimer)
+            GLib.source_remove(this._slowTimer);
+        this._slowTimer = 0;
         if (this._startupSignal)
             Main.layoutManager.disconnect(this._startupSignal);
         if (this._monitorsSignal)

@@ -48,7 +48,7 @@ fériés et réduction de la consommation de données.
 
 - **Bureau GNOME 48** : menus Applications, Raccourcis et Système, dock avec
   libellés, widgets système et réseau, thème clair le jour et sombre le soir.
-- **Services sénégalais** : service-public.gouv.sn, Senelec, Sen'Eau, Wave et
+- **Services sénégalais** : e-Sénégal, Senelec, Sen'Eau, Wave et
   d'autres, avec le raccourci `Super + Alt + S`.
 - **Économie de données** : suspend les téléchargements en arrière-plan sur une
   connexion limitée.

@@ -278,6 +278,12 @@ for nom, application in (("fichiers", "nautilus --new-window"), ("parametres", "
     d.agent(f"systemd-run --machine=testeur@.host --user --setenv=WAYLAND_DISPLAY=wayland-0 {application}", 30)
     time.sleep(12)
     d.capture(f"{mode}-{nom}")
+# Services Sénégal : les numéros d'urgence doivent s'afficher sans Internet
+d.agent("systemd-run --machine=testeur@.host --user --unit=services --setenv=WAYLAND_DISPLAY=wayland-0 teranga-services", 30)
+time.sleep(10)
+d.capture(f"{mode}-services")
+services_ouvert = d.agent("systemd-run --machine=testeur@.host --user --pipe --wait systemctl --user is-active services 2>/dev/null", 30)[1].strip()
+d.agent("systemd-run --machine=testeur@.host --user --wait systemctl --user stop services", 30)
 # Guide consultable sans Internet : il doit rester ouvert, puis se fermer
 d.agent("systemd-run --machine=testeur@.host --user --unit=guide --setenv=WAYLAND_DISPLAY=wayland-0 teranga-guide reseau", 30)
 time.sleep(12)
@@ -338,6 +344,10 @@ CONTROLES = {
     "rapport matériel": "runuser -u testeur -- teranga-check --materiel /tmp/r.md >/dev/null && grep -q '^- Processeur : .' /tmp/r.md",
     "dépôts contrib et non-free gardés": "grep -q '^deb .*trixie-security main contrib non-free' /etc/apt/sources.list",
     "capture Wireshark permise (cyber)": "! command -v dumpcap >/dev/null || runuser -u testeur -- dumpcap -D >/dev/null 2>&1",
+    "services sénégalais": f"[ '{services_ouvert}' = active ]",
+    "pilotes vidéo": "ls /usr/lib/x86_64-linux-gnu/dri/iHD_drv_video.so /usr/lib/x86_64-linux-gnu/dri/i965_drv_video.so /usr/lib/x86_64-linux-gnu/dri/radeonsi_drv_video.so",
+    "modes d'énergie": "systemctl is-enabled power-profiles-daemon",
+    "Docker à la demande": "! systemctl is-enabled docker.service && { ! command -v dockerd || systemctl is-enabled docker.socket; }",
     "guide sans Internet": f"[ '{guide_ouvert}' = active ]",
     "tous les outils annoncés présents": "! teranga-check | grep MANQUANT",
     "AppArmor actif": "aa-enabled -q",

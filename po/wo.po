@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TérangaOS 1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues\n"
-"POT-Creation-Date: 2026-12-28 12:13+0000\n"
+"POT-Creation-Date: 2026-12-28 21:36+0000\n"
 "Language-Team: Wolof\n"
 "Language: wo\n"
 "MIME-Version: 1.0\n"
@@ -182,6 +182,7 @@ msgid "Copier"
 msgstr ""
 
 #: config/includes.chroot/usr/local/bin/teranga-guide:157
+#: config/includes.chroot/usr/local/bin/teranga-services:111
 msgid "Aucun résultat"
 msgstr ""
 
@@ -205,51 +206,224 @@ msgstr ""
 msgid "Le fichier du guide est absent : {}"
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-services:7
+#: config/includes.chroot/usr/local/bin/teranga-services:20
+msgid "Toutes les urgences"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:20
+msgid "Police, gendarmerie et pompiers"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:21
+msgid "SAMU"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:21
+msgid "Urgence médicale"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:22
+msgid "Sapeurs-pompiers"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:22
+msgid "Incendie, accident"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:23
+msgid "Police secours"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:24
+msgid "Gendarmerie"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:24
+msgid "Appel gratuit, ou 800 00 20 20"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:29
+msgid "Démarches"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:35
+msgid "Factures et argent"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:42
+msgid "Études"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:52
+msgid "Emploi et entreprise"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:56
+msgid "Santé"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:60
+msgid "Transports et météo"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:65
+msgid "Actualités"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:106
+msgid "Urgences"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:107
+msgid "À composer sur un téléphone. Visible sans Internet."
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:30
+msgid "Casier judiciaire, certificat de nationalité et autres démarches"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:31
+msgid "Autorisation de construire"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:32
+msgid "Impôts et domaines"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:32
+msgid "Déclarations et paiements (DGID)"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:33
+msgid "Fonction publique"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:33
+msgid "Informations du ministère"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:36
+msgid "Électricité"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:37
+msgid "Eau : appel gratuit"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:38
+#: config/includes.chroot/usr/local/bin/teranga-services:39
+msgid "Paiement mobile"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:40
+msgid "La Poste"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:40
+msgid "Envois et suivi de colis"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:43
+msgid "Orientation des bacheliers"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:44
+msgid "Office du bac"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:44
+msgid "Inscriptions et résultats"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:45
+msgid "Université Cheikh Anta Diop"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:46
+msgid "Bibliothèque de l'UCAD"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:46
+msgid "Livres, mémoires et thèses"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:47
+msgid "École Supérieure Polytechnique"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:48
+msgid "Université Gaston Berger"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:49
+msgid "Université numérique Cheikh Hamidou Kane"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:50
+msgid "Formations au numérique"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:53
+msgid "Emploi des jeunes"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:54
+msgid "Financement des femmes et des jeunes"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:57
+msgid "Couverture sanitaire universelle"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:58
+msgid "Info santé"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:58
+msgid "Ministère de la Santé : numéro vert"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:61
+msgid "Train Dakar - Diamniadio"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:62
+msgid "Aéroport de Dakar"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:63
+msgid "Météo"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:66
+msgid "Radiodiffusion Télévision Sénégalaise"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:67
+msgid "Agence de Presse Sénégalaise"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:68
+msgid "Quotidien national"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-services:94
 #: config/includes.chroot/usr/local/bin/teranga-welcome:191
 #, fuzzy
 msgid "Services Sénégal"
 msgstr "Liggéeyu Senegaal"
 
-#: config/includes.chroot/usr/local/bin/teranga-services:8
-#, fuzzy
-msgid "Choisissez un service :"
-msgstr "Tannal benn liggéey :"
+#: config/includes.chroot/usr/local/bin/teranga-services:100
+msgid "Rechercher un service"
+msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-services:8
-#, fuzzy
-msgid "Service"
-msgstr "Liggéey"
+#: config/includes.chroot/usr/local/bin/teranga-services:117
+msgid "Pas d'Internet : les sites ne s'ouvriront pas."
+msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-services:8
-#, fuzzy
-msgid "Adresse"
-msgstr "Adrees"
-
-#: config/includes.chroot/usr/local/bin/teranga-services:9
-#, fuzzy
-msgid "Service public (gouv.sn)"
-msgstr "Liggéeyu nguur (gouv.sn)"
-
-#: config/includes.chroot/usr/local/bin/teranga-services:10
-#, fuzzy
-msgid "Teledac (urbanisme)"
-msgstr "Teledac (tabax)"
-
-#: config/includes.chroot/usr/local/bin/teranga-services:11
-#, fuzzy
-msgid "Senelec (électricité)"
-msgstr "Senelec (kuuraŋ)"
-
-#: config/includes.chroot/usr/local/bin/teranga-services:12
-#, fuzzy
-msgid "Sen'Eau (eau)"
-msgstr "Sen'Eau (ndox)"
-
-#: config/includes.chroot/usr/local/bin/teranga-services:15
-#, fuzzy
-msgid "Actualités (RTS)"
-msgstr "Xibaar (RTS)"
+#: config/includes.chroot/usr/local/bin/teranga-services:191
+msgid "Impossible d'ouvrir le navigateur"
+msgstr ""
 
 #: config/includes.chroot/usr/local/bin/teranga-theme-engine:14
 #, fuzzy

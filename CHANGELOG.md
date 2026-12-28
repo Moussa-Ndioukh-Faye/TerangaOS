@@ -4,7 +4,14 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+### Vitesse
+- Pilotes de décodage vidéo Intel et AMD : YouTube utilise la carte graphique.
+- Dock : « Ouverture… » s'affiche dès le clic, et un second clic ne relance pas l'application.
+- Docker démarre à la demande ; modes d'énergie dans le menu rapide.
+- Avertissement quand l'accélération 3D manque (machine virtuelle).
+
 ### Ajouté
+- **Services Sénégal** refait : numéros d'urgence sans Internet, 27 services, recherche. Adresses contrôlées chaque mois ; deux sites fermés remplacés (e-Sénégal, Teledac).
 - Script `mettre-a-jour.sh` : passe une 1.2 ou 1.2.1 installée à la 1.3 sans réinstaller.
 - Application **Guide** : documentation avec sommaire et recherche, consultable sans Internet (dock, menu Système, Accueil).
 - Guide complété : Wi-Fi et 4G, son, écran, imprimante, pare-feu, sauvegarde, installation à côté de Windows, dépannage.

@@ -61,7 +61,7 @@ téléphone le partage de connexion par USB.
 ## 5. Services sénégalais
 
 `Super + Alt + S` (ou l'application **Services Sénégal**) ouvre une liste de
-services en ligne : service-public.gouv.sn, Teledac, Senelec, Sen'Eau, Wave,
+services en ligne : e-Sénégal, Teledac, Senelec, Sen'Eau, Wave,
 ESP/UCAD et RTS. Le choix s'ouvre dans le navigateur :
 une connexion Internet est donc nécessaire.
 
@@ -209,6 +209,16 @@ système installé, c'est le mot de passe que vous avez choisi.
 - **Réglages réseau et mémoire** adaptés : `/etc/sysctl.d/99-terangaos.conf`.
 
 ## 15. En cas de problème
+
+### Machine virtuelle ou vidéos lentes
+
+Dans VMware ou VirtualBox, éteignez la machine, puis dans ses réglages :
+
+- **Affichage** : activez l'**accélération 3D** ;
+- **Processeurs** : donnez 4 cœurs si l'ordinateur en a 8 ;
+- **Mémoire** : 4 Go au moins.
+
+Si une vidéo saccade encore, choisissez 480p ou 720p dans ses réglages.
 
 ### L'ordinateur est lent
 
