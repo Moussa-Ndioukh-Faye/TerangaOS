@@ -1,0 +1,18 @@
+name: Essai
+on:
+  push:
+    branches: ["essai/**"]
+permissions:
+  contents: read
+jobs:
+  liens:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"
+          for h in www.service-public.gouv.sn service-public.gouv.sn e-senegal.sn www.e-senegal.sn www.teledac.sn teledac.sn www.senelec.sn senelec.sn www.seneau.sn seneau.sn www.wave.com esp.sn www.esp.sn www.rts.sn rts.sn www.orange.sn orangemoney.orange.sn www.campusen.sn campusen.sn www.ucad.sn www.officedubac.sn officedubac.sn www.force-n.sn www.force-n.edu.sn www.impotsetdomaines.gouv.sn www.dgid.sn dgid.sn etax.gouv.sn www.sante.gouv.sn sante.gouv.sn www.anacim.sn anacim.sn aps.sn www.aps.sn lesoleil.sn www.fonctionpublique.gouv.sn www.anpej.sn www.aibd.sn www.dakaraeroport.com www.ter.sn www.terdakar.sn www.brtdakar.sn sunubrt.sn www.poste.sn www.laposte.sn www.sencsu.sn sencsu.sn www.agencecmu.sn www.presidence.sn www.mesr.gouv.sn mesri.gouv.sn www.education.gouv.sn www.police.gouv.sn www.policenationale.gouv.sn www.gendarmerie.sn www.sapeurspompiers.sn www.bu.ucad.sn www.uvs.sn www.unchk.sn www.guichetunique.sn creationdentreprise.sn www.der.sn www.der-fj.sn www.dgpsn.sn www.dakardemdikk.sn demdikk.sn www.onas.sn www.senum.sn; do
+            r=$(curl -sL -m 25 -A "$UA" -o /tmp/p -w '%{http_code}|%{url_effective}|%{ssl_verify_result}|%{exitcode}' "https://$h/" || true)
+            t=$(tr '\n' ' ' < /tmp/p 2>/dev/null | grep -aoiP '<title[^>]*>\K[^<]{0,90}' | head -1); : > /tmp/p
+            case "$r" in 000*) r="$r http=$(curl -sL -m 20 -A "$UA" -o /dev/null -w '%{http_code}|%{url_effective}' "http://$h/" || true) dns=$(getent hosts $h | head -1 | cut -d' ' -f1)";; esac
+            echo "LIEN $h => $r | $t"
+          done
