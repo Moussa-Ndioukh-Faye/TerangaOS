@@ -3,6 +3,6 @@ build-essential
 python3-pip python3-venv python3-dev
 nodejs npm
 git-lfs
-docker.io docker-compose
+docker.io docker-cli docker-compose
 sqlite3 postgresql-client redis-tools
 vim

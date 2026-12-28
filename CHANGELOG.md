@@ -15,7 +15,13 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 - Fenêtre agrandie (Firefox, par exemple) : elle passait sous le dock.
 - Son : réglages des portables récents (`alsa-ucm-conf`) et `rtkit` absents ; volume de départ à 70 % au lieu de 40 %.
+- Commande `docker` absente (paquet `docker-cli`).
 - Réseau : partage de connexion Wi-Fi et clés 4G impossibles, paquets absents.
+
+### Sécurité
+- Pare-feu actif : les connexions entrantes sont bloquées (`firewalld`).
+- AppArmor actif : les applications sensibles sont enfermées.
+- Réglages du noyau et du réseau renforcés.
 
 ### Ajouté
 - `teranga-check --materiel` : rapport sur l'ordinateur pour les tests matériels, sans numéro de série.

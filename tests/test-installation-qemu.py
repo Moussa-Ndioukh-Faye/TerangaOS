@@ -201,13 +201,13 @@ for nom in ("2-emplacement", "3-clavier", "4-partitions"):
     m.touche("alt-s")
     time.sleep(8)
     m.capture(f"{mode}-{nom}")
-m.clic(334, 233)  # « Effacer le disque » ; avec un autre système, « Installer à côté »
+m.clic(390, 233)  # « Effacer le disque » ; avec un autre système, « Installer à côté »
 time.sleep(3)
 if PARCOURS == "a-cote":
-    m.clic(900, 574 if mode == "uefi" else 565)  # la partition de Windows, à réduire
+    m.clic(956, 574 if mode == "uefi" else 565)  # la partition de Windows, à réduire
     time.sleep(3)
 if PARCOURS == "sans-chargeur":
-    m.clic(778, 699)  # « Emplacement du chargeur de démarrage » : dernier choix
+    m.clic(834, 699)  # « Emplacement du chargeur de démarrage » : dernier choix
     time.sleep(1)
     m.touche("end")
     m.touche("ret")
@@ -328,6 +328,11 @@ CONTROLES = {
     "écran de connexion TérangaOS sans erreur": "! journalctl -b _COMM=gnome-shell | grep 'TérangaOS Connexion :'",
     "couleurs des fenêtres": "test -e /home/testeur/.config/gtk-4.0/gtk.css",
     "rapport matériel": "runuser -u testeur -- teranga-check --materiel /tmp/r.md >/dev/null && grep -q '^- Processeur : .' /tmp/r.md",
+    "tous les outils annoncés présents": "! teranga-check | grep MANQUANT",
+    "AppArmor actif": "aa-enabled -q",
+    "pare-feu actif": "firewall-cmd --state -q && ! firewall-cmd --zone=public --list-services | grep -qw ssh",
+    "aucun port ouvert au réseau": "[ -z \"$(ss -tulnH | awk '{print $5}' | grep -vE '^(127\\.|\\[::1\\])' | grep -vE ':(68|546|5353)$')\" ]",
+    "mémoire des programmes protégée": "[ \"$(cat /proc/sys/kernel/yama/ptrace_scope)\" = 1 ]",
     "volume de départ": SESSION + "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q 'Volume: 0.70$'",
     "gestion du son en temps réel": "! journalctl -b --no-pager | grep -q 'RTKit error'",
     "clavier français": "grep -q 'XKBLAYOUT=\"\\?fr' /etc/default/keyboard",

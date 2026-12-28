@@ -25,6 +25,10 @@ zram-tools
 systemd-timesyncd
 python3
 
+# Protections : AppArmor enferme les applications sensibles, firewalld bloque les
+# connexions entrantes (et connaît le partage de connexion et Docker)
+apparmor firewalld
+
 # Mises à jour de sécurité automatiques (ENF-04) et traductions (EF-21)
 unattended-upgrades
 apt-listchanges
