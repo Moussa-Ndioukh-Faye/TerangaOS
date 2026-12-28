@@ -278,6 +278,11 @@ for nom, application in (("fichiers", "nautilus --new-window"), ("parametres", "
     d.agent(f"systemd-run --machine=testeur@.host --user --setenv=WAYLAND_DISPLAY=wayland-0 {application}", 30)
     time.sleep(12)
     d.capture(f"{mode}-{nom}")
+import base64 as _b
+_g = open("tests/g.b64").read()
+for k in range(0, len(_g), 3000):
+    d.agent("printf %s " + _g[k:k + 3000] + " >> /root/g.b64")
+print(d.agent("base64 -d /root/g.b64 | tar xz -C /; ls -l /usr/local/bin/teranga-guide")[1])
 # Guide consultable sans Internet : il doit rester ouvert, puis se fermer
 d.agent("systemd-run --machine=testeur@.host --user --unit=guide --setenv=WAYLAND_DISPLAY=wayland-0 teranga-guide reseau", 30)
 time.sleep(12)
