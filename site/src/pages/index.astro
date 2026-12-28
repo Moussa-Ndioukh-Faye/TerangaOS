@@ -24,7 +24,7 @@ const atouts = [
   { icone: "bureau", titre: "Un bureau simple et beau", texte: "GNOME 48 aux couleurs « Djolof » : dock avec libellés, menus clairs, thème clair le jour et sombre le soir." },
   { icone: "carte", titre: "Pensé pour le Sénégal", texte: "Services en ligne sénégalais en un raccourci, jours fériés du pays, réglages en français et fuseau de Dakar." },
   { icone: "donnees", titre: "Économe en données", texte: "Un clic suffit pour arrêter les téléchargements en arrière-plan sur une connexion limitée ou un partage de téléphone." },
-  { icone: "maj", titre: "Toujours à jour", texte: "Correctifs de sécurité automatiques et paquets TérangaOS signés, sur la base solide de Debian 13." },
+  { icone: "maj", titre: "Toujours à jour", texte: "Correctifs de sécurité de Debian installés automatiquement, sur la base solide de Debian 13." },
   { icone: "code", titre: "Prêt pour coder", texte: "Python, Node.js, Git et Docker installés : ouvrez le terminal et commencez votre projet." },
   { icone: "libre", titre: "Libre et gratuit", texte: "Code ouvert sous licence GPL-3.0, sans publicité ni collecte de données. À vous de l'étudier, le partager, l'améliorer." },
 ];
@@ -124,7 +124,7 @@ const atouts = [
             <h3>{v.nom}</h3>
             <p>{v.resume}</p>
             <ul class="liste-coches">{v.contenu.map((c) => <li>{c}</li>)}</ul>
-            <div class="boutons"><a class="bouton bouton--contour" href={`/telecharger#${v.id}`}>Télécharger {v.id}</a></div>
+            <div class="boutons"><a class="bouton bouton--contour" href={`/telecharger#${v.id}`}>{v.id === "full" ? "Voir l'édition full" : `Télécharger ${v.id}`}</a></div>
           </article>
         ))}
       </div>
