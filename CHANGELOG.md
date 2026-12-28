@@ -4,6 +4,10 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+### Ajouté
+- Application **Guide** : documentation avec sommaire et recherche, consultable sans Internet (dock, menu Système, Accueil).
+- Guide complété : Wi-Fi et 4G, son, écran, imprimante, pare-feu, sauvegarde, installation à côté de Windows, dépannage.
+
 ## [1.3 « Djolof »] — 2026-12-28
 
 ### Corrigé

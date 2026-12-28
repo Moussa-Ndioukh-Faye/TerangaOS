@@ -14,6 +14,17 @@ import pathlib
 import polib
 
 EN = {
+    "Bienvenue": "Welcome",
+    "Guide": "Guide",
+    "Guide de TérangaOS": "TérangaOS guide",
+    "Guide (sans Internet)": "Guide (offline)",
+    "Ouvrir le guide": "Open the guide",
+    "Guide introuvable": "Guide not found",
+    "Le fichier du guide est absent : {}": "The guide file is missing: {}",
+    "Rechercher dans le guide": "Search the guide",
+    "Aucun résultat": "No results",
+    "Copier": "Copy",
+    "Commande copiée": "Command copied",
     "Jour de l'An": "New Year's Day",
     "Fête de l'Indépendance": "Independence Day",
     "Fête du Travail": "Labour Day",
