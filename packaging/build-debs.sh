@@ -57,6 +57,7 @@ DESKTOP_PATHS=(
     etc/terangaos/docs
     etc/xdg/autostart
     etc/xdg/fastfetch
+    etc/wireplumber/wireplumber.conf.d/50-terangaos.conf
 )
 
 log() { echo "[debs] $*"; }

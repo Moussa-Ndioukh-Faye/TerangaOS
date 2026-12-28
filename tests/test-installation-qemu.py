@@ -26,8 +26,9 @@ import subprocess
 import sys
 import tempfile
 import time
+import wave
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 
 iso, sortie, mode = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), (sys.argv[3:] or ["uefi"])[0]
 os.makedirs(sortie, exist_ok=True)
@@ -54,6 +55,8 @@ class Machine:
             "-qmp", f"unix:{self.qmp_chemin},server,nowait",
             "-chardev", f"socket,path={self.agent_chemin},server=on,wait=off,id=qga",
             "-device", "virtio-serial", "-device", "virtserialport,chardev=qga,name=org.qemu.guest_agent.0",
+            "-audiodev", f"wav,id=son,path={travail}/{nom}.wav",  # ce que l'ordinateur ferait entendre
+            "-device", "intel-hda", "-device", "hda-output,audiodev=son",
             "-serial", f"file:{sortie}/console-{nom}.log", *options]
         if mode == "uefi":
             vars_ = f"{travail}/vars.fd"
@@ -305,7 +308,16 @@ time.sleep(4)
 d.capture(f"{mode}-clair")
 d.agent("systemd-run --machine=testeur@.host --user --setenv=WAYLAND_DISPLAY=wayland-0 nautilus --new-window /usr", 30)
 time.sleep(12)
-d.capture(f"{mode}-clair-fichiers")
+# Fenêtre agrandie : elle ne doit pas passer sous le dock (bande visible à sa gauche)
+BANDE = (1, 80, 8, 760)
+avant = d.capture(f"{mode}-clair-fichiers").crop(BANDE)
+d.touche("meta_l-up")
+time.sleep(4)
+apres = d.capture(f"{mode}-agrandie").crop(BANDE)
+fenetre_ok = max(ImageStat.Stat(ImageChops.difference(avant, apres)).mean) < 6
+SESSION = "systemd-run --machine=testeur@.host --user --pipe --wait "
+print(d.agent(SESSION + "wpctl get-volume @DEFAULT_AUDIO_SINK@; " + SESSION +
+              "pw-play /usr/share/sounds/freedesktop/stereo/service-login.oga; nmcli device; nmcli general", 60)[1])
 CONTROLES = {
     "identité TérangaOS": "grep -q '^NAME=\"TérangaOS\"' /etc/os-release",
     "système sur le disque": f"findmnt -n -o SOURCE / | grep -q {NOM_DISQUE}",
@@ -316,6 +328,8 @@ CONTROLES = {
     "écran de connexion TérangaOS sans erreur": "! journalctl -b _COMM=gnome-shell | grep 'TérangaOS Connexion :'",
     "couleurs des fenêtres": "test -e /home/testeur/.config/gtk-4.0/gtk.css",
     "rapport matériel": "runuser -u testeur -- teranga-check --materiel /tmp/r.md >/dev/null && grep -q '^- Processeur : .' /tmp/r.md",
+    "volume de départ": SESSION + "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q 'Volume: 0.70$'",
+    "gestion du son en temps réel": "! journalctl -b --no-pager | grep -q 'RTKit error'",
     "clavier français": "grep -q 'XKBLAYOUT=\"\\?fr' /etc/default/keyboard",
     "aucun service en échec": "[ -z \"$(systemctl --failed --no-legend)\" ]",
     "shell zsh": "getent passwd testeur | grep -q zsh",
@@ -339,7 +353,9 @@ if PARCOURS == "a-cote":
         "démarrage de Windows gardé": "[ -n \"$(find /boot/efi/EFI/Microsoft -name bootmgfw.efi 2>/dev/null)\" ]" if mode == "uefi"
                                       else "mount -t ntfs-3g -o ro /dev/disk/by-label/Reserve /mnt && [ -f /mnt/bootmgr ]; r=$?; umount /mnt; exit $r",
     }
-echecs = []
+if INTERNET:
+    CONTROLES["connexion Internet"] = "nmcli networking connectivity check | grep -qx full"
+echecs = [] if fenetre_ok else ["fenêtre agrandie sous le dock"]
 for nom, commande in CONTROLES.items():
     bon = d.agent(commande)[0] == 0
     print("  OK   " if bon else "  NON  ", nom, flush=True)
@@ -387,5 +403,14 @@ if MISE_A_JOUR:
         raise SystemExit("ÉCHEC : système incorrect après la mise à jour")
     print("  OK    mise à jour installée et session ouverte", flush=True)
 d.arreter()
+# Le son est-il vraiment sorti ? (un fichier vide ou à zéro = ordinateur muet)
+try:
+    with wave.open(f"{travail}/installe.wav") as son:
+        niveau = max(son.readframes(son.getnframes()), default=0) if son.getnframes() else 0
+except (EOFError, OSError, wave.Error):
+    niveau = 0
+print("  OK    son entendu" if niveau else "  NON   son entendu", flush=True)
+if not niveau:
+    raise SystemExit("ÉCHEC : aucun son")
 shutil.rmtree(travail)
 print(f"OK — installation complète validée ({mode})")

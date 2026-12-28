@@ -5,7 +5,12 @@ systemd systemd-sysv dbus dbus-user-session
 locales tzdata sudo
 zsh bash-completion less nano
 pipewire pipewire-audio pipewire-alsa pipewire-pulse wireplumber
-network-manager bluez iw wpasupplicant
+# alsa-ucm-conf : réglages des cartes son des portables récents (sans lui : pas de
+# son ou pas de micro). rtkit : évite les coupures du son.
+alsa-ucm-conf alsa-topology-conf alsa-utils rtkit
+network-manager network-manager-l10n bluez iw wpasupplicant wireless-regdb
+# Partage de connexion Wi-Fi, clés et modems 4G
+dnsmasq-base modemmanager usb-modeswitch mobile-broadband-provider-info
 polkitd
 gvfs gvfs-backends udisks2
 xdg-utils xdg-user-dirs

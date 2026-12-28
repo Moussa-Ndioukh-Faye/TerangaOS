@@ -13,6 +13,10 @@ Toutes les dates sont au format AAAA-MM-JJ.
 - Installateur : bouton « À propos » illisible, couleurs crème et orange.
 - Informations système du terminal (`fastfetch`) qui débordaient à la ligne.
 
+- Fenêtre agrandie (Firefox, par exemple) : elle passait sous le dock.
+- Son : réglages des portables récents (`alsa-ucm-conf`) et `rtkit` absents ; volume de départ à 70 % au lieu de 40 %.
+- Réseau : partage de connexion Wi-Fi et clés 4G impossibles, paquets absents.
+
 ### Ajouté
 - `teranga-check --materiel` : rapport sur l'ordinateur pour les tests matériels, sans numéro de série.
 - Tests : installation UEFI sans Internet ; installation à côté de Windows, en UEFI et en BIOS, avec contrôle de ses fichiers.
