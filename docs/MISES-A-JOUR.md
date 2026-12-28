@@ -3,8 +3,8 @@
 Comment un système installé passe à une nouvelle version sans être réinstallé,
 et comment le projet publie ces mises à jour.
 
-> **État** : le mécanisme est en place et testé. Le dépôt sera ouvert avec la
-> version 1.2.2, une fois la clé de signature du projet ajoutée.
+> **État** : le mécanisme est en place et testé. Le dépôt sera ouvert dès
+> que la clé de signature du projet sera ajoutée.
 
 ## Pour les utilisateurs
 
@@ -15,7 +15,7 @@ Il existe deux sortes de mises à jour :
 | Correctifs de sécurité | Debian | Automatique, chaque jour |
 | Nouvelle version de TérangaOS | Dépôt TérangaOS | Quand vous le décidez |
 
-À partir de la 1.2.2, le dépôt TérangaOS est déjà activé dans l'ISO. Pour
+Quand le dépôt sera ouvert, il sera déjà activé dans les nouvelles ISO. Pour
 mettre à jour, ouvrez **Logiciels > Mises à jour**, ou tapez :
 
 ```bash
@@ -28,7 +28,7 @@ Redémarrez ensuite. Le numéro de version se lit dans l'application Accueil ou 
 grep PRETTY_NAME /etc/os-release
 ```
 
-### Depuis la 1.2 ou la 1.2.1
+### Sur un système installé avant l'ouverture
 
 Activez le dépôt une seule fois, dès qu'il est ouvert :
 

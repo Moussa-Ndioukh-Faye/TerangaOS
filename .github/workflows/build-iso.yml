@@ -149,13 +149,13 @@ jobs:
       - name: Tester le démarrage dans QEMU (BIOS et UEFI)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf python3-pil xorriso apt-utils
+          sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf python3-pil xorriso apt-utils ntfs-3g dosfstools
           # Accès à KVM pour l'utilisateur du runner (accélère le test)
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
           tests/test-demarrage-qemu.sh build/terangaos-*.iso build/captures
 
-      - name: Installation complète dans QEMU (UEFI, BIOS, BIOS sans chargeur demandé)
+      - name: Installation complète dans QEMU (UEFI, BIOS, BIOS sans chargeur demandé, à côté de Windows)
         run: |
           for mode in uefi bios; do
             tests/test-installation-qemu.py build/terangaos-*.iso build/captures "$mode"
@@ -165,6 +165,13 @@ jobs:
           tests/preparer-mise-a-jour.sh /tmp/maj
           MISE_A_JOUR=/tmp/maj DISQUE=sata INTERNET=oui PARCOURS=sans-chargeur \
             tests/test-installation-qemu.py build/terangaos-*.iso build/captures-chargeur bios
+          # À côté de Windows : il doit rester intact et apparaître au démarrage
+          for mode in uefi bios; do
+            sudo tests/preparer-disque-windows.sh /tmp/windows.raw "$mode"
+            DISQUE_WINDOWS=/tmp/windows.raw DISQUE=sata PARCOURS=a-cote \
+              tests/test-installation-qemu.py build/terangaos-*.iso build/captures-windows "$mode"
+          done
+          sudo rm -f /tmp/windows.raw
 
       - name: Aperçu des captures dans le journal (étiquette « captures-journal »)
         if: always() && contains(github.event.pull_request.labels.*.name, 'captures-journal')

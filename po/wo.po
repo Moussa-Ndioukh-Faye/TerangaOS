@@ -381,3 +381,11 @@ msgstr "Samp TérangaOS"
 #, fuzzy
 msgid "Variante installée : {}"
 msgstr "Xeet bi ñu samp : {}"
+
+#: config/includes.chroot/usr/local/bin/teranga-check
+msgid "Rapport enregistré dans"
+msgstr "Rapoor bi mu ngi ci"
+
+#: config/includes.chroot/usr/local/bin/teranga-check
+msgid "Copiez-le dans un rapport de test :"
+msgstr "Dugal ko ci rapoor test :"

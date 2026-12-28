@@ -25,7 +25,7 @@ installe ces mêmes paquets ; les commandes passent de `/usr/local/bin` à
 une clé ed25519 dont la partie privée n'existe que dans un secret GitHub ;
 l'ISO n'active le dépôt que si la clé publique est présente dans le dépôt Git.
 
-## Compléments (1.2.2)
+## Compléments
 Un sixième paquet, `terangaos-depot`, ajoute le dépôt et sa clé publique ; il
 sert aussi à activer les mises à jour sur les systèmes déjà installés. Le dépôt
 est publié après la version GitHub, donc seulement si les ISO ont passé leurs

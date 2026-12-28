@@ -106,7 +106,8 @@ PyTorch, Jupyter, Transformers et LangChain sont dans l'environnement
 2. Dans la session d'essai, cliquez sur **Installer TérangaOS** dans le dock.
 3. Choisissez la langue, le fuseau horaire et le clavier.
 4. Choisissez le disque : *Effacer le disque*, *Installer à côté* (garder
-   Windows) ou *Partitionnement manuel*. Cochez « Chiffrer le système » pour
+   Windows : cliquez ensuite sur sa partition dans la barre « Actuel ») ou
+   *Partitionnement manuel*. Cochez « Chiffrer le système » pour
    protéger vos données en cas de vol.
 5. Créez votre compte et votre mot de passe.
 6. Redémarrez et retirez la clé USB quand l'installateur le demande.
@@ -123,6 +124,7 @@ système installé, c'est le mot de passe que vous avez choisi.
 
 ```bash
 teranga-check   # vérifie les outils de votre édition
+teranga-check --materiel   # décrit l'ordinateur, pour signaler un problème
 man teranga-check
 ```
 

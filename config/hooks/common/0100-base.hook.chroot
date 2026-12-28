@@ -56,6 +56,14 @@ LOGO=terangaos-logo
 EOF
 ln -sf ../usr/lib/os-release /etc/os-release
 
+# Pare-feu : rien n'entre, sauf la découverte des imprimantes du réseau local.
+# Debian laisse aussi passer SSH par défaut, inutile sur un poste personnel.
+if command -v firewall-offline-cmd >/dev/null 2>&1; then
+    firewall-offline-cmd --zone=public --remove-service-from-zone=ssh
+    systemctl enable firewalld.service
+    echo "[OK] Pare-feu configuré"
+fi
+
 # --- Shell par défaut : zsh (nouveaux utilisateurs, live et installés) -------
 if [ -f /etc/adduser.conf ]; then
     sed -i 's|^#\?DSHELL=.*|DSHELL=/bin/zsh|' /etc/adduser.conf

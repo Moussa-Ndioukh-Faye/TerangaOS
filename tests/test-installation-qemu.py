@@ -8,10 +8,12 @@ démarre le système installé sans l'ISO.
 Usage : tests/test-installation-qemu.py <iso> <dossier_captures> [bios|uefi]
 Variables d'environnement :
   DISQUE=virtio|sata|sas  contrôleur du disque (virtio par défaut ; sata et sas donnent /dev/sda)
-  INTERNET=oui|non        par défaut : oui en UEFI, non en BIOS
-  PARCOURS=droit|retour|sans-chargeur
+  INTERNET=oui|non        par défaut : non, comme sur un ordinateur pas encore connecté
+  PARCOURS=droit|retour|sans-chargeur|a-cote
                           retour : revient à la page du disque avant de continuer
                           sans-chargeur : aucun disque choisi pour GRUB (BIOS)
+                          a-cote : installe à côté de Windows, qui doit rester intact
+  DISQUE_WINDOWS=<image>  disque de départ (voir tests/preparer-disque-windows.sh)
   MISE_A_JOUR=<dossier>   met à jour le système installé (voir tests/preparer-mise-a-jour.sh)
 Dépendances : qemu-system-x86, qemu-utils, xorriso, ovmf, python3-pil.
 """
@@ -24,15 +26,16 @@ import subprocess
 import sys
 import tempfile
 import time
+import wave
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 
 iso, sortie, mode = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), (sys.argv[3:] or ["uefi"])[0]
 os.makedirs(sortie, exist_ok=True)
 travail = tempfile.mkdtemp()
 disque = f"{travail}/disque.qcow2"
 DISQUE = os.environ.get("DISQUE", "virtio")
-INTERNET = os.environ.get("INTERNET", "oui" if mode == "uefi" else "non") == "oui"
+INTERNET = os.environ.get("INTERNET", "non") == "oui"
 PARCOURS = os.environ.get("PARCOURS", "droit")
 CONTROLEUR = {"virtio": ["-device", "virtio-blk-pci,drive=systeme,bootindex=1"],
               "sata": ["-device", "ide-hd,drive=systeme,bus=ide.0,bootindex=1"],
@@ -52,6 +55,8 @@ class Machine:
             "-qmp", f"unix:{self.qmp_chemin},server,nowait",
             "-chardev", f"socket,path={self.agent_chemin},server=on,wait=off,id=qga",
             "-device", "virtio-serial", "-device", "virtserialport,chardev=qga,name=org.qemu.guest_agent.0",
+            "-audiodev", f"wav,id=son,path={travail}/{nom}.wav",  # ce que l'ordinateur ferait entendre
+            "-device", "intel-hda", "-device", "hda-output,audiodev=son",
             "-serial", f"file:{sortie}/console-{nom}.log", *options]
         if mode == "uefi":
             vars_ = f"{travail}/vars.fd"
@@ -157,7 +162,10 @@ class Machine:
         self.processus.wait(30)
 
 
-subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", disque, "25G"], check=True)
+if os.environ.get("DISQUE_WINDOWS"):
+    subprocess.run(["qemu-img", "convert", "-O", "qcow2", os.environ["DISQUE_WINDOWS"], disque], check=True)
+else:
+    subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", disque, "25G"], check=True)
 subprocess.run(["xorriso", "-osirrox", "on", "-indev", iso, "-extract", "/live/vmlinuz", f"{travail}/vmlinuz",
                 "-extract", "/live/initrd.img", f"{travail}/initrd.img"], check=True, capture_output=True)
 RESEAU = ["-nic", "user,model=virtio-net-pci"] if INTERNET else ["-nic", "none"]
@@ -193,10 +201,13 @@ for nom in ("2-emplacement", "3-clavier", "4-partitions"):
     m.touche("alt-s")
     time.sleep(8)
     m.capture(f"{mode}-{nom}")
-m.clic(334, 233)  # « Effacer le disque »
+m.clic(390, 233)  # « Effacer le disque » ; avec un autre système, « Installer à côté »
 time.sleep(3)
+if PARCOURS == "a-cote":
+    m.clic(956, 574 if mode == "uefi" else 565)  # la partition de Windows, à réduire
+    time.sleep(3)
 if PARCOURS == "sans-chargeur":
-    m.clic(778, 699)  # « Emplacement du chargeur de démarrage » : dernier choix
+    m.clic(834, 699)  # « Emplacement du chargeur de démarrage » : dernier choix
     time.sleep(1)
     m.touche("end")
     m.touche("ret")
@@ -288,13 +299,26 @@ d.ecrire(MOT_DE_PASSE)
 d.touche("ret")
 time.sleep(8)
 d.capture(f"{mode}-deverrouille")
-d.agent("systemd-run --machine=testeur@.host --user gsettings set org.gnome.desktop.interface color-scheme default", 30)
+print(d.agent("systemd-run --machine=testeur@.host --user --pipe --wait sh -c 'gsettings set org.gnome.desktop.interface color-scheme default; "
+              "sleep 2; gsettings get org.gnome.desktop.interface color-scheme; ls -l ~/.config/gtk-4.0/gtk.css'", 30)[1])
+time.sleep(4)
+d.capture(f"{mode}-clair-bascule")  # la fenêtre déjà ouverte doit changer aussi
 d.touche("alt-f4")
 time.sleep(4)
 d.capture(f"{mode}-clair")
 d.agent("systemd-run --machine=testeur@.host --user --setenv=WAYLAND_DISPLAY=wayland-0 nautilus --new-window /usr", 30)
 time.sleep(12)
-d.capture(f"{mode}-clair-fichiers")
+# Fenêtre agrandie : elle ne doit pas passer sous le dock (bande visible à sa gauche)
+BANDE = (1, 80, 8, 760)
+avant = d.capture(f"{mode}-clair-fichiers").crop(BANDE)
+d.touche("meta_l-up")
+time.sleep(4)
+apres = d.capture(f"{mode}-agrandie").crop(BANDE)
+fenetre_ok = max(ImageStat.Stat(ImageChops.difference(avant, apres)).mean) < 6
+SESSION = "systemd-run --machine=testeur@.host --user --pipe --wait "
+print(d.agent(SESSION + "wpctl get-volume @DEFAULT_AUDIO_SINK@; " + SESSION +
+              "pw-play /usr/share/sounds/freedesktop/stereo/service-login.oga; nmcli device; nmcli general", 60)[1])
+print(d.agent("journalctl -b --no-pager | grep -i 'RTKit error' | head -5")[1])  # pour information
 CONTROLES = {
     "identité TérangaOS": "grep -q '^NAME=\"TérangaOS\"' /etc/os-release",
     "système sur le disque": f"findmnt -n -o SOURCE / | grep -q {NOM_DISQUE}",
@@ -304,6 +328,16 @@ CONTROLES = {
                              "-p LockedHint | grep -q no",
     "écran de connexion TérangaOS sans erreur": "! journalctl -b _COMM=gnome-shell | grep 'TérangaOS Connexion :'",
     "couleurs des fenêtres": "test -e /home/testeur/.config/gtk-4.0/gtk.css",
+    "rapport matériel": "runuser -u testeur -- teranga-check --materiel /tmp/r.md >/dev/null && grep -q '^- Processeur : .' /tmp/r.md",
+    "dépôts contrib et non-free gardés": "grep -q '^deb .*trixie-security main contrib non-free' /etc/apt/sources.list",
+    "capture Wireshark permise (cyber)": "! command -v dumpcap >/dev/null || runuser -u testeur -- dumpcap -D >/dev/null 2>&1",
+    "tous les outils annoncés présents": "! teranga-check | grep MANQUANT",
+    "AppArmor actif": "aa-enabled -q",
+    "pare-feu actif": "firewall-cmd --state -q && ! firewall-cmd --zone=public --list-services | grep -qw ssh",
+    "aucun port ouvert au réseau": "[ -z \"$(ss -tulnH | awk '{print $5}' | grep -vE '^(127\\.|\\[::1\\])' | grep -vE ':(68|546|5353)$')\" ]",
+    "mémoire des programmes protégée": "[ \"$(cat /proc/sys/kernel/yama/ptrace_scope)\" = 1 ]",
+    "volume de départ": SESSION + "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q 'Volume: 0.70$'",
+    "gestion du son en temps réel": "journalctl -b -u rtkit-daemon --no-pager | grep -q \"owned by '1000' RT\"",
     "clavier français": "grep -q 'XKBLAYOUT=\"\\?fr' /etc/default/keyboard",
     "aucun service en échec": "[ -z \"$(systemctl --failed --no-legend)\" ]",
     "shell zsh": "getent passwd testeur | grep -q zsh",
@@ -317,7 +351,19 @@ CONTROLES = {
     "pas de sudo sans mot de passe": "! grep -rq NOPASSWD /etc/sudoers.d",
     "dépôts Debian": "grep -rqE 'deb.debian.org' /etc/apt/sources.list /etc/apt/sources.list.d",
 }
-echecs = []
+if PARCOURS == "a-cote":
+    # Ce mode ne crée pas de partition d'échange : la mémoire compressée (zram) suffit
+    CONTROLES["espace d'échange"] = "[ -n \"$(swapon --show --noheadings)\" ]"
+    CONTROLES |= {
+        "Windows au menu de démarrage": "grep -q \"^menuentry 'Windows\" /boot/grub/grub.cfg",
+        "documents de Windows intacts": "mkdir -p /mnt/w && mount -t ntfs-3g -o ro /dev/disk/by-label/Windows /mnt/w && "
+                                        "cd /mnt/w/Users/Awa/Documents && sha256sum -c memoire.sha256",
+        "démarrage de Windows gardé": "[ -n \"$(find /boot/efi/EFI/Microsoft -name bootmgfw.efi 2>/dev/null)\" ]" if mode == "uefi"
+                                      else "mount -t ntfs-3g -o ro /dev/disk/by-label/Reserve /mnt && [ -f /mnt/bootmgr ]; r=$?; umount /mnt; exit $r",
+    }
+if INTERNET:
+    CONTROLES["connexion Internet"] = "nmcli networking connectivity check | grep -qx full"
+echecs = [] if fenetre_ok else ["fenêtre agrandie sous le dock"]
 for nom, commande in CONTROLES.items():
     bon = d.agent(commande)[0] == 0
     print("  OK   " if bon else "  NON  ", nom, flush=True)
@@ -326,6 +372,8 @@ for nom, commande in CONTROLES.items():
 if echecs:
     print(d.agent("cat /etc/default/locale; ls -l /etc/localtime; systemctl --failed --no-legend; getent passwd testeur; "
                   "swapon --show; loginctl list-sessions; cat /etc/gdm3/daemon.conf | grep -v '^#'; cat /etc/fstab")[1])
+    print(d.agent("runuser -u testeur -- teranga-check --materiel /tmp/r2.md 2>&1 | tail -40")[1])
+    print(d.agent("dpkg-query -W os-prober; cat /etc/default/grub /etc/default/grub.d/*; lsblk -f; os-prober; grep -a '^menuentry' /boot/grub/grub.cfg; ls -R /boot/efi/EFI | head -30")[1])
     print(d.agent("journalctl -b _COMM=gnome-shell --no-pager | grep -A6 -iE 'TérangaOS|JS ERROR' | tail -n 60")[1])
     raise SystemExit(f"ÉCHEC : {', '.join(echecs)}")
 
@@ -363,5 +411,14 @@ if MISE_A_JOUR:
         raise SystemExit("ÉCHEC : système incorrect après la mise à jour")
     print("  OK    mise à jour installée et session ouverte", flush=True)
 d.arreter()
+# Le son est-il vraiment sorti ? (un fichier vide ou à zéro = ordinateur muet)
+try:
+    with wave.open(f"{travail}/installe.wav") as son:
+        niveau = max(son.readframes(son.getnframes()), default=0) if son.getnframes() else 0
+except (EOFError, OSError, wave.Error):
+    niveau = 0
+print("  OK    son entendu" if niveau else "  NON   son entendu", flush=True)
+if not niveau:
+    raise SystemExit("ÉCHEC : aucun son")
 shutil.rmtree(travail)
 print(f"OK — installation complète validée ({mode})")

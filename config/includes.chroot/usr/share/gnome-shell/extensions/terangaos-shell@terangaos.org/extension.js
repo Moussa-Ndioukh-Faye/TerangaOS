@@ -449,7 +449,9 @@ const GTK_DIR = '/usr/share/terangaos/gtk';
 // par l'utilisateur n'est jamais remplacé.
 function linkWindowColors(dark) {
     for (const version of ['3', '4']) {
-        const source = `${GTK_DIR}/gtk${version}-${dark ? 'sombre' : 'clair'}.css`;
+        // Le fichier GTK 4 contient les deux modes : les fenêtres ouvertes suivent
+        const name = version === '4' ? 'gtk4' : `gtk3-${dark ? 'sombre' : 'clair'}`;
+        const source = `${GTK_DIR}/${name}.css`;
         const dir = Gio.File.new_for_path(`${GLib.get_user_config_dir()}/gtk-${version}.0`);
         const link = dir.get_child('gtk.css');
         try {
@@ -519,7 +521,14 @@ export default class TerangaShellExtension extends Extension {
 
         // Dock à gauche
         this._dock = new Dock();
-        Main.layoutManager.addChrome(this._dock, {affectsStruts: true, trackFullscreen: true});
+        Main.layoutManager.addChrome(this._dock, {affectsStruts: false, trackFullscreen: true});
+        // GNOME ne réserve de place qu'aux éléments collés au bord de l'écran, et le
+        // dock en est écarté : sans cette zone invisible, une fenêtre agrandie
+        // passerait dessous.
+        this._dockSpace = new St.Widget({name: 'terangaDockSpace', opacity: 0, reactive: false});
+        Main.layoutManager.addChrome(this._dockSpace, {
+            affectsStruts: true, affectsInputRegion: false, trackFullscreen: true,
+        });
         this._monitorsSignal = Main.layoutManager.connect('monitors-changed', () => this._placeDock());
         this._placeDock();
         this._overviewSignals = [
@@ -589,6 +598,8 @@ export default class TerangaShellExtension extends Extension {
         const top = Main.panel.height + 10;
         this._dock.set_position(m.x + 10, m.y + top);
         this._dock.set_size(DOCK_WIDTH, m.height - top - 10);
+        this._dockSpace.set_position(m.x, m.y + top);
+        this._dockSpace.set_size(DOCK_WIDTH + 20, m.height - top);
     }
 
     _placeWidgets() {
@@ -631,6 +642,9 @@ export default class TerangaShellExtension extends Extension {
             Main.layoutManager.removeChrome(this._dock);
             this._dock.destroy();
             this._dock = null;
+            Main.layoutManager.removeChrome(this._dockSpace);
+            this._dockSpace.destroy();
+            this._dockSpace = null;
         }
         for (const b of [this._logo, this._appsButton, this._shortcutsButton, this._systemButton])
             b?.destroy();
