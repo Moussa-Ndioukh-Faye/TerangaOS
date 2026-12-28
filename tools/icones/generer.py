@@ -54,6 +54,11 @@ SYSTEME = {
     "btop": ("chart-bar", NUIT),
     "htop": ("chart-line-up", NUIT),
     "gvim": ("keyboard", VERT),
+    "geany": ("pencil-line", JAUNE),
+    "org.gnome.gitg": ("git-commit", ORANGE),
+    "org.gnome.Meld": ("git-diff", VERT),
+    "org.gnome.meld": ("git-diff", VERT),
+    "sqlitebrowser": ("database", SARCELLE),
 }
 ALIAS = {
     "org.gnome.Nautilus": ["system-file-manager"], "org.gnome.Console": ["utilities-terminal"],

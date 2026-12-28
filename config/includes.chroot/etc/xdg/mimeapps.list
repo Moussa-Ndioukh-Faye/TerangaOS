@@ -2,4 +2,5 @@
 application/x-ms-dos-executable=teranga-exe.desktop
 application/vnd.microsoft.portable-executable=teranga-exe.desktop
 application/x-msdownload=teranga-exe.desktop
+application/x-dosexec=teranga-exe.desktop
 application/x-msi=teranga-exe.desktop

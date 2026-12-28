@@ -265,16 +265,36 @@ class Dock extends St.BoxLayout {
         this._redisplay();
     }
 
+    // Nom de l'application au survol, quand il n'est pas écrit sous l'icône
+    _showTip(button, text) {
+        this._tip?.destroy();
+        this._tip = null;
+        if (!text || !button.hover)
+            return;
+        this._tip = new St.Label({text, style_class: 'teranga-dock-tip'});
+        Main.uiGroup.add_child(this._tip);
+        const [x, y] = button.get_transformed_position();
+        const [w, h] = button.get_transformed_size();
+        const [, width] = this._tip.get_preferred_width(-1);
+        const [, height] = this._tip.get_preferred_height(-1);
+        if (this._bottom)
+            this._tip.set_position(Math.round(Math.max(4, x + (w - width) / 2)), Math.round(y - height - 8));
+        else
+            this._tip.set_position(Math.round(x + w + 12), Math.round(y + (h - height) / 2));
+    }
+
     _measure(count) {
         const room = this._length / Math.max(count, 1);
         if (this._bottom)
             return [Math.round(Math.max(24, Math.min(40, room - 22))), false];
         if (room - 45 >= 32)
             return [Math.round(Math.min(52, room - 45)), true];
-        return [Math.round(Math.max(22, Math.min(44, room - 27))), false];
+        return [Math.round(Math.max(22, Math.min(52, room - 22))), false];
     }
 
     _redisplay() {
+        this._tip?.destroy();
+        this._tip = null;
         this._appsBox.destroy_all_children();
         this._items = [];
         if (!this._length)
@@ -306,6 +326,7 @@ class Dock extends St.BoxLayout {
             if (launching)
                 button.add_style_class_name('teranga-dock-launching');
             button.connect('clicked', () => this._activate(app));
+            button.connect('notify::hover', () => this._showTip(button, labels ? '' : app.get_name()));
             this._appsBox.add_child(button);
             this._items.push([app, button]);
         }
@@ -362,6 +383,8 @@ class Dock extends St.BoxLayout {
         for (const timer of this._launching.values())
             GLib.source_remove(timer);
         this._launching.clear();
+        this._tip?.destroy();
+        this._tip = null;
         super.destroy();
     }
 });
