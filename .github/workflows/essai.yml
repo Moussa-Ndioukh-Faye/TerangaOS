@@ -1,0 +1,25 @@
+name: Essai
+on: {push: {branches: ['essai/apps']}}
+permissions: {contents: read}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo apt-get install -y -q squashfs-tools >/dev/null
+          curl -sLo t.iso https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases/download/v1.3/terangaos-1.3-cyber-amd64.iso
+          sudo mkdir -p /m; sudo mount -o loop t.iso /m; sudo unsquashfs -q -n -d r /m/live/filesystem.squashfs >/dev/null
+          ls -lS /m/live | head -5; du -sm /m/pool
+          echo "== paquets"; sudo chroot r dpkg-query -Wf '${Installed-Size} ${Package}\n' | sort -rn | head -70 | paste -sd' ' | fold -w 200
+          echo "== dossiers"; sudo du -m --max-depth=3 r/usr r/opt r/var 2>/dev/null | sort -rn | head -60 | paste -sd' ' | fold -w 200
+          sudo du -m --max-depth=1 r/usr/lib/firmware | sort -rn | head -30 | paste -sd' ' | fold -w 200
+          sudo du -m r/usr/share/desktop-base --max-depth=1; ls r/usr/share/gnome-background-properties
+          echo "== suid"; sudo find r -xdev -perm /6000 -type f -printf '%M %u:%g %P\n'
+          echo "== écriture pour tous"; sudo find r -xdev -perm -0002 ! -type l ! -perm -1000 -printf '%M %P\n' | head
+          echo "== services"; sudo systemctl --root=$PWD/r list-unit-files --state=enabled --no-legend | awk '{print $1}' | paste -sd' ' | fold -w 200
+          echo "== comptes"; sudo awk -F: '$2!="*"&&$2!="!"&&$2!="!*"{print $1,substr($2,1,4)}' r/etc/shadow; sudo grep -rn "docker\|sudo" r/etc/group; sudo cat r/etc/sudoers.d/* 2>/dev/null
+          sudo cp /etc/resolv.conf r/etc/resolv.conf 2>/dev/null || { sudo rm r/etc/resolv.conf; sudo cp /etc/resolv.conf r/etc/; }
+          sudo mount --bind /proc r/proc; sudo mount --bind /dev r/dev
+          echo "== mises à jour"; sudo chroot r sh -c 'apt-get update -qq; apt-get -s dist-upgrade | grep ^Inst | cut -c1-140; apt-get install -y -qq debsecan >/dev/null 2>&1; echo CVE corrigeables; debsecan --suite trixie --only-fixed | sort | uniq | head -40; echo CVE total; debsecan --suite trixie | wc -l; debsecan --suite trixie | grep -i "remotely exploitable, high" | head -20; flatpak remotes --system'
+          echo "== flathub"; for i in com.vscodium.codium com.visualstudio.code com.google.AndroidStudio com.jetbrains.IntelliJ-IDEA-Community com.jetbrains.PyCharm-Community io.dbeaver.DBeaverCommunity com.usebruno.Bruno com.getpostman.Postman org.gnome.Builder org.ghidra_sre.Ghidra org.zaproxy.ZAP re.rizin.cutter com.jeffser.Alpaca org.jupyter.JupyterLab org.sqlitebrowser.sqlitebrowser org.apache.netbeans io.github.shiftey.Desktop org.eclipse.Java org.kde.kdenlive org.libreoffice.LibreOffice org.scilab.Scilab org.octave.Octave; do echo "FH $i $(curl -s -o /tmp/x -w '%{http_code}' https://flathub.org/api/v2/appstream/$i) $(python3 -c "import json;d=json.load(open('/tmp/x'));print(d.get('name'),d.get('is_eol'))" 2>/dev/null)"; done
