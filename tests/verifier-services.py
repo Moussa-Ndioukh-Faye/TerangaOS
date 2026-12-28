@@ -47,5 +47,5 @@ for nom, _, adresse, _ in services:
         print(f"  OK    {nom} : {finale}")
     else:
         erreurs += 1
-        print(f"  NON   {nom} : {adresse} (code {code}{', texte suspect : ' + trouve[0] if trouve else ''})")
+        print(f"  NON   {nom} : {adresse} (code {code}{', texte suspect : ' + ' '.join(page[max(0, trouve.start() - 60):trouve.end() + 60].split()) if trouve else ''})")
 sys.exit(1 if erreurs else 0)

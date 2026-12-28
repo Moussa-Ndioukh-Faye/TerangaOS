@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TérangaOS 1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues\n"
-"POT-Creation-Date: 2026-12-28 21:19+0000\n"
+"POT-Creation-Date: 2026-12-28 21:36+0000\n"
 "Language-Team: Wolof\n"
 "Language: wo\n"
 "MIME-Version: 1.0\n"
@@ -266,7 +266,7 @@ msgstr ""
 msgid "Transports et météo"
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-services:66
+#: config/includes.chroot/usr/local/bin/teranga-services:65
 msgid "Actualités"
 msgstr ""
 
@@ -388,36 +388,32 @@ msgid "Train Dakar - Diamniadio"
 msgstr ""
 
 #: config/includes.chroot/usr/local/bin/teranga-services:62
-msgid "Bus"
-msgstr ""
-
-#: config/includes.chroot/usr/local/bin/teranga-services:63
 msgid "Aéroport de Dakar"
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-services:64
+#: config/includes.chroot/usr/local/bin/teranga-services:63
 msgid "Météo"
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-services:67
+#: config/includes.chroot/usr/local/bin/teranga-services:66
 msgid "Radiodiffusion Télévision Sénégalaise"
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-services:68
+#: config/includes.chroot/usr/local/bin/teranga-services:67
 msgid "Agence de Presse Sénégalaise"
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-services:69
+#: config/includes.chroot/usr/local/bin/teranga-services:68
 msgid "Quotidien national"
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-services:95
+#: config/includes.chroot/usr/local/bin/teranga-services:94
 #: config/includes.chroot/usr/local/bin/teranga-welcome:191
 #, fuzzy
 msgid "Services Sénégal"
 msgstr "Liggéeyu Senegaal"
 
-#: config/includes.chroot/usr/local/bin/teranga-services:101
+#: config/includes.chroot/usr/local/bin/teranga-services:100
 msgid "Rechercher un service"
 msgstr ""
 

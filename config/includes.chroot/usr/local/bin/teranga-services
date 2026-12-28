@@ -59,7 +59,6 @@ SERVICES = [
     ]),
     (_("Transports et météo"), [
         ("TER", _("Train Dakar - Diamniadio"), "https://www.terdakar.sn", ""),
-        ("Dakar Dem Dikk", _("Bus"), "https://demdikk.sn", ""),
         (_("Aéroport de Dakar"), "AIBD", "https://www.dakaraeroport.com", ""),
         ("ANACIM", _("Météo"), "https://www.anacim.sn", ""),
     ]),
