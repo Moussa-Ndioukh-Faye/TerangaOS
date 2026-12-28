@@ -186,6 +186,9 @@ if os.environ.get("HOOKS_A_ESSAYER"):  # mise au point : essaie des hooks sur un
             m.agent(f"echo {bloc} | base64 -d >> /tmp/{os.path.basename(hook)}")
         print(m.agent(f"bash /tmp/{os.path.basename(hook)} 2>&1 | tail -5", 300)[1])
     print(m.agent("pkill calamares; sleep 2; systemd-run --machine=teranga@.host --user teranga-installer", 30))
+time.sleep(20)
+print(m.agent("apt-get update -qq; apt-get install -y firewalld docker-cli 2>&1 | grep -E 'Param'; systemctl stop firewalld; firewall-offline-cmd --zone=public --remove-service-from-zone=ssh; echo code $?; systemctl start firewalld; sleep 3; firewall-cmd --zone=public --list-services; systemctl restart docker; docker version | head -30; teranga-check", 200)[1])
+raise SystemExit("exploration")
 for _ in range(60):
     if m.agent(f"grep -q 'All requirements have been checked' {JOURNAL}")[0] == 0:
         break
