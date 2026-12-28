@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Guide
+GenericName=Guide de TérangaOS
+Comment=Apprendre à utiliser TérangaOS, même sans Internet
+Exec=teranga-guide
+Icon=help-browser
+Terminal=false
+Categories=System;GTK;
+StartupNotify=true
+StartupWMClass=org.terangaos.Guide
+Keywords=aide;guide;documentation;manuel;tutoriel;help;terangaos;

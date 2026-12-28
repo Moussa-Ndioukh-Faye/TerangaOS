@@ -278,6 +278,13 @@ for nom, application in (("fichiers", "nautilus --new-window"), ("parametres", "
     d.agent(f"systemd-run --machine=testeur@.host --user --setenv=WAYLAND_DISPLAY=wayland-0 {application}", 30)
     time.sleep(12)
     d.capture(f"{mode}-{nom}")
+# Guide consultable sans Internet : il doit rester ouvert, puis se fermer
+d.agent("systemd-run --machine=testeur@.host --user --unit=guide --setenv=WAYLAND_DISPLAY=wayland-0 teranga-guide reseau", 30)
+time.sleep(12)
+d.capture(f"{mode}-guide")
+guide_ouvert = d.agent("systemd-run --machine=testeur@.host --user --pipe --wait systemctl --user is-active guide 2>/dev/null", 30)[1].strip()
+d.touche("alt-f4")
+time.sleep(2)
 d.touche("meta_l-s")
 time.sleep(4)
 d.capture(f"{mode}-menu-rapide")
@@ -331,6 +338,7 @@ CONTROLES = {
     "rapport matériel": "runuser -u testeur -- teranga-check --materiel /tmp/r.md >/dev/null && grep -q '^- Processeur : .' /tmp/r.md",
     "dépôts contrib et non-free gardés": "grep -q '^deb .*trixie-security main contrib non-free' /etc/apt/sources.list",
     "capture Wireshark permise (cyber)": "! command -v dumpcap >/dev/null || runuser -u testeur -- dumpcap -D >/dev/null 2>&1",
+    "guide sans Internet": f"[ '{guide_ouvert}' = active ]",
     "tous les outils annoncés présents": "! teranga-check | grep MANQUANT",
     "AppArmor actif": "aa-enabled -q",
     "pare-feu actif": "firewall-cmd --state -q && ! firewall-cmd --zone=public --list-services | grep -qw ssh",

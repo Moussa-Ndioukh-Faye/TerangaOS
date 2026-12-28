@@ -36,7 +36,7 @@ Objectif : atteindre la qualité d'Ubuntu en gardant l'identité TérangaOS. Les
 - [x] Thème GRUB du menu de démarrage de l'ISO
 - [x] Diaporama Calamares propre à TérangaOS
 - [x] Miroirs Debian figés (snapshot.debian.org) pour des builds reproductibles
-- [ ] Documentation hors ligne complète
+- [x] Documentation hors ligne : application Guide avec recherche
 - [ ] Volatility 3 et autres outils forensics hors Debian
 
 ## v2.0 — Professionnel
