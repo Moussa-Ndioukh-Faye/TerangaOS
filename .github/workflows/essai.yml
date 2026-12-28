@@ -1,0 +1,8 @@
+name: Essai
+on: {push: {branches: ['essai/slot']}}
+permissions: {contents: read}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -sL -m 30 -A "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0" https://demdikk.sn | tee p | grep -oiE ".{0,90}\b(slot|casino|betting)\b.{0,90}" | head; grep -oi "<title>.*</title>" p
