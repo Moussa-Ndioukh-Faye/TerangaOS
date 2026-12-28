@@ -5,6 +5,7 @@ Toutes les dates sont au format AAAA-MM-JJ.
 ## [Non publié]
 
 ### Ajouté
+- Script `mettre-a-jour.sh` : passe une 1.2 ou 1.2.1 installée à la 1.3 sans réinstaller.
 - Application **Guide** : documentation avec sommaire et recherche, consultable sans Internet (dock, menu Système, Accueil).
 - Guide complété : Wi-Fi et 4G, son, écran, imprimante, pare-feu, sauvegarde, installation à côté de Windows, dépannage.
 
