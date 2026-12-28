@@ -113,6 +113,13 @@ chmod 0755 /usr/local/bin/teranga-* /usr/lib/live/config/*-terangaos-* 2>/dev/nu
 systemctl enable NetworkManager || true
 systemctl enable zramswap || true
 systemctl enable gdm3 || true
+# Docker démarre à la première commande « docker » : démarrage plus rapide et
+# mémoire libre pour ceux qui ne l'utilisent pas
+if [ -f /usr/lib/systemd/system/docker.socket ]; then
+    systemctl disable docker.service containerd.service
+    systemctl enable docker.socket
+    echo "[OK] Docker lancé à la demande"
+fi
 
 # --- Réglages GNOME par défaut (/etc/dconf/db/local.d) -----------------------
 dconf update

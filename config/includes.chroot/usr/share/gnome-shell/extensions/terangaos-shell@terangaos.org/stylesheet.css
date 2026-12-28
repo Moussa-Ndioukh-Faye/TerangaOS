@@ -73,3 +73,8 @@
 .teranga-net-up,
 .teranga-net-down { color: #f5edd8; font-size: 10pt; font-weight: 600; }
 .teranga-net-graph { height: 46px; }
+
+/* Application en cours d'ouverture */
+.teranga-dock-launching {
+    background-color: rgba(242, 138, 30, 0.35);
+}
