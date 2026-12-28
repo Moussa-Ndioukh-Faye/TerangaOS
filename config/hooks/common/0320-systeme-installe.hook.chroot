@@ -1,0 +1,31 @@
+#!/bin/bash
+# TérangaOS — réglages que Calamares applique au système installé
+# (dépôts de paquets et groupes de l'utilisateur).
+set -euo pipefail
+
+echo "[TERANGA] Hook 0320 : système installé"
+
+# Dépôts : Debian n'écrit que « main non-free-firmware » à l'installation. Les
+# paquets de contrib et non-free présents dans l'ISO (nikto, par exemple) ne
+# recevraient plus aucune mise à jour.
+SOURCES=/usr/share/calamares/helpers/calamares-sources-final
+if [ -f "$SOURCES" ]; then
+    sed -i 's/main non-free-firmware/main contrib non-free non-free-firmware/' "$SOURCES"
+    if ! grep -q 'main contrib non-free non-free-firmware' "$SOURCES"; then
+        echo "[ERREUR] Dépôts contrib et non-free absents de $SOURCES" >&2
+        exit 1
+    fi
+    echo "[OK] Dépôts contrib et non-free gardés après l'installation"
+fi
+
+# Wireshark (cyber et full) : l'utilisateur créé peut capturer le trafic sans
+# être administrateur. Debian réserve ce droit au groupe « wireshark ».
+USERS=/etc/calamares/modules/users.conf
+if [ -f "$USERS" ] && getent group wireshark >/dev/null && ! grep -q 'wireshark' "$USERS"; then
+    sed -i 's/^\(\s*\)- netdev\s*$/&\n\1- wireshark/' "$USERS"
+    if ! grep -q 'wireshark' "$USERS"; then
+        echo "[ERREUR] Groupe wireshark non ajouté à $USERS" >&2
+        exit 1
+    fi
+    echo "[OK] Groupe wireshark pour l'utilisateur installé"
+fi

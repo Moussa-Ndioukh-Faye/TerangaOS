@@ -15,6 +15,9 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 - Fenêtre agrandie (Firefox, par exemple) : elle passait sous le dock.
 - Son : réglages des portables récents (`alsa-ucm-conf`) et `rtkit` absents ; volume de départ à 70 % au lieu de 40 %.
+- Dépôts `contrib` et `non-free` gardés après l'installation : les paquets qui en
+  viennent (`nikto` par exemple) reçoivent leurs mises à jour.
+- Cyber : Wireshark peut capturer le trafic sans être administrateur.
 - Commande `docker` absente (paquet `docker-cli`).
 - Réseau : partage de connexion Wi-Fi et clés 4G impossibles, paquets absents.
 

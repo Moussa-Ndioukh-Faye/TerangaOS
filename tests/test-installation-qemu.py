@@ -318,6 +318,7 @@ fenetre_ok = max(ImageStat.Stat(ImageChops.difference(avant, apres)).mean) < 6
 SESSION = "systemd-run --machine=testeur@.host --user --pipe --wait "
 print(d.agent(SESSION + "wpctl get-volume @DEFAULT_AUDIO_SINK@; " + SESSION +
               "pw-play /usr/share/sounds/freedesktop/stereo/service-login.oga; nmcli device; nmcli general", 60)[1])
+print(d.agent("journalctl -b --no-pager | grep -i 'RTKit error' | head -5")[1])  # pour information
 CONTROLES = {
     "identité TérangaOS": "grep -q '^NAME=\"TérangaOS\"' /etc/os-release",
     "système sur le disque": f"findmnt -n -o SOURCE / | grep -q {NOM_DISQUE}",
@@ -328,13 +329,15 @@ CONTROLES = {
     "écran de connexion TérangaOS sans erreur": "! journalctl -b _COMM=gnome-shell | grep 'TérangaOS Connexion :'",
     "couleurs des fenêtres": "test -e /home/testeur/.config/gtk-4.0/gtk.css",
     "rapport matériel": "runuser -u testeur -- teranga-check --materiel /tmp/r.md >/dev/null && grep -q '^- Processeur : .' /tmp/r.md",
+    "dépôts contrib et non-free gardés": "grep -q '^deb .*trixie-security main contrib non-free' /etc/apt/sources.list",
+    "capture Wireshark permise (cyber)": "! command -v dumpcap >/dev/null || runuser -u testeur -- dumpcap -D >/dev/null 2>&1",
     "tous les outils annoncés présents": "! teranga-check | grep MANQUANT",
     "AppArmor actif": "aa-enabled -q",
     "pare-feu actif": "firewall-cmd --state -q && ! firewall-cmd --zone=public --list-services | grep -qw ssh",
     "aucun port ouvert au réseau": "[ -z \"$(ss -tulnH | awk '{print $5}' | grep -vE '^(127\\.|\\[::1\\])' | grep -vE ':(68|546|5353)$')\" ]",
     "mémoire des programmes protégée": "[ \"$(cat /proc/sys/kernel/yama/ptrace_scope)\" = 1 ]",
     "volume de départ": SESSION + "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q 'Volume: 0.70$'",
-    "gestion du son en temps réel": "! journalctl -b --no-pager | grep -q 'RTKit error'",
+    "gestion du son en temps réel": "journalctl -b -u rtkit-daemon --no-pager | grep -q \"owned by '1000' RT\"",
     "clavier français": "grep -q 'XKBLAYOUT=\"\\?fr' /etc/default/keyboard",
     "aucun service en échec": "[ -z \"$(systemctl --failed --no-legend)\" ]",
     "shell zsh": "getent passwd testeur | grep -q zsh",
