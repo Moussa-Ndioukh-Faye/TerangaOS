@@ -186,6 +186,29 @@ if os.environ.get("HOOKS_A_ESSAYER"):  # mise au point : essaie des hooks sur un
             m.agent(f"echo {bloc} | base64 -d >> /tmp/{os.path.basename(hook)}")
         print(m.agent(f"bash /tmp/{os.path.basename(hook)} 2>&1 | tail -5", 300)[1])
     print(m.agent("pkill calamares; sleep 2; systemd-run --machine=teranga@.host --user teranga-installer", 30))
+subprocess.Popen([sys.executable, "-m", "http.server", "8766", "--directory", "tests/debs"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+print(m.agent("cd /tmp; for d in $(wget -qO- http://10.0.2.2:8766/ | grep -o 'terangaos[^\"<>]*deb' | sort -u); do wget -q http://10.0.2.2:8766/$d; done; ls -l *.deb; apt-get update -qq; "
+  "DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confnew ./terangaos-*.deb geany meld sqlitebrowser gitg zenmap nmap john 2>&1 | tail -25; pkill calamares; dconf update; systemctl restart gdm", 290)[1], flush=True)
+time.sleep(35)
+S = "systemd-run --machine=teranga@.host --user --setenv=WAYLAND_DISPLAY=wayland-0 "
+m.agent("pkill calamares", 20); time.sleep(3)
+m.capture("v-0-accueil")
+def fermer(): m.agent("pkill -f '[t]eranga-(welcome|atelier|guide|services)'; pkill kgx; pkill calamares; pkill gnome-software; pkill nautilus", 20); time.sleep(3)
+fermer(); m.capture("v-1-bureau")
+m.touche("meta_l-a"); time.sleep(4); m.capture("v-2-grille"); m.touche("esc"); m.touche("esc"); time.sleep(2)
+m.agent(S + "teranga-atelier dev", 30); time.sleep(8); m.capture("v-3-atelier")
+fermer(); m.agent(S + "teranga-atelier --lancer nmap", 30); time.sleep(6); m.capture("v-4-nmap"); fermer()
+m.agent(S + "gnome-software --details=com.vscodium.codium", 30); time.sleep(45); m.capture("v-5-vscodium"); fermer()
+m.agent("runuser -u teranga -- sh -c 'printf MZ > ~/Bureau/setup.exe 2>/dev/null || printf MZ > ~/setup.exe'; mkdir -p /tmp/x; printf 'MZ' > /tmp/x/setup.exe", 20)
+print(m.agent("runuser -u teranga -- xdg-mime query filetype /tmp/x/setup.exe; runuser -u teranga -- xdg-mime query default application/x-ms-dos-executable; runuser -u teranga -- xdg-mime query default application/vnd.microsoft.portable-executable; runuser -u teranga -- xdg-mime query default application/x-msdownload")[1])
+m.agent(S + "teranga-atelier --exe /tmp/x/setup.exe", 30); time.sleep(5); m.capture("v-6-exe"); fermer()
+m.agent("runuser -u teranga -- sh -c 'echo bas > ~/.config/terangaos/disposition'"); time.sleep(4); m.capture("v-7-bas")
+m.agent(S + "nautilus --new-window", 30); time.sleep(7); m.touche("meta_l-up"); time.sleep(3); m.capture("v-8-bas-agrandie"); fermer()
+m.clic(30, 770); time.sleep(3); m.capture("v-9-bas-applications"); m.touche("esc"); m.touche("esc"); time.sleep(2)
+m.touche("ctrl-shift-esc"); time.sleep(6); m.capture("v-a-moniteur")
+m.agent("pkill -f [g]nome-system-monitor", 20); m.agent(S + "gnome-control-center background", 30); time.sleep(8); m.capture("v-b-fonds")
+print(m.agent("journalctl -b --no-pager | grep -iE 'terangaos-shell|JS ERROR|Traceback' -A4 | tail -40; du -sm /usr/lib/firmware/netronome", 30)[1], flush=True)
+raise SystemExit("exploration")
 for _ in range(60):
     if m.agent(f"grep -q 'All requirements have been checked' {JOURNAL}")[0] == 0:
         break
