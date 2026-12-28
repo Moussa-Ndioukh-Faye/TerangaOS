@@ -262,6 +262,22 @@ d = Machine("installe", RESEAU)
 time.sleep(9)
 d.capture(f"{mode}-demarrage")
 d.attendre_agent(240)
+time.sleep(30)
+_s = open("site/public/mettre-a-jour.sh").read()
+for k in range(0, len(_s), 2000):
+    d.agent("echo " + base64.b64encode(_s[k:k + 2000].encode()).decode() + " | base64 -d >> /root/maj.sh")
+print(d.agent("grep PRETTY /etc/os-release; id testeur; echo '# perso' >> /etc/sysctl.d/99-terangaos.conf; echo souvenir > /home/testeur/fichier.txt")[1])
+d.agent("systemd-run --unit=maj --setenv=SUDO_USER=testeur sh -c 'bash /root/maj.sh > /root/maj.txt 2>&1; echo FIN $? >> /root/maj.txt'")
+_t0 = time.time()
+while time.time() - _t0 < 1200:
+    time.sleep(10)
+    if d.agent("tail -1 /root/maj.txt")[1].startswith("FIN"):
+        break
+print("durée", int(time.time() - _t0), d.agent("head -12 /root/maj.txt; echo ...; tail -25 /root/maj.txt")[1], flush=True)
+print(d.agent("bash /root/maj.sh; grep PRETTY /etc/os-release; id testeur; cat /etc/apt/sources.list; dpkg -l 'terangaos-*' | tail -4; dpkg --audit; tail -1 /etc/sysctl.d/99-terangaos.conf; cat /home/testeur/fichier.txt; ls /var/tmp; dpkg-query -W apparmor firewalld docker-cli rtkit alsa-ucm-conf")[1], flush=True)
+d.agent("systemd-run --on-active=3 systemctl reboot")
+time.sleep(30)
+d.attendre_agent(240)
 time.sleep(40)
 d.capture(f"{mode}-connexion")
 d.touche("ret")
