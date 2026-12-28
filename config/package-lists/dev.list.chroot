@@ -1,4 +1,7 @@
-# Développement
+# Développement — applications avec fenêtres, prêtes sans Internet. VSCodium,
+# Android Studio, IntelliJ… s'installent depuis l'Atelier (Flathub).
+geany meld sqlitebrowser gitg
+# Outils en ligne de commande
 build-essential
 python3-pip python3-venv python3-dev
 nodejs npm

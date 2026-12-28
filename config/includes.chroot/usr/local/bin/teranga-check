@@ -80,14 +80,14 @@ check_bin() {
 echo -e "${YELLOW}TérangaOS — $(_ "variante :") $VARIANT${NC}"
 
 echo -e "\n--- $(_ "Interface") ---"
-for b in gnome-shell nautilus kgx gnome-software fastfetch teranga-welcome teranga-guide teranga-services; do check_bin "$b"; done
+for b in gnome-shell nautilus kgx gnome-software fastfetch teranga-welcome teranga-guide teranga-services teranga-atelier; do check_bin "$b"; done
 
 echo -e "\n--- $(_ "Développement") ---"
-for b in python3 node git docker; do check_bin "$b"; done
+for b in geany meld gitg sqlitebrowser python3 node git docker gcc psql; do check_bin "$b"; done
 
 if [ "$VARIANT" = cyber ] || [ "$VARIANT" = full ]; then
     echo -e "\n--- $(_ "Cybersécurité") ---"
-    for b in nmap wireshark hashcat sqlmap teranga-msf; do check_bin "$b"; done
+    for b in nmap zenmap wireshark hashcat john hydra sqlmap nikto gobuster aircrack-ng binwalk gdb teranga-msf; do check_bin "$b"; done
 fi
 
 if [ "$VARIANT" = full ]; then

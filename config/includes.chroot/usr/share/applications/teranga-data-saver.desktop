@@ -3,6 +3,6 @@ Type=Application
 Name=Économie de données
 Comment=Activer ou désactiver le mode économie de données
 Exec=teranga-data-saver toggle
-Icon=network-cellular-signal-weak
+Icon=teranga-economie
 Terminal=false
 Categories=Network;Utility;

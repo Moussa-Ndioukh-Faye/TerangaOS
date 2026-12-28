@@ -1,0 +1,344 @@
+#!/usr/bin/env python3
+"""TérangaOS — Atelier : trouver, ouvrir et installer les bons logiciels.
+
+  teranga-atelier                 ouvre l'application
+  teranga-atelier dev|cyber|ia    ouvre directement une rubrique
+  teranga-atelier --lancer OUTIL  ouvre un outil en ligne de commande (nmap, docker…)
+  teranga-atelier --exe FICHIER   explique quoi faire d'un programme Windows
+"""
+import gettext
+import html
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+_ = gettext.translation("terangaos", fallback=True).gettext
+
+APP_ID = "org.terangaos.Atelier"
+
+# (nom, à quoi ça sert, icône, manière d'ouvrir, manière d'installer)
+#   ouvrir    : « x.desktop » = application, « >outil » = terminal, « !commande » = commande
+#   installer : « flathub:identifiant » = Logiciels, « apt:paquets » = terminal
+RUBRIQUES = [
+    ("quotidien", _("Quotidien"), "user-home-symbolic", [
+        ("LibreOffice", _("Textes, tableaux, présentations. Ouvre Word, Excel et PowerPoint."), "teranga-bureautique",
+         "org.libreoffice.LibreOffice.desktop", "flathub:org.libreoffice.LibreOffice"),
+        ("VLC", _("Lit toutes les vidéos et musiques"), "teranga-video",
+         "org.videolan.VLC.desktop", "flathub:org.videolan.VLC"),
+        ("Thunderbird", _("Courrier, comme Outlook"), "teranga-courrier",
+         "org.mozilla.Thunderbird.desktop", "flathub:org.mozilla.Thunderbird"),
+        ("GIMP", _("Retouche de photos"), "teranga-photo", "org.gimp.GIMP.desktop", "flathub:org.gimp.GIMP"),
+        ("Bottles", _("Fait marcher certains programmes Windows (.exe)"), "teranga-windows",
+         "com.usebottles.bottles.desktop", "flathub:com.usebottles.bottles"),
+    ]),
+    ("dev", _("Développement"), "utilities-terminal-symbolic", [
+        ("VSCodium", _("Éditeur de code complet : VS Code sans le suivi de Microsoft"), "teranga-code",
+         "com.vscodium.codium.desktop", "flathub:com.vscodium.codium"),
+        ("Geany", _("Éditeur de code léger, prêt sans Internet"), "teranga-editeur", "geany.desktop", "apt:geany"),
+        ("DB Browser for SQLite", _("Créer et lire des bases de données"), "teranga-base",
+         "sqlitebrowser.desktop", "apt:sqlitebrowser"),
+        ("gitg", _("Historique Git en images"), "teranga-historique", "org.gnome.gitg.desktop", "apt:gitg"),
+        ("Meld", _("Comparer deux fichiers ou deux dossiers"), "teranga-comparer", "org.gnome.Meld.desktop", "apt:meld"),
+        ("Python 3", _("Console interactive, pip et environnements virtuels"), "teranga-python", ">python", "apt:python3"),
+        ("Node.js", _("JavaScript et npm"), "teranga-node", ">node", "apt:nodejs npm"),
+        ("Docker", _("Conteneurs et Docker Compose"), "teranga-docker", ">docker", "apt:docker.io docker-cli docker-compose"),
+        ("C et C++", _("gcc, g++ et make"), "teranga-c", ">gcc", "apt:build-essential"),
+        ("PostgreSQL", _("Client en ligne de commande"), "teranga-postgresql", ">psql", "apt:postgresql-client"),
+        ("Android Studio", _("Applications Android"), "teranga-android", "com.google.AndroidStudio.desktop",
+         "flathub:com.google.AndroidStudio"),
+        ("IntelliJ IDEA", _("Java et Kotlin"), "teranga-java", "com.jetbrains.IntelliJ-IDEA-Community.desktop",
+         "flathub:com.jetbrains.IntelliJ-IDEA-Community"),
+        ("DBeaver", _("Toutes les bases de données : MySQL, PostgreSQL, Oracle…"), "teranga-base",
+         "io.dbeaver.DBeaverCommunity.desktop", "flathub:io.dbeaver.DBeaverCommunity"),
+        ("Bruno", _("Tester des API, comme Postman"), "teranga-api",
+         "com.usebruno.Bruno.desktop", "flathub:com.usebruno.Bruno"),
+    ]),
+    ("cyber", _("Cybersécurité"), "security-high-symbolic", [
+        ("Wireshark", _("Voir le trafic du réseau"), "teranga-capture",
+         "org.wireshark.Wireshark.desktop", "apt:wireshark"),
+        ("Nmap", _("Machines et ports ouverts d'un réseau"), "teranga-reseau", ">nmap", "apt:nmap"),
+        ("Zenmap", _("Nmap avec des fenêtres"), "teranga-reseau", "zenmap.desktop", "apt:zenmap"),
+        ("Metasploit", _("Tests d'intrusion (téléchargé au premier lancement)"), "teranga-metasploit",
+         ">msfconsole", "apt:docker.io docker-cli"),
+        ("sqlmap", _("Injections SQL"), "teranga-sql", ">sqlmap", "apt:sqlmap"),
+        ("Nikto", _("Failles connues d'un site web"), "teranga-web", ">nikto", "apt:nikto"),
+        ("Gobuster", _("Pages cachées d'un site"), "teranga-cache", ">gobuster", "apt:gobuster"),
+        ("Hashcat", _("Robustesse des mots de passe, avec la carte graphique"), "teranga-mots-de-passe",
+         ">hashcat", "apt:hashcat"),
+        ("John the Ripper", _("Robustesse des mots de passe"), "teranga-mots-de-passe", ">john", "apt:john"),
+        ("Hydra", _("Robustesse d'une page de connexion"), "teranga-force-brute", ">hydra", "apt:hydra"),
+        ("Aircrack-ng", _("Sécurité du Wi-Fi"), "teranga-wifi", ">aircrack-ng", "apt:aircrack-ng"),
+        ("Binwalk", _("Contenu d'un fichier binaire"), "teranga-binaire", ">binwalk", "apt:binwalk"),
+        ("GDB", _("Débogueur de programmes"), "teranga-debogueur", ">gdb", "apt:gdb"),
+        ("OWASP ZAP", _("Audit d'un site web"), "teranga-web", "org.zaproxy.ZAP.desktop", "flathub:org.zaproxy.ZAP"),
+        ("Ghidra", _("Rétro-ingénierie"), "teranga-binaire", "org.ghidra_sre.Ghidra.desktop",
+         "flathub:org.ghidra_sre.Ghidra"),
+    ]),
+    ("ia", _("Intelligence artificielle"), "applications-science-symbolic", [
+        ("Alpaca", _("Discuter avec une IA sur votre ordinateur, sans envoyer vos données"), "teranga-modele",
+         "com.jeffser.Alpaca.desktop", "flathub:com.jeffser.Alpaca"),
+        ("JupyterLab", _("Cahiers Python avec PyTorch et Transformers (3 à 6 Go)"), "teranga-jupyter",
+         "!teranga-ia jupyter", "!teranga-ia installer"),
+        ("Python pour l'IA", _("Console Python avec les bibliothèques d'IA"), "teranga-ia",
+         "!teranga-ia python", "!teranga-ia installer"),
+    ]),
+]
+
+# Outils sans fenêtre : programme, puis ce qui s'affiche dans le terminal
+OUTILS = {
+    "python": ("python3", "python3 --version; echo 'Quitter : exit()'; python3"),
+    "node": ("node", "node --version; echo 'Quitter : .exit'; node"),
+    "docker": ("docker", "docker --version; docker compose version; echo; docker ps; "
+                         "echo; echo 'Essai : docker run --rm hello-world'"),
+    "gcc": ("gcc", "gcc --version | head -1; echo; echo 'gcc programme.c -o programme && ./programme'"),
+    "psql": ("psql", "psql --version; echo; echo 'psql -h serveur -U utilisateur base'"),
+    "nmap": ("nmap", "nmap --version | head -1; echo; echo 'nmap -sn 192.168.1.0/24   machines présentes'; "
+                     "echo 'nmap -sV 192.168.1.10     services de cette machine'"),
+    "msfconsole": ("teranga-msf", "teranga-msf"),
+    "sqlmap": ("sqlmap", "sqlmap -h | head -40"),
+    "nikto": ("nikto", "nikto -Version 2>/dev/null; echo; echo 'nikto -h http://192.168.1.10'"),
+    "gobuster": ("gobuster", "gobuster --help"),
+    "hashcat": ("hashcat", "hashcat --version; echo; echo 'hashcat -m 0 empreintes.txt mots.txt'; "
+                           "echo 'hashcat --help            toutes les options'"),
+    "john": ("john", "echo 'john empreintes.txt'; echo 'john --show empreintes.txt'"),
+    "hydra": ("hydra", "hydra -h | head -40"),
+    "aircrack-ng": ("aircrack-ng", "aircrack-ng --help | head -30; echo; echo 'sudo airmon-ng   cartes Wi-Fi'"),
+    "binwalk": ("binwalk", "echo 'binwalk fichier.bin'; echo 'binwalk -e fichier.bin   extraire'"),
+    "jupyter": ("teranga-ia", "teranga-ia jupyter"),
+    "gdb": ("gdb", "echo 'gdb ./programme'; gdb -q"),
+}
+RAPPEL_CYBER = ("nmap", "msfconsole", "sqlmap", "nikto", "gobuster", "hashcat", "john", "hydra", "aircrack-ng")
+
+
+def terminal(commande):
+    """Ouvre le terminal, exécute la commande et laisse la fenêtre utilisable."""
+    interpreteur = os.environ.get("SHELL", "/bin/bash")
+    return subprocess.Popen(["kgx", "--", "bash", "-c", f"{commande}; exec {interpreteur}"], cwd=Path.home())
+
+
+def lancer_outil(nom):
+    if nom not in OUTILS:
+        print(f"{_('Outil inconnu')} : {nom} ({', '.join(OUTILS)})", file=sys.stderr)
+        return 2
+    programme, commande = OUTILS[nom]
+    if not shutil.which(programme):
+        print(f"{_('Pas installé')} : {programme}", file=sys.stderr)
+        return 1
+    if nom in RAPPEL_CYBER:
+        rappel = _("Seulement sur vos machines, ou avec une autorisation écrite.")
+        commande = f"echo '{rappel}'; echo; {commande}"
+    terminal(commande)
+    return 0
+
+
+def edition():
+    try:
+        return Path("/etc/terangaos/variant").read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+
+
+# --- Interface -------------------------------------------------------------------
+import gi  # noqa: E402
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+gi.require_version("GioUnix", "2.0")
+from gi.repository import Adw, Gdk, Gio, GioUnix, GLib, Gtk  # noqa: E402
+
+CSS = """
+.atelier-carte { padding: 14px; }
+.atelier-nom { font-weight: 700; }
+"""
+
+
+def application(identifiant):
+    try:
+        return GioUnix.DesktopAppInfo.new(identifiant)
+    except TypeError:
+        return None
+
+
+def presente(ouvrir):
+    if ouvrir.startswith(">"):
+        return shutil.which(OUTILS[ouvrir[1:]][0]) is not None
+    if ouvrir.startswith("!teranga-ia"):
+        return subprocess.run(["teranga-ia", "etat"], stdout=subprocess.DEVNULL).returncode == 0
+    return application(ouvrir) is not None
+
+
+class Carte(Gtk.Box):
+    def __init__(self, fenetre, outil):
+        super().__init__(spacing=14, css_classes=["card", "atelier-carte"])
+        self.fenetre, self.nom, self.ouvrir, self.installer = fenetre, outil[0], outil[3], outil[4]
+        self.image = Gtk.Image(pixel_size=48, valign=Gtk.Align.CENTER)
+        self.image.set_from_icon_name(outil[2])
+        self.append(self.image)
+        textes = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+        textes.append(Gtk.Label(label=outil[0], xalign=0, wrap=True, max_width_chars=22, css_classes=["atelier-nom"]))
+        textes.append(Gtk.Label(label=outil[1], xalign=0, wrap=True, max_width_chars=26,
+                                css_classes=["dim-label", "caption"]))
+        self.append(textes)
+        self.bouton = Gtk.Button(valign=Gtk.Align.CENTER)
+        self.bouton.connect("clicked", self.cliquer)
+        self.append(self.bouton)
+        self.actualiser()
+
+    def actualiser(self):
+        self.prete = presente(self.ouvrir)
+        self.bouton.set_label(_("Ouvrir") if self.prete else _("Installer"))
+        self.bouton.set_css_classes(["suggested-action"] if self.prete else [])
+        if self.prete and self.ouvrir.endswith(".desktop"):
+            icone = application(self.ouvrir).get_icon()
+            if icone:
+                self.image.set_from_gicon(icone)
+
+    def cliquer(self, *_args):
+        self.actualiser()
+        try:
+            if self.prete and self.ouvrir.startswith(">"):
+                lancer_outil(self.ouvrir[1:])
+            elif self.prete and self.ouvrir.startswith("!"):
+                terminal(self.ouvrir[1:])
+            elif self.prete:
+                application(self.ouvrir).launch([], Gdk.Display.get_default().get_app_launch_context())
+            elif self.installer.startswith("flathub:"):
+                self.fenetre.logiciels(self.installer[8:])
+            elif self.installer.startswith("apt:"):
+                terminal(f"sudo apt update && sudo apt install -y {self.installer[4:]}")
+            else:
+                terminal(self.installer[1:])
+        except (OSError, GLib.Error) as e:
+            self.fenetre.dire(f"{self.nom} : {e}")
+
+
+class FenetreAtelier(Adw.ApplicationWindow):
+    def __init__(self, app, rubrique=""):
+        super().__init__(application=app, title=_("Atelier"))
+        self.set_default_size(1040, 680)
+        self.set_size_request(360, 320)
+        self.set_icon_name("teranga-atelier")
+        self.cartes = []
+
+        self.pile = Adw.ViewStack()
+        for nom, titre, icone, outils in RUBRIQUES:
+            self.pile.add_titled_with_icon(self.page(outils), nom, titre, icone)
+        # L'édition cyber ouvre sur la cybersécurité, l'édition complète sur l'IA
+        self.montrer(rubrique or {"cyber": "cyber", "full": "ia"}.get(edition(), "dev"))
+
+        entete = Adw.HeaderBar(title_widget=Adw.ViewSwitcher(stack=self.pile, policy=Adw.ViewSwitcherPolicy.WIDE))
+        barre = Adw.ViewSwitcherBar(stack=self.pile)
+        self.messages = Adw.ToastOverlay(child=self.pile)
+        vue = Adw.ToolbarView(content=self.messages)
+        vue.add_top_bar(entete)
+        reseau = Gio.NetworkMonitor.get_default()
+        self.bandeau = Adw.Banner(title=_("Pas d'Internet : seuls les logiciels déjà installés s'ouvriront."),
+                                  revealed=not reseau.get_network_available())
+        self.suivi = reseau.connect("network-changed", lambda _r, oui: self.bandeau.set_revealed(not oui))
+        self.connect("close-request", lambda *_a: reseau.disconnect(self.suivi))
+        vue.add_top_bar(self.bandeau)
+        vue.add_bottom_bar(barre)
+        self.set_content(vue)
+
+        etroit = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 760sp"))
+        etroit.add_setter(entete, "title-widget", Adw.WindowTitle(title=_("Atelier")))
+        etroit.add_setter(barre, "reveal", True)
+        self.add_breakpoint(etroit)
+        # Au retour dans la fenêtre, ce qui vient d'être installé devient « Ouvrir »
+        self.connect("notify::is-active", lambda *_a: [c.actualiser() for c in self.cartes if self.is_active()])
+
+    def page(self, outils):
+        grille = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, min_children_per_line=1,
+                             max_children_per_line=4, column_spacing=12, row_spacing=12,
+                             margin_top=18, margin_bottom=24, margin_start=18, margin_end=18, valign=Gtk.Align.START)
+        for outil in outils:
+            carte = Carte(self, outil)
+            carte.set_size_request(310, -1)
+            self.cartes.append(carte)
+            grille.append(Gtk.FlowBoxChild(child=carte, focusable=False))
+        return Gtk.ScrolledWindow(child=Adw.Clamp(child=grille, maximum_size=1500, tightening_threshold=1200),
+                                  hscrollbar_policy=Gtk.PolicyType.NEVER)
+
+    def montrer(self, rubrique):
+        if rubrique in [r[0] for r in RUBRIQUES]:
+            self.pile.set_visible_child_name(rubrique)
+
+    def logiciels(self, identifiant):
+        subprocess.Popen(["gnome-software", f"--details={identifiant}"])
+        self.dire(_("Logiciels s'ouvre : cliquez sur « Installer »."))
+
+    def dire(self, texte):
+        self.messages.add_toast(Adw.Toast(title=html.escape(texte)))
+
+
+class FenetreExe(Adw.ApplicationWindow):
+    """Un fichier .exe vient d'être ouvert : dire simplement quoi faire."""
+
+    def __init__(self, app, fichier):
+        super().__init__(application=app, title=_("Programme Windows"))
+        self.set_default_size(580, 660)
+        self.set_size_request(340, 320)
+        page = Adw.StatusPage(
+            icon_name="teranga-windows", title=_("« {} » est fait pour Windows").format(html.escape(fichier)),
+            description=_("Cherchez d'abord le même logiciel dans Logiciels : beaucoup existent pour TérangaOS. "
+                          "Sinon, Bottles fait marcher une partie des programmes Windows."))
+        boutons = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, halign=Gtk.Align.CENTER)
+        bottles = "com.usebottles.bottles"
+        for texte, action, classes in (
+                (_("Ouvrir Logiciels"), lambda *_a: self.faire(["gnome-software"]), ["pill", "suggested-action"]),
+                (_("Équivalents des logiciels Windows"), lambda *_a: self.faire(["teranga-guide", "windows"]), ["pill"]),
+                (_("Ouvrir Bottles") if application(f"{bottles}.desktop") else _("Installer Bottles"),
+                 lambda *_a: self.faire(["flatpak", "run", bottles] if application(f"{bottles}.desktop")
+                                        else ["gnome-software", f"--details={bottles}"]), ["pill"])):
+            bouton = Gtk.Button(label=texte, css_classes=classes)
+            bouton.connect("clicked", action)
+            boutons.append(bouton)
+        page.set_child(boutons)
+        vue = Adw.ToolbarView(content=page)
+        vue.add_top_bar(Adw.HeaderBar())
+        self.set_content(vue)
+
+    def faire(self, commande):
+        subprocess.Popen(commande)
+        self.close()
+
+
+class AppAtelier(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+
+    def do_startup(self):
+        Adw.Application.do_startup(self)
+        style = Gtk.CssProvider()
+        style.load_from_string(CSS)
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+    def do_command_line(self, ligne):
+        args = ligne.get_arguments()[1:]
+        if args[:1] == ["--exe"]:
+            FenetreExe(self, Path(args[1]).name if len(args) > 1 else ".exe").present()
+            return 0
+        fenetre = next((f for f in self.get_windows() if isinstance(f, FenetreAtelier)), None)
+        if fenetre is None:
+            fenetre = FenetreAtelier(self, args[0] if args else "")
+        elif args:
+            fenetre.montrer(args[0])
+        fenetre.present()
+        return 0
+
+
+def main():
+    if any(arg in ("-h", "--help") for arg in sys.argv[1:]):
+        print(__doc__.strip())
+        return 0
+    if sys.argv[1:2] == ["--lancer"]:
+        return lancer_outil(sys.argv[2] if len(sys.argv) > 2 else "")
+    GLib.set_prgname(APP_ID)
+    return AppAtelier().run(sys.argv)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

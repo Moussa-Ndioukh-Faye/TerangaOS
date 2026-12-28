@@ -78,3 +78,14 @@
 .teranga-dock-launching {
     background-color: rgba(242, 138, 30, 0.35);
 }
+
+/* Barre des tâches en bas de l'écran */
+.teranga-dock-bas {
+  border-radius: 0;
+  border: none;
+  padding: 3px 10px;
+  background-color: rgba(43, 22, 10, 0.94);
+  spacing: 10px;
+}
+.teranga-dock-bas .teranga-dock-item { min-width: 48px; padding: 4px 4px 2px 4px; border-radius: 10px; }
+.teranga-dock-bas .teranga-dock-apps { spacing: 4px; }

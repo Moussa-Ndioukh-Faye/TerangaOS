@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Node.js
+Comment=Console JavaScript
+Exec=teranga-atelier --lancer node
+TryExec=node
+Icon=teranga-node
+Terminal=false
+Categories=Development;

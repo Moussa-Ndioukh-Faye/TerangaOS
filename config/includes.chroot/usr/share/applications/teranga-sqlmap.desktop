@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=sqlmap
+Comment=Injections SQL
+Exec=teranga-atelier --lancer sqlmap
+TryExec=sqlmap
+Icon=teranga-sql
+Terminal=false
+Categories=X-TerangaOS-Cyber;Security;

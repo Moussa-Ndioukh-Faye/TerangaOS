@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Atelier
+Name[en]=Workshop
+Comment=Trouver, ouvrir et installer les bons logiciels
+Exec=teranga-atelier
+Icon=teranga-atelier
+Terminal=false
+Categories=Development;System;
+StartupNotify=true
+StartupWMClass=org.terangaos.Atelier
+Keywords=développement;code;cyber;ia;installer;logiciel;

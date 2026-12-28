@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nikto
+Comment=Failles connues d'un site
+Exec=teranga-atelier --lancer nikto
+TryExec=nikto
+Icon=teranga-web
+Terminal=false
+Categories=X-TerangaOS-Cyber;Security;

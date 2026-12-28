@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=PostgreSQL
+Comment=Client de base de données
+Exec=teranga-atelier --lancer psql
+TryExec=psql
+Icon=teranga-postgresql
+Terminal=false
+Categories=Development;

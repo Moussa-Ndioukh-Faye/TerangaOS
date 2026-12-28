@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=GDB
+Comment=Débogueur de programmes
+Exec=teranga-atelier --lancer gdb
+TryExec=gdb
+Icon=teranga-debogueur
+Terminal=false
+Categories=X-TerangaOS-Cyber;Security;

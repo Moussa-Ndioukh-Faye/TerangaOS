@@ -2,7 +2,8 @@
 //
 //  - barre du haut : logo + « TerangaOS », menus Applications / Raccourcis / Système,
 //    date complète « Sam. 27 Déc. 2025 • 14:32 »
-//  - dock vertical à gauche avec le nom sous chaque icône
+//  - dock vertical à gauche avec le nom sous chaque icône, ou barre des tâches en
+//    bas de l'écran (choix dans Accueil ou dans le menu Système)
 //  - widgets « Système » (CPU, mémoire, disque) et « Réseau » sur le bureau
 //  - nom et photo de l'utilisateur en tête du menu rapide
 //  - couleurs brun et crème des fenêtres, claires ou sombres selon le mode choisi
@@ -41,11 +42,14 @@ const DOCK_LABELS = {
     'teranga-services.desktop': 'Services',
     'install-terangaos.desktop': 'Installer',
     'org.gnome.TextEditor.desktop': 'Éditeur',
+    'org.terangaos.Atelier.desktop': 'Atelier',
 };
 
 const CATEGORIES = [
     ['Office', 'Bureautique', 'x-office-document-symbolic'],
     ['Development', 'Développement', 'applications-engineering-symbolic'],
+    ['X-TerangaOS-Cyber', 'Cybersécurité', 'security-high-symbolic'],
+    ['X-TerangaOS-IA', 'Intelligence artificielle', 'applications-science-symbolic'],
     ['Graphics', 'Graphisme', 'applications-graphics-symbolic'],
     ['Network', 'Internet', 'applications-internet-symbolic'],
     ['AudioVideo', 'Multimédia', 'applications-multimedia-symbolic'],
@@ -62,6 +66,23 @@ function logoIcon(size) {
         gicon: file.query_exists(null) ? new Gio.FileIcon({file}) : new Gio.ThemedIcon({name: 'start-here-symbolic'}),
         icon_size: size,
     });
+}
+
+// Place du dock : « gauche » (par défaut) ou « bas », comme sous Windows
+const LAYOUT_FILE = GLib.build_filenamev([GLib.get_user_config_dir(), 'terangaos', 'disposition']);
+
+function isBottom() {
+    try {
+        const [, bytes] = GLib.file_get_contents(LAYOUT_FILE);
+        return new TextDecoder().decode(bytes).trim() === 'bas';
+    } catch {
+        return false;
+    }
+}
+
+function toggleLayout() {
+    GLib.mkdir_with_parents(GLib.path_get_dirname(LAYOUT_FILE), 0o755);
+    GLib.file_set_contents(LAYOUT_FILE, isBottom() ? 'gauche' : 'bas');
 }
 
 function launchApp(id) {
@@ -173,40 +194,53 @@ function buildSystemMenu(menu) {
     addItem(menu, 'Logiciels', 'system-software-install-symbolic', () => launchApp('org.gnome.Software.desktop'));
     addItem(menu, 'Moniteur système', 'utilities-system-monitor-symbolic', () => launchApp('org.gnome.SystemMonitor.desktop'));
     addItem(menu, 'Terminal', 'utilities-terminal-symbolic', () => launchApp('org.gnome.Console.desktop'));
+    addItem(menu, 'Atelier', 'applications-engineering-symbolic', () => launchApp('org.terangaos.Atelier.desktop'));
     addItem(menu, 'Services Sénégal', 'mark-location-symbolic', () => spawn(['teranga-services']));
     addItem(menu, 'Économie de données', 'network-cellular-signal-weak-symbolic', () => spawn(['teranga-data-saver', 'toggle']));
     menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
     addItem(menu, 'Guide (sans Internet)', 'help-browser-symbolic', () => launchApp('org.terangaos.Guide.desktop'));
-    addItem(menu, 'À propos de TérangaOS', 'help-about-symbolic', () => launchApp('org.terangaos.Welcome.desktop'));
+    addItem(menu, 'À propos de TérangaOS', 'help-about-symbolic', () => spawn(['teranga-welcome', '--a-propos']));
+    menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+    const layout = addItem(menu, '', 'view-dual-symbolic', () => toggleLayout());
+    menu.connect('open-state-changed', (_m, open) => {
+        if (open)
+            layout.label.text = isBottom() ? 'Mettre le dock à gauche' : 'Mettre la barre en bas';
+    });
 }
 
 // ---------------------------------------------------------------------------
 // Dock vertical avec libellés
 // ---------------------------------------------------------------------------
-const DOCK_WIDTH = 92;
+const DOCK_WIDTH = 96;
+const BAR_HEIGHT = 60;
 
 const Dock = GObject.registerClass(
 class Dock extends St.BoxLayout {
-    _init() {
+    _init(bottom) {
         super._init({
             name: 'terangaDock',
-            style_class: 'teranga-dock',
-            vertical: true,
+            style_class: bottom ? 'teranga-dock teranga-dock-bas' : 'teranga-dock',
+            vertical: !bottom,
             reactive: true,
             track_hover: true,
         });
-        this._appsBox = new St.BoxLayout({vertical: true, style_class: 'teranga-dock-apps', y_expand: true});
-        this.add_child(this._appsBox);
+        this._bottom = bottom;
+        this._length = 0;
+        this._appsBox = new St.BoxLayout({
+            vertical: !bottom, style_class: 'teranga-dock-apps', y_expand: !bottom, x_expand: bottom,
+        });
 
         const grid = new St.Button({style_class: 'teranga-dock-item teranga-dock-grid', can_focus: true});
-        grid.set_child(new St.Icon({icon_name: 'view-app-grid-symbolic', icon_size: 30}));
+        grid.set_child(bottom ? logoIcon(36) : new St.Icon({icon_name: 'view-app-grid-symbolic', icon_size: 30}));
         grid.connect('clicked', () => {
             if (Main.overview.visible)
                 Main.overview.hide();
             else
                 Main.overview.showApps();
         });
-        this.add_child(grid);
+        // En bas, le bouton des applications est à gauche, à la place du menu Démarrer
+        for (const child of bottom ? [grid, this._appsBox] : [this._appsBox, grid])
+            this.add_child(child);
 
         this._launching = new Map();
         this._appSystem = Shell.AppSystem.get_default();
@@ -224,23 +258,47 @@ class Dock extends St.BoxLayout {
         return [...favs, ...running];
     }
 
+    // Longueur disponible : les icônes grandissent sur un grand écran, et
+    // rapetissent (puis perdent leur nom) quand beaucoup d'applications sont ouvertes
+    setLength(length) {
+        this._length = length;
+        this._redisplay();
+    }
+
+    _measure(count) {
+        const room = this._length / Math.max(count, 1);
+        if (this._bottom)
+            return [Math.round(Math.max(24, Math.min(40, room - 22))), false];
+        if (room - 45 >= 32)
+            return [Math.round(Math.min(52, room - 45)), true];
+        return [Math.round(Math.max(22, Math.min(44, room - 27))), false];
+    }
+
     _redisplay() {
         this._appsBox.destroy_all_children();
         this._items = [];
-        for (const app of this._apps()) {
+        if (!this._length)
+            return;
+        const apps = this._apps();
+        const [iconSize, labels] = this._measure(apps.length);
+        for (const app of apps) {
             if (app.state === Shell.AppState.RUNNING)
                 this._launchEnded(app);
             const launching = this._launching.has(app);
             const button = new St.Button({style_class: 'teranga-dock-item', can_focus: true, reactive: true});
             const box = new St.BoxLayout({vertical: true, x_align: Clutter.ActorAlign.CENTER});
-            box.add_child(app.create_icon_texture(40));
+            box.add_child(app.create_icon_texture(iconSize));
             const label = new St.Label({
                 text: launching ? 'Ouverture…' : DOCK_LABELS[app.get_id()] || app.get_name(),
                 style_class: 'teranga-dock-label',
                 x_align: Clutter.ActorAlign.CENTER,
             });
             label.clutter_text.ellipsize = 3; // Pango.EllipsizeMode.END
-            box.add_child(label);
+            button.accessible_name = app.get_name();
+            if (labels)
+                box.add_child(label);
+            else
+                label.destroy();
             const dot = new St.Widget({style_class: 'teranga-dock-dot', x_align: Clutter.ActorAlign.CENTER});
             dot.visible = app.state === Shell.AppState.RUNNING;
             box.add_child(dot);
@@ -552,21 +610,22 @@ export default class TerangaShellExtension extends Extension {
         // Nom et photo en tête du menu rapide
         this._addUserRow();
 
-        // Dock à gauche
-        this._dock = new Dock();
-        Main.layoutManager.addChrome(this._dock, {affectsStruts: false, trackFullscreen: true});
-        // GNOME ne réserve de place qu'aux éléments collés au bord de l'écran, et le
-        // dock en est écarté : sans cette zone invisible, une fenêtre agrandie
-        // passerait dessous.
-        this._dockSpace = new St.Widget({name: 'terangaDockSpace', opacity: 0, reactive: false});
-        Main.layoutManager.addChrome(this._dockSpace, {
-            affectsStruts: true, affectsInputRegion: false, trackFullscreen: true,
+        // Dock, reconstruit quand l'utilisateur change sa place
+        this._buildDock();
+        GLib.mkdir_with_parents(GLib.path_get_dirname(LAYOUT_FILE), 0o755);
+        this._layoutMonitor = Gio.File.new_for_path(LAYOUT_FILE).monitor_file(Gio.FileMonitorFlags.NONE, null);
+        this._layoutMonitor.connect('changed', () => {
+            if (this._bottom === isBottom())
+                return;
+            this._destroyDock();
+            this._buildDock();
+            this._placeDock();
         });
         this._monitorsSignal = Main.layoutManager.connect('monitors-changed', () => this._placeDock());
         this._placeDock();
         this._overviewSignals = [
-            Main.overview.connect('showing', () => this._dock.hide()),
-            Main.overview.connect('hidden', () => this._dock.show()),
+            Main.overview.connect('showing', () => this._dock?.hide()),
+            Main.overview.connect('hidden', () => this._dock?.show()),
         ];
 
         // Widgets du bureau (derrière les fenêtres)
@@ -640,6 +699,31 @@ export default class TerangaShellExtension extends Extension {
         }
     }
 
+    _buildDock() {
+        this._bottom = isBottom();
+        this._dock = new Dock(this._bottom);
+        Main.layoutManager.addChrome(this._dock, {affectsStruts: false, trackFullscreen: true});
+        // GNOME ne réserve de place qu'aux éléments collés au bord de l'écran, et le
+        // dock en est écarté : sans cette zone invisible, une fenêtre agrandie
+        // passerait dessous.
+        this._dockSpace = new St.Widget({name: 'terangaDockSpace', opacity: 0, reactive: false});
+        Main.layoutManager.addChrome(this._dockSpace, {
+            affectsStruts: true, affectsInputRegion: false, trackFullscreen: true,
+        });
+        if (Main.overview.visible)
+            this._dock.hide();
+    }
+
+    _destroyDock() {
+        for (const actor of [this._dock, this._dockSpace]) {
+            if (!actor)
+                continue;
+            Main.layoutManager.removeChrome(actor);
+            actor.destroy();
+        }
+        this._dock = this._dockSpace = null;
+    }
+
     _updateClock() {
         const now = GLib.DateTime.new_now_local();
         const day = capitalizeWords(now.format('%a %-d %b %Y'));
@@ -650,9 +734,18 @@ export default class TerangaShellExtension extends Extension {
         const m = Main.layoutManager.primaryMonitor;
         if (!m || !this._dock)
             return;
+        if (this._bottom) {
+            for (const actor of [this._dock, this._dockSpace]) {
+                actor.set_position(m.x, m.y + m.height - BAR_HEIGHT);
+                actor.set_size(m.width, BAR_HEIGHT);
+            }
+            this._dock.setLength(m.width - 90);
+            return;
+        }
         const top = Main.panel.height + 10;
         this._dock.set_position(m.x + 10, m.y + top);
         this._dock.set_size(DOCK_WIDTH, m.height - top - 10);
+        this._dock.setLength(m.height - top - 10 - 74);
         this._dockSpace.set_position(m.x, m.y + top);
         this._dockSpace.set_size(DOCK_WIDTH + 20, m.height - top);
     }
@@ -696,14 +789,9 @@ export default class TerangaShellExtension extends Extension {
 
         this._widgets?.destroy();
         this._widgets = null;
-        if (this._dock) {
-            Main.layoutManager.removeChrome(this._dock);
-            this._dock.destroy();
-            this._dock = null;
-            Main.layoutManager.removeChrome(this._dockSpace);
-            this._dockSpace.destroy();
-            this._dockSpace = null;
-        }
+        this._layoutMonitor?.cancel();
+        this._layoutMonitor = null;
+        this._destroyDock();
         for (const b of [this._logo, this._appsButton, this._shortcutsButton, this._systemButton])
             b?.destroy();
         this._logo = this._appsButton = this._shortcutsButton = this._systemButton = null;

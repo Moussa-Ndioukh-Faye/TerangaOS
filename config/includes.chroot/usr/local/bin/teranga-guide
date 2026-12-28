@@ -219,7 +219,7 @@ class FenetreGuide(Adw.ApplicationWindow):
         boite.append(etiquette(html.escape(titre), "guide-titre"))
         for genre, contenu in blocs:
             boite.append(getattr(self, "bloc_" + genre)(contenu))
-        self.page.set_child(Adw.Clamp(child=boite, maximum_size=720))
+        self.page.set_child(Adw.Clamp(child=boite, maximum_size=920, tightening_threshold=700))
         self.page.get_vadjustment().set_value(0)
 
     # -- Un widget par type de bloc --------------------------------------------------

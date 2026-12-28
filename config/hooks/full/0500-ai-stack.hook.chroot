@@ -34,8 +34,8 @@ fi
 
 # --- Environnement Python IA --------------------------------------------------
 AI_ENV=/opt/terangaos/ai
-AI_REQ=/opt/terangaos/requirements-ai.txt
-AI_TORCH_REQ=/opt/terangaos/requirements-torch-cpu.txt
+AI_REQ=/usr/share/terangaos/ia/requirements-ai.txt
+AI_TORCH_REQ=/usr/share/terangaos/ia/requirements-torch-cpu.txt
 if python3 -m venv --system-site-packages "$AI_ENV" \
    && "$AI_ENV/bin/pip" install --no-cache-dir --upgrade pip \
    && "$AI_ENV/bin/pip" install --no-cache-dir \

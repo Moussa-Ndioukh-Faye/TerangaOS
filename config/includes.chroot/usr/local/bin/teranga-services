@@ -5,7 +5,6 @@ Les numéros restent affichés sans Internet. Raccourci : Super+Alt+S.
 Usage : teranga-services [mot à rechercher]
 """
 import gettext
-import html
 import sys
 import unicodedata
 
@@ -84,6 +83,8 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 CSS = """
+.carte { padding: 12px 16px; }
+.bouton-carte { padding: 0; font-weight: normal; }
 .numero { font-size: 15pt; font-weight: 800; color: #c8641a; }
 .numero-petit { font-weight: bold; color: #c8641a; }
 """
@@ -92,7 +93,7 @@ CSS = """
 class FenetreServices(Adw.ApplicationWindow):
     def __init__(self, app, recherche=""):
         super().__init__(application=app, title=_("Services Sénégal"))
-        self.set_default_size(640, 720)
+        self.set_default_size(1000, 700)
         self.set_size_request(340, 320)
         self.set_icon_name("terangaos-logo")
         self.groupes = []  # (groupe, [(ligne, texte pour la recherche), …])
@@ -102,7 +103,8 @@ class FenetreServices(Adw.ApplicationWindow):
         self.champ.connect("activate", self.ouvrir_premier)
         self.champ.set_key_capture_widget(self)  # taper n'importe où lance la recherche
 
-        self.page = Adw.PreferencesPage()
+        self.page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=26, margin_top=18, margin_bottom=28,
+                            margin_start=18, margin_end=18)
         self.ajouter_groupe(_("Urgences"), [self.ligne_urgence(*u) for u in URGENCES],
                             _("À composer sur un téléphone. Visible sans Internet."))
         for titre, services in SERVICES:
@@ -110,7 +112,8 @@ class FenetreServices(Adw.ApplicationWindow):
 
         self.vide = Adw.StatusPage(icon_name="system-search-symbolic", title=_("Aucun résultat"))
         self.pile = Gtk.Stack(vexpand=True)
-        self.pile.add_named(self.page, "liste")
+        self.pile.add_named(Gtk.ScrolledWindow(child=Adw.Clamp(child=self.page, maximum_size=1500, tightening_threshold=1200),
+                                               hscrollbar_policy=Gtk.PolicyType.NEVER), "liste")
         self.pile.add_named(self.vide, "vide")
 
         self.reseau = Gio.NetworkMonitor.get_default()
@@ -134,28 +137,54 @@ class FenetreServices(Adw.ApplicationWindow):
         self.bandeau.set_revealed(not self.reseau.get_network_available())
 
     def ajouter_groupe(self, titre, lignes, description=None):
-        groupe = Adw.PreferencesGroup(title=html.escape(titre), description=description)
-        for ligne, _texte in lignes:
-            groupe.add(ligne)
-        self.page.add(groupe)
-        self.groupes.append((groupe, [(ligne, normaliser(f"{titre} {texte}")) for ligne, texte in lignes]))
+        groupe = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        groupe.append(Gtk.Label(label=titre, xalign=0, css_classes=["title-4"]))
+        if description:
+            groupe.append(Gtk.Label(label=description, xalign=0, wrap=True, css_classes=["dim-label"]))
+        # Une à quatre colonnes selon la largeur de la fenêtre
+        grille = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, min_children_per_line=1,
+                             max_children_per_line=4, column_spacing=12, row_spacing=12)
+        for carte, _texte in lignes:
+            grille.append(carte)
+        groupe.append(grille)
+        self.page.append(groupe)
+        self.groupes.append((groupe, [(carte, normaliser(f"{titre} {texte}")) for carte, texte in lignes]))
+
+    @staticmethod
+    def carte(nom, description, fin, adresse=""):
+        """Case de la grille : nom, explication, et numéro ou flèche à droite."""
+        boite = Gtk.Box(spacing=12, css_classes=["carte"])
+        textes = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+        textes.append(Gtk.Label(label=nom, xalign=0, wrap=True, max_width_chars=22, css_classes=["heading"]))
+        if description:
+            textes.append(Gtk.Label(label=description, xalign=0, wrap=True, max_width_chars=26,
+                                    css_classes=["dim-label", "caption"]))
+        boite.append(textes)
+        for element in fin:
+            boite.append(element)
+        if adresse:
+            contenu = Gtk.Button(child=boite, tooltip_text=adresse, css_classes=["card", "bouton-carte"])
+        else:
+            contenu = Gtk.Box(css_classes=["card"])
+            boite.set_hexpand(True)
+            contenu.append(boite)
+        contenu.set_size_request(270, 72)
+        case = Gtk.FlowBoxChild(child=contenu, focusable=False)
+        case.adresse = adresse
+        return case, contenu
 
     def ligne_urgence(self, numero, nom, precision):
-        ligne = Adw.ActionRow(title=html.escape(nom), subtitle=html.escape(precision))
-        ligne.add_suffix(Gtk.Label(label=numero, css_classes=["numero"], selectable=True))
-        return ligne, f"{nom} {precision} {numero}"
+        case, _contenu = self.carte(nom, precision, [Gtk.Label(label=numero, css_classes=["numero"], selectable=True)])
+        return case, f"{nom} {precision} {numero}"
 
     def ligne_service(self, nom, description, adresse, telephone):
-        ligne = Adw.ActionRow(title=html.escape(nom), subtitle=html.escape(description))
-        ligne.adresse = adresse
-        if telephone:
-            ligne.add_suffix(Gtk.Label(label=telephone, css_classes=["numero-petit"], selectable=True))
+        fin = [Gtk.Label(label=telephone, css_classes=["numero-petit"], selectable=not adresse)] if telephone else []
         if adresse:
-            ligne.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
-            ligne.set_activatable(True)
-            ligne.set_tooltip_text(adresse)
-            ligne.connect("activated", lambda *_a: self.ouvrir(adresse))
-        return ligne, f"{nom} {description} {adresse} {telephone}"
+            fin.append(Gtk.Image(icon_name="go-next-symbolic"))
+        case, contenu = self.carte(nom, description, fin, adresse)
+        if adresse:
+            contenu.connect("clicked", lambda *_a: self.ouvrir(adresse))
+        return case, f"{nom} {description} {adresse} {telephone}"
 
     def rechercher(self, texte):
         self.champ.set_text(texte)

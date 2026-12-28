@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Hashcat
+Comment=Robustesse des mots de passe
+Exec=teranga-atelier --lancer hashcat
+TryExec=hashcat
+Icon=teranga-mots-de-passe
+Terminal=false
+Categories=X-TerangaOS-Cyber;Security;

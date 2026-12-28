@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Aircrack-ng
+Comment=Sécurité du Wi-Fi
+Exec=teranga-atelier --lancer aircrack-ng
+TryExec=aircrack-ng
+Icon=teranga-wifi
+Terminal=false
+Categories=X-TerangaOS-Cyber;Security;
