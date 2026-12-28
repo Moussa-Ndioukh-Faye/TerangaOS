@@ -16,7 +16,7 @@ export const VARIANTES = [
     nom: "TérangaOS Core",
     resume: "Le bureau complet et les outils de développement.",
     pour: "Études, bureautique, programmation",
-    contenu: ["Bureau GNOME 48 « Djolof »", "Firefox, GNOME Logiciels et Flathub", "Python, Node.js, Git, Docker"],
+    contenu: ["Bureau GNOME 48 « Djolof »", "Firefox, GNOME Logiciels et Flathub", "Python, Node.js, Git, Docker"],
     taille: "1,8 Go",
     memoire: "4 Go",
     disque: "25 Go",

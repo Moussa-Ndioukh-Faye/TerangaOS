@@ -5,12 +5,12 @@ import { VERSION, NOM_CODE, DEPOT, VERSIONS_GITHUB, VARIANTES, lienIso, LIEN_SOM
 ---
 <Base
   titre="Télécharger"
-  description={`Téléchargez TérangaOS ${VERSION} « ${NOM_CODE} » : images ISO 64 bits core et cyber, sommes SHA256, configuration requise et guide pour créer une clé USB.`}
+  description={`Téléchargez TérangaOS ${VERSION} « ${NOM_CODE} » : images ISO 64 bits core et cyber, sommes SHA256, configuration requise et guide pour créer une clé USB.`}
   scripts={["/js/telechargement.js"]}
 >
   <header class="entete-page">
     <div class="conteneur">
-      <p class="surtitre">TérangaOS {VERSION} « {NOM_CODE} »</p>
+      <p class="surtitre">TérangaOS {VERSION} « {NOM_CODE} »</p>
       <h1>Télécharger TérangaOS</h1>
       <p class="chapeau">Images ISO 64 bits (x86-64), gratuites. Démarrez-les depuis une clé USB ou une machine virtuelle pour essayer, puis installez si vous le souhaitez.</p>
     </div>
@@ -97,10 +97,10 @@ import { VERSION, NOM_CODE, DEPOT, VERSIONS_GITHUB, VARIANTES, lienIso, LIEN_SOM
       <h2 id="titre-usb">Créer une clé USB démarrable</h2>
       <p>Attention : tout le contenu de la clé sera effacé.</p>
       <ol class="etapes">
-        <li><h3>Choisissez un outil</h3><p><a href="https://etcher.balena.io">balenaEtcher</a> (Windows, macOS, Linux), <a href="https://rufus.ie">Rufus</a> sous Windows en mode « DD », ou l'application <em>Disques</em> de GNOME.</p></li>
+        <li><h3>Choisissez un outil</h3><p><a href="https://etcher.balena.io">balenaEtcher</a> (Windows, macOS, Linux), <a href="https://rufus.ie">Rufus</a> sous Windows en mode « DD », ou l'application <em>Disques</em> de GNOME.</p></li>
         <li><h3>Écrivez l'ISO sur la clé</h3><p>Sélectionnez l'ISO, la clé USB, puis lancez l'écriture. En ligne de commande sous Linux (remplacez <code>/dev/sdX</code> par votre clé, vérifiez deux fois) :</p><pre><code>sudo dd if=terangaos-{VERSION}-core-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync</code></pre></li>
-        <li><h3>Démarrez sur la clé</h3><p>Redémarrez l'ordinateur et ouvrez le menu de démarrage (souvent <kbd>F12</kbd>, <kbd>F9</kbd>, <kbd>Échap</kbd> ou <kbd>F2</kbd>). Choisissez la clé USB, puis « Essayer TérangaOS ».</p></li>
-        <li><h3>Installez si TérangaOS vous plaît</h3><p>Lancez « Installer TérangaOS » depuis le dock et suivez l'assistant. Détails dans le <a href="/documentation#installer">guide d'installation</a>.</p></li>
+        <li><h3>Démarrez sur la clé</h3><p>Redémarrez l'ordinateur et ouvrez le menu de démarrage (souvent <kbd>F12</kbd>, <kbd>F9</kbd>, <kbd>Échap</kbd> ou <kbd>F2</kbd>). Choisissez la clé USB, puis « Essayer TérangaOS ».</p></li>
+        <li><h3>Installez si TérangaOS vous plaît</h3><p>Lancez « Installer TérangaOS » depuis le dock et suivez l'assistant. Détails dans le <a href="/documentation#installer">guide d'installation</a>.</p></li>
       </ol>
     </div>
   </section>
