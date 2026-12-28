@@ -131,6 +131,15 @@ sudo bash mettre-a-jour.sh</code></pre>
         <li><strong>Un matériel n'est pas reconnu</strong> : <code>teranga-check --materiel</code> donne son nom. Joignez le résultat à votre <a href={`${DEPOT}/issues/new/choose`}>signalement</a>.</li>
       </ul>
 
+      <h3 id="lent">YouTube saccade ou le bureau est lent</h3>
+      <p>Dans une machine virtuelle, la cause est presque toujours l'accélération 3D désactivée : le processeur dessine alors tout, vidéos comprises.</p>
+      <ol>
+        <li>Éteignez complètement la machine virtuelle : ses réglages d'affichage ne changent pas quand elle est en veille.</li>
+        <li>VMware : <strong>Settings</strong>, <strong>Display</strong>, cochez <strong>Accelerate 3D graphics</strong>. VirtualBox : <strong>Affichage</strong>, cochez <strong>Activer l'accélération 3D</strong>.</li>
+        <li>Donnez 4 processeurs si votre ordinateur en a 8, et au moins 4 Go de mémoire.</li>
+        <li>Si une vidéo saccade encore, choisissez 480p ou 720p. Si elle s'arrête pour charger, le problème vient de la connexion.</li>
+      </ol>
+
       <h2 id="faq">Questions fréquentes</h2>
       {faq.map((f) => (
         <details>
