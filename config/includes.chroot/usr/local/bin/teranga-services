@@ -1,17 +1,226 @@
-#!/bin/bash
-# TérangaOS — accès rapide aux services sénégalais (EF-08)
-# Traductions (EF-21) : fichiers /usr/share/locale/*/LC_MESSAGES/terangaos.mo
-export TEXTDOMAIN=terangaos
-if command -v gettext >/dev/null 2>&1; then _() { gettext "$1"; }; else _() { printf '%s' "$1"; }; fi
+#!/usr/bin/env python3
+"""TérangaOS — Services Sénégal : numéros d'urgence et services en ligne du pays.
 
-CHOIX=$(zenity --list --title="$(_ "Services Sénégal")" --width=460 --height=440 \
-    --text="$(_ "Choisissez un service :")" --column="$(_ "Service")" --column="$(_ "Adresse")" --print-column=2 \
-    "$(_ "Service public (gouv.sn)")"   "https://www.service-public.gouv.sn" \
-    "$(_ "Teledac (urbanisme)")"        "https://www.teledac.sn" \
-    "$(_ "Senelec (électricité)")"      "https://www.senelec.sn" \
-    "$(_ "Sen'Eau (eau)")"              "https://www.seneau.sn" \
-    "Wave"                              "https://www.wave.com" \
-    "ESP / UCAD"                        "https://esp.sn" \
-    "$(_ "Actualités (RTS)")"           "https://www.rts.sn") || exit 0
+Les numéros restent affichés sans Internet. Raccourci : Super+Alt+S.
+Usage : teranga-services [mot à rechercher]
+"""
+import gettext
+import html
+import sys
+import unicodedata
 
-[ -n "$CHOIX" ] && xdg-open "$CHOIX"
+_ = gettext.translation("terangaos", fallback=True).gettext
+
+APP_ID = "org.terangaos.Services"
+
+# Vérifiés le 28 décembre 2026. tests/verifier-services.py contrôle les adresses
+# chaque mois. N'ajoutez qu'un numéro publié par le service lui-même ou l'État.
+URGENCES = [
+    # (numéro, nom, précision)
+    ("112", _("Toutes les urgences"), _("Police, gendarmerie et pompiers")),
+    ("1515", _("SAMU"), _("Urgence médicale")),
+    ("18", _("Sapeurs-pompiers"), _("Incendie, accident")),
+    ("17", _("Police secours"), ""),
+    ("123", _("Gendarmerie"), _("Appel gratuit, ou 800 00 20 20")),
+]
+
+SERVICES = [
+    # (rubrique, [(nom, description, adresse ou "", téléphone ou ""), …])
+    (_("Démarches"), [
+        ("e-Sénégal", _("Casier judiciaire, certificat de nationalité et autres démarches"), "https://e-senegal.sn", ""),
+        ("Teledac", _("Autorisation de construire"), "https://teledac.sec.gouv.sn", ""),
+        (_("Impôts et domaines"), _("Déclarations et paiements (DGID)"), "https://www.dgid.sn", ""),
+        (_("Fonction publique"), _("Informations du ministère"), "https://www.fonctionpublique.gouv.sn", ""),
+    ]),
+    (_("Factures et argent"), [
+        ("Senelec", _("Électricité"), "https://www.senelec.sn", "33 867 66 66"),
+        ("Sen'Eau", _("Eau : appel gratuit"), "", "800 00 11 11"),
+        ("Wave", _("Paiement mobile"), "https://www.wave.com/fr/", ""),
+        ("Orange Money", _("Paiement mobile"), "https://www.orange.sn/orange-money", ""),
+        (_("La Poste"), _("Envois et suivi de colis"), "https://www.laposte.sn", ""),
+    ]),
+    (_("Études"), [
+        ("Campusen", _("Orientation des bacheliers"), "https://orientation.campusen.sn", ""),
+        (_("Office du bac"), _("Inscriptions et résultats"), "https://officedubac.sn", ""),
+        ("UCAD", _("Université Cheikh Anta Diop"), "https://www.ucad.sn", ""),
+        (_("Bibliothèque de l'UCAD"), _("Livres, mémoires et thèses"), "https://www.bu.ucad.sn", ""),
+        ("ESP", _("École Supérieure Polytechnique"), "https://esp.sn", ""),
+        ("UGB", _("Université Gaston Berger"), "https://www.ugb.sn", ""),
+        ("UN-CHK", _("Université numérique Cheikh Hamidou Kane"), "https://www.unchk.sn", ""),
+        ("FORCE-N", _("Formations au numérique"), "https://www.force-n.sn", ""),
+    ]),
+    (_("Emploi et entreprise"), [
+        ("ANPEJ", _("Emploi des jeunes"), "https://anpej.sn", ""),
+        ("DER/FJ", _("Financement des femmes et des jeunes"), "https://www.der.sn", ""),
+    ]),
+    (_("Santé"), [
+        ("Sen-CSU", _("Couverture sanitaire universelle"), "https://sencsu.sn", ""),
+        (_("Info santé"), _("Ministère de la Santé : numéro vert"), "", "800 00 50 50"),
+    ]),
+    (_("Transports et météo"), [
+        ("TER", _("Train Dakar - Diamniadio"), "https://www.terdakar.sn", ""),
+        ("Dakar Dem Dikk", _("Bus"), "https://demdikk.sn", ""),
+        (_("Aéroport de Dakar"), "AIBD", "https://www.dakaraeroport.com", ""),
+        ("ANACIM", _("Météo"), "https://www.anacim.sn", ""),
+    ]),
+    (_("Actualités"), [
+        ("RTS", _("Radiodiffusion Télévision Sénégalaise"), "https://www.rts.sn", ""),
+        ("APS", _("Agence de Presse Sénégalaise"), "https://aps.sn", ""),
+        ("Le Soleil", _("Quotidien national"), "https://lesoleil.sn", ""),
+    ]),
+]
+
+
+def normaliser(texte):
+    """Minuscules et sans accents : « etudes » trouve « Études »."""
+    texte = unicodedata.normalize("NFD", texte.replace("’", "'").lower())
+    return "".join(c for c in texte if not unicodedata.combining(c))
+
+
+# --- Interface -------------------------------------------------------------------
+import gi  # noqa: E402
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
+
+CSS = """
+.numero { font-size: 15pt; font-weight: 800; color: #c8641a; }
+.numero-petit { font-weight: bold; color: #c8641a; }
+"""
+
+
+class FenetreServices(Adw.ApplicationWindow):
+    def __init__(self, app, recherche=""):
+        super().__init__(application=app, title=_("Services Sénégal"))
+        self.set_default_size(640, 720)
+        self.set_size_request(340, 320)
+        self.set_icon_name("terangaos-logo")
+        self.groupes = []  # (groupe, [(ligne, texte pour la recherche), …])
+
+        self.champ = Gtk.SearchEntry(placeholder_text=_("Rechercher un service"), hexpand=True)
+        self.champ.connect("search-changed", self.filtrer)
+        self.champ.connect("activate", self.ouvrir_premier)
+
+        self.page = Adw.PreferencesPage()
+        self.ajouter_groupe(_("Urgences"), [self.ligne_urgence(*u) for u in URGENCES],
+                            _("À composer sur un téléphone. Visible sans Internet."))
+        for titre, services in SERVICES:
+            self.ajouter_groupe(titre, [self.ligne_service(*s) for s in services])
+
+        self.vide = Adw.StatusPage(icon_name="system-search-symbolic", title=_("Aucun résultat"))
+        self.pile = Gtk.Stack(vexpand=True)
+        self.pile.add_named(self.page, "liste")
+        self.pile.add_named(self.vide, "vide")
+
+        self.reseau = Gio.NetworkMonitor.get_default()
+        self.bandeau = Adw.Banner(title=_("Pas d'Internet : les sites ne s'ouvriront pas."))
+        self.suivi = self.reseau.connect("network-changed", self.suivre_reseau)
+        self.connect("close-request", self.fermer)
+        self.suivre_reseau()
+
+        self.messages = Adw.ToastOverlay(child=self.pile)
+        vue = Adw.ToolbarView(content=self.messages)
+        vue.add_top_bar(Adw.HeaderBar(title_widget=Adw.Clamp(child=self.champ, maximum_size=360)))
+        vue.add_top_bar(self.bandeau)
+        self.set_content(vue)
+        self.rechercher(recherche)
+
+    def fermer(self, *_args):
+        self.reseau.disconnect(self.suivi)
+        return False
+
+    def suivre_reseau(self, *_args):
+        self.bandeau.set_revealed(not self.reseau.get_network_available())
+
+    def ajouter_groupe(self, titre, lignes, description=None):
+        groupe = Adw.PreferencesGroup(title=html.escape(titre), description=description)
+        for ligne, _texte in lignes:
+            groupe.add(ligne)
+        self.page.add(groupe)
+        self.groupes.append((groupe, [(ligne, normaliser(f"{titre} {texte}")) for ligne, texte in lignes]))
+
+    def ligne_urgence(self, numero, nom, precision):
+        ligne = Adw.ActionRow(title=html.escape(nom), subtitle=html.escape(precision))
+        ligne.add_suffix(Gtk.Label(label=numero, css_classes=["numero"], selectable=True))
+        return ligne, f"{nom} {precision} {numero}"
+
+    def ligne_service(self, nom, description, adresse, telephone):
+        ligne = Adw.ActionRow(title=html.escape(nom), subtitle=html.escape(description))
+        ligne.adresse = adresse
+        if telephone:
+            ligne.add_suffix(Gtk.Label(label=telephone, css_classes=["numero-petit"], selectable=True))
+        if adresse:
+            ligne.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+            ligne.set_activatable(True)
+            ligne.set_tooltip_text(adresse)
+            ligne.connect("activated", lambda *_a: self.ouvrir(adresse))
+        return ligne, f"{nom} {description} {adresse} {telephone}"
+
+    def rechercher(self, texte):
+        self.champ.set_text(texte)
+        self.filtrer()
+
+    def filtrer(self, *_args):
+        mots = normaliser(self.champ.get_text()).split()
+        total = 0
+        for groupe, lignes in self.groupes:
+            visibles = 0
+            for ligne, texte in lignes:
+                visible = all(mot in texte for mot in mots)
+                ligne.set_visible(visible)
+                visibles += visible
+            groupe.set_visible(visibles > 0)
+            total += visibles
+        self.pile.set_visible_child_name("liste" if total else "vide")
+
+    def ouvrir_premier(self, *_args):
+        if not self.champ.get_text().strip():
+            return
+        for _groupe, lignes in self.groupes:
+            for ligne, _texte in lignes:
+                if ligne.get_visible() and getattr(ligne, "adresse", ""):
+                    self.ouvrir(ligne.adresse)
+                    return
+
+    def ouvrir(self, adresse):
+        def fini(lanceur, resultat):
+            try:
+                lanceur.launch_finish(resultat)
+            except GLib.Error:
+                self.messages.add_toast(Adw.Toast(title=_("Impossible d'ouvrir le navigateur")))
+        Gtk.UriLauncher(uri=adresse).launch(self, None, fini)
+
+
+class AppServices(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+
+    def do_startup(self):
+        Adw.Application.do_startup(self)
+        style = Gtk.CssProvider()
+        style.load_from_string(CSS)
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+    def do_command_line(self, ligne):
+        recherche = " ".join(ligne.get_arguments()[1:])
+        fenetre = self.props.active_window
+        if fenetre:
+            fenetre.rechercher(recherche)
+        else:
+            fenetre = FenetreServices(self, recherche)
+        fenetre.present()
+        return 0
+
+
+def main():
+    if any(arg in ("-h", "--help") for arg in sys.argv[1:]):
+        print(__doc__.strip())
+        return 0
+    GLib.set_prgname(APP_ID)
+    return AppServices().run(sys.argv)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
