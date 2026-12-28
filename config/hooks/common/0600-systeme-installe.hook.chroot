@@ -1,9 +1,10 @@
 #!/bin/bash
 # TérangaOS — réglages que Calamares applique au système installé
-# (dépôts de paquets et groupes de l'utilisateur).
+# (dépôts de paquets et groupes de l'utilisateur). Il passe après le hook 0400,
+# qui crée le groupe « wireshark ».
 set -euo pipefail
 
-echo "[TERANGA] Hook 0320 : système installé"
+echo "[TERANGA] Hook 0600 : système installé"
 
 # Dépôts : Debian n'écrit que « main non-free-firmware » à l'installation. Les
 # paquets de contrib et non-free présents dans l'ISO (nikto, par exemple) ne
@@ -21,7 +22,11 @@ fi
 # Wireshark (cyber et full) : l'utilisateur créé peut capturer le trafic sans
 # être administrateur. Debian réserve ce droit au groupe « wireshark ».
 USERS=/etc/calamares/modules/users.conf
-if [ -f "$USERS" ] && getent group wireshark >/dev/null && ! grep -q 'wireshark' "$USERS"; then
+if [ -f "$USERS" ] && dpkg -s wireshark-common >/dev/null 2>&1 && ! grep -q 'wireshark' "$USERS"; then
+    if ! getent group wireshark >/dev/null; then
+        echo "[ERREUR] Wireshark est installé mais le groupe wireshark n'existe pas" >&2
+        exit 1
+    fi
     sed -i 's/^\(\s*\)- netdev\s*$/&\n\1- wireshark/' "$USERS"
     if ! grep -q 'wireshark' "$USERS"; then
         echo "[ERREUR] Groupe wireshark non ajouté à $USERS" >&2
