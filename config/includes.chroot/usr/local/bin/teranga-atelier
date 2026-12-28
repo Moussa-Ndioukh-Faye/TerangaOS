@@ -266,7 +266,8 @@ class FenetreAtelier(Adw.ApplicationWindow):
             self.pile.set_visible_child_name(rubrique)
 
     def logiciels(self, identifiant):
-        subprocess.Popen(["gnome-software", f"--details={identifiant}"])
+        # « --details=x » peut ouvrir un paquet au nom voisin ; l'adresse appstream est exacte
+        subprocess.Popen(["gnome-software", f"appstream:{identifiant}"])
         self.dire(_("Logiciels s'ouvre : cliquez sur « Installer »."))
 
     def dire(self, texte):
@@ -291,7 +292,7 @@ class FenetreExe(Adw.ApplicationWindow):
                 (_("Équivalents des logiciels Windows"), lambda *_a: self.faire(["teranga-guide", "windows"]), ["pill"]),
                 (_("Ouvrir Bottles") if application(f"{bottles}.desktop") else _("Installer Bottles"),
                  lambda *_a: self.faire(["flatpak", "run", bottles] if application(f"{bottles}.desktop")
-                                        else ["gnome-software", f"--details={bottles}"]), ["pill"])):
+                                        else ["gnome-software", f"appstream:{bottles}"]), ["pill"])):
             bouton = Gtk.Button(label=texte, css_classes=classes)
             bouton.connect("clicked", action)
             boutons.append(bouton)
