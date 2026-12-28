@@ -4,12 +4,12 @@ import { DEPOT, VERSION } from "../data/site.js";
 
 const faq = [
   { q: "TérangaOS est-il gratuit ?", r: "Oui. TérangaOS est un logiciel libre sous licence GPL-3.0 : vous pouvez l'utiliser, le copier, l'étudier et le modifier gratuitement." },
-  { q: "Puis-je l'essayer sans effacer Windows ?", r: "Oui. La session d'essai démarre depuis la clé USB sans toucher au disque. À l'installation, choisissez « Installer à côté » pour garder Windows, puis cliquez sur la partition de Windows à réduire. Un menu vous laisse choisir au démarrage. Avant de commencer, sauvegardez vos fichiers, désactivez BitLocker et le démarrage rapide de Windows, et éteignez-le complètement." },
+  { q: "Puis-je l'essayer sans effacer Windows ?", r: "Oui. La session d'essai démarre depuis la clé USB sans toucher au disque. À l'installation, choisissez « Installer à côté » pour garder Windows, puis cliquez sur la partition de Windows à réduire. Un menu vous laisse choisir au démarrage. Avant de commencer, sauvegardez vos fichiers, désactivez BitLocker et le démarrage rapide de Windows, et éteignez-le complètement." },
   { q: "Quel est le mot de passe de la session d'essai ?", r: "Il n'y en a pas : la session d'essai s'ouvre automatiquement. Le mot de passe, c'est vous qui le créez pendant l'installation, avec votre compte." },
   { q: "Quelle différence avec Ubuntu ou Debian ?", r: "TérangaOS est construit sur Debian 13 et en garde la stabilité et les mises à jour. Il ajoute un bureau prêt à l'emploi, des outils pour le Sénégal (services, calendrier, économie de données) et trois éditions selon votre usage." },
   { q: "Comment installer des logiciels ?", r: "Ouvrez l'application Logiciels : elle donne accès aux paquets Debian et à Flathub. En terminal : sudo apt install nom-du-paquet." },
   { q: "Comment mettre à jour ?", r: "Les correctifs de sécurité s'installent automatiquement. Pour mettre à jour tous les paquets Debian : Logiciels > Mises à jour, ou sudo apt update && sudo apt upgrade." },
-  { q: "Mon ordinateur ne démarre pas sur la clé USB", r: "Ouvrez le menu de démarrage (F12, F9, Échap ou F2 selon la marque). Si la clé n'apparaît pas, désactivez temporairement le « Fast Boot » dans le BIOS/UEFI et réécrivez l'ISO en mode DD avec Rufus." },
+  { q: "Mon ordinateur ne démarre pas sur la clé USB", r: "Ouvrez le menu de démarrage (F12, F9, Échap ou F2 selon la marque). Si la clé n'apparaît pas, désactivez temporairement le « Fast Boot » dans le BIOS/UEFI et réécrivez l'ISO en mode DD avec Rufus." },
   { q: "L'écran reste noir dans VirtualBox", r: "Choisissez le contrôleur graphique VMSVGA, activez l'accélération 3D et donnez au moins 128 Mo de mémoire vidéo et 4 Go de RAM." },
   { q: "Comment vérifier que tout fonctionne ?", r: "Ouvrez un terminal et tapez teranga-check : la commande liste les outils de votre édition et signale ce qui manque." },
 ];
@@ -35,8 +35,12 @@ const jsonld = {
         <ul>
           <li><a href="#installer">Installer TérangaOS</a></li>
           <li><a href="#premiers-pas">Premiers pas</a></li>
+          <li><a href="#internet">Internet, Wi-Fi et 4G</a></li>
+          <li><a href="#materiel">Son, écran et imprimante</a></li>
+          <li><a href="#pare-feu">Pare-feu et sauvegarde</a></li>
           <li><a href="#mises-a-jour">Mises à jour</a></li>
           <li><a href="#commandes">Commandes TérangaOS</a></li>
+          <li><a href="#depannage">Dépannage</a></li>
           <li><a href="#faq">Questions fréquentes</a></li>
           <li><a href="#documents">Documents techniques</a></li>
         </ul>
@@ -46,11 +50,19 @@ const jsonld = {
       <ol class="etapes">
         <li><h3>Sauvegardez vos fichiers</h3><p>Copiez vos documents importants sur un disque externe ou en ligne avant toute installation.</p></li>
         <li><h3>Préparez une clé USB</h3><p><a href="/telecharger">Téléchargez l'ISO</a>, vérifiez sa somme SHA256, puis écrivez-la sur une clé de 4 Go ou plus (<a href="/telecharger#cle-usb">mode d'emploi</a>).</p></li>
-        <li><h3>Démarrez la session d'essai</h3><p>Choisissez « Essayer TérangaOS » dans le menu de démarrage. Vérifiez que le Wi-Fi, le son et l'affichage fonctionnent.</p></li>
-        <li><h3>Lancez l'installateur</h3><p>Cliquez sur « Installer TérangaOS » dans le dock. Choisissez la langue, le fuseau horaire et le clavier.</p></li>
-        <li><h3>Choisissez le disque</h3><p><strong>Effacer le disque</strong> (tout l'ordinateur pour TérangaOS), <strong>Installer à côté</strong> (garder Windows) ou <strong>Partitionnement manuel</strong>. Cochez « Chiffrer le système » pour protéger vos données en cas de vol.</p></li>
+        <li><h3>Démarrez la session d'essai</h3><p>Choisissez « Essayer TérangaOS » dans le menu de démarrage. Vérifiez que le Wi-Fi, le son et l'affichage fonctionnent.</p></li>
+        <li><h3>Lancez l'installateur</h3><p>Cliquez sur « Installer TérangaOS » dans le dock. Choisissez la langue, le fuseau horaire et le clavier.</p></li>
+        <li><h3>Choisissez le disque</h3><p><strong>Effacer le disque</strong> (tout l'ordinateur pour TérangaOS), <strong>Installer à côté</strong> (garder Windows) ou <strong>Partitionnement manuel</strong>. Cochez « Chiffrer le système » pour protéger vos données en cas de vol.</p></li>
         <li><h3>Créez votre compte</h3><p>Votre nom, le nom de l'ordinateur et un mot de passe solide : il servira aussi pour les tâches d'administration (<code>sudo</code>).</p></li>
         <li><h3>Redémarrez</h3><p>Retirez la clé USB quand l'installateur le demande. Bienvenue dans TérangaOS !</p></li>
+      </ol>
+
+      <h3>À côté de Windows</h3>
+      <ol>
+        <li>Sauvegardez vos fichiers.</li>
+        <li>Dans Windows, désactivez BitLocker (ou le chiffrement de l'appareil) et le démarrage rapide, puis éteignez complètement l'ordinateur.</li>
+        <li>Dans l'installateur, choisissez « Installer à côté », cliquez sur la partition de Windows dans la barre « Actuel », puis réglez la place dans la barre « Après ». Laissez au moins 25 Go à TérangaOS.</li>
+        <li>Au démarrage, choisissez TérangaOS ou Windows dans le menu.</li>
       </ol>
 
       <h2 id="premiers-pas">Premiers pas</h2>
@@ -62,6 +74,28 @@ const jsonld = {
         <li><strong>Aide hors ligne</strong> : tapez <code>docs</code> dans un terminal.</li>
       </ul>
 
+      <h2 id="internet">Internet, Wi-Fi et 4G</h2>
+      <ul>
+        <li><strong>Wi-Fi</strong> : cliquez sur les icônes en haut à droite, puis sur la flèche à côté de Wi-Fi, et choisissez votre réseau.</li>
+        <li><strong>Câble</strong> : la connexion est automatique.</li>
+        <li><strong>Clé 4G</strong> : branchez-la, puis ouvrez Paramètres &gt; Réseau mobile.</li>
+        <li><strong>Partage de connexion</strong> : Paramètres &gt; Wi-Fi, menu à trois points, « Activer le point d'accès Wi-Fi ». Il faut une autre connexion à partager et une carte Wi-Fi compatible.</li>
+      </ul>
+      <p>Aucun réseau ? Vérifiez le mode avion, ou branchez un téléphone Android en USB et activez son partage de connexion par USB.</p>
+
+      <h2 id="materiel">Son, écran et imprimante</h2>
+      <ul>
+        <li><strong>Pas de son</strong> : icônes en haut à droite, flèche à côté du volume, puis choisissez la bonne sortie.</li>
+        <li><strong>Vidéoprojecteur ou deuxième écran</strong> : <kbd>Super</kbd> + <kbd>P</kbd>.</li>
+        <li><strong>Texte trop petit</strong> : Paramètres &gt; Accessibilité &gt; Vision &gt; Grand texte.</li>
+        <li><strong>Imprimante</strong> : Paramètres &gt; Imprimantes &gt; Ajouter une imprimante.</li>
+      </ul>
+
+      <h2 id="pare-feu">Pare-feu et sauvegarde</h2>
+      <p>Depuis la 1.3, les connexions qui viennent du réseau sont bloquées. Votre navigation n'est pas gênée. Pour montrer à un autre appareil un site en développement sur le port 3000 :</p>
+      <pre><code>sudo firewall-cmd --add-port=3000/tcp</code></pre>
+      <p>L'ouverture dure jusqu'au redémarrage. Copiez aussi régulièrement votre dossier personnel sur un disque externe, et vérifiez que la copie s'ouvre.</p>
+
       <h2 id="mises-a-jour">Mises à jour</h2>
       <p>Les correctifs de sécurité de Debian s'installent automatiquement chaque jour, sauf sur une connexion limitée. Pour mettre à jour tous les paquets Debian :</p>
       <pre><code>sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
@@ -72,6 +106,7 @@ const jsonld = {
         <thead><tr><th scope="col">Commande</th><th scope="col">Rôle</th></tr></thead>
         <tbody>
           <tr><td><code>teranga-check</code></td><td>Vérifie les outils installés selon l'édition</td></tr>
+          <tr><td><code>teranga-check --materiel</code></td><td>Décrit l'ordinateur, sans numéro de série ni adresse réseau</td></tr>
           <tr><td><code>teranga-calendar --liste</code></td><td>Jours fériés de l'année</td></tr>
           <tr><td><code>teranga-data-saver toggle</code></td><td>Active ou coupe l'économie de données</td></tr>
           <tr><td><code>teranga-services</code></td><td>Services en ligne sénégalais</td></tr>
@@ -80,6 +115,14 @@ const jsonld = {
         </tbody>
       </table>
       <p>Chaque commande a sa page de manuel : <code>man teranga-calendar</code>.</p>
+
+      <h2 id="depannage">Dépannage</h2>
+      <ul>
+        <li><strong>L'ordinateur est lent</strong> : ouvrez Moniteur système pour voir l'application qui utilise le plus de mémoire. Avec 4 Go, fermez les onglets inutiles du navigateur.</li>
+        <li><strong>Le disque est plein</strong> : Analyseur d'utilisation des disques montre les gros dossiers. <code>sudo apt clean</code> libère de la place.</li>
+        <li><strong>Une application ne répond plus</strong> : dans Moniteur système, sélectionnez-la, puis « Terminer le processus ».</li>
+        <li><strong>Un matériel n'est pas reconnu</strong> : <code>teranga-check --materiel</code> donne son nom. Joignez le résultat à votre <a href={`${DEPOT}/issues/new/choose`}>signalement</a>.</li>
+      </ul>
 
       <h2 id="faq">Questions fréquentes</h2>
       {faq.map((f) => (

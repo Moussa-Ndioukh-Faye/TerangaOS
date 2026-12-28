@@ -247,3 +247,5 @@ details > div { padding: 0 1.2rem 1rem; }
 }
 
 summary { list-style-position: inside; }
+
+.section--sombre code { background: rgb(255 255 255 / .14); color: inherit; }
