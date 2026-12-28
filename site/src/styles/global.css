@@ -236,3 +236,14 @@ details > div { padding: 0 1.2rem 1rem; }
 .liste-besoins .carte h3 { font-size: 1.1rem; }
 .liste-besoins .carte p { font-size: .97rem; }
 .carte .pastille { margin-bottom: .8rem; }
+
+/* Téléphone : les tableaux tiennent dans l'écran et les commandes sont lisibles en entier */
+@media (max-width: 600px) {
+  th, td { padding: .5rem .35rem; font-size: .84rem; overflow-wrap: break-word; hyphens: none; }
+  th:first-child, td:first-child { padding-left: 0; }
+  thead th { font-size: .78rem; }
+  td code { overflow-wrap: anywhere; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: .9rem 1rem; }
+}
+
+summary { list-style-position: inside; }
