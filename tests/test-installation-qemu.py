@@ -186,6 +186,13 @@ if os.environ.get("HOOKS_A_ESSAYER"):  # mise au point : essaie des hooks sur un
             m.agent(f"echo {bloc} | base64 -d >> /tmp/{os.path.basename(hook)}")
         print(m.agent(f"bash /tmp/{os.path.basename(hook)} 2>&1 | tail -5", 300)[1])
     print(m.agent("pkill calamares; sleep 2; systemd-run --machine=teranga@.host --user teranga-installer", 30))
+time.sleep(20)
+S = "systemd-run --machine=teranga@.host --user --pipe --wait "
+print(m.agent("mkdir -p /etc/wireplumber/wireplumber.conf.d; echo IyBUw6lyYW5nYU9TIOKAlCB2b2x1bWUgZGUgZMOpcGFydCBkZXMgaGF1dC1wYXJsZXVycyA6IDcwICUgYXUgbGlldSBkZSA0MCAlLgojIExhIHZhbGV1ciBlc3QgbGUgY3ViZSBkdSBwb3VyY2VudGFnZSBhZmZpY2jDqSAoMCw3IMOXIDAsNyDDlyAwLDcgPSAwLDM0MykuCiMgTGUgdm9sdW1lIGNob2lzaSBlbnN1aXRlIHBhciBsJ3V0aWxpc2F0ZXVyIGVzdCBtw6ltb3Jpc8OpIGV0IHByaW9yaXRhaXJlLgp3aXJlcGx1bWJlci5zZXR0aW5ncyA9IHsKICBkZXZpY2Uucm91dGVzLmRlZmF1bHQtc2luay12b2x1bWUgPSAwLjM0Mwp9Cg== | base64 -d > /etc/wireplumber/wireplumber.conf.d/50-terangaos.conf; apt-get update -qq; "
+      "apt-get install -y alsa-ucm-conf alsa-topology-conf alsa-utils rtkit network-manager-l10n wireless-regdb dnsmasq-base modemmanager usb-modeswitch mobile-broadband-provider-info 2>&1 | tail -25", 200)[1])
+print(m.agent("rm -rf /home/teranga/.local/state/wireplumber; " + S + "systemctl --user restart wireplumber pipewire pipewire-pulse; sleep 5; " + S + "wpctl get-volume @DEFAULT_AUDIO_SINK@; " + S + "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep 'Volume: 0.70$'; "
+      "systemctl is-active rtkit-daemon; systemctl --failed --no-legend; systemctl restart NetworkManager; sleep 5; nmcli device; nmcli networking connectivity check; ls /home/teranga/.local/state/wireplumber; journalctl -b --no-pager | grep -iE 'wireplumber|dnsmasq' | tail -8", 60)[1])
+raise SystemExit("exploration")
 for _ in range(60):
     if m.agent(f"grep -q 'All requirements have been checked' {JOURNAL}")[0] == 0:
         break
