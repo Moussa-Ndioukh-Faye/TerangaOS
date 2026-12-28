@@ -187,6 +187,7 @@ if os.environ.get("HOOKS_A_ESSAYER"):  # mise au point : essaie des hooks sur un
         print(m.agent(f"bash /tmp/{os.path.basename(hook)} 2>&1 | tail -5", 300)[1])
     print(m.agent("pkill calamares; sleep 2; systemd-run --machine=teranga@.host --user teranga-installer", 30))
 subprocess.Popen([sys.executable, "-m", "http.server", "8766", "--directory", "tests/debs"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+time.sleep(5)
 print(m.agent("cd /tmp; for d in $(wget -qO- http://10.0.2.2:8766/ | grep -o 'terangaos[^\"<>]*deb' | sort -u); do wget -q http://10.0.2.2:8766/$d; done; ls -l *.deb; apt-get update -qq; "
   "DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confnew ./terangaos-*.deb geany meld sqlitebrowser gitg zenmap nmap john 2>&1 | tail -25; pkill calamares; dconf update; systemctl restart gdm", 290)[1], flush=True)
 time.sleep(35)
@@ -202,12 +203,15 @@ m.clic(56, 760); time.sleep(4); m.capture("v-2-grille")
 m.touche("esc"); m.touche("esc"); time.sleep(2)
 K = S + "-p KillMode=process "
 m.agent(K + "teranga-atelier --lancer nmap", 30); time.sleep(6); m.capture("v-3-nmap"); fermer()
-for k, c in enumerate(("--details=com.vscodium.codium.desktop", "appstream:com.vscodium.codium", "--details-pkg=com.vscodium.codium", "--details=org.libreoffice.LibreOffice", "appstream:org.libreoffice.LibreOffice")):
-    m.agent(S + "gnome-software " + c, 30); time.sleep(35); m.capture(f"v-4-{k}"); fermer()
 pe = base64.b64encode(b"MZ" + b"\0" * 58 + (128).to_bytes(4, "little") + b"\0" * 64 + b"PE\0\0" + b"\x64\x86" + b"\0" * 300).decode()
 print(m.agent(f"echo {pe} | base64 -d > /home/teranga/setup.exe; chown teranga /home/teranga/setup.exe; runuser -u teranga -- xdg-mime query filetype /home/teranga/setup.exe; runuser -u teranga -- gio info -a standard::content-type /home/teranga/setup.exe")[1])
 m.agent(K + "gio open /home/teranga/setup.exe", 30); time.sleep(6); m.capture("v-5-exe"); fermer()
 m.qmp("input-send-event", events=[{"type": "abs", "data": {"axis": "x", "value": int(56 * 32767 / 1280)}}, {"type": "abs", "data": {"axis": "y", "value": int(150 * 32767 / 800)}}]); time.sleep(2); m.capture("v-6-survol")
+m.touche("alt-f4")
+for i, a in enumerate(("teranga-welcome", "teranga-services", "teranga-guide windows", "teranga-atelier cyber")):
+    m.agent(K + a, 30); time.sleep(7); m.touche("meta_l-up"); time.sleep(3); m.capture(f"v-7-{i}"); fermer()
+m.agent("runuser -u teranga -- gsettings set org.gnome.desktop.interface color-scheme default; systemd-run --machine=teranga@.host --user gsettings set org.gnome.desktop.interface color-scheme default", 20)
+m.agent(K + "teranga-atelier dev", 30); time.sleep(7); m.capture("v-8-clair")
 print(m.agent("journalctl -b --no-pager | grep -iE 'terangaos-shell|JS ERROR|Traceback|vscodium' -A4 | tail -40", 30)[1], flush=True)
 raise SystemExit("exploration")
 for _ in range(60):
