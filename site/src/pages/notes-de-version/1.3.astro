@@ -1,0 +1,47 @@
+---
+import Base from "../../layouts/Base.astro";
+import { DEPOT } from "../../data/site.js";
+---
+<Base titre="Notes de version 1.3 « Djolof »" description="TérangaOS 1.3 : installation sans Internet en UEFI, installation à côté de Windows, pare-feu, AppArmor, son et affichage améliorés." type="article">
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">Notes de version · 28 décembre 2026</p>
+      <h1>TérangaOS 1.3 « Djolof »</h1>
+      <p class="chapeau">L'installation fonctionne sans Internet, le système est mieux protégé et l'affichage plus soigné.</p>
+    </div>
+  </header>
+  <div class="section">
+    <article class="conteneur etroit contenu-texte">
+      <h2>Installation</h2>
+      <ul>
+        <li><strong>Sans Internet</strong> : sur un ordinateur récent (UEFI) non connecté, la 1.2.1 pouvait échouer à la fin. Un paquet manquait dans l'ISO.</li>
+        <li><strong>À côté de Windows</strong> : ce parcours est maintenant essayé automatiquement, en UEFI et en BIOS, avec contrôle des fichiers de Windows.</li>
+      </ul>
+      <h2>Sécurité</h2>
+      <ul>
+        <li><strong>Pare-feu et AppArmor</strong> actifs dès l'installation, réglages du noyau renforcés. Pour ouvrir un port : <code>sudo firewall-cmd --add-port=3000/tcp</code>. <a href="/securite">Détails</a>.</li>
+        <li><strong>Mises à jour</strong> : les dépôts <code>contrib</code> et <code>non-free</code> sont gardés après l'installation, pour mettre à jour tous les outils.</li>
+      </ul>
+      <h2>Bureau et matériel</h2>
+      <ul>
+        <li><strong>Fenêtres agrandies</strong> : elles ne passent plus sous la barre de gauche.</li>
+        <li><strong>Clair ou sombre</strong> : les fenêtres ouvertes changent de couleurs dès que vous touchez au bouton « Style sombre ».</li>
+        <li><strong>Son</strong> : réglages ajoutés pour beaucoup de portables récents, volume de départ plus élevé.</li>
+        <li><strong>Connexion</strong> : partage de connexion Wi-Fi et clés 4G pris en charge.</li>
+        <li><strong>Docker</strong> : la commande <code>docker</code> manquait, elle est installée.</li>
+        <li><strong>Wireshark</strong> (édition cyber) : la capture marche sans être administrateur. Pour un compte ajouté plus tard : <code>sudo adduser NOM wireshark</code>.</li>
+        <li><strong>Rapport matériel</strong> : <code>teranga-check --materiel</code> décrit l'ordinateur, sans numéro de série ni adresse réseau.</li>
+      </ul>
+      <h2>Installer à côté de Windows</h2>
+      <ol>
+        <li>Sauvegardez vos fichiers.</li>
+        <li>Dans Windows, désactivez BitLocker (ou le chiffrement de l'appareil) et le démarrage rapide, puis éteignez complètement l'ordinateur.</li>
+        <li>Dans l'installateur, choisissez « Installer à côté », cliquez sur la partition de Windows dans la barre « Actuel », puis réglez la place dans la barre « Après ». Laissez au moins 25 Go à TérangaOS.</li>
+        <li>Au démarrage, choisissez TérangaOS ou Windows dans le menu.</li>
+      </ol>
+      <p>L'essai automatique utilise un disque qui imite celui de Windows. Les essais sur de vrais ordinateurs sont bienvenus : <a href={`${DEPOT}/issues/11`}>partagez le vôtre</a>.</p>
+      <p><a class="bouton" href="/telecharger">Télécharger TérangaOS 1.3</a></p>
+      <p>Version précédente : <a href="/notes-de-version/1.2.1">notes de la 1.2.1</a>. Historique complet : <a href={`${DEPOT}/blob/main/CHANGELOG.md`}>CHANGELOG</a>.</p>
+    </article>
+  </div>
+</Base>

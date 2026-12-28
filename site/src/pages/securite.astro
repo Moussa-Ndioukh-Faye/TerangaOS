@@ -21,11 +21,20 @@ import { DEPOT } from "../data/site.js";
       <table>
         <thead><tr><th scope="col">Version</th><th scope="col">Base</th><th scope="col">Correctifs</th></tr></thead>
         <tbody>
-          <tr><td>1.2.1 « Djolof »</td><td>Debian 13</td><td>Oui</td></tr>
-          <tr><td>1.1 « Djolof »</td><td>Debian 13</td><td>Oui</td></tr>
-          <tr><td>1.0 « Djolof »</td><td>Debian 13</td><td>Correctifs Debian seulement ; installez la 1.2.1</td></tr>
+          <tr><td>1.3 « Djolof »</td><td>Debian 13</td><td>Oui</td></tr>
+          <tr><td>1.1 à 1.2.1 « Djolof »</td><td>Debian 13</td><td>Correctifs Debian ; installez la 1.3 pour les protections ci-dessous</td></tr>
+          <tr><td>1.0 « Djolof »</td><td>Debian 13</td><td>Correctifs Debian seulement ; installez la 1.3</td></tr>
         </tbody>
       </table>
+
+      <h2>Protections actives dans la 1.3</h2>
+      <ul>
+        <li><strong>Pare-feu</strong> (<code>firewalld</code>) : les connexions entrantes sont bloquées. Pour ouvrir un port, par exemple celui d'un site en développement : <code>sudo firewall-cmd --add-port=3000/tcp</code>.</li>
+        <li><strong>AppArmor</strong> : certaines applications sensibles sont limitées à ce dont elles ont besoin.</li>
+        <li><strong>Noyau et réseau</strong> : un programme ne peut pas lire la mémoire d'un autre sans autorisation, et les redirections réseau suspectes sont refusées.</li>
+        <li>Ces protections sont vérifiées automatiquement sur un système installé avant chaque publication.</li>
+      </ul>
+      <p>Aucun système ne peut garantir l'absence de failles inconnues. Ces protections en limitent les effets.</p>
 
       <h2>Mises à jour de sécurité</h2>
       <ul>
