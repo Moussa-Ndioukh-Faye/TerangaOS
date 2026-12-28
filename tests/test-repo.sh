@@ -75,6 +75,8 @@ done
 echo "[TEST] Applications GTK"
 test -x config/includes.chroot/usr/local/bin/teranga-welcome
 python3 tests/test-guide.py
+# Le script de mise à jour doit viser la version proposée sur le site
+grep -q "^VERSION=$(sed -n 's/.*VERSION = "\(.*\)".*/\1/p' site/src/data/site.js | head -1)$" site/public/mettre-a-jour.sh
 if [ -d config/includes.chroot/usr/lib/terangaos ]; then
     for app in config/includes.chroot/usr/lib/terangaos/*.py; do
         test -f "$app"

@@ -103,7 +103,7 @@ jobs:
 
       - name: ShellCheck
         run: |
-          shellcheck -S warning build.sh build-docker.sh clean.sh packaging/*.sh \
+          shellcheck -S warning build.sh build-docker.sh clean.sh packaging/*.sh site/public/*.sh \
             config/hooks/*/*.hook.chroot config/hooks/*/*.hook.binary $(grep -l '^#!/bin/bash' config/includes.chroot/usr/local/bin/teranga-*)
 
       - name: Hooks exécutables

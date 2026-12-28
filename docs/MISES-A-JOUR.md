@@ -28,6 +28,23 @@ Redémarrez ensuite. Le numéro de version se lit dans l'application Accueil ou 
 grep PRETTY_NAME /etc/os-release
 ```
 
+### Passer de la 1.2 ou 1.2.1 à la 1.3 dès maintenant
+
+En attendant l'ouverture du dépôt, ce script met à jour un système installé
+(core, cyber ou full) sans réinstaller :
+
+```bash
+wget https://terangaos.vercel.app/mettre-a-jour.sh
+sudo bash mettre-a-jour.sh
+```
+
+Sauvegardez d'abord vos fichiers, puis redémarrez à la fin. Le script vérifie
+les paquets avant de les installer et garde les réglages que vous avez modifiés.
+Une 1.0 ou 1.1 doit être réinstallée avec une clé USB.
+
+Installé avec la 1.2, le clavier peut rester en wolof : ouvrez *Paramètres >
+Clavier* et ajoutez **Français**.
+
 ### Sur un système installé avant l'ouverture
 
 Activez le dépôt une seule fois, dès qu'il est ouvert :
@@ -75,7 +92,7 @@ après trois ans ; prolongez-la et publiez la nouvelle clé publique avant cette
 
 ### Publier une version
 
-1. Changez `VERSION`, `CHANGELOG.md` et ajoutez `docs/notes-de-version/<version>.md`.
+1. Changez `VERSION`, `site/public/mettre-a-jour.sh`, `CHANGELOG.md` et ajoutez `docs/notes-de-version/<version>.md`.
 2. Fusionnez la pull request quand les essais sont réussis.
 3. « Publication » construit et essaie les ISO, crée la version GitHub, puis met
    à jour le dépôt APT. Si un essai échoue, aucune mise à jour n'est proposée.
