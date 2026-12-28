@@ -36,7 +36,8 @@ const DOCK_LABELS = {
     'org.gnome.Terminal.desktop': 'Terminal',
     'org.gnome.Settings.desktop': 'Paramètres',
     'org.gnome.Software.desktop': 'Logiciels',
-    'yelp.desktop': 'Aide',
+    'org.terangaos.Guide.desktop': 'Aide',
+    'yelp.desktop': 'Aide GNOME',
     'teranga-services.desktop': 'Services',
     'install-terangaos.desktop': 'Installer',
     'org.gnome.TextEditor.desktop': 'Éditeur',
@@ -175,6 +176,7 @@ function buildSystemMenu(menu) {
     addItem(menu, 'Services Sénégal', 'mark-location-symbolic', () => spawn(['teranga-services']));
     addItem(menu, 'Économie de données', 'network-cellular-signal-weak-symbolic', () => spawn(['teranga-data-saver', 'toggle']));
     menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+    addItem(menu, 'Guide (sans Internet)', 'help-browser-symbolic', () => launchApp('org.terangaos.Guide.desktop'));
     addItem(menu, 'À propos de TérangaOS', 'help-about-symbolic', () => launchApp('org.terangaos.Welcome.desktop'));
 }
 

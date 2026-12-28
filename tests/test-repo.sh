@@ -74,6 +74,7 @@ done
 
 echo "[TEST] Applications GTK"
 test -x config/includes.chroot/usr/local/bin/teranga-welcome
+python3 tests/test-guide.py
 if [ -d config/includes.chroot/usr/lib/terangaos ]; then
     for app in config/includes.chroot/usr/lib/terangaos/*.py; do
         test -f "$app"

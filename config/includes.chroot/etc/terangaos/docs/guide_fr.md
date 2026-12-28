@@ -2,12 +2,14 @@
 
 Bienvenue dans TérangaOS, la distribution Linux libre basée sur Debian 13 et
 pensée au Sénégal. Ce guide est disponible sans connexion Internet. La
-version en ligne, plus complète, est sur <https://terangaos.vercel.app/documentation>.
+version en ligne est sur <https://terangaos.vercel.app/documentation>.
 
 ## 1. Premiers pas
 
 - **Accueil** : présentation du système, ouverte au premier démarrage et à
   tout moment avec `Super + F1`.
+- **Guide** : ce document, dans le dock (**Aide**) ou le menu *Système*. La
+  recherche fonctionne sans accents.
 - **Rechercher une application** : appuyez sur `Super` et tapez son nom.
 - **Installer un logiciel** : application **Logiciels** (paquets Debian et
   Flathub), ou dans un terminal : `sudo apt install nom-du-paquet`.
@@ -24,13 +26,46 @@ version en ligne, plus complète, est sur <https://terangaos.vercel.app/document
 | `Super + F1` | Application Accueil |
 | `Super + L` | Verrouiller l'écran |
 
-## 3. Services sénégalais
+## 3. Internet, Wi-Fi et 4G
+
+- **Wi-Fi** : cliquez sur les icônes en haut à droite, puis sur la flèche à côté
+  de **Wi-Fi**, et choisissez votre réseau.
+- **Câble** : la connexion est automatique.
+- **Clé 4G** : branchez-la, puis choisissez l'opérateur dans *Paramètres*, page
+  **Réseau mobile**.
+- **Partager votre connexion** : *Paramètres*, page **Wi-Fi**, menu à trois points,
+  **Activer le point d'accès Wi-Fi**. Il faut une autre connexion à partager
+  (câble ou 4G) et une carte Wi-Fi compatible.
+
+Si aucun réseau n'apparaît, vérifiez que le mode avion est désactivé. Sinon,
+la carte Wi-Fi n'est peut-être pas reconnue. Cette commande donne son nom :
+
+```bash
+teranga-check --materiel
+```
+
+Vous pouvez aussi brancher un téléphone Android en USB et activer sur le
+téléphone le partage de connexion par USB.
+
+## 4. Son, écran et imprimante
+
+- **Pas de son** : icônes en haut à droite, flèche à côté du volume, puis choisissez
+  la bonne sortie (haut-parleurs, casque ou HDMI).
+- **Deuxième écran ou vidéoprojecteur** : `Super + P` choisit entre dupliquer
+  et étendre l'affichage. Les réglages sont dans *Paramètres*, page **Écrans**.
+- **Texte trop petit** : *Paramètres*, page **Accessibilité**, puis **Vision** et
+  **Grand texte**.
+- **Imprimante** : branchez-la, puis *Paramètres*, page **Imprimantes**, et
+  **Ajouter une imprimante**. Une imprimante réseau est souvent trouvée seule.
+
+## 5. Services sénégalais
 
 `Super + Alt + S` (ou l'application **Services Sénégal**) ouvre une liste de
 services en ligne : service-public.gouv.sn, Teledac, Senelec, Sen'Eau, Wave,
-ESP/UCAD et RTS. Le choix s'ouvre dans le navigateur.
+ESP/UCAD et RTS. Le choix s'ouvre dans le navigateur :
+une connexion Internet est donc nécessaire.
 
-## 4. Économie de données
+## 6. Économie de données
 
 Avant d'utiliser un forfait mobile ou un partage de connexion, activez
 **Économie de données** (menu *Système* ou application du même nom). La
@@ -42,7 +77,7 @@ teranga-data-saver status   # état actuel
 teranga-data-saver toggle   # activer / désactiver
 ```
 
-## 5. Jours fériés
+## 7. Jours fériés
 
 Le calendrier de la barre du haut signale les jours fériés du Sénégal.
 
@@ -54,7 +89,9 @@ teranga-calendar --prochain   # prochain jour férié
 Les dates des fêtes musulmanes (Tamkharit, Magal, Gamou, Korité, Tabaski)
 sont indicatives : elles peuvent varier d'un jour selon l'observation de la lune.
 
-## 6. Mises à jour
+## 8. Mises à jour
+
+### Correctifs et logiciels
 
 Les correctifs de sécurité de Debian s'installent automatiquement chaque jour,
 sauf sur une connexion limitée. Pour tout mettre à jour, y compris les
@@ -64,7 +101,41 @@ paquets TérangaOS :
 sudo apt update && sudo apt upgrade
 ```
 
-## 7. Développement
+### Nouvelle version de TérangaOS
+
+Cette commande dit si votre système reçoit les nouvelles versions de TérangaOS :
+
+```bash
+ls /etc/apt/sources.list.d/terangaos.sources
+```
+
+Si le fichier existe, la commande de mise à jour ci-dessus suffit. S'il est
+absent, sauvegardez vos fichiers puis installez la nouvelle version avec une clé
+USB. Dans les deux cas, les correctifs de Debian continuent d'arriver.
+
+## 9. Sécurité
+
+- **Pare-feu** : les connexions qui viennent du réseau sont bloquées. Votre
+  navigation n'est pas gênée.
+- **AppArmor** : certaines applications sensibles sont limitées à ce dont elles
+  ont besoin.
+- **Verrouillage** : `Super + L`, ou automatiquement après cinq minutes.
+
+Pour montrer à un autre appareil un site en développement, par exemple sur le
+port 3000 :
+
+```bash
+sudo firewall-cmd --add-port=3000/tcp   # jusqu'au redémarrage
+sudo firewall-cmd --list-ports          # ports ouverts
+```
+
+### Sauvegarder ses fichiers
+
+Copiez régulièrement votre dossier personnel sur un disque ou une clé USB, et
+gardez-le ailleurs que près de l'ordinateur. Une sauvegarde ne protège que si
+vous avez vérifié qu'elle s'ouvre.
+
+## 10. Développement
 
 Python 3, Node.js, Git, Docker et les compilateurs C/C++ sont installés.
 Docker démarre automatiquement ; vérifiez avec `docker ps`. Pour l'utiliser
@@ -74,7 +145,7 @@ sans `sudo`, ajoutez-vous au groupe `docker` puis reconnectez-vous :
 sudo usermod -aG docker "$USER"
 ```
 
-## 8. Cybersécurité (éditions *cyber* et *full*)
+## 11. Cybersécurité (éditions *cyber* et *full*)
 
 nmap, Wireshark, tcpdump, hashcat, John, hydra, sqlmap, nikto, gobuster,
 aircrack-ng et binwalk sont installés. Metasploit tourne dans son conteneur
@@ -88,7 +159,14 @@ teranga-msf --mettre-a-jour  # télécharger la dernière version
 N'utilisez ces outils que sur des systèmes qui vous appartiennent ou pour
 lesquels vous avez une autorisation écrite.
 
-## 9. Intelligence artificielle (édition *full*)
+Wireshark capture le trafic sans être administrateur. Pour un compte ajouté
+après l'installation, remplacez NOM par son nom, puis reconnectez-vous :
+
+```bash
+sudo adduser NOM wireshark
+```
+
+## 12. Intelligence artificielle (édition *full*)
 
 Ollama fait tourner des modèles de langage sur votre ordinateur. Le modèle se
 télécharge au premier lancement (connexion Internet nécessaire, plusieurs Go) :
@@ -100,7 +178,7 @@ ollama run llama3.1
 PyTorch, Jupyter, Transformers et LangChain sont dans l'environnement
 `/opt/terangaos/ai`, déjà dans le PATH. Lancez Jupyter avec `jupyter-lab`.
 
-## 10. Installer TérangaOS sur le disque
+## 13. Installer TérangaOS sur le disque
 
 1. Sauvegardez vos fichiers importants.
 2. Dans la session d'essai, cliquez sur **Installer TérangaOS** dans le dock.
@@ -112,15 +190,49 @@ PyTorch, Jupyter, Transformers et LangChain sont dans l'environnement
 5. Créez votre compte et votre mot de passe.
 6. Redémarrez et retirez la clé USB quand l'installateur le demande.
 
+### À côté de Windows
+
+1. Sauvegardez vos fichiers.
+2. Dans Windows, désactivez BitLocker (ou le chiffrement de l'appareil) et le
+   démarrage rapide, puis éteignez complètement l'ordinateur.
+3. Dans l'installateur, choisissez *Installer à côté*, cliquez sur la partition de
+   Windows dans la barre « Actuel », puis réglez la place dans la barre « Après ».
+   Laissez au moins 25 Go à TérangaOS.
+4. Au démarrage, choisissez TérangaOS ou Windows dans le menu.
+
 La session d'essai s'ouvre sans mot de passe (utilisateur `teranga`). Sur le
 système installé, c'est le mot de passe que vous avez choisi.
 
-## 11. Optimisations
+## 14. Optimisations
 
 - **ZRAM** : mémoire d'échange compressée en RAM, utile avec 4 Go de mémoire.
 - **Réglages réseau et mémoire** adaptés : `/etc/sysctl.d/99-terangaos.conf`.
 
-## 12. En cas de problème
+## 15. En cas de problème
+
+### L'ordinateur est lent
+
+Ouvrez **Moniteur système** (menu *Système*) pour voir l'application qui utilise
+le plus de mémoire ou de processeur. Avec 4 Go de mémoire, fermez les onglets du
+navigateur que vous n'utilisez pas.
+
+### Le disque est plein
+
+L'application **Analyseur d'utilisation des disques** montre les gros dossiers. Pour libérer
+de la place :
+
+```bash
+sudo apt clean             # paquets déjà installés
+sudo apt autoremove        # paquets devenus inutiles
+flatpak uninstall --unused # composants Flatpak inutiles
+```
+
+### Une application ne répond plus
+
+Attendez quelques secondes : GNOME propose de la forcer à quitter. Sinon, ouvrez
+**Moniteur système**, sélectionnez l'application et choisissez **Terminer le processus**.
+
+### Vérifier le système
 
 ```bash
 teranga-check   # vérifie les outils de votre édition

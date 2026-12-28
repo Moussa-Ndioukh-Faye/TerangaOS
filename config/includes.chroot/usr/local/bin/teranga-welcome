@@ -147,6 +147,10 @@ class WelcomeWindow(Adw.ApplicationWindow):
         more.add_css_class("teranga-button")
         more.connect("clicked", lambda *_: self.open_uri(SITE_URL))
         buttons.append(more)
+        guide = Gtk.Button(label=_("Ouvrir le guide"))
+        guide.add_css_class("pill")
+        guide.connect("clicked", lambda *_: self.spawn(["teranga-guide"]))
+        buttons.append(guide)
         installer = shutil.which("teranga-installer")
         if installer and Path("/run/live").exists():
             inst = Gtk.Button(label=_("Installer TérangaOS"))
@@ -183,7 +187,8 @@ class WelcomeWindow(Adw.ApplicationWindow):
         page.add(group)
 
         tools = Adw.PreferencesGroup(title=_("Raccourcis"))
-        for title, cmd in ((_("Services Sénégal"), ["teranga-services"]),
+        for title, cmd in ((_("Guide (sans Internet)"), ["teranga-guide"]),
+                           (_("Services Sénégal"), ["teranga-services"]),
                            (_("Vérifier le système"), ["kgx", "--", "sh", "-c", "teranga-check; exec $SHELL"]),
                            (_("Logiciels"), ["gnome-software"])):
             row = Adw.ActionRow(title=title, activatable=True)

@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+"""TérangaOS — application Guide : documentation consultable sans Internet.
+
+Affiche /etc/terangaos/docs/guide_fr.md avec un sommaire et une recherche.
+Usage : teranga-guide [mot à rechercher]
+"""
+import gettext
+import html
+import re
+import sys
+import unicodedata
+from pathlib import Path
+
+_ = gettext.translation("terangaos", fallback=True).gettext
+
+APP_ID = "org.terangaos.Guide"
+GUIDE = Path("/etc/terangaos/docs/guide_fr.md")
+
+# --- Lecture du guide (sous-ensemble de Markdown) ------------------------------
+DEBUT_BLOC = re.compile(r"(#{2,3} |```|\||[-*] |\d+\. |---\s*$)")
+
+
+def lire_blocs(lignes):
+    """Transforme des lignes Markdown en blocs (type, contenu)."""
+    blocs, i = [], 0
+    while i < len(lignes):
+        ligne = lignes[i]
+        if not ligne.strip() or re.match(r"---\s*$", ligne):
+            i += 1
+        elif ligne.startswith("```"):
+            fin = i + 1
+            while fin < len(lignes) and not lignes[fin].startswith("```"):
+                fin += 1
+            blocs.append(("code", "\n".join(lignes[i + 1:fin])))
+            i = fin + 1
+        elif ligne.startswith("### "):
+            blocs.append(("titre", ligne[4:].strip()))
+            i += 1
+        elif ligne.startswith("|"):
+            rangees = []
+            while i < len(lignes) and lignes[i].startswith("|"):
+                cellules = [c.strip() for c in lignes[i].strip().strip("|").split("|")]
+                if not all(re.fullmatch(r":?-+:?", c) for c in cellules):
+                    rangees.append(cellules)
+                i += 1
+            blocs.append(("tableau", rangees))
+        elif re.match(r"([-*]|\d+\.) ", ligne):
+            elements = []
+            while i < len(lignes):
+                m = re.match(r"([-*]|\d+\.) (.*)", lignes[i])
+                if m:
+                    elements.append(["•" if m[1] in "-*" else m[1], m[2].strip()])
+                elif lignes[i].startswith("  ") and lignes[i].strip():
+                    elements[-1][1] += " " + lignes[i].strip()
+                else:
+                    break
+                i += 1
+            blocs.append(("liste", elements))
+        else:
+            texte = []
+            while i < len(lignes) and lignes[i].strip() and not (texte and DEBUT_BLOC.match(lignes[i])):
+                texte.append(lignes[i].strip())
+                i += 1
+            blocs.append(("texte", " ".join(texte)))
+    return blocs
+
+
+def lire_guide(source):
+    """Découpe le guide en rubriques : liste de (titre, blocs, texte pour la recherche)."""
+    rubriques, titre, lignes, dans_code = [], None, [], False
+
+    def ajouter():
+        if titre or any(ligne.strip() for ligne in lignes):
+            rubriques.append((titre or _("Bienvenue"), lire_blocs(lignes),
+                              normaliser(" ".join([titre or "", *lignes]))))
+
+    for ligne in source.splitlines():
+        if ligne.startswith("```"):
+            dans_code = not dans_code
+        if not dans_code and ligne.startswith("## "):
+            ajouter()
+            titre, lignes = re.sub(r"^\d+\.\s*|[*`]", "", ligne[3:].strip()), []
+        elif dans_code or not ligne.startswith("# "):
+            lignes.append(ligne)
+    ajouter()
+    return rubriques
+
+
+def normaliser(texte):
+    """Minuscules, sans accents ni apostrophes typographiques : « reseau » trouve « Réseau »."""
+    texte = unicodedata.normalize("NFD", texte.replace("’", "'").lower())
+    return "".join(c for c in texte if not unicodedata.combining(c))
+
+
+def en_pango(texte):
+    """Mise en forme dans une ligne : **gras**, *italique*, `commande`, liens."""
+    morceaux = []
+    for partie in re.split(r"(`[^`]+`|<https?://[^>]+>|\[[^\]]+\]\(https?://[^)]+\))", texte):
+        if partie.startswith("`") and len(partie) > 2:
+            morceaux.append(f"<tt>{html.escape(partie[1:-1])}</tt>")
+        elif re.fullmatch(r"<https?://[^>]+>", partie):
+            url = html.escape(partie[1:-1])
+            morceaux.append(f'<a href="{url}">{url}</a>')
+        elif lien := re.fullmatch(r"\[([^\]]+)\]\((https?://[^)]+)\)", partie):
+            morceaux.append(f'<a href="{html.escape(lien[2])}">{html.escape(lien[1])}</a>')
+        else:
+            partie = html.escape(partie, quote=False)
+            partie = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", partie)
+            morceaux.append(re.sub(r"\*(.+?)\*", r"<i>\1</i>", partie))
+    return "".join(morceaux)
+
+
+# --- Interface -------------------------------------------------------------------
+import gi  # noqa: E402
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
+
+CSS = """
+.guide-titre { font-size: 20pt; font-weight: 800; }
+.guide-code { font-family: monospace; padding: 10px 12px; }
+.guide-cadre { background: alpha(currentColor, 0.07); border-radius: 10px; }
+.guide-numero { color: #c8641a; font-weight: bold; }
+"""
+
+
+def etiquette(pango, *classes):
+    label = Gtk.Label(xalign=0, wrap=True, selectable=True, hexpand=True, focusable=False)
+    label.set_markup(pango)
+    for classe in classes:
+        label.add_css_class(classe)
+    return label
+
+
+class FenetreGuide(Adw.ApplicationWindow):
+    def __init__(self, app, recherche=""):
+        super().__init__(application=app, title=_("Guide de TérangaOS"))
+        self.set_default_size(980, 640)
+        self.set_icon_name("terangaos-logo")
+        try:
+            self.rubriques = lire_guide(GUIDE.read_text(encoding="utf-8"))
+        except OSError:
+            self.rubriques = [(_("Guide introuvable"),
+                               [("texte", _("Le fichier du guide est absent : {}").format(GUIDE))], "")]
+
+        self.champ = Gtk.SearchEntry(placeholder_text=_("Rechercher dans le guide"),
+                                     margin_start=10, margin_end=10, margin_top=6, margin_bottom=6)
+        self.champ.connect("search-changed", self.filtrer)
+        self.champ.connect("activate", lambda *_a: self.choisir_premiere())
+
+        self.liste = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
+        self.liste.add_css_class("navigation-sidebar")
+        for titre, _blocs, _texte in self.rubriques:
+            self.liste.append(Gtk.Label(label=titre, xalign=0, wrap=True, margin_top=4, margin_bottom=4))
+        self.liste.set_filter_func(self.visible)
+        self.liste.set_placeholder(Gtk.Label(label=_("Aucun résultat"), margin_top=24, css_classes=["dim-label"]))
+        self.liste.connect("row-selected", self.afficher)
+        self.liste.connect("row-activated", lambda *_a: self.volets.set_show_content(True))
+
+        colonne = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        colonne.append(self.champ)
+        colonne.append(Gtk.ScrolledWindow(child=self.liste, vexpand=True,
+                                          hscrollbar_policy=Gtk.PolicyType.NEVER))
+        sommaire = Adw.ToolbarView(content=colonne)
+        sommaire.add_top_bar(Adw.HeaderBar())
+
+        self.page = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.messages = Adw.ToastOverlay(child=self.page)
+        lecture = Adw.ToolbarView(content=self.messages)
+        lecture.add_top_bar(Adw.HeaderBar(show_title=False))
+
+        self.volets = Adw.NavigationSplitView(
+            sidebar=Adw.NavigationPage(title=_("Guide"), child=sommaire),
+            content=Adw.NavigationPage(title=_("Guide de TérangaOS"), child=lecture),
+            min_sidebar_width=250, max_sidebar_width=310)
+        self.set_content(self.volets)
+        etroit = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 640sp"))
+        etroit.add_setter(self.volets, "collapsed", True)
+        self.add_breakpoint(etroit)
+        self.set_size_request(360, 320)
+
+        trouver = Gio.SimpleAction.new("rechercher", None)
+        trouver.connect("activate", lambda *_a: self.champ.grab_focus())
+        self.add_action(trouver)
+        app.set_accels_for_action("win.rechercher", ["<Control>f"])
+
+        self.liste.select_row(self.liste.get_row_at_index(0))
+        self.rechercher(recherche)
+
+    def rechercher(self, texte):
+        if texte:
+            self.champ.set_text(texte)
+            self.filtrer()
+
+    def visible(self, rangee):
+        mots = normaliser(self.champ.get_text()).split()
+        return all(mot in self.rubriques[rangee.get_index()][2] for mot in mots)
+
+    def filtrer(self, *_args):
+        self.liste.invalidate_filter()
+        choisie = self.liste.get_selected_row()
+        if choisie is None or not self.visible(choisie):
+            self.choisir_premiere()
+
+    def choisir_premiere(self):
+        for i in range(len(self.rubriques)):
+            rangee = self.liste.get_row_at_index(i)
+            if self.visible(rangee):
+                self.liste.select_row(rangee)
+                return
+
+    def afficher(self, _liste, rangee):
+        if rangee is None:
+            return
+        titre, blocs, _texte = self.rubriques[rangee.get_index()]
+        boite = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin_top=12,
+                        margin_bottom=36, margin_start=28, margin_end=28)
+        boite.append(etiquette(html.escape(titre), "guide-titre"))
+        for genre, contenu in blocs:
+            boite.append(getattr(self, "bloc_" + genre)(contenu))
+        self.page.set_child(Adw.Clamp(child=boite, maximum_size=720))
+        self.page.get_vadjustment().set_value(0)
+
+    # -- Un widget par type de bloc --------------------------------------------------
+    def bloc_texte(self, texte):
+        return etiquette(en_pango(texte))
+
+    def bloc_titre(self, texte):
+        return etiquette(en_pango(texte), "title-4")
+
+    def bloc_liste(self, elements):
+        boite = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=7)
+        for puce, texte in elements:
+            ligne = Gtk.Box(spacing=10)
+            ligne.append(Gtk.Label(label=puce, valign=Gtk.Align.START, width_chars=2,
+                                   xalign=1, css_classes=["guide-numero"]))
+            ligne.append(etiquette(en_pango(texte)))
+            boite.append(ligne)
+        return boite
+
+    def bloc_tableau(self, rangees):
+        grille = Gtk.Grid(column_spacing=28, row_spacing=9, margin_top=12, margin_bottom=12,
+                          margin_start=14, margin_end=14)
+        for y, cellules in enumerate(rangees):
+            for x, texte in enumerate(cellules):
+                grille.attach(etiquette(en_pango(texte), *(["heading"] if y == 0 else [])), x, y, 1, 1)
+        cadre = Gtk.Box(css_classes=["guide-cadre"])
+        cadre.append(grille)
+        return cadre
+
+    def bloc_code(self, texte):
+        cadre = Gtk.Box(css_classes=["guide-cadre"])
+        cadre.append(etiquette(html.escape(texte), "guide-code"))
+        copier = Gtk.Button(icon_name="edit-copy-symbolic", tooltip_text=_("Copier"),
+                            valign=Gtk.Align.START, margin_top=5, margin_end=5, css_classes=["flat"])
+        # Les commentaires (« # … ») expliquent la commande : ils ne sont pas copiés
+        commandes = "\n".join(re.sub(r"\s+#\s.*$", "", ligne) for ligne in texte.splitlines())
+        copier.connect("clicked", lambda *_a: self.copier(commandes))
+        cadre.append(copier)
+        return cadre
+
+    def copier(self, texte):
+        self.get_clipboard().set(texte)
+        self.messages.add_toast(Adw.Toast(title=_("Commande copiée"), timeout=2))
+
+
+class AppGuide(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+
+    def do_startup(self):
+        Adw.Application.do_startup(self)
+        style = Gtk.CssProvider()
+        style.load_from_string(CSS)
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+    def do_command_line(self, ligne):
+        recherche = " ".join(ligne.get_arguments()[1:])
+        fenetre = self.props.active_window
+        if fenetre:
+            fenetre.rechercher(recherche)
+        else:
+            fenetre = FenetreGuide(self, recherche)
+        fenetre.present()
+        return 0
+
+
+def main():
+    if any(arg in ("-h", "--help") for arg in sys.argv[1:]):
+        print(__doc__.strip())
+        return 0
+    GLib.set_prgname(APP_ID)
+    return AppGuide().run(sys.argv)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
