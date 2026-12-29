@@ -13,6 +13,7 @@
 [Site officiel](https://terangaos.vercel.app) &nbsp;|&nbsp;
 [Télécharger](https://terangaos.vercel.app/telecharger) &nbsp;|&nbsp;
 [Documentation](https://terangaos.vercel.app/documentation) &nbsp;|&nbsp;
+[Dépannage](https://terangaos.vercel.app/depannage) &nbsp;|&nbsp;
 [Contribuer](CONTRIBUTING.md)
 
 </div>
@@ -27,38 +28,41 @@ fériés et réduction de la consommation de données.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/capture-bureau.jpg" alt="Bureau de TérangaOS"></td>
+    <td width="50%"><img src="docs/images/capture-atelier.jpg" alt="Bureau de TérangaOS, application Atelier ouverte"></td>
     <td width="50%"><img src="docs/images/capture-connexion.jpg" alt="Écran de connexion de TérangaOS"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Bureau</sub></td>
+    <td align="center"><sub>Atelier : les logiciels par métier</sub></td>
     <td align="center"><sub>Connexion et verrouillage</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/images/capture-bureau-qemu.jpg" alt="Application Accueil dans la session d'essai"></td>
+    <td><img src="docs/images/capture-barre-en-bas.jpg" alt="Bureau avec la barre en bas, comme sous Windows"></td>
     <td><img src="docs/images/capture-installateur.jpg" alt="Installateur graphique de TérangaOS"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Application Accueil</sub></td>
+    <td align="center"><sub>Barre en bas, au choix</sub></td>
     <td align="center"><sub>Installateur</sub></td>
   </tr>
 </table>
 
 ## Fonctionnalités
 
-- **Bureau GNOME 48** : menus Applications, Raccourcis et Système, dock avec
-  libellés, widgets système et réseau, thème clair le jour et sombre le soir.
+- **Bureau GNOME 48** : menus Applications, Raccourcis et Système, dock à
+  gauche ou barre en bas, widgets, thème clair le jour et sombre le soir.
 - **Atelier** : logiciels de bureautique, de développement, de cybersécurité et
   d'IA, ouverts ou installés en un clic.
 - **Facile en venant de Windows** : barre en bas au choix, mêmes raccourcis, aide
   pour les fichiers `.exe`.
-- **Services sénégalais** : e-Sénégal, Senelec, Sen'Eau, Wave et
-  d'autres, avec le raccourci `Super + Alt + S`.
+- **Services Sénégal** : numéros d'urgence visibles sans Internet, et 27 services
+  (e-Sénégal, Senelec, Campusen, Wave…), avec le raccourci `Super + Alt + S`.
+- **Guide sans Internet** : prise en main, réglages, erreurs fréquentes et
+  solutions.
 - **Économie de données** : suspend les téléchargements en arrière-plan sur une
   connexion limitée.
 - **Jours fériés du Sénégal** : fêtes civiles, chrétiennes et musulmanes (dates
   indicatives pour ces dernières).
-- **Correctifs de sécurité Debian** installés automatiquement.
+- **Sécurité** : correctifs Debian automatiques, pare-feu actif, AppArmor, aucun
+  service ouvert sur le réseau, chiffrement du disque en option.
 - **Trois langues** pour les applications TérangaOS : français, anglais et
   wolof.
 
@@ -71,7 +75,9 @@ fériés et réduction de la consommation de données.
 | `full` | Intelligence artificielle | `cyber`, Ollama, PyTorch, Jupyter | environ 7 Go |
 
 Les éditions `core` et `cyber` sont disponibles au téléchargement. L'édition
-`full`, trop volumineuse pour GitHub, se construit localement.
+`full`, trop volumineuse pour GitHub, se construit localement. Les outils d'IA
+s'installent aussi dans `core` et `cyber`, depuis l'Atelier ou avec
+`teranga-ia installer` (environ 3 Go).
 
 **Configuration minimale :** processeur x86-64 à 2 cœurs, 4 Go de mémoire (8 Go
 pour `full`), 25 Go de disque, BIOS ou UEFI.
@@ -98,6 +104,20 @@ s'ouvre sans mot de passe et ne modifie pas le disque.
 
 Le [guide d'installation](https://terangaos.vercel.app/documentation#installer)
 détaille chaque étape.
+
+## Mettre à jour
+
+Depuis une version 1.2, 1.2.1 ou 1.3 installée, sans réinstaller. Sauvegardez vos
+fichiers avant :
+
+```bash
+wget https://terangaos.vercel.app/mettre-a-jour.sh
+sudo bash mettre-a-jour.sh
+```
+
+Un problème ? La page [Dépannage](https://terangaos.vercel.app/depannage) réunit
+les erreurs fréquentes et leurs solutions. Vous venez de Windows ? Voici
+[vos repères](https://terangaos.vercel.app/venir-de-windows).
 
 ## Construire l'image
 
@@ -126,7 +146,7 @@ dossier Windows.
 | `po/` | Traductions |
 | `site/` | Site officiel |
 | `tests/` | Tests du dépôt et démarrage de l'image dans QEMU |
-| `tools/` | Génération du logo, des fonds d'écran et des thèmes |
+| `tools/` | Génération du logo, des icônes, des fonds d'écran et des thèmes |
 | `docs/` | Documentation technique et notes de version |
 
 </details>
@@ -141,8 +161,9 @@ virtuelle avant de l'installer sur un ordinateur de travail.
 | Session d'essai, menus BIOS et UEFI | Vérifiés automatiquement dans QEMU |
 | Démarrage de l'image avec Secure Boot | Vérifié automatiquement dans QEMU |
 | Installation complète sur disque (UEFI et BIOS, avec et sans Internet) | Vérifiée automatiquement dans QEMU |
+| Installation à côté de Windows (UEFI et BIOS) | Vérifiée automatiquement dans QEMU |
 | Compatibilité avec des ordinateurs réels | À valider, [retours bienvenus](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues/11) |
-| Mise à jour d'une version à l'autre sans réinstaller | Testée automatiquement, ouverture prévue dès que la clé de signature est prête ([détails](docs/MISES-A-JOUR.md)) |
+| Mise à jour sans réinstaller | Avec `mettre-a-jour.sh`. Automatique dès que la clé de signature est prête ([détails](docs/MISES-A-JOUR.md)) |
 | Traduction en wolof | À relire par des locuteurs natifs |
 
 L'évolution prévue est décrite dans la [feuille de route](ROADMAP.md).
@@ -168,7 +189,8 @@ Une faille de sécurité se signale en privé, selon la procédure de
 ## Licence
 
 TérangaOS est distribué sous [licence GNU GPL version 3](LICENSE). Les logiciels
-inclus conservent leur propre licence. Le projet n'est affilié ni à Debian, ni à
+inclus conservent leur propre licence. Les symboles des icônes viennent de
+[Phosphor Icons](https://phosphoricons.com) (licence MIT). Le projet n'est affilié ni à Debian, ni à
 Canonical, ni à la GNOME Foundation.
 
 Projet créé et maintenu par
