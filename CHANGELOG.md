@@ -10,6 +10,7 @@ Toutes les dates sont au format AAAA-MM-JJ.
 - **Atelier** (`teranga-atelier`) : logiciels par métier, ouverts ou installés en un clic. Lanceurs avec icône pour les outils en ligne de commande, dossiers « Développer », « Cyber » et « IA » dans la grille.
 - Geany, Meld, gitg, DB Browser for SQLite (toutes éditions) et Zenmap (cyber).
 - `teranga-ia` : PyTorch, Transformers et JupyterLab dans le dossier personnel, pour toutes les éditions.
+- Bibliothèques d'IA : versions de PyTorch incompatibles entre elles corrigées, installation essayée de bout en bout.
 - Dock à gauche ou barre des tâches en bas, au choix. Raccourcis de Windows.
 - Aide à l'ouverture d'un fichier `.exe`.
 - Jeu d'icônes complet (`tools/icones/generer.py`, symboles Phosphor, licence MIT).

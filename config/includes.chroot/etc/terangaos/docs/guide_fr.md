@@ -228,7 +228,7 @@ Dans **Atelier**, page **Intelligence artificielle** :
 Les mêmes bibliothèques en ligne de commande :
 
 ```bash
-teranga-ia installer   # une seule fois, 3 à 6 Go
+teranga-ia installer   # une seule fois, environ 3 Go
 teranga-ia jupyter     # ouvre JupyterLab
 teranga-ia supprimer   # libère la place
 ```

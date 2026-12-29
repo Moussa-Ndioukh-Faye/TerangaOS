@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TérangaOS 1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues\n"
-"POT-Creation-Date: 2026-12-29 00:03+0000\n"
+"POT-Creation-Date: 2026-12-29 00:09+0000\n"
 "Language-Team: Wolof\n"
 "Language: wo\n"
 "MIME-Version: 1.0\n"
@@ -185,7 +185,7 @@ msgid "Discuter avec une IA sur votre ordinateur, sans envoyer vos données"
 msgstr ""
 
 #: config/includes.chroot/usr/local/bin/teranga-atelier:82
-msgid "Cahiers Python avec PyTorch et Transformers (3 à 6 Go)"
+msgid "Cahiers Python avec PyTorch et Transformers (environ 3 Go)"
 msgstr ""
 
 #: config/includes.chroot/usr/local/bin/teranga-atelier:84

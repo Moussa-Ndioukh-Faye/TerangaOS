@@ -79,7 +79,7 @@ RUBRIQUES = [
     ("ia", _("Intelligence artificielle"), "applications-science-symbolic", [
         ("Alpaca", _("Discuter avec une IA sur votre ordinateur, sans envoyer vos données"), "teranga-modele",
          "com.jeffser.Alpaca.desktop", "flathub:com.jeffser.Alpaca"),
-        ("JupyterLab", _("Cahiers Python avec PyTorch et Transformers (3 à 6 Go)"), "teranga-jupyter",
+        ("JupyterLab", _("Cahiers Python avec PyTorch et Transformers (environ 3 Go)"), "teranga-jupyter",
          "!teranga-ia jupyter", "!teranga-ia installer"),
         ("Python pour l'IA", _("Console Python avec les bibliothèques d'IA"), "teranga-ia",
          "!teranga-ia python", "!teranga-ia installer"),

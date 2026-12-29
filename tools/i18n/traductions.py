@@ -52,7 +52,7 @@ EN = {
     "Audit d'un site web": "Website audit",
     "Rétro-ingénierie": "Reverse engineering",
     "Discuter avec une IA sur votre ordinateur, sans envoyer vos données": "Chat with an AI on your computer, without sending your data",
-    "Cahiers Python avec PyTorch et Transformers (3 à 6 Go)": "Python notebooks with PyTorch and Transformers (3 to 6 GB)",
+    "Cahiers Python avec PyTorch et Transformers (environ 3 Go)": "Python notebooks with PyTorch and Transformers (about 3 GB)",
     "Console Python avec les bibliothèques d'IA": "Python console with the AI libraries",
     "Ouvrir": "Open",
     "Installer": "Install",

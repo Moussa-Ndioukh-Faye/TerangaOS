@@ -20,10 +20,10 @@ installer() {
     if installe; then echo "Déjà installé dans $(dossier)."; return; fi
     local libre
     libre=$(df --output=avail -BG "$HOME" | tail -1 | tr -dc 0-9)
-    if [ "$libre" -lt 8 ]; then
-        echo "Il faut 8 Go libres, il en reste $libre." >&2; return 1
+    if [ "$libre" -lt 6 ]; then
+        echo "Il faut 6 Go libres, il en reste $libre." >&2; return 1
     fi
-    echo "Téléchargement de plusieurs Go : préférez le Wi-Fi à un forfait limité."
+    echo "Téléchargement de plus d'un Go : préférez le Wi-Fi à un forfait limité."
     if [ -t 0 ]; then
         read -r -p "Continuer ? [o/N] " reponse
         case "$reponse" in [oOyY]*) ;; *) return 1 ;; esac
