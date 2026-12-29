@@ -6,13 +6,14 @@ version en ligne est sur <https://terangaos.vercel.app/documentation>.
 
 ## 1. Premiers pas
 
-- **Accueil** : présentation du système, ouverte au premier démarrage et à
-  tout moment avec `Super + F1`.
+- **Accueil** : choix du dock ou de la barre en bas, premiers réglages. Ouverte au
+  premier démarrage et à tout moment avec `Super + F1`.
 - **Guide** : ce document, dans le dock (**Aide**) ou le menu *Système*. La
   recherche fonctionne sans accents.
 - **Rechercher une application** : appuyez sur `Super` et tapez son nom.
-- **Installer un logiciel** : application **Logiciels** (paquets Debian et
-  Flathub), ou dans un terminal : `sudo apt install nom-du-paquet`.
+- **Installer un logiciel** : **Atelier** propose les plus utiles par métier.
+  **Logiciels** contient tous les autres (paquets Debian et Flathub). Dans un
+  terminal : `sudo apt install nom-du-paquet`.
 - **Menus de la barre du haut** : *Applications*, *Raccourcis* et *Système*
   (réglages, économie de données, verrouillage, extinction).
 
@@ -25,8 +26,50 @@ version en ligne est sur <https://terangaos.vercel.app/documentation>.
 | `Super + Alt + S` | Services sénégalais |
 | `Super + F1` | Application Accueil |
 | `Super + L` | Verrouiller l'écran |
+| `Super + E` | Fichiers |
+| `Super + D` | Afficher le bureau |
+| `Super + I` | Paramètres |
+| `Super + ← / →` | Fenêtre sur la moitié de l'écran |
+| `Alt + Tab` | Passer d'une fenêtre à l'autre |
+| `Super + Maj + S` ou `Impr. écran` | Capture d'écran |
+| `Ctrl + Maj + Échap` | Moniteur système |
+| `Alt + F4` | Fermer la fenêtre |
 
-## 3. Internet, Wi-Fi et 4G
+## 3. Vous venez de Windows
+
+La touche `Super` est la touche Windows du clavier. Pour retrouver la barre des
+tâches en bas de l'écran : **Accueil**, puis **Barre en bas, comme Windows**.
+
+| Sous Windows | Dans TérangaOS |
+| :--- | :--- |
+| Menu Démarrer | Touche `Super`, puis tapez un nom |
+| Explorateur de fichiers | **Fichiers** (`Super + E`) |
+| Panneau de configuration | **Paramètres** (`Super + I`) |
+| Gestionnaire des tâches | **Moniteur système** (`Ctrl + Maj + Échap`) |
+| Microsoft Store | **Atelier** et **Logiciels** |
+| Invite de commandes | **Terminal** (`Ctrl + Alt + T`) |
+| Disque `C:` | Votre dossier personnel, dans **Fichiers** |
+| Windows Update | Automatique ; ou **Logiciels**, page **Mises à jour** |
+
+### Logiciels équivalents
+
+| Logiciel Windows | À la place |
+| :--- | :--- |
+| Word, Excel, PowerPoint | **LibreOffice** (ouvre et enregistre les mêmes fichiers) |
+| Outlook | **Thunderbird** |
+| Edge, Chrome | **Firefox**, déjà installé ; Chrome est dans **Logiciels** |
+| Visual Studio Code | **VSCodium** (même éditeur) |
+| Photoshop | **GIMP** |
+| Bloc-notes | **Éditeur de texte** |
+
+### Un fichier .exe ne s'ouvre pas
+
+Un `.exe` est fait pour Windows. Cherchez d'abord le même logiciel dans
+**Logiciels**. Sinon, **Bottles** (dans l'Atelier) fait marcher une partie des
+programmes Windows. Les jeux avec anti-triche et certains logiciels de
+Microsoft ou d'Adobe ne marchent pas.
+
+## 4. Internet, Wi-Fi et 4G
 
 - **Wi-Fi** : cliquez sur les icônes en haut à droite, puis sur la flèche à côté
   de **Wi-Fi**, et choisissez votre réseau.
@@ -47,7 +90,7 @@ teranga-check --materiel
 Vous pouvez aussi brancher un téléphone Android en USB et activer sur le
 téléphone le partage de connexion par USB.
 
-## 4. Son, écran et imprimante
+## 5. Son, écran et imprimante
 
 - **Pas de son** : icônes en haut à droite, flèche à côté du volume, puis choisissez
   la bonne sortie (haut-parleurs, casque ou HDMI).
@@ -58,14 +101,14 @@ téléphone le partage de connexion par USB.
 - **Imprimante** : branchez-la, puis *Paramètres*, page **Imprimantes**, et
   **Ajouter une imprimante**. Une imprimante réseau est souvent trouvée seule.
 
-## 5. Services sénégalais
+## 6. Services sénégalais
 
 `Super + Alt + S` (ou l'application **Services Sénégal**) ouvre une liste de
 services en ligne : e-Sénégal, Teledac, Senelec, Sen'Eau, Wave,
 ESP/UCAD et RTS. Le choix s'ouvre dans le navigateur :
 une connexion Internet est donc nécessaire.
 
-## 6. Économie de données
+## 7. Économie de données
 
 Avant d'utiliser un forfait mobile ou un partage de connexion, activez
 **Économie de données** (menu *Système* ou application du même nom). La
@@ -77,7 +120,7 @@ teranga-data-saver status   # état actuel
 teranga-data-saver toggle   # activer / désactiver
 ```
 
-## 7. Jours fériés
+## 8. Jours fériés
 
 Le calendrier de la barre du haut signale les jours fériés du Sénégal.
 
@@ -89,7 +132,7 @@ teranga-calendar --prochain   # prochain jour férié
 Les dates des fêtes musulmanes (Tamkharit, Magal, Gamou, Korité, Tabaski)
 sont indicatives : elles peuvent varier d'un jour selon l'observation de la lune.
 
-## 8. Mises à jour
+## 9. Mises à jour
 
 ### Correctifs et logiciels
 
@@ -113,7 +156,7 @@ Si le fichier existe, la commande de mise à jour ci-dessus suffit. S'il est
 absent, sauvegardez vos fichiers puis installez la nouvelle version avec une clé
 USB. Dans les deux cas, les correctifs de Debian continuent d'arriver.
 
-## 9. Sécurité
+## 10. Sécurité
 
 - **Pare-feu** : les connexions qui viennent du réseau sont bloquées. Votre
   navigation n'est pas gênée.
@@ -135,17 +178,27 @@ Copiez régulièrement votre dossier personnel sur un disque ou une clé USB, et
 gardez-le ailleurs que près de l'ordinateur. Une sauvegarde ne protège que si
 vous avez vérifié qu'elle s'ouvre.
 
-## 10. Développement
+## 11. Développement
 
-Python 3, Node.js, Git, Docker et les compilateurs C/C++ sont installés.
-Docker démarre automatiquement ; vérifiez avec `docker ps`. Pour l'utiliser
-sans `sudo`, ajoutez-vous au groupe `docker` puis reconnectez-vous :
+**Atelier** (dans le dock) montre les outils de chaque métier : *Ouvrir* s'ils sont
+installés, *Installer* sinon. Dans la grille d'applications, ils sont réunis dans
+le dossier **Développer**.
+
+- Prêts sans Internet : Geany (éditeur de code), Meld, gitg, DB Browser for
+  SQLite, Python 3, Node.js, Git, Docker, PostgreSQL (client), gcc et g++.
+- En un clic : VSCodium, Android Studio, IntelliJ IDEA, DBeaver, Bruno.
+
+Docker se lance à la première commande ; vérifiez avec `docker ps`. Si vos
+conteneurs doivent démarrer avec l'ordinateur : `sudo systemctl enable docker`.
+Pour l'utiliser
+sans `sudo`, ajoutez-vous au groupe `docker` puis reconnectez-vous. Attention : ce
+groupe donne les mêmes pouvoirs que l'administrateur.
 
 ```bash
 sudo usermod -aG docker "$USER"
 ```
 
-## 11. Cybersécurité (éditions *cyber* et *full*)
+## 12. Cybersécurité (éditions *cyber* et *full*)
 
 nmap, Wireshark, tcpdump, hashcat, John, hydra, sqlmap, nikto, gobuster,
 aircrack-ng et binwalk sont installés. Metasploit tourne dans son conteneur
@@ -166,19 +219,25 @@ après l'installation, remplacez NOM par son nom, puis reconnectez-vous :
 sudo adduser NOM wireshark
 ```
 
-## 12. Intelligence artificielle (édition *full*)
+## 13. Intelligence artificielle
 
-Ollama fait tourner des modèles de langage sur votre ordinateur. Le modèle se
-télécharge au premier lancement (connexion Internet nécessaire, plusieurs Go) :
+Dans **Atelier**, page **Intelligence artificielle** :
+
+- **Alpaca** : discuter avec un modèle qui tourne sur votre ordinateur, sans envoyer
+  vos données. Le modèle se télécharge une fois (plusieurs Go).
+- **JupyterLab** : cahiers Python avec PyTorch, Transformers et LangChain.
+
+Les mêmes bibliothèques en ligne de commande :
 
 ```bash
-ollama run llama3.1
+teranga-ia installer   # une seule fois, environ 3 Go
+teranga-ia jupyter     # ouvre JupyterLab
+teranga-ia supprimer   # libère la place
 ```
 
-PyTorch, Jupyter, Transformers et LangChain sont dans l'environnement
-`/opt/terangaos/ai`, déjà dans le PATH. Lancez Jupyter avec `jupyter-lab`.
+Prévoyez 8 Go de mémoire pour un petit modèle, 16 Go pour être à l'aise.
 
-## 13. Installer TérangaOS sur le disque
+## 14. Installer TérangaOS sur le disque
 
 1. Sauvegardez vos fichiers importants.
 2. Dans la session d'essai, cliquez sur **Installer TérangaOS** dans le dock.
@@ -203,12 +262,12 @@ PyTorch, Jupyter, Transformers et LangChain sont dans l'environnement
 La session d'essai s'ouvre sans mot de passe (utilisateur `teranga`). Sur le
 système installé, c'est le mot de passe que vous avez choisi.
 
-## 14. Optimisations
+## 15. Optimisations
 
 - **ZRAM** : mémoire d'échange compressée en RAM, utile avec 4 Go de mémoire.
 - **Réglages réseau et mémoire** adaptés : `/etc/sysctl.d/99-terangaos.conf`.
 
-## 15. En cas de problème
+## 16. En cas de problème
 
 ### Machine virtuelle ou vidéos lentes
 
@@ -219,6 +278,60 @@ Dans VMware ou VirtualBox, éteignez la machine, puis dans ses réglages :
 - **Mémoire** : 4 Go au moins.
 
 Si une vidéo saccade encore, choisissez 480p ou 720p dans ses réglages.
+
+### « Impossible de trouver le paquet »
+
+La liste des logiciels est vide ou ancienne. Rechargez-la, puis recommencez :
+
+```bash
+sudo apt update
+```
+
+### Une mise à jour s'est arrêtée (« dpkg a été interrompu »)
+
+```bash
+sudo dpkg --configure -a
+sudo apt --fix-broken install
+```
+
+### « Impossible d'obtenir le verrou » pendant une installation
+
+Une mise à jour automatique est en cours. Attendez quelques minutes, puis
+recommencez : ne supprimez pas le fichier de verrou.
+
+### Le bureau ne répond plus
+
+`Ctrl + Alt + F3` ouvre une console. Connectez-vous, puis relancez l'écran de
+connexion (les fenêtres ouvertes sont fermées) :
+
+```bash
+sudo systemctl restart gdm3
+```
+
+### Mot de passe oublié
+
+Démarrez sur la clé USB de TérangaOS, choisissez *Essayer*, ouvrez **Terminal** et
+repérez la partition du système (la plus grande en `ext4`) :
+
+```bash
+lsblk -f
+```
+
+Remplacez `sda2` par cette partition et `awa` par votre nom d'utilisateur :
+
+```bash
+sudo mount /dev/sda2 /mnt
+sudo chroot /mnt passwd awa
+```
+
+Redémarrez sans la clé. Si le disque est chiffré, il faut d'abord sa phrase
+secrète : sans elle, personne ne peut lire les fichiers.
+
+### L'heure est fausse après être passé par Windows
+
+```bash
+sudo timedatectl set-local-rtc 1
+```
 
 ### L'ordinateur est lent
 

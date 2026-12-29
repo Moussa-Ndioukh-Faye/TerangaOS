@@ -1,6 +1,6 @@
 # Cybersécurité (variantes cyber et full)
 # Metasploit n'est pas dans Debian : il est ajouté par config/hooks/cyber/.
-nmap wireshark tshark tcpdump netcat-openbsd
+nmap zenmap wireshark tshark tcpdump netcat-openbsd
 aircrack-ng john hashcat hydra
 sqlmap nikto gobuster dirb
 steghide libimage-exiftool-perl binwalk

@@ -54,9 +54,11 @@ DESKTOP_PATHS=(
     etc/dconf/db/local.d
     etc/dconf/profile
     etc/sysctl.d
+    etc/modprobe.d/terangaos.conf
     etc/terangaos/docs
     etc/xdg/autostart
     etc/xdg/fastfetch
+    etc/xdg/mimeapps.list
     etc/wireplumber/wireplumber.conf.d/50-terangaos.conf
 )
 
@@ -220,6 +222,13 @@ if [ "$1" = configure ]; then
     # Raccourci msfconsole des variantes cyber/full : suit le déplacement
     if [ -L /usr/local/bin/msfconsole ]; then
         ln -sfn /usr/bin/teranga-msf /usr/local/bin/msfconsole
+    fi
+    # Fonds d'écran de Debian : plus proposés dans Paramètres (depuis la 1.4)
+    if [ -n "$2" ] && [ -f /etc/dpkg/dpkg.cfg.d/terangaos-allegement ]; then
+        rm -f /usr/share/gnome-background-properties/debian-*.xml
+    fi
+    if command -v update-desktop-database >/dev/null 2>&1; then
+        update-desktop-database -q /usr/share/applications || true
     fi
     if command -v dconf >/dev/null 2>&1; then
         dconf update || true

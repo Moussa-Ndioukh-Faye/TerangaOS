@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Docker
+Comment=Conteneurs
+Exec=teranga-atelier --lancer docker
+TryExec=docker
+Icon=teranga-docker
+Terminal=false
+Categories=Development;

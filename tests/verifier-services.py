@@ -4,6 +4,7 @@
   tests/verifier-services.py             format des adresses et des numéros
   tests/verifier-services.py --en-ligne  ouvre aussi chaque site (chaque mois en CI)
 """
+import os
 import re
 import subprocess
 import sys
@@ -45,6 +46,9 @@ for nom, _, adresse, _ in services:
     # Un pare-feu qui refuse les robots (403) n'est pas un site en panne
     if code in ("200", "403") and not trouve:
         print(f"  OK    {nom} : {finale}")
+    elif code == "000" and os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
+        # Panne passagère du site : le contrôle mensuel tranchera
+        print(f"::warning::{nom} ne répond pas : {adresse}")
     else:
         erreurs += 1
         print(f"  NON   {nom} : {adresse} (code {code}{', texte suspect : ' + ' '.join(page[max(0, trouve.start() - 60):trouve.end() + 60].split()) if trouve else ''})")

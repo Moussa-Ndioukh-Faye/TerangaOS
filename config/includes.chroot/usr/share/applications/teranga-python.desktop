@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Python
+Comment=Console Python 3
+Exec=teranga-atelier --lancer python
+TryExec=python3
+Icon=teranga-python
+Terminal=false
+Categories=Development;

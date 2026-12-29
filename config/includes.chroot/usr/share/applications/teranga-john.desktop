@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=John the Ripper
+Comment=Robustesse des mots de passe
+Exec=teranga-atelier --lancer john
+TryExec=john
+Icon=teranga-mots-de-passe
+Terminal=false
+Categories=X-TerangaOS-Cyber;Security;

@@ -1,0 +1,51 @@
+#!/bin/bash
+# TérangaOS — bibliothèques d'intelligence artificielle, dans toutes les éditions.
+#   teranga-ia installer     PyTorch (processeur), Transformers, JupyterLab…
+#   teranga-ia jupyter       ouvre JupyterLab dans le navigateur
+#   teranga-ia python        console Python avec ces bibliothèques
+#   teranga-ia supprimer     libère la place
+#   teranga-ia etat          installé ou non (code de retour)
+# Tout va dans votre dossier personnel : ni droits d'administrateur, ni risque
+# pour le Python du système. L'édition complète les fournit déjà dans /opt.
+set -euo pipefail
+
+COMMUN=/opt/terangaos/ai
+PERSO="${XDG_DATA_HOME:-$HOME/.local/share}/terangaos/ia"
+LISTES=/usr/share/terangaos/ia
+
+dossier() { if [ -x "$COMMUN/bin/jupyter-lab" ]; then echo "$COMMUN"; else echo "$PERSO"; fi; }
+installe() { [ -x "$(dossier)/bin/jupyter-lab" ]; }
+
+installer() {
+    if installe; then echo "Déjà installé dans $(dossier)."; return; fi
+    local libre
+    libre=$(df --output=avail -BG "$HOME" | tail -1 | tr -dc 0-9)
+    if [ "$libre" -lt 6 ]; then
+        echo "Il faut 6 Go libres, il en reste $libre." >&2; return 1
+    fi
+    echo "Téléchargement de plus d'un Go : préférez le Wi-Fi à un forfait limité."
+    if [ -t 0 ]; then
+        read -r -p "Continuer ? [o/N] " reponse
+        case "$reponse" in [oOyY]*) ;; *) return 1 ;; esac
+    fi
+    # Installation dans un dossier provisoire : interrompue, elle ne laisse rien
+    rm -rf "$PERSO"
+    trap 'rm -rf "$PERSO"; echo "Installation interrompue : relancez teranga-ia installer." >&2' ERR INT TERM
+    python3 -m venv "$PERSO"
+    "$PERSO/bin/pip" install --quiet --upgrade pip
+    "$PERSO/bin/pip" install --index-url https://download.pytorch.org/whl/cpu -r "$LISTES/requirements-torch-cpu.txt"
+    "$PERSO/bin/pip" install -r "$LISTES/requirements-ai.txt"
+    trap - ERR INT TERM
+    echo "Prêt. Ouvrez JupyterLab depuis l'Atelier, ou : teranga-ia jupyter"
+}
+
+assurer() { installe || installer; }
+
+case "${1:-}" in
+    installer) installer ;;
+    jupyter)   assurer; exec "$(dossier)/bin/jupyter-lab" --notebook-dir="$HOME" ;;
+    python)    assurer; exec "$(dossier)/bin/python3" ;;
+    supprimer) rm -rf "$PERSO"; echo "Supprimé." ;;
+    etat)      installe && echo "installé : $(dossier)" ;;
+    *)         sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 2 ;;
+esac

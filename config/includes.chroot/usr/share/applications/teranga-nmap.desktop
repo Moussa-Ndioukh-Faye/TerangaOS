@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nmap
+Comment=Machines et ports d'un réseau
+Exec=teranga-atelier --lancer nmap
+TryExec=nmap
+Icon=teranga-reseau
+Terminal=false
+Categories=X-TerangaOS-Cyber;Security;

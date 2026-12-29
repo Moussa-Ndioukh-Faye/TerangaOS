@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Hydra
+Comment=Robustesse d'une page de connexion
+Exec=teranga-atelier --lancer hydra
+TryExec=hydra
+Icon=teranga-force-brute
+Terminal=false
+Categories=X-TerangaOS-Cyber;Security;

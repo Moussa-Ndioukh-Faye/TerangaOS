@@ -1,11 +1,18 @@
 [Icon Theme]
 Name=TerangaOS
-Comment=Dossiers orange de TérangaOS
+Comment=Icônes de TérangaOS
 Inherits=Yaru,Adwaita,hicolor
-Directories=scalable/places
+Directories=scalable/apps,scalable/places
 
 [scalable/places]
 Context=Places
+Size=128
+MinSize=16
+MaxSize=512
+Type=Scalable
+
+[scalable/apps]
+Context=Applications
 Size=128
 MinSize=16
 MaxSize=512

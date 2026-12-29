@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=C et C++
+Comment=Compilateurs gcc et g++
+Exec=teranga-atelier --lancer gcc
+TryExec=gcc
+Icon=teranga-c
+Terminal=false
+Categories=Development;

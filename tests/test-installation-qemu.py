@@ -284,6 +284,18 @@ time.sleep(10)
 d.capture(f"{mode}-services")
 services_ouvert = d.agent("systemd-run --machine=testeur@.host --user --pipe --wait systemctl --user is-active services 2>/dev/null", 30)[1].strip()
 d.agent("systemd-run --machine=testeur@.host --user --wait systemctl --user stop services", 30)
+# Atelier, puis barre des tâches en bas : elle doit remplacer le dock sans erreur
+d.agent("systemd-run --machine=testeur@.host --user --unit=atelier --setenv=WAYLAND_DISPLAY=wayland-0 teranga-atelier", 30)
+time.sleep(10)
+d.capture(f"{mode}-atelier")
+atelier_ouvert = d.agent("systemd-run --machine=testeur@.host --user --pipe --wait systemctl --user is-active atelier 2>/dev/null", 30)[1].strip()
+d.agent("systemd-run --machine=testeur@.host --user --wait systemctl --user stop atelier", 30)
+d.agent("runuser -u testeur -- sh -c 'echo bas > ~/.config/terangaos/disposition'")
+time.sleep(4)
+bas = d.capture(f"{mode}-barre-en-bas")
+barre_ok = max(bas.crop((1000, 750, 1270, 790)).convert("RGB").resize((1, 1)).getpixel((0, 0))) < 90
+d.agent("runuser -u testeur -- sh -c 'echo gauche > ~/.config/terangaos/disposition'")
+time.sleep(3)
 # Guide consultable sans Internet : il doit rester ouvert, puis se fermer
 d.agent("systemd-run --machine=testeur@.host --user --unit=guide --setenv=WAYLAND_DISPLAY=wayland-0 teranga-guide reseau", 30)
 time.sleep(12)
@@ -345,6 +357,12 @@ CONTROLES = {
     "dépôts contrib et non-free gardés": "grep -q '^deb .*trixie-security main contrib non-free' /etc/apt/sources.list",
     "capture Wireshark permise (cyber)": "! command -v dumpcap >/dev/null || runuser -u testeur -- dumpcap -D >/dev/null 2>&1",
     "services sénégalais": f"[ '{services_ouvert}' = active ]",
+    "atelier": f"[ '{atelier_ouvert}' = active ]",
+    "barre des tâches en bas": f"[ {barre_ok} = True ]",
+    "extension sans erreur": "! journalctl -b _COMM=gnome-shell --no-pager | grep -A3 'JS ERROR' | grep terangaos",
+    "fichiers .exe expliqués": "runuser -u testeur -- xdg-mime query default application/vnd.microsoft.portable-executable | grep -qx teranga-exe.desktop",
+    "aucun fond d'écran Debian proposé": "[ \"$(ls /usr/share/gnome-background-properties)\" = terangaos.xml ]",
+    "administration refusée sans mot de passe": "! id -nG testeur | grep -qw docker && ! runuser -u testeur -- sudo -n true 2>/dev/null",
     "pilotes vidéo": "ls /usr/lib/x86_64-linux-gnu/dri/iHD_drv_video.so /usr/lib/x86_64-linux-gnu/dri/i965_drv_video.so /usr/lib/x86_64-linux-gnu/dri/radeonsi_drv_video.so",
     "modes d'énergie": "systemctl is-enabled power-profiles-daemon",
     "Docker à la demande": "! systemctl is-enabled docker.service && { ! command -v dockerd || systemctl is-enabled docker.socket; }",
@@ -353,6 +371,7 @@ CONTROLES = {
     "AppArmor actif": "aa-enabled -q",
     "pare-feu actif": "firewall-cmd --state -q && ! firewall-cmd --zone=public --list-services | grep -qw ssh",
     "aucun port ouvert au réseau": "[ -z \"$(ss -tulnH | awk '{print $5}' | grep -vE '^(127\\.|\\[::1\\])' | grep -vE ':(68|546|5353)$')\" ]",
+    "protocoles réseau rares désactivés": "! modprobe dccp 2>/dev/null && ! modprobe tipc 2>/dev/null",
     "mémoire des programmes protégée": "[ \"$(cat /proc/sys/kernel/yama/ptrace_scope)\" = 1 ]",
     "volume de départ": SESSION + "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q 'Volume: 0.70$'",
     "gestion du son en temps réel": "journalctl -b -u rtkit-daemon --no-pager | grep -q \"owned by '1000' RT\"",

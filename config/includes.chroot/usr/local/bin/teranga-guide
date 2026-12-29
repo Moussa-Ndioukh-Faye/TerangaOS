@@ -219,7 +219,7 @@ class FenetreGuide(Adw.ApplicationWindow):
         boite.append(etiquette(html.escape(titre), "guide-titre"))
         for genre, contenu in blocs:
             boite.append(getattr(self, "bloc_" + genre)(contenu))
-        self.page.set_child(Adw.Clamp(child=boite, maximum_size=720))
+        self.page.set_child(Adw.Clamp(child=boite, maximum_size=920, tightening_threshold=700))
         self.page.get_vadjustment().set_value(0)
 
     # -- Un widget par type de bloc --------------------------------------------------
@@ -244,7 +244,11 @@ class FenetreGuide(Adw.ApplicationWindow):
                           margin_start=14, margin_end=14)
         for y, cellules in enumerate(rangees):
             for x, texte in enumerate(cellules):
-                grille.attach(etiquette(en_pango(texte), *(["heading"] if y == 0 else [])), x, y, 1, 1)
+                cellule = etiquette(en_pango(texte), *(["heading"] if y == 0 else []))
+                # Largeur minimale : sinon GTK réserve la hauteur d'un texte replié mot à mot
+                cellule.set_width_chars(min(20, max(len(r[x]) for r in rangees)))
+                cellule.set_valign(Gtk.Align.START)
+                grille.attach(cellule, x, y, 1, 1)
         cadre = Gtk.Box(css_classes=["guide-cadre"])
         cadre.append(grille)
         return cadre

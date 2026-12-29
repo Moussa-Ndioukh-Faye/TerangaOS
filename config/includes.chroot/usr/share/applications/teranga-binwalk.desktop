@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Binwalk
+Comment=Contenu d'un fichier binaire
+Exec=teranga-atelier --lancer binwalk
+TryExec=binwalk
+Icon=teranga-binaire
+Terminal=false
+Categories=X-TerangaOS-Cyber;Security;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Metasploit
+Comment=Tests d'intrusion
+Exec=teranga-atelier --lancer msfconsole
+TryExec=msfconsole
+Icon=teranga-metasploit
+Terminal=false
+Categories=X-TerangaOS-Cyber;Security;

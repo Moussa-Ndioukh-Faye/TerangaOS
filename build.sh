@@ -281,6 +281,9 @@ configure_live_build() {
             --cache true \
             --cache-packages true
     ) 2>&1 | tee -a "$LOG_FILE"
+    # Caches d'apt (90 Mo) : apt les refait à la première commande
+    mkdir -p "$WORK_DIR/config/rootfs"
+    printf 'var/cache/apt/pkgcache.bin\nvar/cache/apt/srcpkgcache.bin\n' > "$WORK_DIR/config/rootfs/excludes"
     if [ -n "$SNAPSHOT_DATE" ]; then
         # Les instantanés anciens ont un fichier Release « expiré » : on l'accepte.
         mkdir -p "$WORK_DIR/config/apt"

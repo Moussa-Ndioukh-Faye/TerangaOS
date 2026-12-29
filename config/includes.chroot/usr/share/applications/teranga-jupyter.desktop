@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=JupyterLab
+Comment=Cahiers Python pour l'IA et les données
+Exec=teranga-atelier --lancer jupyter
+Icon=teranga-jupyter
+Terminal=false
+Categories=Development;X-TerangaOS-IA;Science;

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Programme Windows
+Exec=teranga-atelier --exe %f
+Icon=teranga-windows
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/vnd.microsoft.portable-executable;application/x-msdownload;application/x-dosexec;application/x-msi;

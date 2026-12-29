@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Gobuster
+Comment=Pages cachées d'un site
+Exec=teranga-atelier --lancer gobuster
+TryExec=gobuster
+Icon=teranga-cache
+Terminal=false
+Categories=X-TerangaOS-Cyber;Security;

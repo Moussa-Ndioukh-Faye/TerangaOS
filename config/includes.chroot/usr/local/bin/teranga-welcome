@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""TérangaOS — application Accueil (À propos, Fonctionnalités, Licence).
+"""TérangaOS — application Accueil (Bien démarrer, À propos, Fonctionnalités, Licence).
 
 Ouverte depuis le dock (« Accueil »), avec SUPER + F1, et une seule fois
 automatiquement à la première ouverture de session (--first-run).
+teranga-welcome --a-propos ouvre la page « À propos ».
 """
 import gettext
 import os
@@ -23,7 +24,9 @@ APP_ID = "org.terangaos.Welcome"
 BRANDING = Path("/usr/share/terangaos/branding")
 PROJECT_URL = "https://github.com/Moussa-Ndioukh-Faye/TerangaOS"
 SITE_URL = "https://terangaos.vercel.app"
-MARKER = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "terangaos" / "welcome-done"
+REGLAGES = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "terangaos"
+MARKER = REGLAGES / "welcome-done"
+DISPOSITION = REGLAGES / "disposition"  # lu par l'extension terangaos-shell
 
 CSS = """
 .teranga-title { font-size: 26pt; font-weight: 800; }
@@ -31,6 +34,8 @@ CSS = """
 .teranga-tagline { color: alpha(currentColor, 0.7); font-size: 12pt; }
 .teranga-feature-icon { color: #c8641a; }
 .teranga-button { padding: 8px 26px; font-weight: bold; }
+.teranga-choix { padding: 10px; border-radius: 16px; }
+.teranga-choix:checked { background: alpha(#f28a1e, 0.28); }
 """
 
 
@@ -72,12 +77,15 @@ def feature_row(icon, title, subtitle=None):
 
 
 class WelcomeWindow(Adw.ApplicationWindow):
-    def __init__(self, app):
+    def __init__(self, app, page="start"):
         super().__init__(application=app, title=_("Accueil — TérangaOS"))
-        self.set_default_size(980, 560)
+        self.set_default_size(1000, 660)
+        self.set_size_request(360, 320)
+        self.etroit = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 760sp"))
         self.set_icon_name("terangaos-logo")
 
         stack = Adw.ViewStack()
+        stack.add_titled_with_icon(self.page_start(), "start", _("Bien démarrer"), "go-home-symbolic")
         stack.add_titled_with_icon(self.page_about(), "about", _("À propos"), "help-about-symbolic")
         stack.add_titled_with_icon(self.page_features(), "features", _("Fonctionnalités"), "starred-symbolic")
         stack.add_titled_with_icon(self.page_license(), "license", _("Licence"), "text-x-generic-symbolic")
@@ -89,9 +97,71 @@ class WelcomeWindow(Adw.ApplicationWindow):
         view = Adw.ToolbarView()
         view.add_top_bar(header)
         view.set_content(stack)
+        bas = Adw.ViewSwitcherBar(stack=stack)
+        view.add_bottom_bar(bas)
         self.set_content(view)
+        self.etroit.add_setter(header, "title-widget", Adw.WindowTitle(title=_("Accueil")))
+        self.etroit.add_setter(bas, "reveal", True)
+        self.add_breakpoint(self.etroit)
+        self.stack = stack
+        stack.set_visible_child_name(page)
 
     # -- Pages -------------------------------------------------------------------
+    def page_start(self):
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=22, margin_top=24, margin_bottom=30,
+                       margin_start=18, margin_end=18)
+        page.append(Gtk.Label(label=_("Bienvenue dans TérangaOS"), wrap=True, css_classes=["teranga-title"],
+                              justify=Gtk.Justification.CENTER))
+
+        choix = Adw.PreferencesGroup(title=_("Où voulez-vous vos applications ?"),
+                                     description=_("Le changement est immédiat, et vous pouvez revenir en arrière ici."))
+        cartes = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, max_children_per_line=2,
+                             column_spacing=14, row_spacing=14, margin_top=6)
+        try:
+            actuelle = DISPOSITION.read_text(encoding="utf-8").strip()
+        except OSError:
+            actuelle = "gauche"
+        premier = None
+        for valeur, titre in (("gauche", _("Dock à gauche")), ("bas", _("Barre en bas, comme Windows"))):
+            contenu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+            image = Gtk.Picture.new_for_filename(str(BRANDING / f"disposition-{valeur}.png"))
+            image.set_can_shrink(True)
+            image.set_size_request(240, 142)
+            contenu.append(image)
+            contenu.append(Gtk.Label(label=titre, wrap=True, css_classes=["heading"]))
+            bouton = Gtk.ToggleButton(child=contenu, group=premier, active=valeur == actuelle,
+                                      css_classes=["flat", "teranga-choix"])
+            bouton.connect("toggled", self.changer_disposition, valeur)
+            premier = premier or bouton
+            cartes.append(Gtk.FlowBoxChild(child=bouton, focusable=False))
+        choix.add(cartes)
+        page.append(choix)
+
+        suite = Adw.PreferencesGroup(title=_("Et ensuite ?"))
+        for icone, titre, detail, commande in (
+                ("teranga-atelier", _("Installer vos logiciels"),
+                 _("Bureautique, développement, cybersécurité, IA : l'Atelier les réunit."), ["teranga-atelier", "quotidien"]),
+                ("teranga-windows", _("Vous venez de Windows ?"),
+                 _("Où sont les choses, les raccourcis et les logiciels équivalents."), ["teranga-guide", "windows"]),
+                ("teranga-services", _("Services Sénégal"),
+                 _("Numéros d'urgence, démarches et factures."), ["teranga-services"]),
+                ("teranga-guide", _("Guide (sans Internet)"),
+                 _("Wi-Fi, imprimante, son, pannes : les réponses, même hors ligne."), ["teranga-guide"])):
+            rangee = Adw.ActionRow(title=titre, subtitle=detail, activatable=True)
+            rangee.add_prefix(Gtk.Image(icon_name=icone, pixel_size=36))
+            rangee.add_suffix(Gtk.Image.new_from_icon_name("go-next-symbolic"))
+            rangee.connect("activated", lambda _r, c=commande: self.spawn(c))
+            suite.add(rangee)
+        page.append(suite)
+        return Gtk.ScrolledWindow(child=Adw.Clamp(child=page, maximum_size=820),
+                                  hscrollbar_policy=Gtk.PolicyType.NEVER)
+
+    @staticmethod
+    def changer_disposition(bouton, valeur):
+        if bouton.get_active():
+            DISPOSITION.parent.mkdir(parents=True, exist_ok=True)
+            DISPOSITION.write_text(valeur, encoding="utf-8")
+
     def page_about(self):
         info = os_release()
         name = info.get("NAME", "TérangaOS")
@@ -111,10 +181,14 @@ class WelcomeWindow(Adw.ApplicationWindow):
         if logo_file.exists():
             pic = Gtk.Picture.new_for_filename(str(logo_file))
             pic.set_content_fit(Gtk.ContentFit.CONTAIN)
-            pic.set_size_request(360, 330)
+            pic.set_size_request(280, 250)
             left.append(pic)
+        left.set_hexpand(True)
         root.append(left)
-        root.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+        trait = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
+        root.append(trait)
+        self.etroit.add_setter(root, "orientation", Gtk.Orientation.VERTICAL)
+        self.etroit.add_setter(trait, "orientation", Gtk.Orientation.HORIZONTAL)
 
         # Colonne droite : texte, points forts, boutons
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
@@ -140,7 +214,8 @@ class WelcomeWindow(Adw.ApplicationWindow):
             features.append(feature_row(icon, text))
         right.append(features)
 
-        buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10, margin_top=12)
+        buttons = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=3,
+                              column_spacing=10, row_spacing=10, margin_top=12)
         more = Gtk.Button(label=_("Découvrir plus →"))
         more.add_css_class("suggested-action")
         more.add_css_class("pill")
@@ -160,7 +235,8 @@ class WelcomeWindow(Adw.ApplicationWindow):
         right.append(buttons)
 
         root.append(right)
-        return root
+        return Gtk.ScrolledWindow(child=Adw.Clamp(child=root, maximum_size=1100),
+                                  hscrollbar_policy=Gtk.PolicyType.NEVER)
 
     def page_features(self):
         page = Adw.PreferencesPage()
@@ -168,11 +244,11 @@ class WelcomeWindow(Adw.ApplicationWindow):
                                      description=_("Variante installée : {}").format(variant() or _("inconnue")))
         rows = (
             ("utilities-terminal-symbolic", _("Développement"),
-             _("Python, Node.js, Git et Docker prêts à l'emploi.")),
+             _("Geany, Python, Node.js, Git et Docker prêts à l'emploi, et VSCodium en un clic.")),
             ("security-high-symbolic", _("Cybersécurité"),
              _("nmap, Wireshark, hashcat, sqlmap, Metasploit (variantes cyber et full).")),
             ("applications-science-symbolic", _("Intelligence artificielle"),
-             _("Ollama pour les modèles locaux, Jupyter et PyTorch (variante full).")),
+             _("JupyterLab, PyTorch et modèles locaux : à installer depuis l'Atelier.")),
             ("mark-location-symbolic", _("Services sénégalais"),
              _("Accès rapide aux services publics : SUPER + ALT + S.")),
             ("network-cellular-signal-weak-symbolic", _("Économie de données"),
@@ -205,8 +281,9 @@ class WelcomeWindow(Adw.ApplicationWindow):
             label=_("TérangaOS est un logiciel libre distribué sous licence GNU GPL version 3. "
                     "Il est basé sur Debian GNU/Linux et intègre de nombreux logiciels libres, "
                     "chacun sous sa propre licence (voir /usr/share/doc/*/copyright).\n\n"
-                    "Le logo « croissant et baobab », les fonds d'écran et les icônes sont des "
-                    "créations originales du projet TérangaOS."),
+                    "Le logo « croissant et baobab » et les fonds d'écran sont des créations "
+                    "originales du projet TérangaOS. Les symboles des icônes viennent de "
+                    "Phosphor Icons (licence MIT)."),
             wrap=True, xalign=0)
         text.set_margin_top(6)
         group.add(text)
@@ -248,7 +325,12 @@ class WelcomeApp(Adw.Application):
             Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
     def do_activate(self):
-        win = self.props.active_window or WelcomeWindow(self)
+        page = "about" if "--a-propos" in sys.argv else "start"
+        win = self.props.active_window
+        if win:
+            win.stack.set_visible_child_name(page)
+        else:
+            win = WelcomeWindow(self, page)
         win.present()
 
 
