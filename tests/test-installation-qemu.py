@@ -49,7 +49,7 @@ class Machine:
         kvm = ["-accel", "kvm", "-cpu", "host"] if os.access("/dev/kvm", os.W_OK) else ["-accel", "tcg"]
         self.qmp_chemin, self.agent_chemin = f"{travail}/{nom}.qmp", f"{travail}/{nom}.qga"
         commande = [
-            "qemu-system-x86_64", *kvm, "-machine", "q35", "-m", "4096", "-smp", "2", "-vga", "std", "-display", "none",
+            "qemu-system-x86_64", *kvm, "-machine", "q35", "-m", "4096", "-smp", "2", "-vga", "none", "-device", "VGA,edid=on,xres=1920,yres=1080,vgamem_mb=64", "-display", "none",
             "-device", "qemu-xhci", "-device", "usb-tablet",
             "-drive", f"file={disque},if=none,id=systeme,format=qcow2", *CONTROLEUR,
             "-qmp", f"unix:{self.qmp_chemin},server,nowait",
@@ -186,6 +186,52 @@ if os.environ.get("HOOKS_A_ESSAYER"):  # mise au point : essaie des hooks sur un
             m.agent(f"echo {bloc} | base64 -d >> /tmp/{os.path.basename(hook)}")
         print(m.agent(f"bash /tmp/{os.path.basename(hook)} 2>&1 | tail -5", 300)[1])
     print(m.agent("pkill calamares; sleep 2; systemd-run --machine=teranga@.host --user teranga-installer", 30))
+S = "systemd-run --machine=teranga@.host --user -p KillMode=process --setenv=WAYLAND_DISPLAY=wayland-0 "
+U = "runuser -u teranga -- "
+def lancer(c, t=9): m.agent(S + c, 30); time.sleep(t)
+def reglage(c): m.agent(S + "gsettings set " + c, 30)
+def fermer():
+    m.agent("pkill -f '[t]eranga-(welcome|atelier|guide|services)'; pkill -f '[c]alamares'; pkill kgx; pkill nautilus; pkill geany; pkill gnome-software; pkill -f '[g]nome-control-center'", 20); time.sleep(3)
+m.agent(U + "sh -c 'mkdir -p ~/.config/terangaos; touch ~/.config/terangaos/affichage-lent ~/.config/terangaos/welcome-done'")
+fermer()
+reglage("org.gnome.shell favorite-apps \"['org.terangaos.Welcome.desktop', 'firefox-esr.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Console.desktop', 'org.gnome.Settings.desktop', 'org.gnome.Software.desktop', 'org.terangaos.Atelier.desktop', 'org.terangaos.Guide.desktop', 'teranga-services.desktop']\"")
+reglage("org.gnome.desktop.session idle-delay 0")
+time.sleep(25)
+def souris(): m.clic(1912, 1072, 1920, 1080); time.sleep(1)
+souris(); m.capture("h-01-bureau")
+code = """#!/usr/bin/env python3
+\"\"\"Convertit des francs CFA en euros.\"\"\"
+
+TAUX = 655.957  # parité fixe
+
+
+def en_euros(cfa):
+    return round(cfa / TAUX, 2)
+
+
+for montant in (1_000, 5_000, 10_000, 50_000):
+    print(f\"{montant:>7} FCFA = {en_euros(montant):>6} euros\")
+"""
+c64 = base64.b64encode(code.encode()).decode()
+m.agent(U + f"sh -c 'mkdir -p ~/Projets; echo {c64} | base64 -d > ~/Projets/convertir.py'")
+for nom, commande, t in (
+        ("02-accueil", "teranga-welcome", 9), ("03-atelier-developpement", "teranga-atelier dev", 9),
+        ("04-atelier-ia", "teranga-atelier ia", 9), ("05-atelier-quotidien", "teranga-atelier quotidien", 9),
+        ("06-services-senegal", "teranga-services", 9), ("07-guide-windows", "teranga-guide windows", 9),
+        ("08-geany", "geany /home/teranga/Projets/convertir.py", 9), ("09-terminal", "kgx", 7),
+        ("10-fichiers", "nautilus --new-window /home/teranga", 8)):
+    lancer(commande, t); m.capture("h-" + nom); fermer()
+m.touche("meta_l"); time.sleep(3); m.capture("h-11-apercu"); m.touche("esc"); time.sleep(2)
+m.clic(58, 1035, 1920, 1080); time.sleep(4); m.capture("h-12-grille"); m.touche("esc"); m.touche("esc"); time.sleep(2); souris()
+m.agent(U + "sh -c 'echo bas > ~/.config/terangaos/disposition'"); time.sleep(4)
+m.capture("h-13-barre-en-bas")
+lancer("nautilus --new-window /home/teranga", 8); m.capture("h-14-barre-en-bas-fichiers"); fermer()
+m.agent(U + "sh -c 'echo gauche > ~/.config/terangaos/disposition'"); time.sleep(3)
+reglage("org.gnome.desktop.interface color-scheme default"); time.sleep(4); souris(); m.capture("h-15-clair-bureau")
+lancer("teranga-atelier dev"); m.capture("h-16-clair-atelier"); fermer()
+lancer("gnome-control-center background"); m.capture("h-17-clair-apparence"); fermer()
+m.agent("loginctl lock-sessions"); time.sleep(6); m.capture("h-18-verrouillage")
+raise SystemExit("exploration")
 for _ in range(60):
     if m.agent(f"grep -q 'All requirements have been checked' {JOURNAL}")[0] == 0:
         break
