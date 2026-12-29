@@ -357,7 +357,6 @@ CONTROLES = {
     "dépôts contrib et non-free gardés": "grep -q '^deb .*trixie-security main contrib non-free' /etc/apt/sources.list",
     "capture Wireshark permise (cyber)": "! command -v dumpcap >/dev/null || runuser -u testeur -- dumpcap -D >/dev/null 2>&1",
     "services sénégalais": f"[ '{services_ouvert}' = active ]",
-    "outils d'IA (édition ia)": "! grep -qx ia /etc/terangaos/variant || { teranga-ia etat && ollama --version && /opt/terangaos/ai/bin/python -c 'import torch, transformers'; }",
     "atelier": f"[ '{atelier_ouvert}' = active ]",
     "barre des tâches en bas": f"[ {barre_ok} = True ]",
     "extension sans erreur": "! journalctl -b _COMM=gnome-shell --no-pager | grep -A3 'JS ERROR' | grep terangaos",
@@ -402,12 +401,24 @@ if PARCOURS == "a-cote":
 if INTERNET:
     CONTROLES["connexion Internet"] = "nmcli networking connectivity check | grep -qx full"
 echecs = [] if fenetre_ok else ["fenêtre agrandie sous le dock"]
+# Édition ia : les outils doivent servir à un compte ordinaire, sans Internet
+if d.agent("grep -qE '^(ia|full)$' /etc/terangaos/variant")[0] == 0:
+    U = "runuser -l testeur -c "
+    CONTROLES["IA : PyTorch et Transformers"] = U + "'teranga-ia etat && /opt/terangaos/ai/bin/python -c \"import torch, transformers, langchain; assert torch.ones(3).sum() == 3\"'"
+    CONTROLES["IA : Ollama répond"] = "systemctl is-active ollama && " + U + "'ollama list'"
+    CONTROLES["IA : JupyterLab répond"] = (
+        "systemd-run --uid=testeur --setenv=HOME=/home/testeur --unit=jup teranga-ia jupyter; "
+        "for i in $(seq 40); do wget -qO /dev/null http://localhost:8888/login && break; sleep 1; done; "
+        "wget -qO /dev/null http://localhost:8888/login; r=$?; systemctl stop jup; exit $r")
 for nom, commande in CONTROLES.items():
-    bon = d.agent(commande)[0] == 0
+    bon = d.agent(commande, 150 if nom.startswith("IA") else 60)[0] == 0
     print("  OK   " if bon else "  NON  ", nom, flush=True)
     if not bon:
         echecs.append(nom)
 if echecs:
+    if any(nom.startswith("IA") for nom in echecs):
+        for nom in [n for n in echecs if n.startswith("IA")]:
+            print(nom, d.agent(CONTROLES[nom], 150)[1][-1500:])
     print(d.agent("cat /etc/default/locale; ls -l /etc/localtime; systemctl --failed --no-legend; getent passwd testeur; "
                   "swapon --show; loginctl list-sessions; cat /etc/gdm3/daemon.conf | grep -v '^#'; cat /etc/fstab")[1])
     print(d.agent("runuser -u testeur -- teranga-check --materiel /tmp/r2.md 2>&1 | tail -40")[1])
