@@ -1,10 +1,8 @@
-name: TérangaOS
+name: Essai cyber
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, labeled]
   push:
-    branches: [main]
+    branches: ['essai/cyber14']
   workflow_dispatch:
     inputs:
       variant:
@@ -112,7 +110,7 @@ jobs:
           if [ -n "$bad" ]; then echo "Fichiers non exécutables :"; echo "$bad"; exit 1; fi
 
   iso:
-    name: ISO ${{ inputs.variant || 'core' }}
+    name: ISO ${{ 'cyber' }}
     # Build complet à la demande (onglet Actions > Run workflow), sur main, ou
     # sur une pull request portant l'étiquette « build-iso » : pas 1 h de build
     # à chaque pull request.
@@ -134,7 +132,7 @@ jobs:
           df -h /
 
       - name: Construire l'ISO
-        run: ./build-docker.sh --variant "${{ inputs.variant || 'core' }}"
+        run: ./build-docker.sh --variant "${{ 'cyber' }}"
 
       - name: Taille de l'ISO (limite GitHub de 2 Gio par fichier)
         run: |
@@ -174,7 +172,7 @@ jobs:
           sudo rm -f /tmp/windows.raw
 
       - name: Aperçu des captures dans le journal (étiquette « captures-journal »)
-        if: always() && contains(github.event.pull_request.labels.*.name, 'captures-journal')
+        if: always() && true
         run: |
           cd build/captures 2>/dev/null || exit 0
           for f in *.png; do
@@ -188,7 +186,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: captures-demarrage-${{ inputs.variant || 'core' }}
+          name: captures-demarrage-${{ 'cyber' }}
           path: build/captures/
           retention-days: 14
           if-no-files-found: ignore
@@ -196,7 +194,7 @@ jobs:
       - name: Publier l'ISO
         uses: actions/upload-artifact@v7
         with:
-          name: terangaos-${{ inputs.variant || 'core' }}-iso
+          name: terangaos-${{ 'cyber' }}-iso
           path: |
             build/terangaos-*.iso
             build/terangaos-*.sha256
@@ -207,7 +205,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: build-log-${{ inputs.variant || 'core' }}
+          name: build-log-${{ 'cyber' }}
           path: build/build-*.log
           retention-days: 7
           if-no-files-found: ignore
