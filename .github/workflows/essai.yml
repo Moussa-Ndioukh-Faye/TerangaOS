@@ -15,5 +15,6 @@ jobs:
           useradd -m awa; df -h /home
           T=$PWD/config/includes.chroot/usr/local/bin/teranga-ia; cp $T /usr/bin/
           time su awa -c "teranga-ia etat || true; teranga-ia installer </dev/null" 2>&1 | grep -v "^  \|Downloading\|Collecting" | tail -40
+          su awa -c "~/.local/share/terangaos/ia/bin/pip freeze | grep -iE '^(torch|torchvision|jupyterlab|transformers|huggingface|accelerate|langchain|streamlit|gradio|openai|anthropic|pymupdf|faiss)'; ~/.local/share/terangaos/ia/bin/pip check" || true
           su awa -c "teranga-ia etat; du -sh ~/.local/share/terangaos/ia; ~/.local/share/terangaos/ia/bin/python -c 'import torch, transformers, langchain; print(torch.__version__, transformers.__version__, torch.ones(2).sum())'"
           su awa -c "(timeout 25 teranga-ia jupyter --no-browser > /tmp/j.log 2>&1 &) ; sleep 15; curl -s -o /dev/null -w 'jupyter %{http_code}\n' http://localhost:8888/lab; head -5 /tmp/j.log"
