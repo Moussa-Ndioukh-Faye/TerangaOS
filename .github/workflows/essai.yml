@@ -1,0 +1,14 @@
+name: Essai
+on: {push: {branches: ['essai/verif']}}
+permissions: {contents: read}
+jobs:
+  verif:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for p in "" telecharger venir-de-windows depannage notes-de-version/1.4 documentation securite mettre-a-jour.sh; do c=$(curl -sL -o /tmp/p -w '%{http_code}' https://terangaos.vercel.app/$p); echo "PAGE /$p $c 1.4:$(grep -c '1\.4' /tmp/p)"; done
+          curl -sL https://terangaos.vercel.app/telecharger | grep -oE 'https://github.com[^"]*(iso|sha256)' | sort -u | while read u; do echo "LIEN $(curl -sIL -o /dev/null -w '%{http_code}' "$u") $u"; done
+          curl -s https://terangaos.vercel.app/mettre-a-jour.sh | grep '^VERSION'
+          D=https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases/download/v1.4
+          for v in core cyber; do curl -sLO $D/terangaos-1.4-$v-amd64.iso; curl -sLO $D/terangaos-1.4-$v-amd64.iso.sha256; sha256sum -c terangaos-1.4-$v-amd64.iso.sha256; done
+          for d in branding desktop core cyber; do curl -sLO $D/terangaos-${d}_1.4_all.deb; done; curl -sLO $D/SHA256SUMS; sha256sum --ignore-missing -c SHA256SUMS
