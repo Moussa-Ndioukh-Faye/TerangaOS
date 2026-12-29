@@ -1,0 +1,26 @@
+name: Essai
+on: {push: {branches: ['essai/maj3']}}
+permissions: {contents: read}
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          cat > /tmp/t.sh <<'T'
+          set -u; export DEBIAN_FRONTEND=noninteractive
+          M="bash /w/site/public/mettre-a-jour.sh"
+          apt-get update -qq; apt-get install -y -qq wget ca-certificates bsdutils >/dev/null 2>&1
+          sed -i 's/^ID=.*/ID=terangaos/' /usr/lib/os-release
+          for p in branding core; do mkdir -p /b/$p/DEBIAN; printf 'Package: terangaos-%s\nVersion: 1.4\nArchitecture: all\nMaintainer: x\nDescription: x\n' $p > /b/$p/DEBIAN/control; dpkg-deb -b /b/$p /b/$p.deb >/dev/null; dpkg -i /b/$p.deb >/dev/null; done
+          t() { echo; echo "#### $1"; }
+          t "verifier"; $M --verifier; echo "code $?"
+          t "sans terminal"; $M </dev/null; echo "code $?"
+          t "repond non"; printf 'n\n' | script -qec "$M" /dev/null; 
+          t "repond oui"; printf 'o\n' | script -qec "$M" /dev/null | tail -5
+          t "apres"; $M --verifier; echo "code $?"
+          t "sans internet"; echo 'Acquire::http::Proxy "http://127.0.0.1:9";' > /etc/apt/apt.conf.d/99x; https_proxy=http://127.0.0.1:9 $M; echo "code $?"
+          t "pas TerangaOS"; sed -i 's/^ID=.*/ID=debian/' /usr/lib/os-release; $M; echo "code $?"
+          T
+          docker run --rm -v $PWD:/w -v /tmp/t.sh:/t.sh debian:trixie-20250811 bash /t.sh
+          echo exploration
