@@ -18,7 +18,7 @@ jobs:
           t "sans terminal"; $M </dev/null; echo "code $?"
           t "repond non"; printf 'n\n' | script -qec "$M" /dev/null; 
           t "repond oui"; printf 'o\n' | script -qec "$M" /dev/null | tail -5
-          t "apres"; $M --verifier; echo "code $?"
+          t "apres"; sed -i "s/^ID=.*/ID=terangaos/" /usr/lib/os-release; $M --verifier; echo "code $?"
           t "sans internet"; echo 'Acquire::http::Proxy "http://127.0.0.1:9";' > /etc/apt/apt.conf.d/99x; https_proxy=http://127.0.0.1:9 $M; echo "code $?"
           t "pas TerangaOS"; sed -i 's/^ID=.*/ID=debian/' /usr/lib/os-release; $M; echo "code $?"
           T
