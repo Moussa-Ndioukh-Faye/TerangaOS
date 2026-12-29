@@ -371,6 +371,7 @@ CONTROLES = {
     "AppArmor actif": "aa-enabled -q",
     "pare-feu actif": "firewall-cmd --state -q && ! firewall-cmd --zone=public --list-services | grep -qw ssh",
     "aucun port ouvert au réseau": "[ -z \"$(ss -tulnH | awk '{print $5}' | grep -vE '^(127\\.|\\[::1\\])' | grep -vE ':(68|546|5353)$')\" ]",
+    "protocoles réseau rares désactivés": "! modprobe dccp 2>/dev/null && ! modprobe tipc 2>/dev/null",
     "mémoire des programmes protégée": "[ \"$(cat /proc/sys/kernel/yama/ptrace_scope)\" = 1 ]",
     "volume de départ": SESSION + "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q 'Volume: 0.70$'",
     "gestion du son en temps réel": "journalctl -b -u rtkit-daemon --no-pager | grep -q \"owned by '1000' RT\"",

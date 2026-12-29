@@ -188,7 +188,9 @@ le dossier **Développer**.
   SQLite, Python 3, Node.js, Git, Docker, PostgreSQL (client), gcc et g++.
 - En un clic : VSCodium, Android Studio, IntelliJ IDEA, DBeaver, Bruno.
 
-Docker se lance à la première commande ; vérifiez avec `docker ps`. Pour l'utiliser
+Docker se lance à la première commande ; vérifiez avec `docker ps`. Si vos
+conteneurs doivent démarrer avec l'ordinateur : `sudo systemctl enable docker`.
+Pour l'utiliser
 sans `sudo`, ajoutez-vous au groupe `docker` puis reconnectez-vous. Attention : ce
 groupe donne les mêmes pouvoirs que l'administrateur.
 
