@@ -271,6 +271,14 @@ d.ecrire(MOT_DE_PASSE)
 d.touche("ret")
 time.sleep(45)
 d.capture(f"{mode}-bureau")
+subprocess.Popen([sys.executable, "-m", "http.server", "8766", "--directory", "tests/debs"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+time.sleep(5)
+code, texte = d.agent("cd /root; wget -q http://10.0.2.2:8766/maj.sh && SUDO_USER=testeur bash maj.sh", 900)
+print(texte[-2500:], "CODE", code, flush=True)
+d.agent("systemd-run --on-active=3 systemctl reboot")
+time.sleep(30); d.attendre_agent(240); time.sleep(40)
+d.touche("ret"); time.sleep(4); d.ecrire(MOT_DE_PASSE); d.touche("ret"); time.sleep(45)
+d.capture(f"{mode}-bureau-1.4")
 # Aspect : fenêtres, menu rapide, calendrier, puis écran de verrouillage
 d.touche("esc")
 for nom, application in (("fichiers", "nautilus --new-window"), ("parametres", "gnome-control-center"),
@@ -405,6 +413,7 @@ for nom, commande in CONTROLES.items():
     print("  OK   " if bon else "  NON  ", nom, flush=True)
     if not bon:
         echecs.append(nom)
+print(d.agent("DEBIAN_FRONTEND=noninteractive apt-get install -y -qq lynis debsecan >/dev/null 2>&1; lynis audit system --quick --no-colors 2>/dev/null | grep -vE '^ *$' | sed -n '/Results/,$p' | head -120; ss -tulnp; sysctl kernel.kptr_restrict kernel.dmesg_restrict kernel.unprivileged_bpf_disabled net.ipv4.tcp_syncookies fs.protected_hardlinks fs.suid_dumpable; echo CVE; debsecan --suite trixie --only-fixed | head; systemctl --failed --no-legend; dpkg --audit; systemd-analyze", 280)[1], flush=True)
 if echecs:
     print(d.agent("cat /etc/default/locale; ls -l /etc/localtime; systemctl --failed --no-legend; getent passwd testeur; "
                   "swapon --show; loginctl list-sessions; cat /etc/gdm3/daemon.conf | grep -v '^#'; cat /etc/fstab")[1])
