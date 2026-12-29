@@ -115,9 +115,10 @@ mettre_a_jour_terangaos() {
 }
 
 mettre_a_jour_debian() {
-    local liste nombre taille reponse=o
-    if [ "$(id -u)" = 0 ]; then
-        apt-get "${APT[@]}" update -qq || erreur "les dépôts Debian ne répondent pas. Vérifiez Internet, puis relancez."
+    local liste nombre taille reponse=o verifie=oui
+    # Error-Mode=any : sinon apt annonce une réussite même sans Internet
+    if [ "$(id -u)" = 0 ] && ! apt-get "${APT[@]}" -o APT::Update::Error-Mode=any update -qq 2>/dev/null; then
+        verifie=non
     fi
     if ! compgen -G '/var/lib/apt/lists/*_Packages*' >/dev/null; then
         echo "[?] Debian et les logiciels : liste absente. Pour vérifier : sudo bash mettre-a-jour.sh --verifier"
@@ -130,6 +131,10 @@ mettre_a_jour_debian() {
         liste=$(LC_ALL=C apt-get -s --with-new-pkgs upgrade)
     fi
     nombre=$(grep -c '^Inst ' <<<"$liste" || true)
+    if [ "$nombre" = 0 ] && [ "$verifie" = non ]; then
+        echo "[?] Debian et les logiciels : un dépôt ne répond pas, vérification impossible. Vérifiez Internet, puis relancez."
+        return 0
+    fi
     if [ "$nombre" = 0 ]; then
         echo "[OK] Debian et les logiciels : à jour."
         return 0
@@ -184,7 +189,7 @@ main() {
     if [ "$REDEMARRER" = oui ]; then
         echo "Terminé. Redémarrez l'ordinateur."
     else
-        echo "Terminé : rien à installer."
+        echo "Terminé."
     fi
 }
 
