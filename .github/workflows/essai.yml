@@ -1,0 +1,18 @@
+name: Essai
+on: {push: {branches: ['essai/ia']}}
+permissions: {contents: read}
+jobs:
+  ia:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          apt-get update -qq; apt-get install -y -qq python3-venv python3-dev build-essential curl >/dev/null
+          mkdir -p /usr/share/terangaos; cp -r config/includes.chroot/usr/share/terangaos/ia /usr/share/terangaos/
+          useradd -m awa; df -h /home
+          T=$PWD/config/includes.chroot/usr/local/bin/teranga-ia; cp $T /usr/bin/
+          time su awa -c "teranga-ia etat || true; teranga-ia installer </dev/null" 2>&1 | grep -v "^  \|Downloading\|Collecting" | tail -40
+          su awa -c "teranga-ia etat; du -sh ~/.local/share/terangaos/ia; ~/.local/share/terangaos/ia/bin/python -c 'import torch, transformers, langchain; print(torch.__version__, transformers.__version__, torch.ones(2).sum())'"
+          su awa -c "(timeout 25 teranga-ia jupyter --no-browser > /tmp/j.log 2>&1 &) ; sleep 15; curl -s -o /dev/null -w 'jupyter %{http_code}\n' http://localhost:8888/lab; head -5 /tmp/j.log"
