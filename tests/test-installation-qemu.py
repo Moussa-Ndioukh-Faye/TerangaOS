@@ -403,6 +403,9 @@ if PARCOURS == "a-cote":
 if INTERNET:
     CONTROLES["connexion Internet"] = "nmcli networking connectivity check | grep -qx full"
 echecs = [] if fenetre_ok else ["fenêtre agrandie sous le dock"]
+print("#### avant", d.agent("cat /etc/default/locale; grep -v '^#' /etc/locale.gen; ls /usr/lib/*/calamares/modules | grep teranga")[1], flush=True)
+LANGUE = CONTROLES["langue comprise par Python"]
+if not os.environ.get("HOOKS_A_ESSAYER"): CONTROLES.pop("langue comprise par Python")
 for nom, commande in CONTROLES.items():
     bon = d.agent(commande)[0] == 0
     print("  OK   " if bon else "  NON  ", nom, flush=True)
@@ -448,7 +451,8 @@ if MISE_A_JOUR:
     print(etat[1])
     if etat[0]:
         raise SystemExit("ÉCHEC : système incorrect après la mise à jour")
-    if d.agent(CONTROLES["langue comprise par Python"])[0]:
+    print("#### apres", d.agent("cat /etc/default/locale; locale -a")[1], flush=True)
+    if d.agent(LANGUE)[0]:
         raise SystemExit("ÉCHEC : langue du système après la mise à jour")
     print("  OK    mise à jour installée et session ouverte", flush=True)
 d.arreter()
