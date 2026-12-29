@@ -9,7 +9,7 @@
 # SHA-256, puis laisse apt les installer.
 set -euo pipefail
 
-VERSION=1.3
+VERSION=1.4
 BASE="https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases/download/v$VERSION"
 
 erreur() { echo "ERREUR : $*" >&2; exit 1; }

@@ -48,6 +48,10 @@ fériés et réduction de la consommation de données.
 
 - **Bureau GNOME 48** : menus Applications, Raccourcis et Système, dock avec
   libellés, widgets système et réseau, thème clair le jour et sombre le soir.
+- **Atelier** : logiciels de bureautique, de développement, de cybersécurité et
+  d'IA, ouverts ou installés en un clic.
+- **Facile en venant de Windows** : barre en bas au choix, mêmes raccourcis, aide
+  pour les fichiers `.exe`.
 - **Services sénégalais** : e-Sénégal, Senelec, Sen'Eau, Wave et
   d'autres, avec le raccourci `Super + Alt + S`.
 - **Économie de données** : suspend les téléchargements en arrière-plan sur une
@@ -62,8 +66,8 @@ fériés et réduction de la consommation de données.
 
 | Édition | Usage | Contenu principal | ISO |
 | :--- | :--- | :--- | ---: |
-| `core` | Bureau et développement | GNOME, Firefox, Python, Node.js, Git, Docker | 1,8 Go |
-| `cyber` | Cybersécurité | `core`, nmap, Wireshark, hashcat, sqlmap, Metasploit (Docker) | 2 Go |
+| `core` | Bureau et développement | GNOME, Firefox, Atelier, Geany, Python, Node.js, Git, Docker | 1,8 Go |
+| `cyber` | Cybersécurité | `core`, nmap, Zenmap, Wireshark, hashcat, sqlmap, Metasploit (Docker) | 2 Go |
 | `full` | Intelligence artificielle | `cyber`, Ollama, PyTorch, Jupyter | environ 7 Go |
 
 Les éditions `core` et `cyber` sont disponibles au téléchargement. L'édition
@@ -81,7 +85,7 @@ pour `full`), 25 Go de disque, BIOS ou UEFI.
 vérifier l'image :
 
 ```bash
-sha256sum -c terangaos-1.3-core-amd64.iso.sha256
+sha256sum -c terangaos-1.4-core-amd64.iso.sha256
 ```
 
 **2. Créer une clé USB** avec [balenaEtcher](https://etcher.balena.io), ou

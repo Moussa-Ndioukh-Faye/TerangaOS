@@ -1,0 +1,65 @@
+---
+import Base from "../layouts/Base.astro";
+const reperes = [
+  ["Menu Démarrer", "Touche Windows (Super), puis tapez un nom"],
+  ["Explorateur de fichiers", "Fichiers (Super + E)"],
+  ["Panneau de configuration", "Paramètres (Super + I)"],
+  ["Gestionnaire des tâches", "Moniteur système (Ctrl + Maj + Échap)"],
+  ["Microsoft Store", "Atelier et Logiciels"],
+  ["Invite de commandes", "Terminal (Ctrl + Alt + T)"],
+  ["Capture d'écran", "Super + Maj + S, ou Impr. écran"],
+  ["Afficher le bureau", "Super + D"],
+  ["Windows Update", "Automatique, ou Logiciels > Mises à jour"],
+];
+const logiciels = [
+  ["Word, Excel, PowerPoint", "LibreOffice", "Ouvre et enregistre les mêmes fichiers. La mise en page peut bouger un peu."],
+  ["Outlook", "Thunderbird", "Courrier, agenda et contacts."],
+  ["Edge, Chrome", "Firefox", "Déjà installé. Chrome est aussi dans Logiciels."],
+  ["Visual Studio Code", "VSCodium", "Le même éditeur, sans le suivi de Microsoft."],
+  ["Photoshop", "GIMP", "Retouche de photos ; les menus sont différents."],
+  ["VLC", "VLC", "Le même."],
+];
+---
+<Base titre="Venir de Windows" description="Passer de Windows à TérangaOS : barre en bas, raccourcis identiques, logiciels équivalents à Word, Outlook ou Photoshop, fichiers .exe, et comment essayer sans rien effacer.">
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">Venir de Windows</p>
+      <h1>Vous trouverez vite vos repères</h1>
+      <p class="chapeau">Barre en bas, mêmes raccourcis, logiciels équivalents : ce qui change, et ce qui ne change pas.</p>
+    </div>
+  </header>
+  <div class="section">
+    <div class="conteneur etroit contenu-texte">
+      <h2>Essayez sans rien effacer</h2>
+      <p>Démarrez TérangaOS depuis une clé USB : la session d'essai ne touche pas à votre disque. S'il vous plaît, installez-le <a href="/documentation#installer">à côté de Windows</a> et choisissez au démarrage.</p>
+
+      <h2>Mettez la barre en bas</h2>
+      <p>Au premier démarrage, l'application Accueil demande où placer vos applications. Choisissez « Barre en bas, comme Windows ». Le changement est immédiat, et le menu Système permet de revenir en arrière.</p>
+
+      <h2>Où sont les choses</h2>
+      <table>
+        <thead><tr><th scope="col">Sous Windows</th><th scope="col">Dans TérangaOS</th></tr></thead>
+        <tbody>{reperes.map(([w, t]) => <tr><td>{w}</td><td>{t}</td></tr>)}</tbody>
+      </table>
+
+      <h2>Vos logiciels</h2>
+      <table>
+        <thead><tr><th scope="col">Sous Windows</th><th scope="col">À la place</th><th scope="col">À savoir</th></tr></thead>
+        <tbody>{logiciels.map(([w, t, n]) => <tr><td>{w}</td><td><strong>{t}</strong></td><td>{n}</td></tr>)}</tbody>
+      </table>
+      <p>L'application <strong>Atelier</strong> les installe en un clic.</p>
+
+      <h2>Les fichiers .exe</h2>
+      <p>Un <code>.exe</code> est fait pour Windows. Cherchez d'abord le même logiciel dans Logiciels. Sinon, <strong>Bottles</strong> (dans l'Atelier) fait marcher une partie des programmes Windows.</p>
+
+      <h2>Gardez Windows si…</h2>
+      <ul>
+        <li>vous jouez à des jeux en ligne protégés par un anti-triche ;</li>
+        <li>votre travail exige Microsoft Office complet ou les logiciels d'Adobe ;</li>
+        <li>un appareil (imprimante ancienne, matériel de laboratoire) n'a qu'un pilote Windows.</li>
+      </ul>
+      <p>Dans ces cas, installez les deux systèmes côte à côte.</p>
+      <p><a class="bouton" href="/telecharger">Télécharger TérangaOS</a></p>
+    </div>
+  </div>
+</Base>
