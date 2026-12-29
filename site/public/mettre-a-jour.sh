@@ -11,7 +11,7 @@
 # 2. Debian et les logiciels : par apt, après votre accord.
 set -euo pipefail
 
-VERSION=1.4
+VERSION=1.4.1
 SITE="https://terangaos.vercel.app"
 BASE="https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases/download/v$VERSION"
 

@@ -28,7 +28,7 @@ Redémarrez ensuite. Le numéro de version se lit dans l'application Accueil ou 
 grep PRETTY_NAME /etc/os-release
 ```
 
-### Passer d'une 1.2, 1.2.1 ou 1.3 à la 1.4 dès maintenant
+### Passer d'une 1.2, 1.2.1, 1.3 ou 1.4 à la 1.4.1 dès maintenant
 
 En attendant l'ouverture du dépôt, ce script met à jour un système installé
 (core, cyber ou full) sans réinstaller :
