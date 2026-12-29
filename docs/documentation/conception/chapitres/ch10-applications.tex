@@ -10,7 +10,10 @@ TérangaOS ajoute à Debian une série de petits programmes, tous installés dan
 \toprule
 \rowcolor{creme}\normalfont\bfseries Programme & \bfseries Langage & \bfseries Rôle \\
 \midrule
-teranga-welcome & Python, GTK 4 & Application Accueil : présentation, fonctionnalités, licence \\
+teranga-welcome & Python, GTK 4 & Application Accueil : bien démarrer, présentation, fonctionnalités, licence \\
+teranga-atelier & Python, GTK 4 & Logiciels par métier, lanceurs des outils, aide pour les fichiers \texttt{.exe} \\
+teranga-guide & Python, GTK 4 & Guide avec recherche, consultable sans Internet \\
+teranga-ia & Bash, pip & Bibliothèques d'intelligence artificielle dans le dossier personnel \\
 teranga-services & Python, GTK 4 & Numéros d'urgence et services en ligne sénégalais \\
 teranga-data-saver & Bash, nmcli & Mode économie de données \\
 teranga-theme-engine & Bash & Mode jour / soir, notification des jours fériés \\
@@ -33,12 +36,33 @@ L'application Accueil est la «~porte d'entrée~» du système. Elle est écrite
 \end{figure}
 
 \begin{itemize}
+  \item \textbf{Bien démarrer} (depuis la 1.4) : choix entre le dock à gauche et la barre en bas, enregistré dans \fichier{~/.config/terangaos/disposition}, et accès à l'Atelier, aux Services et au Guide ;
   \item \textbf{À propos} : le logo «~Notre Linux, notre fierté~» (en version claire si le thème est sombre), le nom et la version lus dans \fichier{/etc/os-release}, la variante lue dans \fichier{/etc/terangaos/variant}, quatre points forts et le bouton «~Découvrir plus~» qui ouvre la page du projet ;
   \item \textbf{Fonctionnalités} : la liste des fonctions, adaptée à la variante ;
   \item \textbf{Licence} : les licences du système et des éléments graphiques.
 \end{itemize}
 
 Elle s'ouvre depuis le premier élément du dock (icône maison orange), le logo de la barre du haut, le menu Système, ou \texttt{Super+F1}. Elle s'ouvre aussi \textbf{une seule fois automatiquement} à la première ouverture de session : le lanceur \fichier{/etc/xdg/autostart/teranga-welcome.desktop} l'appelle avec \texttt{--first-run}, et l'application écrit alors un fichier témoin \fichier{~/.config/terangaos/welcome-done} pour ne plus s'ouvrir seule ensuite.
+
+\section{Atelier (\texttt{teranga-atelier})}
+
+L'Atelier répond à une remarque des premiers essais : les outils de développement et de cybersécurité étaient installés, mais invisibles, car la plupart n'ont pas de fenêtre. L'application les réunit en quatre rubriques : quotidien, développement, cybersécurité, intelligence artificielle. L'édition installée choisit la rubrique ouverte au départ.
+
+Chaque outil est décrit une seule fois, dans la liste \texttt{RUBRIQUES} : nom, rôle, icône, manière d'ouvrir et manière d'installer. Le bouton affiche \textbf{Ouvrir} si l'outil est présent, \textbf{Installer} sinon :
+
+\begin{itemize}
+  \item une application avec fenêtre s'ouvre par son lanceur \fichier{.desktop} ;
+  \item un outil en ligne de commande s'ouvre dans le terminal, avec sa version et des exemples ;
+  \item une installation passe par Logiciels (Flathub) ou par \cmd{apt}, avec le mot de passe de l'utilisateur.
+\end{itemize}
+
+Des fichiers \fichier{teranga-*.desktop} placent les mêmes outils dans la grille d'applications. La ligne \texttt{TryExec} les masque quand l'outil n'est pas installé : le même paquet sert à toutes les éditions. Un fichier \texttt{.exe} ouvert par erreur est confié à \texttt{teranga-atelier --exe}, qui explique quoi faire et propose Bottles.
+
+La grille compte une à quatre colonnes selon la largeur de la fenêtre ; sous 760~points, les rubriques passent en bas de l'écran.
+
+\section{Intelligence artificielle (\texttt{teranga-ia})}
+
+L'édition complète dépasse la limite de 2~Gio par fichier de GitHub. Plutôt que de réserver l'intelligence artificielle à cette image, \texttt{teranga-ia installer} crée un environnement Python dans le dossier personnel, à partir des mêmes listes de versions figées (\fichier{/usr/share/terangaos/ia/}). Il occupe environ 3~Go, ne demande pas de droits d'administrateur et ne touche pas au Python du système.
 
 \section{Services Sénégal (\texttt{teranga-services})}
 

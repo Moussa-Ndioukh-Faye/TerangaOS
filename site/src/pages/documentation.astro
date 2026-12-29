@@ -67,11 +67,13 @@ const jsonld = {
 
       <h2 id="premiers-pas">Premiers pas</h2>
       <ul>
-        <li><strong>Accueil</strong> : présentation du système, ouverte au premier démarrage, et à tout moment depuis le dock.</li>
-        <li><strong>Logiciels</strong> : installer des applications (Debian et Flathub).</li>
+        <li><strong>Accueil</strong> : ouverte au premier démarrage. Choisissez le dock à gauche ou la barre en bas, comme sous Windows.</li>
+        <li><strong>Atelier</strong> : les bons logiciels par métier (bureautique, développement, cybersécurité, IA), à ouvrir ou installer en un clic.</li>
+        <li><strong>Logiciels</strong> : toutes les autres applications (Debian et Flathub).</li>
+        <li><strong>Vous venez de Windows ?</strong> <a href="/venir-de-windows">Où sont les choses, et quels logiciels utiliser</a>.</li>
         <li><strong>Raccourcis</strong> : <kbd>Super</kbd> ouvre la vue des activités ; <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd> les services sénégalais ; <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd> le terminal.</li>
         <li><strong>Économie de données</strong> : depuis le menu Système, avant d'utiliser un partage de connexion.</li>
-        <li><strong>Aide hors ligne</strong> : tapez <code>docs</code> dans un terminal.</li>
+        <li><strong>Aide hors ligne</strong> : application Guide, dans le dock.</li>
       </ul>
 
       <h2 id="internet">Internet, Wi-Fi et 4G</h2>
@@ -101,12 +103,24 @@ const jsonld = {
       <pre><code>sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
       <p>Les paquets TérangaOS (<code>terangaos-desktop</code>, <code>terangaos-branding</code>…) auront bientôt leur propre dépôt : la même commande, ou Logiciels &gt; Mises à jour, fera alors passer votre système à la nouvelle version sans réinstaller. D'ici là, une nouvelle version s'obtient avec une nouvelle image ISO. <a href="https://github.com/Moussa-Ndioukh-Faye/TerangaOS/blob/main/docs/MISES-A-JOUR.md">En savoir plus sur les mises à jour</a>.</p>
 
-      <h3 id="mettre-a-jour">Passer de la 1.2 à la {VERSION} sans réinstaller</h3>
-      <p>Sauvegardez vos fichiers, branchez l'ordinateur au courant et à Internet, puis tapez dans le terminal (1.2 ou 1.2.1, toutes les éditions) :</p>
+      <h3 id="mettre-a-jour">Passer à la {VERSION} sans réinstaller</h3>
+      <p>Sauvegardez vos fichiers, branchez l'ordinateur au courant et à Internet, puis tapez dans le terminal (depuis une 1.2, 1.2.1 ou 1.3, toutes les éditions) :</p>
       <pre><code>wget https://terangaos.vercel.app/mettre-a-jour.sh
 sudo bash mettre-a-jour.sh</code></pre>
       <p>Redémarrez à la fin. Vos fichiers, vos comptes et vos réglages sont gardés. Le script vérifie les paquets avant de les installer. Une version 1.0 ou 1.1 doit être réinstallée avec une clé USB.</p>
       <p>Votre clavier est resté en wolof depuis la 1.2 ? Ouvrez Paramètres &gt; Clavier et ajoutez « Français ».</p>
+
+      <h2 id="developpement">Développer</h2>
+      <p>Geany, DB Browser for SQLite, Meld, gitg, Python, Node.js, Git, Docker, gcc et le client PostgreSQL sont installés. VSCodium, Android Studio, IntelliJ IDEA, DBeaver et Bruno s'ajoutent depuis l'Atelier. Dans la grille d'applications, tout est dans le dossier « Développer ».</p>
+
+      <h2 id="cyber">Cybersécurité</h2>
+      <p>Dans l'édition Cyber, chaque outil a son icône et ouvre un terminal avec des exemples de commandes. Sur les autres éditions, l'Atelier les installe un par un. Utilisez-les seulement sur vos machines, ou avec une autorisation écrite.</p>
+
+      <h2 id="ia">Intelligence artificielle</h2>
+      <p>Dans toutes les éditions, depuis l'Atelier : <strong>Alpaca</strong> pour discuter avec un modèle sur votre ordinateur, et <strong>JupyterLab</strong> avec PyTorch, Transformers et LangChain. En ligne de commande :</p>
+      <pre><code>teranga-ia installer   # une seule fois, environ 3 Go
+teranga-ia jupyter</code></pre>
+      <p>Prévoyez 8 Go de mémoire pour un petit modèle, 16 Go pour être à l'aise.</p>
 
       <h2 id="commandes">Commandes TérangaOS</h2>
       <table>
@@ -118,6 +132,9 @@ sudo bash mettre-a-jour.sh</code></pre>
           <tr><td><code>teranga-data-saver toggle</code></td><td>Active ou coupe l'économie de données</td></tr>
           <tr><td><code>teranga-services</code></td><td>Numéros d'urgence et services en ligne sénégalais</td></tr>
           <tr><td><code>teranga-msf</code></td><td>Metasploit (éditions cyber et full)</td></tr>
+          <tr><td><code>teranga-atelier</code></td><td>Logiciels par métier</td></tr>
+          <tr><td><code>teranga-ia</code></td><td>Bibliothèques d'intelligence artificielle</td></tr>
+          <tr><td><code>teranga-guide</code></td><td>Guide sans Internet</td></tr>
           <tr><td><code>teranga-welcome</code></td><td>Application Accueil</td></tr>
         </tbody>
       </table>

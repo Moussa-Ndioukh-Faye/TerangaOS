@@ -4,6 +4,7 @@
 
 | Version | Correctifs de sécurité |
 | :--- | :--- |
+| 1.4 « Djolof » | Oui |
 | 1.3 « Djolof » | Oui |
 | 1.2.1 et antérieures | Correctifs Debian seulement |
 

@@ -3,7 +3,7 @@
 | Document | Référence | Version | PDF | Normes |
 | :--- | :--- | :--- | :--- | :--- |
 | Cahier des charges | `TOS-CDC-001` | 1.0 | [TerangaOS-cahier-des-charges.pdf](pdf/TerangaOS-cahier-des-charges.pdf) | ISO/IEC/IEEE 29148:2018, NF X50-151 |
-| Conception et architecture | `TOS-DOC-CONC-001` | 2.0 | [TerangaOS-conception.pdf](pdf/TerangaOS-conception.pdf) | IEEE 1016-2009, ISO/IEC/IEEE 42010:2022, ISO/IEC/IEEE 26514 |
+| Conception et architecture | `TOS-DOC-CONC-001` | 2.1 | [TerangaOS-conception.pdf](pdf/TerangaOS-conception.pdf) | IEEE 1016-2009, ISO/IEC/IEEE 42010:2022, ISO/IEC/IEEE 26514 |
 | Présentation du projet (Beamer 16:9, 20 diapositives) | — | 1.0 | [TerangaOS-presentation.pdf](pdf/TerangaOS-presentation.pdf) | — |
 
 Les deux documents suivent aussi la présentation d'un rapport académique (ESP / UCAD) : fiche documentaire, historique des révisions, validation, sommaire, listes des figures et des tableaux, sigles, introduction et conclusion générales, bibliographie, glossaire.

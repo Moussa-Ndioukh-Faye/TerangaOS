@@ -1,7 +1,7 @@
 // Données communes du site TérangaOS
-export const VERSION = "1.3";
+export const VERSION = "1.4";
 export const NOM_CODE = "Djolof";
-export const DATE_VERSION = "2026-12-28";
+export const DATE_VERSION = "2026-12-29";
 export const DEPOT = "https://github.com/Moussa-Ndioukh-Faye/TerangaOS";
 export const DEPOT_API = "https://api.github.com/repos/Moussa-Ndioukh-Faye/TerangaOS";
 export const VERSIONS_GITHUB = `${DEPOT}/releases`;
@@ -16,7 +16,7 @@ export const VARIANTES = [
     nom: "TérangaOS Core",
     resume: "Le bureau complet et les outils de développement.",
     pour: "Études, bureautique, programmation",
-    contenu: ["Bureau GNOME 48 « Djolof »", "Firefox, GNOME Logiciels et Flathub", "Python, Node.js, Git, Docker"],
+    contenu: ["Bureau GNOME 48, dock ou barre en bas", "Geany, DB Browser, Meld, gitg", "Python, Node.js, Git, Docker, C/C++", "Atelier : VSCodium, LibreOffice, IA en un clic"],
     taille: "1,8 Go",
     memoire: "4 Go",
     disque: "25 Go",
@@ -28,7 +28,7 @@ export const VARIANTES = [
     nom: "TérangaOS Cyber",
     resume: "Core et une boîte à outils de cybersécurité.",
     pour: "Étudiants et professionnels de la sécurité",
-    contenu: ["Tout Core", "nmap, Wireshark, hashcat, sqlmap, hydra", "Metasploit (conteneur officiel)"],
+    contenu: ["Tout Core", "Wireshark, Zenmap, nmap, sqlmap, hashcat, hydra", "Une icône et des exemples pour chaque outil", "Metasploit (conteneur officiel)"],
     taille: "2 Go",
     memoire: "4 Go",
     disque: "30 Go",
