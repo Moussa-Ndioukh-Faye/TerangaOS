@@ -10,9 +10,15 @@ name: SourceForge
 
 on:
   workflow_dispatch:
+    inputs:
+      execution_ia:
+        description: "Numéro de l'exécution qui a construit l'ISO IA (vide : ISO de la version GitHub)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: sourceforge
@@ -40,7 +46,7 @@ jobs:
           fi
           [[ "$SF_UTILISATEUR" =~ ^[a-z0-9-]+$ && "$SF_PROJET" =~ ^[a-z0-9-]+$ ]] || { echo "Nom d'utilisateur ou de projet invalide"; exit 1; }
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          (umask 077; printf '%s\n' "$SF_CLE_SSH" > ~/.ssh/sourceforge)
+          (umask 077; printf '%s\n' "$SF_CLE_SSH" | tr -d '\r' > ~/.ssh/sourceforge)
           # Empreinte publiée par SourceForge (documentation « SSH Key Fingerprints »)
           ssh-keyscan -t ed25519 frs.sourceforge.net > ~/.ssh/known_hosts 2>/dev/null
           ssh-keygen -lf ~/.ssh/known_hosts | grep -qF "SHA256:209BDmH3jsRyO9UeGPPgLWPSegKmYCBIya0nR/AWWCY" \
@@ -50,10 +56,18 @@ jobs:
         if: steps.acces.outputs.pret == 'oui'
         env:
           GH_TOKEN: ${{ github.token }}
+          EXECUTION_IA: ${{ inputs.execution_ia }}
         run: |
           VERSION=$(tr -d '[:space:]' < VERSION)
           mkdir -p "envoi/$VERSION" && cd "envoi/$VERSION"
-          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern "*.iso*"
+          if [ -n "$EXECUTION_IA" ]; then
+            # L'ISO IA dépasse la limite de GitHub (2 Gio par fichier) : elle vient de sa construction
+            [[ "$EXECUTION_IA" =~ ^[0-9]+$ ]] || { echo "Numéro d'exécution invalide"; exit 1; }
+            gh run download "$EXECUTION_IA" --repo "$GITHUB_REPOSITORY" --name terangaos-ia-iso --dir .
+            [ -f "terangaos-$VERSION-ia-amd64.iso" ] || { echo "L'ISO n'est pas une $VERSION"; exit 1; }
+          else
+            gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern "*.iso*"
+          fi
           for somme in *.iso.sha256; do
             iso=${somme%.sha256}
             if [ ! -e "$iso" ]; then
@@ -62,8 +76,10 @@ jobs:
             fi
             sha256sum -c "$somme"
           done
-          cat ./*.iso.sha256 > SHA256SUMS
-          rm ./*.iso.sha256
+          if [ -z "$EXECUTION_IA" ]; then
+            cat ./*.iso.sha256 > SHA256SUMS
+            rm ./*.iso.sha256
+          fi
           cp "$GITHUB_WORKSPACE/docs/notes-de-version/$VERSION.md" README.md
           ls -la
           cd ..
