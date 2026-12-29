@@ -5,6 +5,7 @@ const PAGES = [
   ["/systeme-exploitation-senegalais", "0.9", "monthly"],
   ["/fonctionnalites", "0.8", "monthly"],
   ["/documentation", "0.8", "monthly"],
+  ["/depannage", "0.8", "monthly"],
   ["/notes-de-version/1.3", "0.7", "yearly"],
   ["/notes-de-version/1.2.1", "0.5", "yearly"],
   ["/notes-de-version/1.2", "0.5", "yearly"],
