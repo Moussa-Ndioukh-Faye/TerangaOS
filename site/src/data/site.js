@@ -49,8 +49,8 @@ export const VARIANTES = [
 
 export const NAVIGATION = [
   { href: "/fonctionnalites", texte: "Fonctionnalités" },
-  { href: "/telecharger", texte: "Télécharger" },
   { href: "/documentation", texte: "Documentation" },
+  { href: "/depannage", texte: "Dépannage" },
   { href: "/communaute", texte: "Communauté" },
   { href: "/securite", texte: "Sécurité" },
   { href: "/a-propos", texte: "À propos" },

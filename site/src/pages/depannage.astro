@@ -1,0 +1,42 @@
+---
+import Base from "../layouts/Base.astro";
+import { DEPOT } from "../data/site.js";
+import { PROBLEMES } from "../data/depannage.js";
+---
+<Base
+  titre="Dépannage : erreurs fréquentes et solutions"
+  description="Les problèmes fréquents de TérangaOS et leurs solutions : clé USB, installation, Wi-Fi, son, YouTube lent, mot de passe oublié, mises à jour, Docker."
+  scripts={["/js/depannage.js"]}
+>
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">Dépannage</p>
+      <h1>Un problème ? Voici la solution</h1>
+      <p class="chapeau">Tapez un mot du message d'erreur, ou parcourez les thèmes.</p>
+    </div>
+  </header>
+  <div class="section">
+    <div class="conteneur etroit contenu-texte">
+      <p data-recherche hidden>
+        <label for="recherche-panne" class="sr-only">Chercher un problème</label>
+        <input id="recherche-panne" class="champ-recherche" type="search" placeholder="wifi, son, mot de passe, docker…" autocomplete="off" />
+      </p>
+      <p data-aucun hidden>Rien pour ce mot. <a href={`${DEPOT}/issues/new/choose`}>Décrivez votre problème</a>, nous vous répondrons.</p>
+      {PROBLEMES.map((t) => (
+        <section aria-labelledby={t.id} data-theme-panne>
+          <h2 id={t.id}>{t.theme}</h2>
+          {t.cas.map((c) => (
+            <details data-panne>
+              <summary>{c.q}</summary>
+              <div set:html={c.r} />
+            </details>
+          ))}
+        </section>
+      ))}
+      <h2 id="signaler">Toujours bloqué ?</h2>
+      <p>Cette commande décrit votre ordinateur, sans numéro de série ni adresse réseau. Joignez son résultat à votre message :</p>
+      <pre><code>teranga-check --materiel</code></pre>
+      <p><a class="bouton" href={`${DEPOT}/issues/new/choose`}>Demander de l'aide</a></p>
+    </div>
+  </div>
+</Base>
