@@ -148,7 +148,9 @@ Un clic sur la date ouvre toujours le calendrier et les notifications de GNOME, 
 \section{Le dock avec libellés}
 
 \subsection{Placement}
-Le dock est une colonne verticale (\texttt{St.BoxLayout}) de 92 pixels de large, placée à 10 pixels du bord gauche, sous la barre du haut. Il est ajouté avec \texttt{Main.layoutManager.addChrome(..., \{affectsStruts: true\})} : GNOME \textbf{réserve sa place}, et les fenêtres agrandies s'arrêtent à son bord au lieu de passer dessous. Il se replace quand on branche un autre écran (signal \texttt{monitors-changed}) et se cache pendant la vue d'ensemble.
+Le dock est une colonne verticale (\texttt{St.BoxLayout}) de 96 pixels de large, placée à 10 pixels du bord gauche, sous la barre du haut. Il est ajouté avec \texttt{Main.layoutManager.addChrome(..., \{affectsStruts: true\})} : GNOME \textbf{réserve sa place}, et les fenêtres agrandies s'arrêtent à son bord au lieu de passer dessous. Il se replace quand on branche un autre écran (signal \texttt{monitors-changed}) et se cache pendant la vue d'ensemble.
+
+Depuis la version 1.4, l'utilisateur peut le remplacer par une \textbf{barre en bas de l'écran}, comme sous Windows : l'extension surveille le fichier \fichier{~/.config/terangaos/disposition} (\texttt{gauche} ou \texttt{bas}) et reconstruit le dock dès qu'il change. La taille des icônes dépend de la place disponible, de 22 à 52~pixels ; quand les noms ne tiennent plus sous les icônes, ils s'affichent au survol.
 
 \subsection{Contenu}
 \begin{lstlisting}[language=JavaScript]
