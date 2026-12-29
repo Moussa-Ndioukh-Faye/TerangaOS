@@ -402,8 +402,6 @@ if PARCOURS == "a-cote":
     }
 if INTERNET:
     CONTROLES["connexion Internet"] = "nmcli networking connectivity check | grep -qx full"
-LANGUE = CONTROLES.pop("langue comprise par Python"); JUP = CONTROLES.pop("IA : JupyterLab répond")
-print("#### avant", d.agent("cat /etc/default/locale; grep -v '^#' /etc/locale.gen")[1], d.agent(LANGUE), flush=True)
 echecs = [] if fenetre_ok else ["fenêtre agrandie sous le dock"]
 # Édition ia : les outils doivent servir à un compte ordinaire, sans Internet
 if d.agent("grep -qE '^(ia|full)$' /etc/terangaos/variant")[0] == 0:
@@ -414,6 +412,8 @@ if d.agent("grep -qE '^(ia|full)$' /etc/terangaos/variant")[0] == 0:
         "systemd-run --uid=testeur --setenv=HOME=/home/testeur --unit=jup teranga-ia jupyter; "
         "for i in $(seq 40); do wget -qO /dev/null http://localhost:8888/login && break; sleep 1; done; "
         "wget -qO /dev/null http://localhost:8888/login; r=$?; systemctl stop jup; exit $r")
+LANGUE = CONTROLES.pop("langue comprise par Python"); JUP = CONTROLES.pop("IA : JupyterLab répond")
+print("#### avant", d.agent("cat /etc/default/locale; grep -v '^#' /etc/locale.gen")[1], d.agent(LANGUE), flush=True)
 for nom, commande in CONTROLES.items():
     bon = d.agent(commande, 150 if nom.startswith("IA") else 60)[0] == 0
     print("  OK   " if bon else "  NON  ", nom, flush=True)
