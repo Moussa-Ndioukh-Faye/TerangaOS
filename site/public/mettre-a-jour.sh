@@ -46,7 +46,7 @@ script_recent() {
 # Paquets TérangaOS installés dont la version est plus ancienne que la publiée
 paquets_anciens() {
     local p
-    for p in branding desktop core cyber full; do
+    for p in branding desktop core cyber ia full; do
         if installe "terangaos-$p" && plus_recent "$VERSION" "$(version_de "terangaos-$p")"; then
             echo "$p"
         fi
@@ -66,7 +66,7 @@ mettre_a_jour_terangaos() {
         echo "[À FAIRE] TérangaOS $VERSION : mise à jour incomplète, à réparer (${anciens//$'\n'/, })"
     fi
     [ "$MODE" != verifier ] || return 0
-    for p in branding desktop core cyber full; do
+    for p in branding desktop core cyber ia full; do
         ! installe "terangaos-$p" || paquets+=("terangaos-${p}_${VERSION}_all.deb")
     done
 

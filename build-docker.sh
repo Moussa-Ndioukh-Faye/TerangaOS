@@ -5,7 +5,7 @@
 # Le live-build fourni par Ubuntu est trop ancien pour construire une Debian
 # récente. Ce script lance donc build.sh dans un conteneur Debian officiel.
 #
-# Usage : ./build-docker.sh [--variant core|cyber|full] [commande build.sh]
+# Usage : ./build-docker.sh [--variant core|cyber|ia|full] [commande build.sh]
 # =============================================================================
 set -euo pipefail
 

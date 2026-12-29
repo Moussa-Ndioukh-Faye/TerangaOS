@@ -357,6 +357,7 @@ CONTROLES = {
     "dépôts contrib et non-free gardés": "grep -q '^deb .*trixie-security main contrib non-free' /etc/apt/sources.list",
     "capture Wireshark permise (cyber)": "! command -v dumpcap >/dev/null || runuser -u testeur -- dumpcap -D >/dev/null 2>&1",
     "services sénégalais": f"[ '{services_ouvert}' = active ]",
+    "outils d'IA (édition ia)": "! grep -qx ia /etc/terangaos/variant || { teranga-ia etat && ollama --version && /opt/terangaos/ai/bin/python -c 'import torch, transformers'; }",
     "atelier": f"[ '{atelier_ouvert}' = active ]",
     "barre des tâches en bas": f"[ {barre_ok} = True ]",
     "extension sans erreur": "! journalctl -b _COMM=gnome-shell --no-pager | grep -A3 'JS ERROR' | grep terangaos",

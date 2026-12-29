@@ -44,7 +44,7 @@ body:
     id: variante
     attributes:
       label: Variante
-      options: [core, cyber, full, je ne sais pas]
+      options: [core, cyber, ia, full, je ne sais pas]
     validations:
       required: true
   - type: input
