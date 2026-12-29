@@ -224,17 +224,9 @@ if [ "$1" = configure ]; then
     if [ -L /usr/local/bin/msfconsole ]; then
         ln -sfn /usr/bin/teranga-msf /usr/local/bin/msfconsole
     fi
-    # Jusqu'à la 1.4, la langue installée s'appelait « fr_SN », nom que Python
-    # refuse (JupyterLab ne démarrait pas) : elle devient « fr_SN.UTF-8 ».
-    if [ -n "$2" ] && grep -qs '=\"\?fr_SN\"\?$' /etc/default/locale /etc/locale.conf \
-       && command -v locale-gen >/dev/null 2>&1; then
-        sed -i 's/^fr_SN UTF-8/fr_SN.UTF-8 UTF-8/' /etc/locale.gen
-        grep -q '^fr_SN.UTF-8 UTF-8' /etc/locale.gen || echo 'fr_SN.UTF-8 UTF-8' >> /etc/locale.gen
-        if locale-gen >/dev/null; then
-            for f in /etc/default/locale /etc/locale.conf /var/lib/AccountsService/users/*; do
-                [ ! -f "$f" ] || sed -i --follow-symlinks 's/=\("\?\)fr_SN\("\?\)$/=\1fr_SN.UTF-8\2/' "$f"
-            done
-        fi
+    # Jusqu'à la 1.4, la langue installée s'appelait « fr_SN », nom que Python refuse
+    if [ -n "$2" ] && command -v locale-gen >/dev/null 2>&1; then
+        sh /usr/share/terangaos/langue.sh || true
     fi
     # Fonds d'écran de Debian : plus proposés dans Paramètres (depuis la 1.4)
     if [ -n "$2" ] && [ -f /etc/dpkg/dpkg.cfg.d/terangaos-allegement ]; then
