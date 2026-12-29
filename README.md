@@ -111,7 +111,7 @@ Depuis une version 1.2, 1.2.1 ou 1.3 installée, sans réinstaller. Sauvegardez 
 fichiers avant :
 
 ```bash
-wget https://terangaos.vercel.app/mettre-a-jour.sh
+wget -O mettre-a-jour.sh https://terangaos.vercel.app/mettre-a-jour.sh
 sudo bash mettre-a-jour.sh
 ```
 

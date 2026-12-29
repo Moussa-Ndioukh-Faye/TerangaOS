@@ -34,7 +34,7 @@ En attendant l'ouverture du dépôt, ce script met à jour un système installé
 (core, cyber ou full) sans réinstaller :
 
 ```bash
-wget https://terangaos.vercel.app/mettre-a-jour.sh
+wget -O mettre-a-jour.sh https://terangaos.vercel.app/mettre-a-jour.sh
 sudo bash mettre-a-jour.sh
 ```
 
