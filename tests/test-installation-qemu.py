@@ -186,6 +186,15 @@ if os.environ.get("HOOKS_A_ESSAYER"):  # mise au point : essaie des hooks sur un
             m.agent(f"echo {bloc} | base64 -d >> /tmp/{os.path.basename(hook)}")
         print(m.agent(f"bash /tmp/{os.path.basename(hook)} 2>&1 | tail -5", 300)[1])
     print(m.agent("pkill calamares; sleep 2; systemd-run --machine=teranga@.host --user teranga-installer", 30))
+time.sleep(30)
+def voir(t, c, d=200): print("####", t, m.agent(c, d)[1][-5000:], flush=True)
+voir("lancement", "systemd-run --uid=teranga --setenv=HOME=/home/teranga --unit=jup teranga-ia jupyter; for i in $(seq 90); do wget -qO /dev/null http://localhost:8888/login && echo pret $i && break; sleep 1; done; systemctl status jup --no-pager | head -12; journalctl -u jup --no-pager | tail -40")
+voir("reponses", "ss -tlnp | grep -i 888; for u in http://localhost:8888/login http://127.0.0.1:8888/login http://127.0.0.1:8888/lab http://127.0.0.1:8888/api; do echo == $u; wget -S -O /dev/null $u 2>&1 | grep -E 'HTTP/|Location|failed|refused|unable' ; done; ls -la /home/teranga | head -20; systemctl stop jup")
+S = "systemd-run --machine=teranga@.host --user -p KillMode=process --setenv=WAYLAND_DISPLAY=wayland-0 "
+m.agent("pkill -f '[c]alamares'; pkill -f '[t]eranga-welcome'", 20)
+m.agent(S + "teranga-atelier --lancer jupyter", 30); time.sleep(60); m.capture("j-1-atelier")
+voir("depuis l'atelier", "ss -tlnp | grep 888; pgrep -af 'jupyter|firefox' | head")
+raise SystemExit("exploration")
 for _ in range(60):
     if m.agent(f"grep -q 'All requirements have been checked' {JOURNAL}")[0] == 0:
         break
