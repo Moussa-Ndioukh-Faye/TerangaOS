@@ -15,6 +15,7 @@ Toutes les dates sont au format AAAA-MM-JJ.
 - Aide à l'ouverture d'un fichier `.exe`.
 - Jeu d'icônes complet (`tools/icones/generer.py`, symboles Phosphor, licence MIT).
 - Accueil, Services, Guide et Atelier s'adaptent à la largeur de la fenêtre.
+- Noyau : modules DCCP, RDS, SCTP et TIPC désactivés.
 - Fonds d'écran de Debian retirés de Paramètres. ISO allégée (cartes réseau de centres de données, caches d'apt).
 
 ### Vitesse
