@@ -31,6 +31,7 @@ export const PROBLEMES = [
     { q: "Mes accents ne sortent pas, le clavier est en anglais", r: `<p>Paramètres &gt; Clavier &gt; Sources de saisie : ajoutez « Français » et placez-le en premier.</p>` },
   ] },
   { theme: "Logiciels et mises à jour", id: "logiciels", cas: [
+    { q: "Le script dit « déjà à jour », mais je suis sur une ancienne version", r: `<p>Vous lancez sans doute un ancien script : <code>wget</code> ne remplace pas un fichier existant, il en crée un second nommé <code>mettre-a-jour.sh.1</code>. Remplacez-le, puis relancez :</p>${CMD("wget -O mettre-a-jour.sh https://terangaos.vercel.app/mettre-a-jour.sh\nsudo bash mettre-a-jour.sh")}<p>Pour connaître votre version : <code>cat /etc/terangaos/version</code>.</p>` },
     { q: "« Impossible de trouver le paquet »", r: `<p>La liste des logiciels est vide ou ancienne. Rechargez-la, puis recommencez :</p>${CMD("sudo apt update")}` },
     { q: "« Impossible d'obtenir le verrou »", r: `<p>Une mise à jour automatique est en cours. Attendez quelques minutes, puis recommencez. Ne supprimez pas le fichier de verrou : vous pourriez abîmer le système.</p>` },
     { q: "« dpkg a été interrompu » ou paquets cassés", r: `<p>L'ordinateur s'est sans doute éteint pendant une installation. Réparez :</p>${CMD("sudo dpkg --configure -a\nsudo apt --fix-broken install")}` },
