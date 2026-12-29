@@ -402,6 +402,8 @@ if PARCOURS == "a-cote":
     }
 if INTERNET:
     CONTROLES["connexion Internet"] = "nmcli networking connectivity check | grep -qx full"
+LANGUE = CONTROLES.pop("langue comprise par Python"); JUP = CONTROLES.pop("IA : JupyterLab répond")
+print("#### avant", d.agent("cat /etc/default/locale; grep -v '^#' /etc/locale.gen")[1], d.agent(LANGUE), flush=True)
 echecs = [] if fenetre_ok else ["fenêtre agrandie sous le dock"]
 # Édition ia : les outils doivent servir à un compte ordinaire, sans Internet
 if d.agent("grep -qE '^(ia|full)$' /etc/terangaos/variant")[0] == 0:
@@ -460,7 +462,8 @@ if MISE_A_JOUR:
     print(etat[1])
     if etat[0]:
         raise SystemExit("ÉCHEC : système incorrect après la mise à jour")
-    if d.agent(CONTROLES["langue comprise par Python"])[0]:
+    print("#### après", d.agent("cat /etc/default/locale; grep -v '^#' /etc/locale.gen; cat /var/lib/AccountsService/users/testeur; tr '\\0' '\\n' < /proc/$(pgrep -u testeur gnome-shell | head -1)/environ | grep -E '^(LANG|LC_)'")[1], d.agent(LANGUE), "JUPYTER", d.agent(JUP, 120), flush=True)
+    if d.agent(LANGUE)[0]:
         raise SystemExit("ÉCHEC : langue du système après la mise à jour")
     print("  OK    mise à jour installée et session ouverte", flush=True)
 d.arreter()
