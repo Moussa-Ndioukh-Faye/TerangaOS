@@ -182,7 +182,7 @@ vous avez vérifié qu'elle s'ouvre.
 
 **Atelier** (dans le dock) montre les outils de chaque métier : *Ouvrir* s'ils sont
 installés, *Installer* sinon. Dans la grille d'applications, ils sont réunis dans
-le dossier **Développement**.
+le dossier **Développer**.
 
 - Prêts sans Internet : Geany (éditeur de code), Meld, gitg, DB Browser for
   SQLite, Python 3, Node.js, Git, Docker, PostgreSQL (client), gcc et g++.

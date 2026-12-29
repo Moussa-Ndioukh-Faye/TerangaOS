@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TérangaOS 1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues\n"
-"POT-Creation-Date: 2026-12-28 23:40+0000\n"
+"POT-Creation-Date: 2026-12-29 00:03+0000\n"
 "Language-Team: Wolof\n"
 "Language: wo\n"
 "MIME-Version: 1.0\n"
@@ -40,7 +40,7 @@ msgstr "Xel mu ñu defar (IA)"
 msgid "Seulement sur vos machines, ou avec une autorisation écrite."
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:270
+#: config/includes.chroot/usr/local/bin/teranga-atelier:271
 msgid "Logiciels s'ouvre : cliquez sur « Installer »."
 msgstr ""
 
@@ -209,21 +209,21 @@ msgstr ""
 msgid "Pas d'Internet : seuls les logiciels déjà installés s'ouvriront."
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:280
+#: config/includes.chroot/usr/local/bin/teranga-atelier:281
 msgid "Programme Windows"
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:285
+#: config/includes.chroot/usr/local/bin/teranga-atelier:286
 msgid ""
 "Cherchez d'abord le même logiciel dans Logiciels : beaucoup existent pour "
 "TérangaOS. Sinon, Bottles fait marcher une partie des programmes Windows."
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:290
+#: config/includes.chroot/usr/local/bin/teranga-atelier:291
 msgid "Ouvrir Logiciels"
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:291
+#: config/includes.chroot/usr/local/bin/teranga-atelier:292
 msgid "Équivalents des logiciels Windows"
 msgstr ""
 
@@ -235,15 +235,15 @@ msgstr ""
 msgid "Pas installé"
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:292
+#: config/includes.chroot/usr/local/bin/teranga-atelier:293
 msgid "Ouvrir Bottles"
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:292
+#: config/includes.chroot/usr/local/bin/teranga-atelier:293
 msgid "Installer Bottles"
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:284
+#: config/includes.chroot/usr/local/bin/teranga-atelier:285
 msgid "« {} » est fait pour Windows"
 msgstr ""
 
@@ -395,7 +395,7 @@ msgstr ""
 msgid "Rechercher dans le guide"
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-guide:255
+#: config/includes.chroot/usr/local/bin/teranga-guide:259
 msgid "Copier"
 msgstr ""
 
@@ -404,7 +404,7 @@ msgstr ""
 msgid "Aucun résultat"
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-guide:265
+#: config/includes.chroot/usr/local/bin/teranga-guide:269
 msgid "Commande copiée"
 msgstr ""
 

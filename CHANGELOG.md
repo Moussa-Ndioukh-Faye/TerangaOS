@@ -7,7 +7,7 @@ Toutes les dates sont au format AAAA-MM-JJ.
 ## [1.4 « Djolof »] — 2026-12-29
 
 ### Applications et facilité d'utilisation
-- **Atelier** (`teranga-atelier`) : logiciels par métier, ouverts ou installés en un clic. Lanceurs avec icône pour les outils en ligne de commande, dossiers « Développement », « Cybersécurité », « Intelligence artificielle » dans la grille.
+- **Atelier** (`teranga-atelier`) : logiciels par métier, ouverts ou installés en un clic. Lanceurs avec icône pour les outils en ligne de commande, dossiers « Développer », « Cyber » et « IA » dans la grille.
 - Geany, Meld, gitg, DB Browser for SQLite (toutes éditions) et Zenmap (cyber).
 - `teranga-ia` : PyTorch, Transformers et JupyterLab dans le dossier personnel, pour toutes les éditions.
 - Dock à gauche ou barre des tâches en bas, au choix. Raccourcis de Windows.

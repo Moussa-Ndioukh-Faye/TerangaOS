@@ -54,6 +54,7 @@ SYSTEME = {
     "btop": ("chart-bar", NUIT),
     "htop": ("chart-line-up", NUIT),
     "gvim": ("keyboard", VERT),
+    "zenmap": ("eye", SARCELLE),
     "geany": ("pencil-line", JAUNE),
     "org.gnome.gitg": ("git-commit", ORANGE),
     "org.gnome.Meld": ("git-diff", VERT),

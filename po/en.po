@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TérangaOS 1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues\n"
-"POT-Creation-Date: 2026-12-28 23:40+0000\n"
+"POT-Creation-Date: 2026-12-29 00:03+0000\n"
 "Language-Team: English\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -37,7 +37,7 @@ msgstr "Artificial intelligence"
 msgid "Seulement sur vos machines, ou avec une autorisation écrite."
 msgstr "Only on your own machines, or with written permission."
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:270
+#: config/includes.chroot/usr/local/bin/teranga-atelier:271
 msgid "Logiciels s'ouvre : cliquez sur « Installer »."
 msgstr "Software is opening: click “Install”."
 
@@ -208,11 +208,11 @@ msgstr "Workshop"
 msgid "Pas d'Internet : seuls les logiciels déjà installés s'ouvriront."
 msgstr "No Internet: only software already installed will open."
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:280
+#: config/includes.chroot/usr/local/bin/teranga-atelier:281
 msgid "Programme Windows"
 msgstr "Windows program"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:285
+#: config/includes.chroot/usr/local/bin/teranga-atelier:286
 msgid ""
 "Cherchez d'abord le même logiciel dans Logiciels : beaucoup existent pour "
 "TérangaOS. Sinon, Bottles fait marcher une partie des programmes Windows."
@@ -220,11 +220,11 @@ msgstr ""
 "First look for the same software in Software: many exist for TérangaOS. "
 "Otherwise, Bottles runs some Windows programs."
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:290
+#: config/includes.chroot/usr/local/bin/teranga-atelier:291
 msgid "Ouvrir Logiciels"
 msgstr "Open Software"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:291
+#: config/includes.chroot/usr/local/bin/teranga-atelier:292
 msgid "Équivalents des logiciels Windows"
 msgstr "Equivalents of Windows software"
 
@@ -236,15 +236,15 @@ msgstr "Unknown tool"
 msgid "Pas installé"
 msgstr "Not installed"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:292
+#: config/includes.chroot/usr/local/bin/teranga-atelier:293
 msgid "Ouvrir Bottles"
 msgstr "Open Bottles"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:292
+#: config/includes.chroot/usr/local/bin/teranga-atelier:293
 msgid "Installer Bottles"
 msgstr "Install Bottles"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:284
+#: config/includes.chroot/usr/local/bin/teranga-atelier:285
 msgid "« {} » est fait pour Windows"
 msgstr "“{}” is made for Windows"
 
@@ -370,7 +370,7 @@ msgstr "TérangaOS guide"
 msgid "Rechercher dans le guide"
 msgstr "Search the guide"
 
-#: config/includes.chroot/usr/local/bin/teranga-guide:255
+#: config/includes.chroot/usr/local/bin/teranga-guide:259
 msgid "Copier"
 msgstr "Copy"
 
@@ -379,7 +379,7 @@ msgstr "Copy"
 msgid "Aucun résultat"
 msgstr "No results"
 
-#: config/includes.chroot/usr/local/bin/teranga-guide:265
+#: config/includes.chroot/usr/local/bin/teranga-guide:269
 msgid "Commande copiée"
 msgstr "Command copied"
 

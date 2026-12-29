@@ -267,10 +267,14 @@ class Dock extends St.BoxLayout {
 
     // Nom de l'application au survol, quand il n'est pas écrit sous l'icône
     _showTip(button, text) {
-        this._tip?.destroy();
-        this._tip = null;
+        this._hideTip();
         if (!text || !button.hover)
             return;
+        this._tipTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 2500, () => {
+            this._tipTimer = 0;
+            this._hideTip();
+            return GLib.SOURCE_REMOVE;
+        });
         this._tip = new St.Label({text, style_class: 'teranga-dock-tip'});
         Main.uiGroup.add_child(this._tip);
         const [x, y] = button.get_transformed_position();
@@ -283,6 +287,14 @@ class Dock extends St.BoxLayout {
             this._tip.set_position(Math.round(x + w + 12), Math.round(y + (h - height) / 2));
     }
 
+    _hideTip() {
+        if (this._tipTimer)
+            GLib.source_remove(this._tipTimer);
+        this._tipTimer = 0;
+        this._tip?.destroy();
+        this._tip = null;
+    }
+
     _measure(count) {
         const room = this._length / Math.max(count, 1);
         if (this._bottom)
@@ -293,8 +305,7 @@ class Dock extends St.BoxLayout {
     }
 
     _redisplay() {
-        this._tip?.destroy();
-        this._tip = null;
+        this._hideTip();
         this._appsBox.destroy_all_children();
         this._items = [];
         if (!this._length)
@@ -326,7 +337,7 @@ class Dock extends St.BoxLayout {
             if (launching)
                 button.add_style_class_name('teranga-dock-launching');
             button.connect('clicked', () => this._activate(app));
-            button.connect('notify::hover', () => this._showTip(button, labels ? '' : app.get_name()));
+            button.connect('notify::hover', () => this._showTip(button, labels ? '' : DOCK_LABELS[app.get_id()] || app.get_name()));
             this._appsBox.add_child(button);
             this._items.push([app, button]);
         }
@@ -383,8 +394,7 @@ class Dock extends St.BoxLayout {
         for (const timer of this._launching.values())
             GLib.source_remove(timer);
         this._launching.clear();
-        this._tip?.destroy();
-        this._tip = null;
+        this._hideTip();
         super.destroy();
     }
 });

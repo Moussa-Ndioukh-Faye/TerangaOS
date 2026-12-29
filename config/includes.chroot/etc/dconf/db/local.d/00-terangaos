@@ -78,23 +78,23 @@ start-corner='top-left'
 folder-children=['Developpement', 'Cyber', 'IA', 'Outils']
 
 [org/gnome/desktop/app-folders/folders/Developpement]
-name='Développement'
+name='Développer'
 categories=['Development']
 apps=['org.terangaos.Atelier.desktop', 'geany.desktop', 'sqlitebrowser.desktop', 'org.gnome.gitg.desktop', 'org.gnome.Meld.desktop', 'teranga-python.desktop', 'teranga-node.desktop', 'teranga-docker.desktop', 'teranga-gcc.desktop', 'teranga-psql.desktop', 'vim.desktop']
 excluded-apps=['teranga-jupyter.desktop']
 
 [org/gnome/desktop/app-folders/folders/Cyber]
-name='Cybersécurité'
+name='Cyber'
 categories=['X-TerangaOS-Cyber']
-apps=['org.wireshark.Wireshark.desktop', 'zenmap.desktop']
+apps=['org.wireshark.Wireshark.desktop', 'zenmap.desktop', 'zenmap-root.desktop']
 
 [org/gnome/desktop/app-folders/folders/IA]
-name='Intelligence artificielle'
+name='IA'
 categories=['X-TerangaOS-IA']
 apps=['com.jeffser.Alpaca.desktop']
 
 [org/gnome/desktop/app-folders/folders/Outils]
-name='Outils système'
+name='Outils'
 apps=['org.gnome.DiskUtility.desktop', 'org.gnome.baobab.desktop', 'org.gnome.Logs.desktop', 'org.gnome.SystemMonitor.desktop', 'org.gnome.tweaks.desktop', 'org.gnome.font-viewer.desktop', 'org.gnome.Characters.desktop', 'org.gnome.Connections.desktop', 'org.gnome.FileRoller.desktop', 'com.mattjakeman.ExtensionManager.desktop', 'org.pulseaudio.pavucontrol.desktop', 'btop.desktop', 'htop.desktop', 'lstopo.desktop', 'yelp.desktop', 'org.gnome.Yelp.desktop']
 
 # Raccourcis connus des utilisateurs de Windows
