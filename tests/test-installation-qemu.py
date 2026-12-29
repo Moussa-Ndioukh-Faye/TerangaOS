@@ -271,6 +271,9 @@ d.ecrire(MOT_DE_PASSE)
 d.touche("ret")
 time.sleep(45)
 d.capture(f"{mode}-bureau")
+def voir(t, c, dl=250): print("####", t, d.agent(c, dl)[1][-6000:], flush=True)
+voir("installe", "nmcli general; cat /etc/hosts; ip -br a; systemd-run --uid=testeur --setenv=HOME=/home/testeur --unit=jup teranga-ia jupyter; for i in $(seq 150); do wget -T 3 -t 1 -qO /dev/null http://localhost:8888/login && echo pret $i && break; sleep 1; done; systemctl status jup --no-pager | head -14; journalctl -u jup --no-pager | cut -c1-220 | tail -40; wget -S -T 5 -t 1 -O /dev/null http://localhost:8888/login 2>&1 | tail -5; systemctl stop jup; systemctl status jup --no-pager | head -5")
+raise SystemExit("exploration")
 # Aspect : fenêtres, menu rapide, calendrier, puis écran de verrouillage
 d.touche("esc")
 for nom, application in (("fichiers", "nautilus --new-window"), ("parametres", "gnome-control-center"),

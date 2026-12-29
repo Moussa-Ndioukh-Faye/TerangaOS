@@ -1,0 +1,21 @@
+name: Essai
+on: {push: {branches: ['essai/jup2']}}
+permissions: {contents: read, actions: read}
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android
+          sudo apt-get update -qq; sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf python3-pil xorriso
+          sudo chmod 666 /dev/kvm
+          gh run download 52580701249 -n terangaos-ia-iso -D /tmp/iso
+      - env: {DISQUE: sata, PARCOURS: droit}
+        run: tests/test-installation-qemu.py /tmp/iso/*.iso /tmp/cap bios
+      - if: always()
+        run: |
+          cd /tmp/cap || exit 0
+          for f in *j-*.png; do echo "=== CAPTURE $f"; python3 -c "import sys,io,base64;from PIL import Image;i=Image.open(sys.argv[1]).convert('RGB');b=io.BytesIO();i.save(b,'JPEG',quality=85);print(base64.b64encode(b.getvalue()).decode())" "$f" | fold -w 8000; echo; echo "=== FIN $f"; done
