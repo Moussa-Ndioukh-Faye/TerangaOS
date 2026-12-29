@@ -1,0 +1,15 @@
+name: Essai
+on: {push: {branches: ['essai/sf']}}
+permissions: {contents: read}
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env: {CLE: '${{ secrets.SF_CLE_SSH }}', U: '${{ vars.SF_UTILISATEUR }}', P: '${{ vars.SF_PROJET }}'}
+        run: |
+          mkdir -p ~/.ssh; (umask 077; printf '%s\n' "$CLE" | tr -d '\r' > ~/.ssh/sourceforge)
+          ssh-keyscan -t ed25519 frs.sourceforge.net > ~/.ssh/known_hosts 2>/dev/null
+          ssh-keygen -lf ~/.ssh/known_hosts | grep -qF "SHA256:209BDmH3jsRyO9UeGPPgLWPSegKmYCBIya0nR/AWWCY"
+          rsync --list-only --timeout=60 -e "ssh -i $HOME/.ssh/sourceforge -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" "$U@frs.sourceforge.net:/home/frs/project/$P/" && echo "ACCES OK"
+          rm -f ~/.ssh/sourceforge
