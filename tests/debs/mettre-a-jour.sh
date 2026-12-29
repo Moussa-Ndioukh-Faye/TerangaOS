@@ -60,7 +60,11 @@ mettre_a_jour_terangaos() {
         echo "[OK] TérangaOS $(version_de terangaos-core) : c'est la dernière version."
         return 0
     fi
-    echo "[À FAIRE] TérangaOS $(version_de terangaos-core) -> $VERSION"
+    if plus_recent "$VERSION" "$(version_de terangaos-core)"; then
+        echo "[À FAIRE] TérangaOS $(version_de terangaos-core) -> $VERSION"
+    else
+        echo "[À FAIRE] TérangaOS $VERSION : mise à jour incomplète, à réparer (${anciens//$'\n'/, })"
+    fi
     [ "$MODE" != verifier ] || return 0
     for p in branding desktop core cyber full; do
         ! installe "terangaos-$p" || paquets+=("terangaos-${p}_${VERSION}_all.deb")
@@ -86,6 +90,13 @@ mettre_a_jour_terangaos() {
 
     echo "== Installation (quelques minutes)"
     apt-get "${APT[@]}" update -qq || erreur "les dépôts Debian ne répondent pas. Vérifiez Internet, puis relancez."
+    if ! apt-get "${APT[@]}" -s install "${paquets[@]/#/./}" >/dev/null 2>&1; then
+        # Mise à jour coupée au milieu : apt refuse tout tant que nos paquets ne
+        # sont pas de la même version. dpkg les pose, apt complète ensuite.
+        echo "== Réparation des paquets"
+        dpkg --force-confdef --force-confold -i "${paquets[@]/#/./}" || true
+        apt-get "${APT[@]}" --fix-broken install -y
+    fi
     apt-get "${APT[@]}" install -y -o APT::Install-Recommends=true "${paquets[@]/#/./}"
 
     # Pare-feu : SSH reste ouvert seulement si vous utilisez déjà un serveur SSH
@@ -104,11 +115,21 @@ mettre_a_jour_terangaos() {
 }
 
 mettre_a_jour_debian() {
-    local nombre taille reponse=o
+    local liste nombre taille reponse=o
     if [ "$(id -u)" = 0 ]; then
         apt-get "${APT[@]}" update -qq || erreur "les dépôts Debian ne répondent pas. Vérifiez Internet, puis relancez."
     fi
-    nombre=$(LC_ALL=C apt-get -s --with-new-pkgs upgrade 2>/dev/null | grep -c '^Inst ' || true)
+    if ! compgen -G '/var/lib/apt/lists/*_Packages*' >/dev/null; then
+        echo "[?] Debian et les logiciels : liste absente. Pour vérifier : sudo bash mettre-a-jour.sh --verifier"
+        return 0
+    fi
+    if ! liste=$(LC_ALL=C apt-get -s --with-new-pkgs upgrade 2>/dev/null); then
+        [ "$MODE" != verifier ] || { echo "[À FAIRE] Debian et les logiciels : des paquets sont à réparer."; return 0; }
+        echo "== Réparation des paquets"
+        apt-get "${APT[@]}" --fix-broken install -y
+        liste=$(LC_ALL=C apt-get -s --with-new-pkgs upgrade)
+    fi
+    nombre=$(grep -c '^Inst ' <<<"$liste" || true)
     if [ "$nombre" = 0 ]; then
         echo "[OK] Debian et les logiciels : à jour."
         return 0
