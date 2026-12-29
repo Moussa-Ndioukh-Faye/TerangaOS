@@ -223,6 +223,10 @@ if [ "$1" = configure ]; then
     if [ -L /usr/local/bin/msfconsole ]; then
         ln -sfn /usr/bin/teranga-msf /usr/local/bin/msfconsole
     fi
+    # Jusqu'à la 1.4, la langue installée s'appelait « fr_SN », nom que Python refuse
+    if [ -n "$2" ] && command -v locale-gen >/dev/null 2>&1; then
+        sh /usr/share/terangaos/langue.sh || true
+    fi
     # Fonds d'écran de Debian : plus proposés dans Paramètres (depuis la 1.4)
     if [ -n "$2" ] && [ -f /etc/dpkg/dpkg.cfg.d/terangaos-allegement ]; then
         rm -f /usr/share/gnome-background-properties/debian-*.xml

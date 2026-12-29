@@ -3,7 +3,7 @@
 #
 # En mode BIOS avec « Partitionnement manuel », Calamares peut n'écrire GRUB nulle
 # part et annoncer quand même une installation réussie : l'ordinateur redémarre alors
-# sur l'ISO ou n'affiche rien. Deux étapes entourent donc son module « bootloader » :
+# sur l'ISO ou n'affiche rien. Des étapes entourent donc son module « bootloader » :
 #   terangaos-chargeur      choisit le disque du système si aucun disque n'est choisi ;
 #   terangaos-verification  contrôle le résultat et signale clairement un échec.
 set -euo pipefail
@@ -86,6 +86,27 @@ def run():
     return None
 PY
 
+# L'installateur ne connaît que « fr_SN » ; le système installé reçoit le nom
+# complet « fr_SN.UTF-8 », le seul que Python accepte.
+module terangaos-langue <<'PY'
+import subprocess
+
+import libcalamares
+
+
+def pretty_name():
+    return "Langue du système"
+
+
+def run():
+    racine = libcalamares.globalstorage.value("rootMountPoint")
+    with open("/usr/share/terangaos/langue.sh", encoding="utf-8") as script:
+        code = subprocess.run(["chroot", racine, "sh"], stdin=script, check=False).returncode
+    if code:
+        libcalamares.utils.warning("TerangaOS : nom de la langue non corrigé")
+    return None
+PY
+
 module terangaos-verification <<'PY'
 import glob
 import os
@@ -109,7 +130,8 @@ def run():
             copie = racine + "/var/log/installation-terangaos.log"
             shutil.copyfile(journal, copie)
             os.chmod(copie, 0o600)
-    shutil.rmtree(racine + os.path.dirname(os.path.abspath(__file__)), ignore_errors=True)
+    for module in glob.glob(racine + os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/terangaos-*"):
+        shutil.rmtree(module, ignore_errors=True)
     if os.path.isdir("/sys/firmware/efi"):
         if glob.glob(racine + "/boot/efi/EFI/*/*.efi"):
             return None
@@ -131,9 +153,9 @@ def run():
 PY
 
 if ! grep -q 'terangaos-chargeur' "$REGLAGES"; then
-    sed -i 's/^\(\s*\)- bootloader\s*$/\1- terangaos-chargeur\n\1- bootloader\n\1- terangaos-verification/' "$REGLAGES"
+    sed -i 's/^\(\s*\)- bootloader\s*$/\1- terangaos-langue\n\1- terangaos-chargeur\n\1- bootloader\n\1- terangaos-verification/' "$REGLAGES"
 fi
-grep -q 'terangaos-verification' "$REGLAGES" || { echo "[ERREUR] étape « bootloader » introuvable dans $REGLAGES"; exit 1; }
+grep -q 'terangaos-langue' "$REGLAGES" || { echo "[ERREUR] étape « bootloader » introuvable dans $REGLAGES"; exit 1; }
 
 # Clavier : garder celui de la session (AZERTY français), transmis par
 # teranga-installer. Calamares proposait la disposition wolof, déduite du pays.

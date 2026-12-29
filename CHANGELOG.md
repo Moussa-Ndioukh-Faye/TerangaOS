@@ -4,6 +4,11 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+## [1.4.1 « Djolof »] — 2026-12-30
+
+### Corrigé
+- Langue du système installé : `fr_SN.UTF-8` au lieu de `fr_SN`, nom que Python refuse. JupyterLab et d'autres programmes Python ne démarraient pas. Les systèmes déjà installés sont corrigés par la mise à jour, au redémarrage suivant.
+
 ## [1.4 « Djolof »] — 2026-12-29
 
 ### Applications et facilité d'utilisation
