@@ -380,6 +380,8 @@ CONTROLES = {
     "shell zsh": "getent passwd testeur | grep -q zsh",
     "fuseau de Dakar": "[ \"$(readlink -f /etc/localtime)\" = \"$(readlink -f /usr/share/zoneinfo/Africa/Dakar)\" ]",
     "formats en français": ". /etc/default/locale; case \"${LC_TIME:-$LANG}\" in fr_*) ;; *) exit 1 ;; esac",
+    "langue comprise par Python": "set -a; . /etc/default/locale; python3 -c 'import locale; "
+                                  "locale.setlocale(locale.LC_ALL, \"\"); [locale.getlocale(c) for c in range(6)]'",
     "logo TérangaOS au démarrage": "cd /tmp && unmkinitramfs /boot/initrd.img-$(uname -r) i && "
                                    "cmp $(find i -name watermark.png) /usr/share/terangaos/branding/terangaos-plymouth.png",
     "espace d'échange": "[ -n \"$(swapon --show --noheadings | grep -v zram)\" ]",
@@ -458,6 +460,8 @@ if MISE_A_JOUR:
     print(etat[1])
     if etat[0]:
         raise SystemExit("ÉCHEC : système incorrect après la mise à jour")
+    if d.agent(CONTROLES["langue comprise par Python"])[0]:
+        raise SystemExit("ÉCHEC : langue du système après la mise à jour")
     print("  OK    mise à jour installée et session ouverte", flush=True)
 d.arreter()
 # Le son est-il vraiment sorti ? (un fichier vide ou à zéro = ordinateur muet)
