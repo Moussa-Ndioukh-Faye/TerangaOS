@@ -5,7 +5,7 @@ import { VERSION, NOM_CODE, DEPOT, VERSIONS_GITHUB, VARIANTES, lienIso, LIEN_SOM
 ---
 <Base
   titre="Télécharger"
-  description={`Téléchargez TérangaOS ${VERSION} « ${NOM_CODE} » : images ISO 64 bits core et cyber, sommes SHA256, configuration requise et guide pour créer une clé USB.`}
+  description={`Téléchargez TérangaOS ${VERSION} « ${NOM_CODE} » : images ISO 64 bits core, cyber et IA, sommes SHA256, configuration requise et guide pour créer une clé USB.`}
   scripts={["/js/telechargement.js"]}
 >
   <header class="entete-page">
@@ -33,16 +33,16 @@ import { VERSION, NOM_CODE, DEPOT, VERSIONS_GITHUB, VARIANTES, lienIso, LIEN_SOM
               <dt>Disque</dt><dd>{v.disque}</dd>
             </dl>
             <div class="boutons">
-              {v.publiee ? (
+              {v.lien ? (
+                <a class="bouton" href={v.lien}><Icone nom="telecharger" /> Télécharger l'ISO {v.id}</a>
+              ) : (
                 <a class="bouton" href={lienIso(v.id)} data-lien-iso>
                   <Icone nom="telecharger" /> Télécharger l'ISO {v.id}
                 </a>
-              ) : (
-                <a class="bouton bouton--contour" href={`${DEPOT}#construire-limage`}>Construire l'ISO full</a>
               )}
             </div>
             <p class="telechargement-etat" data-etat aria-live="polite">
-              {v.publiee ? "Un seul fichier, prêt à copier sur une clé USB." : "Trop lourde pour GitHub (≈ 7 Go) : à construire avec une seule commande."}
+              {v.lien ? <>Un seul fichier, hébergé sur SourceForge. <a href={v.somme}>Somme SHA256</a></> : "Un seul fichier, prêt à copier sur une clé USB."}
             </p>
           </article>
         ))}
@@ -68,10 +68,10 @@ import { VERSION, NOM_CODE, DEPOT, VERSIONS_GITHUB, VARIANTES, lienIso, LIEN_SOM
           <thead><tr><th scope="col">Élément</th><th scope="col">Minimum</th><th scope="col">Conseillé</th></tr></thead>
           <tbody>
             <tr><th scope="row">Processeur</th><td>64 bits (x86-64), 2 cœurs</td><td>4 cœurs</td></tr>
-            <tr><th scope="row">Mémoire</th><td>4 Go (8 Go pour full)</td><td>8 Go</td></tr>
-            <tr><th scope="row">Disque</th><td>25 Go</td><td>40 Go, SSD</td></tr>
+            <tr><th scope="row">Mémoire</th><td>4 Go (8 Go pour IA)</td><td>8 Go</td></tr>
+            <tr><th scope="row">Disque</th><td>25 Go (40 Go pour IA)</td><td>40 Go, SSD</td></tr>
             <tr><th scope="row">Démarrage</th><td>BIOS ou UEFI</td><td>UEFI</td></tr>
-            <tr><th scope="row">Clé USB</th><td>4 Go (8 Go pour cyber)</td><td>USB 3</td></tr>
+            <tr><th scope="row">Clé USB</th><td>4 Go (8 Go pour cyber et IA)</td><td>USB 3</td></tr>
           </tbody>
         </table>
         <p>Les ordinateurs à processeur ARM (Raspberry Pi, Mac Apple Silicon) ne sont pas encore pris en charge.</p>
@@ -82,7 +82,7 @@ import { VERSION, NOM_CODE, DEPOT, VERSIONS_GITHUB, VARIANTES, lienIso, LIEN_SOM
   <section class="section" aria-labelledby="titre-verifier">
     <div class="conteneur etroit">
       <h2 id="titre-verifier">Vérifier le téléchargement</h2>
-      <p>Avant d'utiliser l'ISO, vérifiez qu'il est complet et authentique en comparant sa somme SHA256 à celle du fichier <code>SHA256SUMS</code> publié avec la version.</p>
+      <p>Avant d'utiliser l'ISO, vérifiez qu'il est complet et authentique en comparant sa somme SHA256 à celle du fichier <code>SHA256SUMS</code> publié avec la version. Pour l'édition IA, utilisez le lien « Somme SHA256 » de sa carte.</p>
       <h3>Sous Linux ou macOS</h3>
       <pre><code>sha256sum -c SHA256SUMS --ignore-missing
 # Résultat attendu : terangaos-{VERSION}-core-amd64.iso: OK</code></pre>
