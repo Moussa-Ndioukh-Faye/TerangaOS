@@ -7,9 +7,4 @@ jobs:
     timeout-minutes: 5
     steps:
       - run: |
-          python3 - <<'P'
-          import smtplib
-          s = smtplib.SMTP("mail.terangaos.com", 25, timeout=20); print("R ehlo", s.ehlo()[0]); print("R tls", s.starttls()[0]); s.ehlo()
-          print("R mail", s.mail("")); print("R contact", s.rcpt("contact@terangaos.com")); print("R inconnu", s.rcpt("nexistepas-7431@terangaos.com")); s.rset(); s.quit()
-          P
-          for p in 993 465; do echo "R $p $(echo | timeout 15 openssl s_client -connect mail.terangaos.com:$p -servername mail.terangaos.com -verify_hostname mail.terangaos.com 2>/dev/null | grep -E 'Verify return|subject=' | tr '\n' ' ')"; done
+          for h in mail98.lwspanel.com; do dig +short $h mail.terangaos.com | sed 's/^/R ip /'; for p in 993 465 995; do echo "R $h $p $(echo | timeout 15 openssl s_client -connect $h:$p -servername $h -verify_hostname $h 2>/dev/null | grep -E 'Verify return' | tr '\n' ' ')"; done; done
