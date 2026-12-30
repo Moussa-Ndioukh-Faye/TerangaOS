@@ -422,6 +422,10 @@ r = voir("mise a jour", "wget -qO- http://10.0.2.2:8766/mettre-a-jour.sh | SUDO_
 if r: voir("journal", "tail -c 3400 /tmp/maj.log"); raise SystemExit("ÉCHEC : mise à jour")
 d.agent("systemd-run --on-active=3 systemctl reboot"); time.sleep(30); d.attendre_agent(240); time.sleep(40)
 d.touche("ret"); time.sleep(4); d.ecrire(MOT_DE_PASSE); d.touche("ret"); time.sleep(60); d.capture("apres")
+voir("connexion", "journalctl -b --no-pager | grep -iE 'gdm-password|authentication failure|session opened for user testeur' | tail -8; loginctl list-sessions --no-legend")
+if d.agent("loginctl list-sessions --no-legend | grep -q 'testeur.*seat0'")[0]:
+    d.touche("esc"); time.sleep(5); d.touche("ret"); time.sleep(6); d.ecrire(MOT_DE_PASSE); time.sleep(2); d.capture("saisie"); d.touche("ret"); time.sleep(60); d.capture("apres2")
+    voir("second essai", "journalctl -b --no-pager | grep -iE 'gdm-password|authentication failure|session opened for user testeur' | tail -8; loginctl list-sessions --no-legend; cat /etc/default/keyboard; systemctl is-enabled docker.service docker.socket")
 voir("apres", "grep VERSION_ID /etc/os-release; dpkg-query -W 'terangaos-*'; loginctl list-sessions --no-legend; systemctl --failed --no-legend; cat /etc/default/locale | head -3")
 r = voir("encore", "wget -qO- http://10.0.2.2:8766/mettre-a-jour.sh | bash -s -- --verifier", 200)
 for nom, commande in CONTROLES.items():

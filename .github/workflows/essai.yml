@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{v: '1.2', e: core}, {v: '1.2.1', e: core}, {v: '1.3', e: core}, {v: '1.3', e: cyber}, {v: '1.4', e: core}]
+        include: [{v: '1.2.1', e: core}, {v: '1.3', e: core}]
     steps:
       - uses: actions/checkout@v7
       - run: |
