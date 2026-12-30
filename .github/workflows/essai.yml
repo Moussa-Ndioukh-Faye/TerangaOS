@@ -1,0 +1,12 @@
+name: Essai
+on: {push: {branches: ['essai/site']}}
+permissions: {contents: read}
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          curl -s https://terangaos.vercel.app/telecharger > t; grep -oE 'https://[^"]*(iso|download)"' t | sort -u; grep -o 'TérangaOS IA' t | head -1
+          curl -s https://terangaos.vercel.app/version.txt
+          curl -s https://terangaos.vercel.app/mettre-a-jour.sh | grep -m1 ^VERSION
