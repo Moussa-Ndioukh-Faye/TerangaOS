@@ -34,7 +34,7 @@ En attendant l'ouverture du dépôt, ce script met à jour un système installé
 (core, cyber, ia ou full) sans réinstaller :
 
 ```bash
-wget -O mettre-a-jour.sh https://terangaos.vercel.app/mettre-a-jour.sh
+wget -O mettre-a-jour.sh https://terangaos.com/mettre-a-jour.sh
 sudo bash mettre-a-jour.sh
 ```
 
@@ -50,7 +50,7 @@ Clavier* et ajoutez **Français**.
 Activez le dépôt une seule fois, dès qu'il est ouvert :
 
 ```bash
-wget https://terangaos.vercel.app/apt/terangaos-depot.deb
+wget https://terangaos.com/apt/terangaos-depot.deb
 sudo apt install ./terangaos-depot.deb
 sudo apt update && sudo apt upgrade
 ```
@@ -71,9 +71,9 @@ corrections de l'installateur ne concernent que les nouvelles ISO.
 | `terangaos-depot` | Ajoute l'adresse du dépôt et la clé publique au système |
 | `packaging/publier-depot-apt.sh` | Construit et signe le dépôt |
 | `.github/workflows/depot-apt.yml` | Publie le dépôt sur GitHub Pages |
-| `https://terangaos.vercel.app/apt` | Adresse fixe, redirigée vers GitHub Pages (`site/vercel.json`) |
+| `https://terangaos.com/apt` | Adresse fixe, redirigée vers GitHub Pages (`site/vercel.json`) |
 
-Les systèmes installés connaissent seulement l'adresse `terangaos.vercel.app/apt`.
+Les systèmes installés connaissent seulement l'adresse `terangaos.com/apt`.
 Elle doit rester valable même si l'hébergement ou le nom du projet change.
 
 ### Créer la clé (une seule fois)

@@ -9,7 +9,7 @@ export const SOURCEFORGE = "https://sourceforge.net/projects/terangaos/files";
 // Lien direct vers l'ISO entière (un seul fichier, moins de 2 Gio)
 export const lienIso = (id) => `${DEPOT}/releases/download/v${VERSION}/terangaos-${VERSION}-${id}-amd64.iso`;
 export const LIEN_SOMMES = `${DEPOT}/releases/download/v${VERSION}/SHA256SUMS`;
-export const DEPOT_APT = "https://terangaos.vercel.app/apt";
+export const DEPOT_APT = "https://terangaos.com/apt";
 
 export const VARIANTES = [
   {

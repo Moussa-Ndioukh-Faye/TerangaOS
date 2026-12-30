@@ -2,7 +2,7 @@
 # TérangaOS — met à jour un système installé (1.2 ou plus récent), sans
 # réinstaller. Vos fichiers, vos comptes et vos réglages sont gardés.
 #
-#   wget -O mettre-a-jour.sh https://terangaos.vercel.app/mettre-a-jour.sh
+#   wget -O mettre-a-jour.sh https://terangaos.com/mettre-a-jour.sh
 #   sudo bash mettre-a-jour.sh               met à jour
 #   bash mettre-a-jour.sh --verifier         dit seulement ce qui est à jour
 #   sudo bash mettre-a-jour.sh --tout        met à jour sans poser de question
@@ -12,7 +12,7 @@
 set -euo pipefail
 
 VERSION=1.4.1
-SITE="https://terangaos.vercel.app"
+SITE="https://terangaos.com"
 BASE="https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases/download/v$VERSION"
 
 erreur() { echo "ERREUR : $*" >&2; exit 1; }

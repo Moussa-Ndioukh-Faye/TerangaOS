@@ -2,7 +2,7 @@
 import { defineConfig } from "astro/config";
 
 // Adresse publique du site (sitemap, URL canoniques, Open Graph)
-const SITE_URL = process.env.SITE_URL || "https://terangaos.vercel.app";
+const SITE_URL = process.env.SITE_URL || "https://terangaos.com";
 
 export default defineConfig({
   site: SITE_URL,

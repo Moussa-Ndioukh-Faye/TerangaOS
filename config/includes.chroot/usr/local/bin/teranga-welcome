@@ -23,7 +23,7 @@ _ = gettext.translation("terangaos", fallback=True).gettext
 APP_ID = "org.terangaos.Welcome"
 BRANDING = Path("/usr/share/terangaos/branding")
 PROJECT_URL = "https://github.com/Moussa-Ndioukh-Faye/TerangaOS"
-SITE_URL = "https://terangaos.vercel.app"
+SITE_URL = "https://terangaos.com"
 REGLAGES = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "terangaos"
 MARKER = REGLAGES / "welcome-done"
 DISPOSITION = REGLAGES / "disposition"  # lu par l'extension terangaos-shell
