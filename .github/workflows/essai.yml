@@ -7,7 +7,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - run: |
-          for h in terangaos.com terangaos.vercel.app; do echo "R $h $(wget -qO- https://$h/mettre-a-jour.sh | grep -c 'sudo bash$') $(wget -qO- https://$h/mettre-a-jour.sh | sha256sum | head -c 12)"; done
-          echo "R doc $(curl -s https://terangaos.com/documentation | grep -c 'wget -qO- https://terangaos.com/mettre-a-jour.sh | sudo bash')"
-          wget -qO- https://terangaos.com/mettre-a-jour.sh | bash 2>&1 | sed 's/^/R /'
-          dig +short MX terangaos.com | sed 's/^/R mx /'; (sleep 3; echo QUIT) | timeout 15 nc mail.terangaos.com 25 | head -2 | sed 's/^/R smtp /'; whois terangaos.com 2>/dev/null | grep -iE "status|expir" | sed 's/^/R /' | sort -u
+          python3 - <<'P'
+          import smtplib
+          s = smtplib.SMTP("mail.terangaos.com", 25, timeout=20); print("R ehlo", s.ehlo()[0]); print("R tls", s.starttls()[0]); s.ehlo()
+          print("R mail", s.mail("")); print("R contact", s.rcpt("contact@terangaos.com")); print("R inconnu", s.rcpt("nexistepas-7431@terangaos.com")); s.rset(); s.quit()
+          P
+          for p in 993 465; do echo "R $p $(echo | timeout 15 openssl s_client -connect mail.terangaos.com:$p -servername mail.terangaos.com -verify_hostname mail.terangaos.com 2>/dev/null | grep -E 'Verify return|subject=' | tr '\n' ' ')"; done
