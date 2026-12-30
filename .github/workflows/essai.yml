@@ -1,0 +1,16 @@
+name: Essai
+on: {push: {branches: ['essai/telecharge']}}
+permissions: {contents: read}
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - run: |
+          B=https://sourceforge.net/projects/terangaos/files/1.4.1; F=terangaos-1.4.1-ia-amd64.iso
+          for k in $(seq 20); do curl -sfL "$B/$F.sha256/download" -o $F.sha256 && grep -q "$F" $F.sha256 && break; echo attente; sleep 30; done
+          cat $F.sha256; curl -fL --retry 5 -sS -w '%{url_effective} %{size_download} %{time_total}s\n' "$B/$F/download" -o $F; sha256sum -c $F.sha256 && echo IA-INTACTE
+      - if: always()
+        run: |
+          curl -s https://terangaos.vercel.app/telecharger | grep -o 'releases/download/[^"]*' | sort -u
+          for v in core cyber; do curl -sIL -o /dev/null -w "$v %{http_code}\n" https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases/download/v1.4.1/terangaos-1.4.1-$v-amd64.iso; done
