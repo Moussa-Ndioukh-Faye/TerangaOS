@@ -114,9 +114,15 @@ class LogoButton extends PanelMenu.Button {
         box.add_child(logoIcon(22));
         box.add_child(new St.Label({text: 'TerangaOS', style_class: 'teranga-logo-label', y_align: Clutter.ActorAlign.CENTER}));
         this.add_child(box);
-        this.connect('button-press-event', () => {
+        const open = () => {
             launchApp('org.terangaos.Welcome.desktop');
             return Clutter.EVENT_STOP;
+        };
+        this.connect('button-press-event', open);
+        // Au clavier : Ctrl+Alt+Tab mène à la barre du haut
+        this.connect('key-press-event', (_a, event) => {
+            const keys = [Clutter.KEY_Return, Clutter.KEY_KP_Enter, Clutter.KEY_space];
+            return keys.includes(event.get_key_symbol()) ? open() : Clutter.EVENT_PROPAGATE;
         });
     }
 });
@@ -436,11 +442,17 @@ function diskPercent() {
     }
 }
 
+// Vraies cartes réseau seulement : le trafic de Docker ou d'un VPN passe aussi
+// par elles et serait compté deux fois. « ppp » : certaines clés 4G.
+function isRealInterface(name) {
+    return name.startsWith('ppp') || GLib.file_test(`/sys/class/net/${name}/device`, GLib.FileTest.EXISTS);
+}
+
 function netBytes() {
     let rx = 0, tx = 0;
     for (const line of readText('/proc/net/dev').split('\n').slice(2)) {
         const [name, rest] = line.split(':');
-        if (!rest || name.trim() === 'lo')
+        if (!rest || !isRealInterface(name.trim()))
             continue;
         const f = rest.trim().split(/\s+/).map(Number);
         rx += f[0];
@@ -654,7 +666,10 @@ export default class TerangaShellExtension extends Extension {
             this._buildDock();
             this._placeDock();
         });
-        this._monitorsSignal = Main.layoutManager.connect('monitors-changed', () => this._placeDock());
+        this._monitorsSignal = Main.layoutManager.connect('monitors-changed', () => {
+            this._placeDock();
+            this._placeWidgets();
+        });
         this._placeDock();
         this._overviewSignals = [
             Main.overview.connect('showing', () => this._dock?.hide()),
