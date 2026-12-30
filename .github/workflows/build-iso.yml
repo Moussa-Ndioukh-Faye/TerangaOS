@@ -10,7 +10,7 @@ on:
       variant:
         description: "Variante à construire"
         type: choice
-        options: [core, cyber, full]
+        options: [core, cyber, ia, full]
         default: core
 
 # Droits minimaux : la CI lit le code, elle ne peut rien modifier dans le dépôt.

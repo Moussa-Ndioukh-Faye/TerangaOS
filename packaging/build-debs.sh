@@ -6,7 +6,8 @@
 #   terangaos-desktop   applications teranga-*, extension, réglages, traductions
 #   terangaos-core      méta-paquet : bureau TérangaOS complet
 #   terangaos-cyber     méta-paquet : core + outils de cybersécurité
-#   terangaos-full      méta-paquet : cyber + intelligence artificielle
+#   terangaos-ia        méta-paquet : core + intelligence artificielle
+#   terangaos-full      méta-paquet : cyber + ia
 #
 # Usage : packaging/build-debs.sh [dossier_de_sortie]   (défaut : build/debs)
 # Variables : VERSION (défaut : fichier VERSION), DEB_SUFFIXE (ex. « +2 »)
@@ -265,10 +266,16 @@ controle "$R" terangaos-cyber all "méta-paquet : TérangaOS et outils de cybers
 meta_override "$R" terangaos-cyber
 construire "$R" terangaos-cyber
 
+R="$STAGE/ia"
+controle "$R" terangaos-ia all "méta-paquet : TérangaOS et intelligence artificielle" \
+    "Depends: terangaos-core (= $DEB_VERSION)" \
+    "Recommends: $(depuis_listes ai)"
+meta_override "$R" terangaos-ia
+construire "$R" terangaos-ia
+
 R="$STAGE/full"
 controle "$R" terangaos-full all "méta-paquet : TérangaOS complet (cybersécurité et IA)" \
-    "Depends: terangaos-cyber (= $DEB_VERSION)" \
-    "Recommends: $(depuis_listes ai)"
+    "Depends: terangaos-cyber (= $DEB_VERSION), terangaos-ia (= $DEB_VERSION)"
 meta_override "$R" terangaos-full
 construire "$R" terangaos-full
 

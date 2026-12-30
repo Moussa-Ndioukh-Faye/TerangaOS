@@ -226,7 +226,7 @@ class FenetreAtelier(Adw.ApplicationWindow):
         for nom, titre, icone, outils in RUBRIQUES:
             self.pile.add_titled_with_icon(self.page(outils), nom, titre, icone)
         # L'édition cyber ouvre sur la cybersécurité, l'édition complète sur l'IA
-        self.montrer(rubrique or {"cyber": "cyber", "full": "ia"}.get(edition(), "dev"))
+        self.montrer(rubrique or {"cyber": "cyber", "ia": "ia", "full": "ia"}.get(edition(), "dev"))
 
         entete = Adw.HeaderBar(title_widget=Adw.ViewSwitcher(stack=self.pile, policy=Adw.ViewSwitcherPolicy.WIDE))
         barre = Adw.ViewSwitcherBar(stack=self.pile)

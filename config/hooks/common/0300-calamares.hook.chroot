@@ -150,7 +150,7 @@ WELCOME=/etc/calamares/modules/welcome.conf
 if [ -f "$WELCOME" ]; then
     case "$(cat /etc/terangaos/variant 2>/dev/null)" in
         full)  STOCKAGE=30 ;;
-        cyber) STOCKAGE=20 ;;
+        cyber|ia) STOCKAGE=20 ;;
         *)     STOCKAGE=15 ;;
     esac
     sed -i "s/^\(\s*requiredStorage:\s*\).*/\1$STOCKAGE/" "$WELCOME"

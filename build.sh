@@ -2,7 +2,7 @@
 # =============================================================================
 # TérangaOS — construction de l'ISO live avec live-build
 #
-# Usage : sudo ./build.sh [commande] [--variant core|cyber|full]
+# Usage : sudo ./build.sh [commande] [--variant core|cyber|ia|full]
 #
 # À lancer sur Debian 13 (trixie). Sur Ubuntu ou ailleurs, utilisez
 # ./build-docker.sh, qui lance ce script dans un conteneur Debian.
@@ -76,8 +76,8 @@ check_root() {
 
 check_variant() {
     case "$VARIANT" in
-        core|cyber|full) ;;
-        *) die "variante inconnue : '$VARIANT' (choix : core, cyber, full)" ;;
+        core|cyber|ia|full) ;;
+        *) die "variante inconnue : '$VARIANT' (choix : core, cyber, ia, full)" ;;
     esac
 }
 
@@ -129,6 +129,7 @@ package_lists_for_variant() {
     echo base desktop live installer dev
     case "$VARIANT" in
         cyber) echo cybersec ;;
+        ia)    echo ai ;;
         full)  echo cybersec ai ;;
     esac
 }
@@ -137,7 +138,8 @@ hook_dirs_for_variant() {
     echo common
     case "$VARIANT" in
         cyber) echo cyber ;;
-        full)  echo cyber full ;;
+        ia)    echo ia ;;
+        full)  echo cyber ia ;;
     esac
 }
 
@@ -233,10 +235,11 @@ stage_terangaos_packages() {
     rm -rf "$out"
     VERSION="$VERSION" packaging/build-debs.sh "$out" >> "$LOG_FILE" 2>&1 \
         || die "échec de la construction des paquets (voir $LOG_FILE)"
-    # Un seul méta-paquet de variante : core, cyber (core + cyber) ou full (tout)
+    # Un seul méta-paquet de variante : core, cyber, ia ou full (tout)
     case "$VARIANT" in
-        core)  rm -f "$out"/terangaos-cyber_*.deb "$out"/terangaos-full_*.deb ;;
-        cyber) rm -f "$out"/terangaos-full_*.deb ;;
+        core)  rm -f "$out"/terangaos-{cyber,ia,full}_*.deb ;;
+        cyber) rm -f "$out"/terangaos-{ia,full}_*.deb ;;
+        ia)    rm -f "$out"/terangaos-{cyber,full}_*.deb ;;
     esac
     # Ces fichiers sont désormais fournis par les paquets : on les retire des includes
     while read -r p; do
@@ -361,7 +364,7 @@ clean() {
 # =============================================================================
 show_help() {
     cat <<EOF
-Usage : sudo $0 [commande] [--variant core|cyber|full]
+Usage : sudo $0 [commande] [--variant core|cyber|ia|full]
 
 Commandes :
   all        Build complet (défaut)
@@ -374,7 +377,8 @@ Commandes :
 Options :
   --variant  core  : GNOME 48 + outils de développement      (~3 Go)
              cyber : core + cybersécurité, Metasploit          (~4 Go)
-             full  : cyber + IA (Ollama, PyTorch CPU, Jupyter) (~7 Go)  [défaut]
+             ia    : core + IA (Ollama, PyTorch CPU, Jupyter)
+             full  : cyber + ia  [défaut]
 
 Variables : SUITE (trixie), MIRROR, SECURITY_MIRROR, SNAPSHOT_DATE (AAAAMMJJTHHMMSSZ), GPG_KEY, SKIP_PACKAGE_CHECK=1
 

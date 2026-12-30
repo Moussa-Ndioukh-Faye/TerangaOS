@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 echo "[TEST] Variantes et listes de paquets"
-grep -q 'core|cyber|full' build.sh
+grep -q 'core|cyber|ia|full' build.sh
 for list in base desktop live installer dev; do
     test -s "config/package-lists/$list.list.chroot"
 done
@@ -24,7 +24,7 @@ if command -v localedef >/dev/null && [ -e /usr/share/i18n/locales/wo_SN ]; then
 fi
 
 echo "[TEST] Hooks"
-for dir in common cyber full; do
+for dir in common cyber ia; do
     compgen -G "config/hooks/$dir/*.hook.chroot" >/dev/null
 done
 bad=$(find config/hooks config/includes.chroot/usr/local/bin -type f ! -perm -u+x)

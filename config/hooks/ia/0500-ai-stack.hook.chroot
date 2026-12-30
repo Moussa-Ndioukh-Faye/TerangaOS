@@ -1,9 +1,9 @@
 #!/bin/bash
-# TérangaOS — pile IA (variante full)
+# TérangaOS — pile IA (variantes ia et full)
 # - Ollama (LLM local) via l'installateur officiel
 # - PyTorch (CPU), Jupyter, Transformers, LangChain… dans un environnement
 #   virtuel /opt/terangaos/ai, pour ne pas casser le Python du système.
-# Les échecs sont signalés mais ne bloquent pas la construction de l'ISO.
+# Un échec arrête la construction : une édition IA sans IA ne doit pas sortir.
 set -uo pipefail
 
 echo "[TERANGA] Hook 0500 : pile IA"
@@ -25,11 +25,19 @@ else
     echo "[WARN] Script d'installation Ollama introuvable ou checksum invalide"
 fi
 rm -f "$OLLAMA_INSTALLER"
+# Bibliothèques pour cartes NVIDIA et AMD : plusieurs Go, inutiles sans la carte.
+# Pour les avoir : relancer l'installateur officiel d'Ollama.
+for d in /usr/local/lib/ollama /usr/lib/ollama; do
+    [ -d "$d" ] || continue
+    find "$d" -mindepth 1 -maxdepth 1 \( -name 'cuda*' -o -name 'mlx*' -o -name 'rocm*' \) -exec rm -rf {} +
+    du -sm "$d"
+done
 if command -v ollama >/dev/null 2>&1; then
     systemctl enable ollama 2>/dev/null || true
     echo "[OK] Ollama $OLLAMA_VERSION installé (les modèles se téléchargent après démarrage : ollama pull llama3.1)"
 else
-    echo "[WARN] Ollama non installé"
+    echo "[ERREUR] Ollama non installé"
+    exit 1
 fi
 
 # --- Environnement Python IA --------------------------------------------------
@@ -47,7 +55,8 @@ case ":$PATH:" in *":/opt/terangaos/ai/bin:"*) ;; *) PATH="$PATH:/opt/terangaos/
 EOF
     echo "[OK] Pile IA installée dans $AI_ENV"
 else
-    echo "[WARN] Pile IA Python incomplète, voir le journal du build"
+    echo "[ERREUR] Pile IA Python incomplète, voir le journal du build"
+    exit 1
 fi
 
 exit 0

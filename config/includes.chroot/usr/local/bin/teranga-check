@@ -90,7 +90,7 @@ if [ "$VARIANT" = cyber ] || [ "$VARIANT" = full ]; then
     for b in nmap zenmap wireshark hashcat john hydra sqlmap nikto gobuster aircrack-ng binwalk gdb teranga-msf; do check_bin "$b"; done
 fi
 
-if [ "$VARIANT" = full ]; then
+if [ "$VARIANT" = ia ] || [ "$VARIANT" = full ]; then
     echo -e "\n--- $(_ "Intelligence artificielle") ---"
     for b in ollama jupyter-lab; do check_bin "$b"; done
 fi
