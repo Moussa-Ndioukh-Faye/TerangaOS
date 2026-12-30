@@ -31,7 +31,7 @@ avertir() {
     mkdir -p "$(dirname "$memoire")" && touch "$memoire"
     choix=$(notify-send -a "TérangaOS" -i teranga-installer -A "maj=$(_ "Mettre à jour")" \
         "TérangaOS $nouvelle" "$(_ "Une nouvelle version est disponible. Vos fichiers sont gardés.")")
-    [ "$choix" != maj ] || gtk-launch org.terangaos.MiseAJour
+    [ "$choix" != maj ] || exec "$0" --fenetre
 }
 
 mettre_a_jour() {
