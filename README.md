@@ -197,4 +197,4 @@ Canonical, ni à la GNOME Foundation.
 
 Projet créé et maintenu par
 [Moussa Ndioukh Faye](https://github.com/Moussa-Ndioukh-Faye), École Supérieure
-Polytechnique de Dakar (ESP / UCAD).
+Polytechnique de Dakar (ESP / UCAD). Contact : <contact@terangaos.com>.
