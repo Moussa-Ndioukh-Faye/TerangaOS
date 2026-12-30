@@ -91,7 +91,7 @@ pour `full`), 25 Go de disque, BIOS ou UEFI.
 vérifier l'image :
 
 ```bash
-sha256sum -c terangaos-1.4-core-amd64.iso.sha256
+sha256sum -c terangaos-1.4.1-core-amd64.iso.sha256
 ```
 
 **2. Créer une clé USB** avec [balenaEtcher](https://etcher.balena.io), ou
@@ -107,7 +107,7 @@ détaille chaque étape.
 
 ## Mettre à jour
 
-Depuis une version 1.2, 1.2.1 ou 1.3 installée, sans réinstaller. Sauvegardez vos
+Depuis une version 1.2, 1.2.1, 1.3 ou 1.4 installée, sans réinstaller. Sauvegardez vos
 fichiers avant :
 
 ```bash
