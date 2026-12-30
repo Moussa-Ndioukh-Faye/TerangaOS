@@ -58,6 +58,9 @@ for lang in en wo; do
     test -s "config/includes.chroot/usr/share/locale/$lang/LC_MESSAGES/terangaos.mo"
 done
 
+echo "[TEST] Widget Réseau"
+if command -v node >/dev/null; then node tests/test-debit.js; else echo "node absent : test ignoré"; fi
+
 echo "[TEST] Lanceurs .desktop"
 for desktop in config/includes.chroot/usr/share/applications/*.desktop; do
     cmd=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$desktop" | head -n 1)
