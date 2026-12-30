@@ -114,9 +114,15 @@ class LogoButton extends PanelMenu.Button {
         box.add_child(logoIcon(22));
         box.add_child(new St.Label({text: 'TerangaOS', style_class: 'teranga-logo-label', y_align: Clutter.ActorAlign.CENTER}));
         this.add_child(box);
-        this.connect('button-press-event', () => {
+        const open = () => {
             launchApp('org.terangaos.Welcome.desktop');
             return Clutter.EVENT_STOP;
+        };
+        this.connect('button-press-event', open);
+        // Au clavier : Ctrl+Alt+Tab mène à la barre du haut
+        this.connect('key-press-event', (_a, event) => {
+            const keys = [Clutter.KEY_Return, Clutter.KEY_KP_Enter, Clutter.KEY_space];
+            return keys.includes(event.get_key_symbol()) ? open() : Clutter.EVENT_PROPAGATE;
         });
     }
 });
