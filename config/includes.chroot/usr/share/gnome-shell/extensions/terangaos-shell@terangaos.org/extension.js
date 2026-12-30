@@ -654,7 +654,10 @@ export default class TerangaShellExtension extends Extension {
             this._buildDock();
             this._placeDock();
         });
-        this._monitorsSignal = Main.layoutManager.connect('monitors-changed', () => this._placeDock());
+        this._monitorsSignal = Main.layoutManager.connect('monitors-changed', () => {
+            this._placeDock();
+            this._placeWidgets();
+        });
         this._placeDock();
         this._overviewSignals = [
             Main.overview.connect('showing', () => this._dock?.hide()),
