@@ -113,8 +113,7 @@ Depuis une version 1.2, 1.2.1, 1.3 ou 1.4 installée, sans réinstaller. Sauvega
 fichiers avant :
 
 ```bash
-wget -O mettre-a-jour.sh https://terangaos.com/mettre-a-jour.sh
-sudo bash mettre-a-jour.sh
+wget -qO- https://terangaos.com/mettre-a-jour.sh | sudo bash
 ```
 
 Un problème ? La page [Dépannage](https://terangaos.com/depannage) réunit

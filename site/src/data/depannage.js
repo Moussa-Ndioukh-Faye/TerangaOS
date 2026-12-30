@@ -31,7 +31,7 @@ export const PROBLEMES = [
     { q: "Mes accents ne sortent pas, le clavier est en anglais", r: `<p>Paramètres &gt; Clavier &gt; Sources de saisie : ajoutez « Français » et placez-le en premier.</p>` },
   ] },
   { theme: "Logiciels et mises à jour", id: "logiciels", cas: [
-    { q: "Le script dit « déjà à jour », mais je suis sur une ancienne version", r: `<p>Vous lancez sans doute un ancien script : <code>wget</code> ne remplace pas un fichier existant, il en crée un second nommé <code>mettre-a-jour.sh.1</code>. Remplacez-le, puis relancez :</p>${CMD("wget -O mettre-a-jour.sh https://terangaos.com/mettre-a-jour.sh\nsudo bash mettre-a-jour.sh")}<p>Pour connaître votre version : <code>cat /etc/terangaos/version</code>.</p>` },
+    { q: "Le script dit « déjà à jour », mais je suis sur une ancienne version", r: `<p>Vous lancez un ancien fichier <code>mettre-a-jour.sh</code> gardé sur l'ordinateur : il ne connaît pas les versions sorties après lui. Oubliez ce fichier et utilisez cette commande, qui prend toujours le dernier script :</p>${CMD("wget -qO- https://terangaos.com/mettre-a-jour.sh | sudo bash")}<p>Pour connaître votre version : <code>cat /etc/terangaos/version</code>.</p>` },
     { q: "« Impossible de trouver le paquet »", r: `<p>La liste des logiciels est vide ou ancienne. Rechargez-la, puis recommencez :</p>${CMD("sudo apt update")}` },
     { q: "« Impossible d'obtenir le verrou »", r: `<p>Une mise à jour automatique est en cours. Attendez quelques minutes, puis recommencez. Ne supprimez pas le fichier de verrou : vous pourriez abîmer le système.</p>` },
     { q: "« dpkg a été interrompu » ou paquets cassés", r: `<p>L'ordinateur s'est sans doute éteint pendant une installation. Réparez :</p>${CMD("sudo dpkg --configure -a\nsudo apt --fix-broken install")}` },
@@ -40,7 +40,7 @@ export const PROBLEMES = [
     { q: "Le disque est plein", r: `<p>Analyseur d'utilisation des disques montre les gros dossiers. Pour libérer de la place :</p>${CMD("sudo apt clean\nsudo apt autoremove\nflatpak uninstall --unused")}` },
   ] },
   { theme: "Développement et cybersécurité", id: "developpement", cas: [
-    { q: "JupyterLab ne s'ouvre pas (« unknown locale: fr_SN »)", r: `<p>C'est un défaut de la 1.4 et des versions précédentes, sur un système installé. Passez à la 1.4.1, puis redémarrez :</p>${CMD("wget -O mettre-a-jour.sh https://terangaos.com/mettre-a-jour.sh\nsudo bash mettre-a-jour.sh")}` },
+    { q: "JupyterLab ne s'ouvre pas (« unknown locale: fr_SN »)", r: `<p>C'est un défaut de la 1.4 et des versions précédentes, sur un système installé. Passez à la 1.4.1, puis redémarrez :</p>${CMD("wget -qO- https://terangaos.com/mettre-a-jour.sh | sudo bash")}` },
     { q: "Docker : « permission denied »", r: `<p>Mettez <code>sudo</code> devant la commande. Pour l'éviter, ajoutez-vous au groupe <code>docker</code>, puis reconnectez-vous. Attention : ce groupe donne les mêmes pouvoirs que l'administrateur.</p>${CMD('sudo usermod -aG docker "$USER"')}` },
     { q: "pip : « externally-managed-environment »", r: `<p>Debian protège le Python du système. Créez un environnement pour votre projet :</p>${CMD("python3 -m venv .venv\nsource .venv/bin/activate\npip install flask")}` },
     { q: "Mon site n'est pas visible depuis un autre appareil", r: `<p>Le pare-feu bloque les connexions entrantes. Ouvrez le port de votre site, ici 3000, jusqu'au redémarrage :</p>${CMD("sudo firewall-cmd --add-port=3000/tcp")}<p>Le serveur doit aussi écouter sur <code>0.0.0.0</code>, pas seulement sur <code>localhost</code>.</p>` },
