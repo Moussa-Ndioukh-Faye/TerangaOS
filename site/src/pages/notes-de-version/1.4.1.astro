@@ -1,0 +1,24 @@
+---
+import Base from "../../layouts/Base.astro";
+---
+<Base titre="Notes de version 1.4.1 « Djolof »" description="TérangaOS 1.4.1 : JupyterLab et les programmes Python démarrent sur un système installé." type="article">
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">Notes de version · 30 décembre 2026</p>
+      <h1>TérangaOS 1.4.1 « Djolof »</h1>
+      <p class="chapeau">Une correction pour les systèmes installés.</p>
+    </div>
+  </header>
+  <div class="section">
+    <article class="conteneur etroit contenu-texte">
+      <h2>Correction</h2>
+      <ul>
+        <li><strong>JupyterLab et d'autres programmes Python ne démarraient pas</strong> sur un système installé (« unknown locale: fr_SN »). La langue du système s'appelle maintenant <code>fr_SN.UTF-8</code>, un nom que Python comprend.</li>
+      </ul>
+      <p>La session d'essai n'était pas touchée. Un système déjà installé est corrigé par la mise à jour, après un redémarrage : inutile de réinstaller.</p>
+      <h2>Mettre à jour</h2>
+      <p>Depuis une 1.2, 1.2.1, 1.3 ou 1.4 installée, suivez <a href="/documentation#mettre-a-jour">la documentation</a>. Les nouveautés de la 1.4 sont décrites dans <a href="/notes-de-version/1.4">ses notes de version</a>.</p>
+      <p><a class="bouton" href="/telecharger">Télécharger TérangaOS 1.4.1</a></p>
+    </article>
+  </div>
+</Base>
