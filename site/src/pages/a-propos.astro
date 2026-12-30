@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { DEPOT } from "../data/site.js";
+import { COURRIEL, DEPOT } from "../data/site.js";
 ---
 <Base titre="À propos" description="TérangaOS est une distribution Linux libre née à l'École Supérieure Polytechnique de Dakar : sa mission, son nom, son histoire et sa licence.">
   <header class="entete-page">
@@ -37,7 +37,7 @@ import { DEPOT } from "../data/site.js";
       <p>Le code de TérangaOS est distribué sous <a href={`${DEPOT}/blob/main/LICENSE`}>licence GNU GPL version 3</a>. Le logo, les fonds d'écran et les icônes sont des créations originales du projet. Les logiciels inclus gardent chacun leur propre licence (voir <code>/usr/share/doc/*/copyright</code> dans le système).</p>
       <p>TérangaOS n'est ni affilié au projet Debian, ni à Canonical, ni à la GNOME Foundation.</p>
       <h2>Contact</h2>
-      <p>Questions et propositions : <a href={`${DEPOT}/issues`}>tickets GitHub</a>. Sécurité : <a href="/securite">page dédiée</a>.</p>
+      <p>Écrire au projet : <a href={`mailto:${COURRIEL}`}>{COURRIEL}</a>. Bogues et propositions : <a href={`${DEPOT}/issues`}>tickets GitHub</a>. Sécurité : <a href="/securite">page dédiée</a>.</p>
     </div>
   </section>
 </Base>

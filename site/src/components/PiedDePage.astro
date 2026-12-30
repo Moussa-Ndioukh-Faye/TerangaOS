@@ -1,5 +1,5 @@
 ---
-import { DEPOT, VERSIONS_GITHUB } from "../data/site.js";
+import { COURRIEL, DEPOT, VERSIONS_GITHUB } from "../data/site.js";
 const { version } = Astro.props;
 const annee = new Date().getFullYear();
 ---
@@ -26,6 +26,7 @@ const annee = new Date().getFullYear();
         <li><a href="/documentation#faq">Questions fréquentes</a></li>
         <li><a href={`${DEPOT}/issues`}>Signaler un problème</a></li>
         <li><a href="/securite">Sécurité</a></li>
+        <li><a href={`mailto:${COURRIEL}`}>{COURRIEL}</a></li>
       </ul>
     </nav>
     <nav aria-label="Projet">
