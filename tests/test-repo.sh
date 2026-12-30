@@ -34,6 +34,9 @@ if [ -n "$bad" ]; then
     exit 1
 fi
 
+echo "[TEST] Terminal"
+tests/test-terminal.sh
+
 echo "[TEST] Thème de démarrage (EF-06)"
 test -s config/includes.chroot/usr/share/grub/themes/terangaos/theme.txt
 test -s config/includes.chroot/usr/share/grub/themes/terangaos/background.png

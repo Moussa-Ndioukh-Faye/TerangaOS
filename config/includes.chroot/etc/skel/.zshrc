@@ -1,5 +1,4 @@
 # TérangaOS — configuration zsh
-export LANG=fr_FR.UTF-8
 export EDITOR=nano
 
 if [ -f "$HOME/.oh-my-zsh/oh-my-zsh.sh" ]; then
@@ -20,5 +19,5 @@ alias neofetch=fastfetch
 
 alias ll='ls -la --color=auto'
 alias update='sudo apt update && sudo apt upgrade -y'
-alias ai='ollama run llama3.1'
+command -v ollama >/dev/null && alias ai='ollama run llama3.1'
 alias docs='glow -p /etc/terangaos/docs/guide_fr.md 2>/dev/null || less /etc/terangaos/docs/guide_fr.md'
