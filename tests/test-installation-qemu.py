@@ -412,11 +412,25 @@ if d.agent("grep -qE '^(ia|full)$' /etc/terangaos/variant")[0] == 0:
         "systemd-run --uid=testeur --setenv=HOME=/home/testeur --unit=jup teranga-ia jupyter; "
         "for i in $(seq 40); do wget -qO /dev/null http://localhost:8888/login && break; sleep 1; done; "
         "wget -qO /dev/null http://localhost:8888/login; r=$?; systemctl stop jup; exit $r")
+def voir(t, c, dl=60):
+    r = d.agent(c, dl); print("####", t, "code", r[0], "\n" + r[1][-3500:], flush=True); return r[0]
+subprocess.Popen([sys.executable, "-m", "http.server", "8766", "--directory", "site/public"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+time.sleep(5)
+voir("avant", "grep VERSION_ID /etc/os-release; dpkg-query -W 'terangaos-*'")
+voir("verifier", "wget -qO- http://10.0.2.2:8766/mettre-a-jour.sh | bash -s -- --verifier", 200)
+r = voir("mise a jour", "wget -qO- http://10.0.2.2:8766/mettre-a-jour.sh | SUDO_USER=testeur bash > /tmp/maj.log 2>&1; r=$?; grep -E '^(==|\\[|ERREUR|E:|Term|Plus)' /tmp/maj.log; tail -4 /tmp/maj.log; exit $r", 1500)
+if r: voir("journal", "tail -c 3400 /tmp/maj.log"); raise SystemExit("ÉCHEC : mise à jour")
+d.agent("systemd-run --on-active=3 systemctl reboot"); time.sleep(30); d.attendre_agent(240); time.sleep(40)
+d.touche("ret"); time.sleep(4); d.ecrire(MOT_DE_PASSE); d.touche("ret"); time.sleep(60); d.capture("apres")
+voir("apres", "grep VERSION_ID /etc/os-release; dpkg-query -W 'terangaos-*'; loginctl list-sessions --no-legend; systemctl --failed --no-legend; cat /etc/default/locale | head -3")
+r = voir("encore", "wget -qO- http://10.0.2.2:8766/mettre-a-jour.sh | bash -s -- --verifier", 200)
 for nom, commande in CONTROLES.items():
     bon = d.agent(commande, 150 if nom.startswith("IA") else 60)[0] == 0
     print("  OK   " if bon else "  NON  ", nom, flush=True)
     if not bon:
         echecs.append(nom)
+print("BILAN", echecs or "aucun écart", flush=True)
+raise SystemExit("exploration")
 if echecs:
     if any(nom.startswith("IA") for nom in echecs):
         for nom in [n for n in echecs if n.startswith("IA")]:
