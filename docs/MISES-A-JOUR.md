@@ -34,8 +34,7 @@ En attendant l'ouverture du dépôt, ce script met à jour un système installé
 (core, cyber, ia ou full) sans réinstaller :
 
 ```bash
-wget -O mettre-a-jour.sh https://terangaos.com/mettre-a-jour.sh
-sudo bash mettre-a-jour.sh
+wget -qO- https://terangaos.com/mettre-a-jour.sh | sudo bash
 ```
 
 Sauvegardez d'abord vos fichiers, puis redémarrez à la fin. Le script vérifie

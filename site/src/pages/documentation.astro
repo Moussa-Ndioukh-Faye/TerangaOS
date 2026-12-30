@@ -101,12 +101,12 @@ const jsonld = {
       <h2 id="mises-a-jour">Mises à jour</h2>
       <p>Les correctifs de sécurité de Debian s'installent automatiquement chaque jour, sauf sur une connexion limitée. Pour mettre à jour tous les paquets Debian :</p>
       <pre><code>sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
-      <p>Les paquets TérangaOS (<code>terangaos-desktop</code>, <code>terangaos-branding</code>…) auront bientôt leur propre dépôt : la même commande, ou Logiciels &gt; Mises à jour, fera alors passer votre système à la nouvelle version sans réinstaller. D'ici là, une nouvelle version s'obtient avec une nouvelle image ISO. <a href="https://github.com/Moussa-Ndioukh-Faye/TerangaOS/blob/main/docs/MISES-A-JOUR.md">En savoir plus sur les mises à jour</a>.</p>
+      <p>Les paquets TérangaOS (<code>terangaos-desktop</code>, <code>terangaos-branding</code>…) auront bientôt leur propre dépôt : la même commande, ou Logiciels &gt; Mises à jour, fera alors passer votre système à la nouvelle version sans réinstaller. D'ici là, utilisez la commande ci-dessous. <a href="https://github.com/Moussa-Ndioukh-Faye/TerangaOS/blob/main/docs/MISES-A-JOUR.md">En savoir plus sur les mises à jour</a>.</p>
 
       <h3 id="mettre-a-jour">Passer à la {VERSION} sans réinstaller</h3>
       <p>Sauvegardez vos fichiers, branchez l'ordinateur au courant et à Internet, puis tapez dans le terminal (depuis une 1.2, 1.2.1, 1.3 ou 1.4, toutes les éditions) :</p>
-      <pre><code>wget -O mettre-a-jour.sh https://terangaos.com/mettre-a-jour.sh
-sudo bash mettre-a-jour.sh</code></pre>
+      <pre><code>wget -qO- https://terangaos.com/mettre-a-jour.sh | sudo bash</code></pre>
+      <p>C'est toujours le script le plus récent qui est utilisé : cette commande restera la même pour les prochaines versions. Pour voir seulement ce qui est à jour : <code>wget -qO- https://terangaos.com/mettre-a-jour.sh | bash -s -- --verifier</code>.</p>
       <p>Redémarrez à la fin. Vos fichiers, vos comptes et vos réglages sont gardés. Le script vérifie les paquets avant de les installer. Une version 1.0 ou 1.1 doit être réinstallée avec une clé USB.</p>
       <p>Votre clavier est resté en wolof depuis la 1.2 ? Ouvrez Paramètres &gt; Clavier et ajoutez « Français ».</p>
 

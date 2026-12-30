@@ -2,10 +2,11 @@
 # TérangaOS — met à jour un système installé (1.2 ou plus récent), sans
 # réinstaller. Vos fichiers, vos comptes et vos réglages sont gardés.
 #
-#   wget -O mettre-a-jour.sh https://terangaos.com/mettre-a-jour.sh
-#   sudo bash mettre-a-jour.sh               met à jour
-#   bash mettre-a-jour.sh --verifier         dit seulement ce qui est à jour
-#   sudo bash mettre-a-jour.sh --tout        met à jour sans poser de question
+#   wget -qO- https://terangaos.com/mettre-a-jour.sh | sudo bash
+#
+# Rien n'est gardé sur l'ordinateur : c'est toujours le dernier script qui sert.
+#   … | bash -s -- --verifier         dit seulement ce qui est à jour
+#   … | sudo bash -s -- --tout        met à jour sans poser de question
 #
 # 1. TérangaOS : paquets téléchargés sur GitHub, sommes SHA-256 vérifiées.
 # 2. Debian et les logiciels : par apt, après votre accord.
@@ -121,7 +122,7 @@ mettre_a_jour_debian() {
         verifie=non
     fi
     if ! compgen -G '/var/lib/apt/lists/*_Packages*' >/dev/null; then
-        echo "[?] Debian et les logiciels : liste absente. Pour vérifier : sudo bash mettre-a-jour.sh --verifier"
+        echo "[?] Debian et les logiciels : liste absente. Relancez avec sudo pour vérifier."
         return 0
     fi
     if ! liste=$(LC_ALL=C apt-get -s --with-new-pkgs upgrade 2>/dev/null); then
@@ -144,8 +145,9 @@ mettre_a_jour_debian() {
     echo "[À FAIRE] Debian et les logiciels : $nombre paquets à mettre à jour (environ $taille Mo)."
     [ "$MODE" != verifier ] || return 0
     if [ "$MODE" != tout ]; then
-        if [ -t 0 ]; then
-            read -r -p "Les installer maintenant ? [O/n] " reponse
+        # Lancé par « wget … | sudo bash », la réponse vient du terminal
+        if { : </dev/tty; } 2>/dev/null; then
+            read -r -p "Les installer maintenant ? [O/n] " reponse </dev/tty
         else
             reponse=n
         fi
@@ -166,7 +168,7 @@ main() {
         "")         ;;
         *)          erreur "option inconnue : $1 (--verifier ou --tout)" ;;
     esac
-    [ "$MODE" = verifier ] || [ "$(id -u)" = 0 ] || erreur "lancez : sudo bash mettre-a-jour.sh"
+    [ "$MODE" = verifier ] || [ "$(id -u)" = 0 ] || erreur "lancez : wget -qO- $SITE/mettre-a-jour.sh | sudo bash"
     grep -q '^ID=terangaos$' /etc/os-release || erreur "ce système n'est pas TérangaOS."
     [ ! -d /run/live/medium ] || erreur "session d'essai : lancez ce script sur le système installé."
     script_recent "$@"
