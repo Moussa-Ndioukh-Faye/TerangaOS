@@ -1,0 +1,7 @@
+[Unit]
+Description=Thème TérangaOS selon l'heure
+ConditionEnvironment=XDG_CURRENT_DESKTOP=GNOME
+
+[Service]
+Type=oneshot
+ExecStart=teranga-theme-engine --heure

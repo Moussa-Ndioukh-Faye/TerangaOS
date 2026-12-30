@@ -34,6 +34,9 @@ if [ -n "$bad" ]; then
     exit 1
 fi
 
+echo "[TEST] Terminal"
+tests/test-terminal.sh
+
 echo "[TEST] Thème de démarrage (EF-06)"
 test -s config/includes.chroot/usr/share/grub/themes/terangaos/theme.txt
 test -s config/includes.chroot/usr/share/grub/themes/terangaos/background.png
@@ -51,12 +54,18 @@ for f in gtk3-clair gtk3-sombre gtk4; do test -s "$partage/terangaos/gtk/$f.css"
 test -s "$partage/terangaos/calamares/stylesheet.qss"
 for m in "$partage"/gnome-shell/extensions/terangaos-*/metadata.json "$partage"/icons/TerangaOS/index.theme; do test -s "$m"; done
 
+echo "[TEST] Thème selon l'heure"
+tests/test-theme.sh
+
 echo "[TEST] Traductions (EF-21)"
 test -s po/terangaos.pot
 for lang in en wo; do
     test -s "po/$lang.po"
     test -s "config/includes.chroot/usr/share/locale/$lang/LC_MESSAGES/terangaos.mo"
 done
+
+echo "[TEST] Widget Réseau"
+if command -v node >/dev/null; then node tests/test-debit.js; else echo "node absent : test ignoré"; fi
 
 echo "[TEST] Lanceurs .desktop"
 for desktop in config/includes.chroot/usr/share/applications/*.desktop; do
@@ -85,6 +94,9 @@ if [ -d config/includes.chroot/usr/lib/terangaos ]; then
         test -f "$app"
     done
 fi
+
+echo "[TEST] Économie de données"
+./tests/test-data-saver.sh
 
 echo "[TEST] Chargeur de démarrage"
 python3 tests/test-chargeur.py

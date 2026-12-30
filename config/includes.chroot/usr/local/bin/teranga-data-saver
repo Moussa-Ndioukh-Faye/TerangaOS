@@ -6,14 +6,21 @@
 export TEXTDOMAIN=terangaos
 if command -v gettext >/dev/null 2>&1; then _() { gettext "$1"; }; else _() { printf '%s' "$1"; }; fi
 
+# Connexion qui mène à Internet : ni Docker, ni machine virtuelle. On la désigne
+# par son UUID, car son nom peut contenir n'importe quel caractère (« Box:4G »).
 active_connection() {
-    nmcli -t -f NAME,DEVICE connection show --active | awk -F: '$2 != "lo" {print $1; exit}'
+    local dev
+    dev=$(ip route show default 2>/dev/null | sed -n 's/.* dev \([^ ]*\).*/\1/p' | head -n 1)
+    [ -n "$dev" ] || return 0
+    nmcli -t -f UUID,DEVICE connection show --active | awk -F: -v dev="$dev" '$2 == dev {print $1; exit}'
 }
+
+is_metered() { [ "$(nmcli -g connection.metered connection show "$1")" = "yes" ]; }
 
 status() {
     local con
     con=$(active_connection)
-    if [ -n "$con" ] && [ "$(nmcli -g connection.metered connection show "$con")" = "yes" ]; then
+    if [ -n "$con" ] && is_metered "$con"; then
         echo "📡 $(_ "ÉCO")"
     else
         echo "🌐 $(_ "NORMAL")"
@@ -21,20 +28,26 @@ status() {
 }
 
 toggle() {
-    local con
+    local con nom
     con=$(active_connection)
     if [ -z "$con" ]; then
         notify-send -a "TérangaOS" -i network-offline "TérangaOS" "$(_ "Aucune connexion active")"
         return 1
     fi
-    if [ "$(nmcli -g connection.metered connection show "$con")" = "yes" ]; then
-        nmcli connection modify "$con" connection.metered no
-        notify-send -a "TérangaOS" -i network-transmit-receive "TérangaOS" "$(_ "Économie de données désactivée") ($con)"
+    nom=$(nmcli -e no -g connection.id connection show "$con")
+    # Ne jamais annoncer un changement que NetworkManager a refusé
+    if is_metered "$con"; then
+        nmcli connection modify "$con" connection.metered no || { echec "$nom"; return 1; }
+        notify-send -a "TérangaOS" -i network-transmit-receive "TérangaOS" "$(_ "Économie de données désactivée") ($nom)"
     else
-        nmcli connection modify "$con" connection.metered yes
+        nmcli connection modify "$con" connection.metered yes || { echec "$nom"; return 1; }
         pkill -f "ollama serve" 2>/dev/null || true
-        notify-send -a "TérangaOS" -i network-cellular-signal-weak "TérangaOS" "$(_ "Économie de données activée") ($con)"
+        notify-send -a "TérangaOS" -i network-cellular-signal-weak "TérangaOS" "$(_ "Économie de données activée") ($nom)"
     fi
+}
+
+echec() {
+    notify-send -a "TérangaOS" -i dialog-error "TérangaOS" "$(_ "Réglage de la connexion impossible") ($1)"
 }
 
 case "${1:-toggle}" in
