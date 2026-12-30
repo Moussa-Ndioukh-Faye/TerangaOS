@@ -463,7 +463,7 @@ if MISE_A_JOUR:
     def voir(t, c, dl=60): r = d.agent(c, dl); print("####", t, "code", r[0], "\n" + r[1][-2500:], flush=True); return r[0]
     d.agent("sed -i 's/^Version: .*/Version: 1.3/' /dev/null; dpkg-query -W terangaos-core")
     voir("verifier", "runuser -l testeur -c 'teranga-maj --verifier'", 200)
-    voir("faux ancien", "printf '#!/bin/bash\\necho 1.3\\n' > /usr/local/sbin/x; sed -i 's|^installee() .*|installee() { echo 1.3; }|' /usr/local/bin/teranga-maj; grep -n '^installee' /usr/local/bin/teranga-maj")
+    voir("faux ancien", "printf '#!/bin/bash\\necho 1.3\\n' > /usr/local/sbin/x; sed -i 's|^installee() .*|installee() { echo 1.3; }|' /usr/bin/teranga-maj; grep -n '^installee' /usr/bin/teranga-maj")
     d.agent(SESSION.replace("--pipe --wait ", "") + "teranga-maj --avertir", 30); time.sleep(12); d.capture("maj-avertissement")
     voir("memoire", "ls -la /home/testeur/.local/state/terangaos; pgrep -af notify-send")
     d.agent(SESSION.replace("--pipe --wait ", "") + "gtk-launch org.terangaos.MiseAJour", 30); time.sleep(20); d.capture("maj-fenetre")
