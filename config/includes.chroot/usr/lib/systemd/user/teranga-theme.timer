@@ -1,0 +1,9 @@
+[Unit]
+Description=Passage au thème de jour (6 h) et de nuit (18 h)
+
+[Timer]
+OnCalendar=*-*-* 06,18:00:00
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

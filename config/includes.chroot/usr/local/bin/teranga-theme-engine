@@ -1,23 +1,38 @@
 #!/bin/bash
 # TérangaOS — thème dynamique Djolof (jour) / Harmattan (nuit) pour GNOME
-# Lancé à l'ouverture de session (/etc/xdg/autostart/teranga-theme-engine.desktop)
+# Lancé à l'ouverture de session (/etc/xdg/autostart/teranga-theme-engine.desktop),
+# puis à 6 h et à 18 h (--heure, teranga-theme.timer).
 
 # Traductions (EF-21) : fichiers /usr/share/locale/*/LC_MESSAGES/terangaos.mo
 export TEXTDOMAIN=terangaos
 if command -v gettext >/dev/null 2>&1; then _() { gettext "$1"; }; else _() { printf '%s' "$1"; }; fi
 
 HEURE=$(date +%-H)
+INTERFACE=org.gnome.desktop.interface
+# Dernier style posé par ce script. Si le style actuel est différent, c'est que
+# l'utilisateur a choisi le sien : on le garde. Revenir au style posé ici suffit
+# à reprendre le changement automatique.
+MEMOIRE="${XDG_CONFIG_HOME:-$HOME/.config}/terangaos/theme-auto"
 
 if [ "$HEURE" -ge 6 ] && [ "$HEURE" -lt 18 ]; then
-    gsettings set org.gnome.desktop.interface color-scheme 'default'
-    gsettings set org.gnome.desktop.interface gtk-theme 'Yaru'
+    STYLE=default THEME=Yaru
     MODE="$(_ "Djolof (jour)")"
 else
-    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
-    gsettings set org.gnome.desktop.interface gtk-theme 'Yaru-dark'
+    STYLE=prefer-dark THEME=Yaru-dark
     MODE="$(_ "Harmattan (soir)")"
 fi
-gsettings set org.gnome.desktop.interface accent-color 'orange' 2>/dev/null || true
+
+ACTUEL=$(gsettings get "$INTERFACE" color-scheme | tr -d "'")
+if [ ! -s "$MEMOIRE" ] || [ "$ACTUEL" = "$(cat "$MEMOIRE")" ]; then
+    gsettings set "$INTERFACE" color-scheme "$STYLE"
+    # Un thème installé par l'utilisateur n'est pas remplacé
+    case "$(gsettings get "$INTERFACE" gtk-theme)" in
+        "'Yaru'" | "'Yaru-dark'") gsettings set "$INTERFACE" gtk-theme "$THEME" ;;
+    esac
+    mkdir -p "${MEMOIRE%/*}"
+    echo "$STYLE" > "$MEMOIRE"
+fi
+[ "${1:-}" != "--heure" ] || exit 0
 
 FERIE=$(teranga-calendar)
 if [ "$FERIE" != "Dakar, Sénégal" ]; then
