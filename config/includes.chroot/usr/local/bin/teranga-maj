@@ -46,7 +46,13 @@ mettre_a_jour() {
         printf '%s\n' "$(_ "Le site ne répond pas. Vérifiez Internet, puis relancez.")"
         return 1
     fi
-    if [ "${1:-}" = --verifier ] || [ "$(id -u)" = 0 ]; then bash "$script" "$@"; else sudo bash "$script" "$@"; fi
+    if [ "${1:-}" = --verifier ] || [ "$(id -u)" = 0 ]; then
+        bash "$script" "$@"
+    else
+        printf '%s\n' "$(_ "Mise à jour de TérangaOS. Vos fichiers sont gardés.")" \
+            "$(_ "Tapez votre mot de passe, puis Entrée (rien ne s'affiche pendant la saisie).")" ""
+        sudo bash "$script" "$@"
+    fi
     code=$?
     rm -f "$script"
     return "$code"
