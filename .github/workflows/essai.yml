@@ -1,0 +1,20 @@
+name: Essai
+on: {push: {branches: ['essai/tmaj']}}
+permissions: {contents: read}
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf python3-pil xorriso apt-utils
+          sudo chmod 666 /dev/kvm
+          tests/preparer-mise-a-jour.sh /tmp/maj
+          curl -sLo /tmp/t.iso https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases/download/v1.4.1/terangaos-1.4.1-core-amd64.iso
+      - env: {DISQUE: sata, INTERNET: 'oui', PARCOURS: droit, MISE_A_JOUR: /tmp/maj}
+        run: tests/test-installation-qemu.py /tmp/t.iso /tmp/cap uefi
+      - if: always()
+        run: |
+          cd /tmp/cap || exit 0
+          for f in maj-*.png; do echo "=== CAPTURE $f"; python3 -c "import sys,io,base64;from PIL import Image;i=Image.open(sys.argv[1]).convert('RGB');b=io.BytesIO();i.save(b,'JPEG',quality=80);print(base64.b64encode(b.getvalue()).decode())" "$f" | fold -w 8000; echo; echo "=== FIN $f"; done
