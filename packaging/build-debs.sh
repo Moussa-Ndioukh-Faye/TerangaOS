@@ -24,7 +24,7 @@ OUT=$(realpath -m "${1:-build/debs}")
 VERSION=${VERSION:-$(tr -d '[:space:]' < VERSION)}
 # Paquets natifs (pas de révision Debian) ; DEB_SUFFIXE permet « 1.1+2 » pour un correctif
 DEB_VERSION="$VERSION${DEB_SUFFIXE:-}"
-APT_URL=${APT_URL:-https://terangaos.vercel.app/apt}
+APT_URL=${APT_URL:-https://terangaos.com/apt}
 CLE_APT=${CLE_APT:-packaging/terangaos-archive-keyring.asc}
 MAINTAINER="Moussa Ndioukh Faye <fayemoussandioukh@gmail.com>"
 HOMEPAGE="https://github.com/Moussa-Ndioukh-Faye/TerangaOS"

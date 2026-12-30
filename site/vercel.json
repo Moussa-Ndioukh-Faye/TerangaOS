@@ -29,8 +29,14 @@
   ],
   "redirects": [
     { "source": "/apt/:path*", "destination": "https://moussa-ndioukh-faye.github.io/TerangaOS/apt/:path*", "permanent": false },
+    {
+      "source": "/:chemin((?!mettre-a-jour\\.sh$|version\\.txt$).*)",
+      "has": [{ "type": "host", "value": "terangaos.vercel.app" }],
+      "destination": "https://terangaos.com/:chemin",
+      "permanent": true
+    },
     { "source": "/download", "destination": "/telecharger", "permanent": true },
     { "source": "/docs", "destination": "/documentation", "permanent": true },
-    { "source": "/notes-de-version", "destination": "/notes-de-version/1.3", "permanent": false }
+    { "source": "/notes-de-version", "destination": "/notes-de-version/1.4.1", "permanent": false }
   ]
 }

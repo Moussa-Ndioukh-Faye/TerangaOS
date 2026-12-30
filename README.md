@@ -10,10 +10,10 @@
 [![Version](https://img.shields.io/github/v/release/Moussa-Ndioukh-Faye/TerangaOS?include_prereleases&style=flat-square&label=version&color=c85200)](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases)
 [![Licence](https://img.shields.io/badge/licence-GPL--3.0-4a2a12?style=flat-square)](LICENSE)
 
-[Site officiel](https://terangaos.vercel.app) &nbsp;|&nbsp;
-[Télécharger](https://terangaos.vercel.app/telecharger) &nbsp;|&nbsp;
-[Documentation](https://terangaos.vercel.app/documentation) &nbsp;|&nbsp;
-[Dépannage](https://terangaos.vercel.app/depannage) &nbsp;|&nbsp;
+[Site officiel](https://terangaos.com) &nbsp;|&nbsp;
+[Télécharger](https://terangaos.com/telecharger) &nbsp;|&nbsp;
+[Documentation](https://terangaos.com/documentation) &nbsp;|&nbsp;
+[Dépannage](https://terangaos.com/depannage) &nbsp;|&nbsp;
 [Contribuer](CONTRIBUTING.md)
 
 </div>
@@ -87,7 +87,7 @@ pour `ia`), 25 Go de disque (40 Go pour `ia`), BIOS ou UEFI.
 ## Installation
 
 **1. Télécharger** l'édition choisie depuis le
-[site officiel](https://terangaos.vercel.app/telecharger), avec son fichier
+[site officiel](https://terangaos.com/telecharger), avec son fichier
 `.sha256` depuis les
 [versions](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases), puis
 vérifier l'image :
@@ -104,7 +104,7 @@ s'ouvre sans mot de passe et ne modifie pas le disque.
 
 **4. Installer** avec l'icône « Installer » du dock.
 
-Le [guide d'installation](https://terangaos.vercel.app/documentation#installer)
+Le [guide d'installation](https://terangaos.com/documentation#installer)
 détaille chaque étape.
 
 ## Mettre à jour
@@ -113,13 +113,13 @@ Depuis une version 1.2, 1.2.1, 1.3 ou 1.4 installée, sans réinstaller. Sauvega
 fichiers avant :
 
 ```bash
-wget -O mettre-a-jour.sh https://terangaos.vercel.app/mettre-a-jour.sh
+wget -O mettre-a-jour.sh https://terangaos.com/mettre-a-jour.sh
 sudo bash mettre-a-jour.sh
 ```
 
-Un problème ? La page [Dépannage](https://terangaos.vercel.app/depannage) réunit
+Un problème ? La page [Dépannage](https://terangaos.com/depannage) réunit
 les erreurs fréquentes et leurs solutions. Vous venez de Windows ? Voici
-[vos repères](https://terangaos.vercel.app/venir-de-windows).
+[vos repères](https://terangaos.com/venir-de-windows).
 
 ## Construire l'image
 

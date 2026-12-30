@@ -18,7 +18,7 @@ jobs:
     name: IndexNow
     runs-on: ubuntu-latest
     env:
-      SITE: https://terangaos.vercel.app
+      SITE: https://terangaos.com
       CLE: 0f86c09dffebd0b459da733e6bbc250c
     steps:
       - name: Attendre la mise en ligne

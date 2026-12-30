@@ -2,7 +2,7 @@
 
 Bienvenue dans TérangaOS, la distribution Linux libre basée sur Debian 13 et
 pensée au Sénégal. Ce guide est disponible sans connexion Internet. La
-version en ligne est sur <https://terangaos.vercel.app/documentation>.
+version en ligne est sur <https://terangaos.com/documentation>.
 
 ## 1. Premiers pas
 

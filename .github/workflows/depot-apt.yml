@@ -1,7 +1,7 @@
 name: Dépôt APT
 
 # Publie le dépôt de mises à jour (GitHub Pages) avec les paquets de la version
-# actuelle, déjà publiée et validée. Adresse : https://terangaos.vercel.app/apt
+# actuelle, déjà publiée et validée. Adresse : https://terangaos.com/apt
 #
 # Lancement : par « Publication », à la main, ou quand la clé publique change.
 # Prérequis : secret APT_GPG_PRIVATE_KEY et Settings > Pages > Source :

@@ -16,7 +16,7 @@ interface Props {
 }
 
 const { titre, description, image = "/images/og-terangaos.jpg", type = "website", jsonld = null, scripts = [], noindex = false, imageHeros = null } = Astro.props;
-const site = Astro.site ?? new URL("https://terangaos.vercel.app");
+const site = Astro.site ?? new URL("https://terangaos.com");
 // Sans barre finale : c'est l'adresse servie (trailingSlash: false sur Vercel)
 const chemin = Astro.url.pathname.replace(/(.)\/$/, "$1");
 const canonique = new URL(chemin, site).href;
