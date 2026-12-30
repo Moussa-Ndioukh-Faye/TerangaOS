@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Nouvelle version de TérangaOS
+Exec=teranga-maj --avertir
+OnlyShowIn=GNOME;
+NoDisplay=true
+X-GNOME-Autostart-Delay=90

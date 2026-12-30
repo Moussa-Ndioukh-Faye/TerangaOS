@@ -192,6 +192,7 @@ function buildShortcutsMenu(menu) {
 function buildSystemMenu(menu) {
     addItem(menu, 'Paramètres', 'preferences-system-symbolic', () => launchApp('org.gnome.Settings.desktop'));
     addItem(menu, 'Logiciels', 'system-software-install-symbolic', () => launchApp('org.gnome.Software.desktop'));
+    addItem(menu, 'Mettre à jour TérangaOS', 'software-update-available-symbolic', () => launchApp('org.terangaos.MiseAJour.desktop'));
     addItem(menu, 'Moniteur système', 'utilities-system-monitor-symbolic', () => launchApp('org.gnome.SystemMonitor.desktop'));
     addItem(menu, 'Terminal', 'utilities-terminal-symbolic', () => launchApp('org.gnome.Console.desktop'));
     addItem(menu, 'Atelier', 'applications-engineering-symbolic', () => launchApp('org.terangaos.Atelier.desktop'));

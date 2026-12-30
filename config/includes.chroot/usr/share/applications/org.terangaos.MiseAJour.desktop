@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Mettre à jour TérangaOS
+Comment=Passer à la dernière version sans réinstaller
+Exec=teranga-maj --fenetre
+Icon=teranga-installer
+Terminal=false
+Categories=System;
+Keywords=mise à jour;version;update;upgrade;terangaos;
