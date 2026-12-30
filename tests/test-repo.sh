@@ -54,6 +54,9 @@ for f in gtk3-clair gtk3-sombre gtk4; do test -s "$partage/terangaos/gtk/$f.css"
 test -s "$partage/terangaos/calamares/stylesheet.qss"
 for m in "$partage"/gnome-shell/extensions/terangaos-*/metadata.json "$partage"/icons/TerangaOS/index.theme; do test -s "$m"; done
 
+echo "[TEST] Thème selon l'heure"
+tests/test-theme.sh
+
 echo "[TEST] Traductions (EF-21)"
 test -s po/terangaos.pot
 for lang in en wo; do

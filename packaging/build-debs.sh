@@ -59,6 +59,9 @@ DESKTOP_PATHS=(
     etc/terangaos/docs
     etc/xdg/autostart
     etc/xdg/fastfetch
+    usr/lib/systemd/user/teranga-theme.service
+    usr/lib/systemd/user/teranga-theme.timer
+    usr/lib/systemd/user/timers.target.wants/teranga-theme.timer
     etc/xdg/mimeapps.list
     etc/wireplumber/wireplumber.conf.d/50-terangaos.conf
 )
