@@ -1,0 +1,13 @@
+name: Essai
+on: {push: {branches: ['essai/dns']}}
+permissions: {contents: read}
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          for h in terangaos.com terangaos.vercel.app; do echo "R $h $(wget -qO- https://$h/mettre-a-jour.sh | grep -c 'sudo bash$') $(wget -qO- https://$h/mettre-a-jour.sh | sha256sum | head -c 12)"; done
+          echo "R doc $(curl -s https://terangaos.com/documentation | grep -c 'wget -qO- https://terangaos.com/mettre-a-jour.sh | sudo bash')"
+          wget -qO- https://terangaos.com/mettre-a-jour.sh | bash 2>&1 | sed 's/^/R /'
+          dig +short MX terangaos.com | sed 's/^/R mx /'; (sleep 3; echo QUIT) | timeout 15 nc mail.terangaos.com 25 | head -2 | sed 's/^/R smtp /'; whois terangaos.com 2>/dev/null | grep -iE "status|expir" | sed 's/^/R /' | sort -u
