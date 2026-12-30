@@ -61,14 +61,14 @@
     \fill[jaune] ($(current page.south west)+(0.3333\paperwidth,0)$) rectangle ($(current page.south west)+(0.6667\paperwidth,0.09)$);
     \fill[rouge] ($(current page.south west)+(0.6667\paperwidth,0)$) rectangle ($(current page.south east)+(0,0.09)$);
     \node[star,star points=5,star point ratio=2.4,fill=vert,minimum size=0.26cm,inner sep=0] at ($(current page.south)+(0,0.045)$) {};
-    \node[anchor=south west,font=\scriptsize\bfseries,text=brunclair] at ($(current page.south west)+(0.9,0.25)$) {TérangaOS 1.4 «~Djolof~»};
+    \node[anchor=south west,font=\scriptsize\bfseries,text=brunclair] at ($(current page.south west)+(0.9,0.25)$) {TérangaOS 1.4.1 «~Djolof~»};
     \node[anchor=south east,font=\scriptsize\bfseries,text=brunclair] at ($(current page.south east)+(-0.6,0.25)$) {\insertframenumber\,/\,\inserttotalframenumber};
     \node[anchor=north east] at ($(current page.north east)+(-0.45,-0.3)$) {\includegraphics[height=0.8cm]{terangaos-emblem.png}};
   \end{tikzpicture}\vspace*{0.65cm}}
 
 \newcommand{\pastille}[2]{\tikz[baseline=(t.base)]\node[fill=#1,text=white,rounded corners=3pt,inner sep=3pt,font=\scriptsize\bfseries](t){#2};}
 \newcommand{\carte}[3]{% couleur, titre, texte
-  \begin{tikzpicture}\node[fill=#1,rounded corners=6pt,text width=\linewidth-12pt,inner sep=6pt,align=left]{{\bfseries #2}\\[2pt]{\small #3}};\end{tikzpicture}}
+  \begin{tikzpicture}\node[fill=#1,rounded corners=6pt,text width=\linewidth-12pt,inner sep=6pt,align=left]{\raggedright\hyphenpenalty=10000{\bfseries #2}\\[2pt]{\small #3}};\end{tikzpicture}}
 
 \title{TérangaOS}
 \subtitle{Une distribution Linux libre, pensée pour le Sénégal}
@@ -87,8 +87,8 @@
   \node at ($(current page.center)+(-4.0,0.15)$) {\includegraphics[height=5.6cm]{terangaos-logo-full-light.png}};
   \node[anchor=west,text width=7.4cm,align=left] at ($(current page.center)+(0.0,0.75)$) {%
     {\color{or}\bfseries\scriptsize PRÉSENTATION DU PROJET}\\[5pt]
-    {\color{creme}\bfseries\fontsize{19}{23}\selectfont Une distribution Linux libre, pensée pour le Sénégal}\\[7pt]
-    {\color{creme}\lightfont\small TérangaOS 1.4 «~Djolof~» — Debian 13 · GNOME 48}};
+    {\color{creme}\bfseries\fontsize{19}{23}\selectfont Une distribution\\ Linux libre, pensée\\ pour le Sénégal}\\[7pt]
+    {\color{creme}\lightfont\small TérangaOS 1.4.1 «~Djolof~» · terangaos.com}};
   \node[anchor=west,text width=7.4cm,align=left] at ($(current page.center)+(0.0,-2.3)$) {%
     {\color{creme}\bfseries Moussa Ndioukh Faye}\\[1pt]
     {\color{creme}\footnotesize Licence 3 GLSI — ESP / UCAD, Dakar · Décembre 2026}};
@@ -100,26 +100,6 @@
 \end{frame}}
 
 % ============================================================================ 2
-\begin{frame}{Plan de la présentation}
-\begin{columns}[T]
-\column{0.48\textwidth}
-\begin{enumerate}
-  \item Contexte et problématique
-  \item TérangaOS en bref
-  \item Architecture et choix techniques
-  \item Fabrication de l'image ISO
-\end{enumerate}
-\column{0.48\textwidth}
-\begin{enumerate}\setcounter{enumi}{4}
-  \item Design «~Djolof~» et applications
-  \item Sécurité et qualité
-  \item Bilan, projet open source
-  \item Perspectives et démonstration
-\end{enumerate}
-\end{columns}
-\end{frame}
-
-% ============================================================================ 3
 \begin{frame}{Contexte}
 \begin{columns}[T]
 \column{0.55\textwidth}
@@ -139,14 +119,14 @@
 \end{columns}
 \end{frame}
 
-% ============================================================================ 4
+% ============================================================================ 3
 \begin{frame}{Objectifs}
 \begin{columns}[T]
 \column{0.32\textwidth}
 \carte{creme}{1. Essayer et installer}{Démarrer sans rien installer, puis installer simplement avec son propre compte.}\\[6pt]
 \carte{creme}{2. Une identité}{Une interface soignée et familière : le design «~Djolof~».}
 \column{0.32\textwidth}
-\carte{creme}{3. Outils prêts}{Développement, cybersécurité et intelligence artificielle selon la variante.}\\[6pt]
+\carte{creme}{3. Outils prêts}{Développement, cybersécurité et intelligence artificielle selon l'édition.}\\[6pt]
 \carte{creme}{4. Usages locaux}{Français, services sénégalais, économie de données.}
 \column{0.32\textwidth}
 \carte{creme}{5. Fabrication vérifiable}{ISO reconstruite automatiquement, avec empreinte et inventaire.}\\[6pt]
@@ -154,50 +134,70 @@
 \end{columns}
 \end{frame}
 
-% ============================================================================ 5
-\begin{frame}{TérangaOS en bref}
-\begin{columns}[c]
-\column{0.46\textwidth}
-\begin{itemize}\small
-  \item \textbf{Distribution dérivée de Debian 13} «~trixie~»
-  \item \textbf{Bureau GNOME 48} transformé selon la maquette «~Djolof~»
-  \item \textbf{Image ISO live} : on l'essaie, puis on l'installe
-  \item \textbf{Français, AZERTY, heure de Dakar} par défaut
-  \item \textbf{Licence libre} GNU GPL v3
-\end{itemize}
-\vspace{4pt}
-{\small\color{gristexte}«~Téranga~» : l'hospitalité, en wolof.}
-\column{0.52\textwidth}
-\centering
-\begin{tikzpicture}[font=\scriptsize]
-  \draw[fill=orange!15,draw=orange,rounded corners=8pt,line width=0.7pt] (0,0) rectangle (7.6,4.4);
-  \node[anchor=north west,font=\bfseries\small\color{orange!80!black}] at (0.15,4.35) {full};
-  \node[anchor=north west,text width=1.9cm,text=brun] at (5.6,3.5) {\textbf{+ IA}\\Ollama, PyTorch, Jupyter};
-  \draw[fill=brunclair!15,draw=brunclair,rounded corners=6pt,line width=0.7pt] (0.25,0.25) rectangle (5.45,3.75);
-  \node[anchor=north west,font=\bfseries\small\color{brunclair}] at (0.4,3.7) {cyber};
-  \node[anchor=north west,text width=1.9cm,text=brun] at (3.4,3.05) {\textbf{+ cyber}\\nmap, Wireshark, hashcat…};
-  \draw[fill=brun,rounded corners=5pt] (0.5,0.5) rectangle (3.25,3.05);
-  \node[anchor=north west,font=\bfseries\small\color{or}] at (0.6,3.0) {core};
-  \node[anchor=north west,text width=2.5cm,text=creme] at (0.6,2.5) {Debian 13, GNOME 48, développement, applis TérangaOS, installateur};
-\end{tikzpicture}\\[2pt]
-{\scriptsize\color{gristexte}Trois variantes emboîtées}
+% ============================================================================ 4
+\begin{frame}{Trois éditions}
+\begin{columns}[T]
+\column{0.32\textwidth}
+\carte{creme}{Core}{\textbf{Tous les jours et programmation}\\[3pt] Firefox, Atelier, Geany, Python, Node.js, Git, Docker, C/C++\\[6pt] ISO de 1,8 Go\\ 4 Go de mémoire\\ 25 Go de disque}
+\column{0.32\textwidth}
+\carte{creme}{Cyber}{\textbf{Core et la cybersécurité}\\[3pt] Wireshark, nmap, Zenmap, sqlmap, hashcat, hydra, Metasploit\\[6pt] ISO de 2 Go\\ 4 Go de mémoire\\ 30 Go de disque}
+\column{0.32\textwidth}
+\carte{or!40}{IA (nouveau)}{\textbf{Core et l'IA sur votre ordinateur}\\[3pt] Ollama, JupyterLab, PyTorch, Transformers\\[6pt] ISO de 2,3 Go\\ 8 Go de mémoire\\ 40 Go de disque}
 \end{columns}
+\vspace{0.4cm}
+\centering{\small Même bureau, mêmes mises à jour : seuls les outils installés changent.}
+\end{frame}
+
+% ============================================================================ 5
+\begin{frame}{Le bureau}
+\centering
+\includegraphics[width=0.74\textwidth]{v14-bureau.jpg}\\[3pt]
+{\footnotesize\color{gristexte}Menus en haut, dock avec le nom des applications, état du système et du réseau}
 \end{frame}
 
 % ============================================================================ 6
-\begin{frame}{Le bureau TérangaOS}
+\begin{frame}{Vous venez de Windows ?}
 \centering
-\includegraphics[width=0.72\textwidth]{capture-bureau.jpg}\\[2pt]
-{\scriptsize\color{gristexte}Logo et menus Applications / Raccourcis / Système · date complète · dock avec libellés · widgets Système et Réseau}
+\includegraphics[width=0.74\textwidth]{v14-barre-en-bas.jpg}\\[3pt]
+{\footnotesize\color{gristexte}Choisissez la barre en bas au premier démarrage}
 \end{frame}
 
 % ============================================================================ 7
+\begin{frame}{L'Atelier}
+\begin{columns}[c]
+\column{0.56\textwidth}
+\includegraphics[width=\linewidth]{v14-atelier.jpg}
+\column{0.4\textwidth}
+\begin{itemize}
+  \item ses logiciels rangés par métier
+  \item quotidien, développement, cybersécurité, IA
+  \item \textbf{Ouvrir} ce qui est là, \textbf{Installer} le reste en un clic
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ============================================================================ 8
+\begin{frame}{Services Sénégal}
+\begin{columns}[c]
+\column{0.56\textwidth}
+\includegraphics[width=\linewidth]{v14-services.jpg}
+\column{0.4\textwidth}
+\begin{itemize}
+  \item \textbf{urgences} visibles sans Internet
+  \item démarches et impôts
+  \item factures et paiement mobile
+  \item recherche rapide d'un service
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ============================================================================ 9
 \begin{frame}{Architecture en cinq couches}
 \centering
 \begin{tikzpicture}[c/.style={rounded corners=4pt,minimum width=10.4cm,minimum height=0.95cm,align=center,font=\footnotesize}]
-  \node[c,fill=orange!90!black,text=white] (a) {\textbf{Applications TérangaOS} — Accueil, Services Sénégal, Économie de données};
-  \node[c,fill=orange!65,text=brun,below=3pt of a] (b) {\textbf{Interface GNOME 48} — extension TérangaOS Shell, thème, logo, fonds};
-  \node[c,fill=or!50,text=brun,below=3pt of b] (c) {\textbf{Outils par variante} — développement · cybersécurité · IA};
+  \node[c,fill=orange!90!black,text=white] (a) {\textbf{Applications TérangaOS} — Accueil, Atelier, Services Sénégal};
+  \node[c,fill=orange!65,text=brun,below=3pt of a] (b) {\textbf{Interface GNOME 48} — extension TérangaOS Shell, thème, icônes, fonds};
+  \node[c,fill=or!50,text=brun,below=3pt of b] (c) {\textbf{Outils par édition} — développement · cybersécurité · IA};
   \node[c,fill=brunclair!30,text=brun,below=3pt of c] (d) {\textbf{Base Debian 13} — paquets, systemd, réseau, mises à jour de sécurité};
   \node[c,fill=brun,text=creme,below=3pt of d] (e) {\textbf{Noyau Linux et système live} — live-boot, live-config, Calamares};
   \draw[decorate,decoration={brace,amplitude=5pt},orange,line width=0.8pt] ($(a.north east)+(0.2,0)$) -- ($(c.south east)+(0.2,0)$) node[midway,right=7pt,font=\scriptsize\bfseries,align=left,text=orange!80!black] {Ajouté par\\TérangaOS};
@@ -205,7 +205,7 @@
 \end{tikzpicture}
 \end{frame}
 
-% ============================================================================ 8
+% ============================================================================ 10
 \begin{frame}{Les choix techniques}
 \small
 \footnotesize\renewcommand{\arraystretch}{1.15}\begin{tabularx}{\textwidth}{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
@@ -216,268 +216,117 @@ Base Debian 13 & Stable, outil \texttt{live-build} officiel, équipe sécurité 
 Bureau GNOME 48 & Bureau officiel de Debian 13, familier & Hyprland : absent de Debian 13 \\
 Build dans Docker & Une commande identique pour tous & Installer Debian à côté \\
 Extension maison & Reproduit exactement la maquette & Assembler des extensions fragiles \\
-Images créées par code & Redistribuables sans risque & Photos trouvées sur Internet \\
 \bottomrule
 \end{tabularx}\\[6pt]
 {\scriptsize\color{gristexte}Chaque décision est consignée dans une fiche (ADR), dans \texttt{docs/decisions/}.}
 \end{frame}
 
-% ============================================================================ 9
-\begin{frame}{Fabrication de l'image ISO}
-\centering
-\begin{tikzpicture}[node distance=0.25cm,font=\scriptsize,
-  e/.style={rounded corners=4pt,fill=creme,text=brun,minimum height=1.15cm,text width=1.68cm,align=center},
-  k/.style={e,fill=orange!85!black,text=white},
-  m/.style={e,fill=brun,text=creme},
-  fl/.style={-{Stealth},brunclair,line width=0.8pt}]
-  \node[k] (a) {\textbf{build-docker.sh}\\sur Ubuntu};
-  \node[e,right=of a] (b) {\textbf{Conteneur}\\Debian 13};
-  \node[k,right=of b] (c) {\textbf{build.sh}\\vérifie, prépare};
-  \node[e,right=of c] (d) {\textbf{bootstrap}\\Debian minimale};
-  \node[e,right=of d] (f) {\textbf{chroot}\\paquets, hooks};
-  \node[m,right=of f] (g) {\textbf{ISO}\\+ SHA256 + SBOM};
-  \foreach \x/\y in {a/b,b/c,c/d,d/f,f/g} \draw[fl] (\x) -- (\y);
-\end{tikzpicture}
-\vspace{0.4cm}
-\begin{columns}[T]
-\column{0.32\textwidth}\carte{creme}{Les ingrédients}{7 listes de paquets (base, bureau, dév., cyber, IA…).}
-\column{0.32\textwidth}\carte{creme}{Les étapes}{6 scripts (hooks) : langue, design, installateur, outils, inventaire.}
-\column{0.32\textwidth}\carte{creme}{La décoration}{Fichiers copiés tels quels : extension, thème, applis, images.}
-\end{columns}
-\vspace{0.25cm}
-{\footnotesize Une commande : \texttt{\color{orange!80!black}./build-docker.sh --variant core} → ISO de 2 Go en 30 à 45 min}
-\end{frame}
-
-% ============================================================================ 10
-\begin{frame}{Le design «~Djolof~»}
-\begin{columns}[c]
-\column{0.3\textwidth}
-\centering\includegraphics[width=0.95\linewidth]{terangaos-logo-full.png}
-\column{0.66\textwidth}
-\begin{itemize}\small
-  \item \textbf{Logo} : croissant doré, baobab, terre — redessiné en vectoriel
-  \item \textbf{Palette} : \pastille{brun}{brun} \pastille{orange}{orange} \pastille{or}{or} \pastille{brunclair}{terre}
-  \item \textbf{Police} Ubuntu, thème Yaru, accent orange
-  \item \textbf{Fonds d'écran originaux} en 4K, dessinés par code
-  \item Logo sur les écrans de \textbf{démarrage} et de \textbf{connexion}
-  \item Mode jour «~Djolof~», mode soir «~Harmattan~»
-\end{itemize}
-\vspace{2pt}
-\includegraphics[width=0.4\linewidth]{fond-savane-signe.jpg}\hspace{6pt}\includegraphics[width=0.4\linewidth]{fond-baobab.jpg}
-\end{columns}
-\end{frame}
-
 % ============================================================================ 11
-\begin{frame}{L'extension «~TérangaOS Shell~»}
-\begin{columns}[c]
-\column{0.55\textwidth}
-\includegraphics[width=\linewidth]{capture-applications.jpg}
-\column{0.42\textwidth}
-\small
-Écrite pour le projet (JavaScript, GNOME 46 à 48) :
-\begin{itemize}
-  \item logo + menus \textbf{Applications}, \textbf{Raccourcis}, \textbf{Système}
-  \item date complète «~Sam. 27 Déc. 2025 • 14:32~»
-  \item \textbf{dock} vertical avec le nom de chaque application
-  \item \textbf{widgets} CPU, mémoire, disque et réseau, lus dans \texttt{/proc} toutes les 2 s
+\begin{frame}{Sécurité}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{\color{brunmoyen}Dans le système installé}
+\begin{itemize}\small
+  \item pare-feu actif, aucun port ouvert au réseau
+  \item AppArmor actif
+  \item aucun mot de passe par défaut
+  \item correctifs de sécurité de Debian installés automatiquement
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{\color{brunmoyen}Dans la fabrication}
+\begin{itemize}\small
+  \item composants externes \textbf{épinglés} (version, commit, SHA256)
+  \item chaque ISO est livrée avec son \textbf{empreinte SHA256}
+  \item \textbf{inventaire} de tous les paquets (SBOM)
+  \item page de sécurité pour signaler une faille
 \end{itemize}
 \end{columns}
 \end{frame}
 
 % ============================================================================ 12
-\begin{frame}{Les applications TérangaOS}
-\begin{columns}[c]
+\begin{frame}{Testé avant chaque publication}
+\begin{columns}[T]
 \column{0.5\textwidth}
-\includegraphics[width=\linewidth]{accueil-a-propos.png}\\[2pt]
-{\scriptsize\color{gristexte}Application Accueil (GTK 4 / libadwaita)}
-\column{0.47\textwidth}
-\small
-\begin{itemize}
-  \item \textbf{Accueil} : présentation, fonctionnalités, licence
-  \item \textbf{Services Sénégal} : urgences, e-Sénégal, Senelec, Sen'Eau, Wave, ESP… (\texttt{Super+Alt+S})
-  \item \textbf{Économie de données} : plus de téléchargements en arrière-plan sur forfait mobile
-  \item \textbf{Jours fériés} du Sénégal
-  \item \textbf{teranga-check} : vérifie les outils installés
+\small Chaque ISO est installée \textbf{cinq fois en entier}, dans des machines virtuelles :
+\begin{itemize}\small
+  \item UEFI et BIOS
+  \item sans chargeur de démarrage choisi, puis mise à jour du système
+  \item à côté de Windows, dans les deux modes
 \end{itemize}
+\small Sont contrôlés : démarrage, session, langue, pare-feu, applications et outils annoncés.
+\column{0.44\textwidth}
+\begin{block}{Règle}
+\small Une ISO qui échoue n'est pas publiée.
+\end{block}
+\begin{block}{Limite actuelle}
+\small Peu d'essais sur de vrais ordinateurs : vos retours sont précieux.
+\end{block}
 \end{columns}
 \end{frame}
 
 % ============================================================================ 13
-\begin{frame}{Démarrage et installation}
-\centering
-\begin{tikzpicture}[node distance=0.2cm,font=\tiny,
-  s/.style={rounded corners=3pt,fill=creme,text=brun,minimum height=0.85cm,text width=1.15cm,inner sep=2pt,align=center},
-  t/.style={s,fill=orange!85!black,text=white},
-  fl/.style={-{Stealth},brunclair,line width=0.7pt}]
-  \node[s] (1) {BIOS / UEFI};
-  \node[s,right=of 1] (2) {GRUB};
-  \node[s,right=of 2] (3) {Noyau + logo};
-  \node[s,right=of 3] (4) {live-boot};
-  \node[s,right=of 4] (5) {systemd};
-  \node[t,right=of 5] (6) {live-config};
-  \node[t,right=of 6] (7) {GDM auto};
-  \node[t,right=of 7] (8) {Bureau};
-  \foreach \a/\b in {1/2,2/3,3/4,4/5,5/6,6/7,7/8} \draw[fl] (\a) -- (\b);
-\end{tikzpicture}
-\vspace{0.4cm}
+\begin{frame}{Un projet libre et ouvert}
 \begin{columns}[T]
-\column{0.47\textwidth}
-\begin{block}{Session d'essai}
-Bureau sans mot de passe, en français. Tout se passe en mémoire vive : l'ordinateur n'est pas modifié.
-\end{block}
-\column{0.47\textwidth}
-\begin{block}{Installation (Calamares)}
-Chacun choisit \textbf{son compte et son mot de passe}. Pas de connexion automatique ni de mot de passe root par défaut.
-\end{block}
+\column{0.48\textwidth}
+\textbf{\color{brunmoyen}Comment ça marche}
+\begin{itemize}\small
+  \item code public sous licence \textbf{GPL v3}
+  \item chaque modification passe par une \textbf{pull request}, des tests automatiques et une relecture
+  \item guide de contribution et code de conduite
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{\color{brunmoyen}Où aider}
+\begin{itemize}\small
+  \item essayer sur de vrais ordinateurs
+  \item traduire en wolof et en anglais
+  \item améliorer le bureau et la documentation
+  \item signaler une erreur, même petite
+\end{itemize}
 \end{columns}
+\vspace{0.5cm}
+\centering{\small\texttt{\color{orange!80!black}github.com/Moussa-Ndioukh-Faye/TerangaOS}}
 \end{frame}
 
 % ============================================================================ 14
-\begin{frame}{Sécurité et qualité}
+\begin{frame}{La suite}
 \begin{columns}[T]
-\column{0.48\textwidth}
-\textbf{\color{brunmoyen}Sécurité}
-\begin{itemize}\small
-  \item mises à jour de sécurité de Debian
-  \item composants externes \textbf{épinglés} (version, commit, SHA256)
-  \item ISO livrée avec \textbf{empreinte SHA256} et \textbf{inventaire des paquets} (SBOM)
-  \item chiffrement du disque possible, pas de mot de passe root
-  \item zram : mémoire compressée pour les petites machines
-\end{itemize}
-\column{0.48\textwidth}
-\textbf{\color{brunmoyen}Qualité}
-\begin{itemize}\small
-  \item \textbf{intégration continue} GitHub Actions à chaque modification
-  \item syntaxe, ShellCheck, tests de cohérence, extension, lanceurs
-  \item \textbf{build complet de l'ISO} à chaque mise à jour de \texttt{main}
-  \item interface testée dans un vrai GNOME Shell
-\end{itemize}
+\column{0.32\textwidth}\carte{creme}{Matériel réel}{Tester Wi-Fi, son, veille et Secure Boot sur des ordinateurs courants au Sénégal.}
+\column{0.32\textwidth}\carte{creme}{Mises à jour}{Ouvrir un dépôt APT signé : TérangaOS se mettra à jour comme les autres logiciels.}
+\column{0.32\textwidth}\carte{creme}{Communauté}{Un espace d'entraide relié au site, et plus de contenu en wolof.}
 \end{columns}
 \end{frame}
 
 % ============================================================================ 15
-\begin{frame}{Bilan : état des exigences}
-\begin{columns}[c]
-\column{0.55\textwidth}
-\centering
-\begin{tikzpicture}[font=\small]
-  \foreach \v/\c/\l/\y in {18/vert/Réalisées/3,9/or/À vérifier en réel/2,4/orange/Partielles/1,6/rouge!80!black/À faire/0} {
-    \fill[\c,rounded corners=2pt] (0,\y*0.85) rectangle (\v*0.3,\y*0.85+0.6);
-    \node[anchor=east,text=brun] at (-0.1,\y*0.85+0.3) {\l};
-    \node[anchor=west,font=\bfseries,text=brun] at (\v*0.3+0.1,\y*0.85+0.3) {\v};
-  }
-\end{tikzpicture}\\[4pt]
-{\scriptsize\color{gristexte}37 exigences du cahier des charges (TOS-CDC-001)}
-\column{0.42\textwidth}
-\small
-\begin{itemize}
-  \item ISO \emph{core} \textbf{construite avec succès} (2 Go), localement et dans la CI
-  \item design et extension \textbf{conformes à la maquette}
-  \item \textbf{à faire} : validation sur ordinateurs réels, paquets Debian TérangaOS, traductions
-\end{itemize}
+\begin{frame}{Essayer TérangaOS}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{enumerate}
+  \item Téléchargez une édition sur \textbf{terangaos.com}
+  \item Copiez l'ISO sur une clé USB vide (Rufus, balenaEtcher)
+  \item Démarrez l'ordinateur sur la clé
+  \item Choisissez «~Essayer~» : \alert{rien n'est effacé} sur l'ordinateur
+  \item S'il vous convient, installez-le, seul ou à côté de Windows
+\end{enumerate}
+\column{0.44\textwidth}
+\begin{block}{Il vous faut}
+\small Un PC 64 bits, 4 Go de mémoire et 25 Go de disque (8 Go et 40 Go pour l'édition IA).
+\end{block}
+\begin{block}{Avant d'installer}
+\small Sauvegardez vos fichiers importants sur un autre support.
+\end{block}
 \end{columns}
 \end{frame}
 
 % ============================================================================ 16
-\begin{frame}{Un projet open source}
-\begin{columns}[c]
-\column{0.5\textwidth}
-\centering
-\begin{tikzpicture}[node distance=0.25cm,font=\scriptsize,
-  e/.style={rounded corners=4pt,fill=creme,text=brun,minimum height=0.9cm,text width=2.6cm,align=center},
-  m/.style={e,fill=brun,text=creme},
-  fl/.style={-{Stealth},brunclair,line width=0.8pt}]
-  \node[e] (a) {\textbf{Contributeur}\\fork + branche};
-  \node[e,below=of a] (b) {\textbf{Pull request}};
-  \node[e,fill=orange!85!black,text=white,below=of b] (c) {\textbf{Vérifications} automatiques};
-  \node[m,below=of c] (d) {\textbf{Relecture et fusion}\\par le mainteneur};
-  \foreach \x/\y in {a/b,b/c,c/d} \draw[fl] (\x) -- (\y);
-\end{tikzpicture}
-\column{0.47\textwidth}
-\small
-\begin{itemize}
-  \item code public sous \textbf{GPL v3}, documentation sous \textbf{CC BY-SA}
-  \item branche \texttt{main} \textbf{protégée} : seul le mainteneur fusionne
-  \item guide de contribution, code de conduite, gouvernance
-  \item 15 tickets et 4 jalons pour organiser le travail
-  \item documentation aux normes : \textbf{IEEE 1016}, \textbf{ISO/IEC/IEEE 42010}, \textbf{29148}
-\end{itemize}
-\end{columns}
-\end{frame}
-
-% ============================================================================ 17
-\begin{frame}{Perspectives : viser la qualité d'Ubuntu}
-\centering
-\begin{tikzpicture}[font=\scriptsize]
-  \draw[line width=2.2pt,creme!70!brunclair] (0,0) -- (13.2,0);
-  \foreach \x/\v/\t/\c in {0.8/v1.0.1/Validation/orange,4.4/v1.1/Stabilisation/brunclair,8.0/v2.0/Professionnel/brunmoyen,11.6/Long terme/{}/brun} {
-    \fill[\c] (\x,0) circle (0.18);
-    \node[anchor=south,font=\bfseries\small\color{\c}] at (\x,0.25) {\v};
-    \node[anchor=south,text=gristexte] at (\x,0.7) {\t};
-  }
-  \node[anchor=north,text width=3.2cm,align=center] at (0.8,-0.35) {Tests sur ordinateurs réels, GNOME 48, corrections};
-  \node[anchor=north,text width=3.2cm,align=center] at (4.4,-0.35) {Paquets Debian + dépôt APT signé, tests de démarrage automatiques, traductions anglais et wolof};
-  \node[anchor=north,text width=3.2cm,align=center] at (8.0,-0.35) {Secure Boot vérifié, builds reproductibles, ARM64};
-  \node[anchor=north,text width=3.2cm,align=center] at (11.6,-0.35) {Modèles de langue wolof et pulaar, OCR, cloud souverain};
-\end{tikzpicture}
-\vspace{0.3cm}
-\begin{block}{Priorité n°1}
-Livrer les éléments TérangaOS en \textbf{paquets Debian} : un système installé recevra alors les corrections par \texttt{apt upgrade}, comme Ubuntu.
-\end{block}
-\end{frame}
-
-% ============================================================================ 18
-\begin{frame}[fragile]{Démonstration}
-\begin{columns}[T]
-\column{0.5\textwidth}
-\textbf{\color{brunmoyen}Construire l'ISO (Ubuntu + Docker)}
-\begin{block}{}
-\footnotesize\ttfamily
-git clone https://github.com/\\
-\quad Moussa-Ndioukh-Faye/TerangaOS.git\\
-cd TerangaOS\\
-./build-docker.sh --variant core
-\end{block}
-\textbf{\color{brunmoyen}Tester}
-\begin{itemize}\small
-  \item machine virtuelle 4 Go, 2 processeurs
-  \item ou clé USB (\texttt{dd}, Rufus, balenaEtcher)
-\end{itemize}
-\column{0.45\textwidth}
-\textbf{\color{brunmoyen}À montrer}
-\begin{enumerate}\small
-  \item démarrage, logo, session sans mot de passe
-  \item bureau : menus, dock, widgets
-  \item Accueil et Services Sénégal
-  \item économie de données
-  \item \texttt{teranga-check} et \texttt{fastfetch}
-  \item installateur et choix du mot de passe
-\end{enumerate}
-\end{columns}
-\end{frame}
-
-% ============================================================================ 19
-\begin{frame}{Conclusion}
-\begin{itemize}
-  \item TérangaOS montre qu'on peut créer une \textbf{distribution à forte identité} en s'appuyant sur Debian, sans réécrire un système d'exploitation.
-  \item L'effort porte sur ce qui compte pour l'utilisateur : \textbf{interface soignée}, \textbf{langue et services locaux}, \textbf{outils prêts à l'emploi}.
-  \item Le système est \textbf{reconstruit automatiquement} à partir d'une recette publique, \textbf{vérifiée} et \textbf{traçable}.
-  \item Le projet est désormais \textbf{ouvert aux contributeurs}, dans un cadre qui protège sa qualité.
-\end{itemize}
-\vspace{0.3cm}
-\centering{\color{brunclair}\itshape\large «~Innover. Partager. Avancer.~»}
-\end{frame}
-
-% ============================================================================ 20
 {\setbeamertemplate{footline}{}
 \begin{frame}[plain]
 \begin{tikzpicture}[remember picture,overlay]
   \node[inner sep=0] at (current page.center) {\includegraphics[width=\paperwidth,height=\paperheight]{fond-baobab.jpg}};
   \fill[brun,opacity=0.6] (current page.south west) rectangle (current page.north east);
   \node at ($(current page.center)+(0,1.75)$) {\includegraphics[height=2.6cm]{terangaos-emblem-light.png}};
-  \node[text=creme,font=\bfseries\fontsize{30}{34}\selectfont] at ($(current page.center)+(0,-0.6)$) {Merci de votre attention};
-  \node[text=or,font=\large] at ($(current page.center)+(0,-1.55)$) {Questions ?};
-  \node[text=creme,font=\footnotesize] at ($(current page.center)+(0,-2.5)$) {github.com/Moussa-Ndioukh-Faye/TerangaOS};
+  \node[text=creme,font=\bfseries\fontsize{30}{34}\selectfont] at ($(current page.center)+(0,-0.6)$) {Merci !};
+  \node[text=or,font=\large] at ($(current page.center)+(0,-1.55)$) {terangaos.com};
+  \node[text=creme,font=\footnotesize] at ($(current page.center)+(0,-2.5)$) {contact@terangaos.com \quad·\quad github.com/Moussa-Ndioukh-Faye/TerangaOS};
   \fill[vert]  (current page.south west) rectangle ($(current page.south west)+(0.3333\paperwidth,0.12)$);
   \fill[jaune] ($(current page.south west)+(0.3333\paperwidth,0)$) rectangle ($(current page.south west)+(0.6667\paperwidth,0.12)$);
   \fill[rouge] ($(current page.south west)+(0.6667\paperwidth,0)$) rectangle ($(current page.south east)+(0,0.12)$);
