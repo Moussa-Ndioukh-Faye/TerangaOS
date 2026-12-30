@@ -467,7 +467,7 @@ if MISE_A_JOUR:
     d.agent(SESSION.replace("--pipe --wait ", "") + "teranga-maj --avertir", 30); time.sleep(12); d.capture("maj-avertissement")
     voir("memoire", "ls -la /home/testeur/.local/state/terangaos; pgrep -af notify-send")
     d.agent("pkill notify-send"); time.sleep(3)
-    d.agent(SESSION.replace("--pipe --wait ", "") + "-p KillMode=process --setenv=WAYLAND_DISPLAY=wayland-0 gtk-launch org.terangaos.MiseAJour", 30); time.sleep(25); d.capture("maj-fenetre")
+    d.agent(SESSION.replace("--pipe --wait ", "") + "-p KillMode=process --setenv=WAYLAND_DISPLAY=wayland-0 teranga-maj --fenetre", 30); time.sleep(25); d.capture("maj-fenetre")
     voir("fenetre", "pgrep -af 'kgx|teranga-maj|mettre'; journalctl -b --no-pager | grep -iE 'kgx|gtk-launch|MiseAJour' | tail -8")
     if d.agent(CONTROLES["langue comprise par Python"])[0]:
         raise SystemExit("ÉCHEC : langue du système après la mise à jour")
