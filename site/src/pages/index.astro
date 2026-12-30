@@ -124,7 +124,7 @@ const atouts = [
             <h3>{v.nom}</h3>
             <p>{v.resume}</p>
             <ul class="liste-coches">{v.contenu.map((c) => <li>{c}</li>)}</ul>
-            <div class="boutons"><a class="bouton bouton--contour" href={`/telecharger#${v.id}`}>{v.id === "full" ? "Voir l'édition full" : `Télécharger ${v.id}`}</a></div>
+            <div class="boutons"><a class="bouton bouton--contour" href={`/telecharger#${v.id}`}>{`Télécharger ${v.id}`}</a></div>
           </article>
         ))}
       </div>

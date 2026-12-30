@@ -4,6 +4,9 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+### Ajouté
+- Édition `ia` : `core` avec Ollama, JupyterLab, PyTorch et Transformers. L'ISO est sur SourceForge.
+
 ## [1.4.1 « Djolof »] — 2026-12-30
 
 ### Corrigé

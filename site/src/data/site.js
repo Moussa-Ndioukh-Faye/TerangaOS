@@ -5,6 +5,7 @@ export const DATE_VERSION = "2026-12-30";
 export const DEPOT = "https://github.com/Moussa-Ndioukh-Faye/TerangaOS";
 export const DEPOT_API = "https://api.github.com/repos/Moussa-Ndioukh-Faye/TerangaOS";
 export const VERSIONS_GITHUB = `${DEPOT}/releases`;
+export const SOURCEFORGE = "https://sourceforge.net/projects/terangaos/files";
 // Lien direct vers l'ISO entière (un seul fichier, moins de 2 Gio)
 export const lienIso = (id) => `${DEPOT}/releases/download/v${VERSION}/terangaos-${VERSION}-${id}-amd64.iso`;
 export const LIEN_SOMMES = `${DEPOT}/releases/download/v${VERSION}/SHA256SUMS`;
@@ -35,15 +36,18 @@ export const VARIANTES = [
     publiee: true,
   },
   {
-    id: "full",
-    nom: "TérangaOS Full",
-    resume: "Cyber et l'intelligence artificielle locale.",
+    id: "ia",
+    nom: "TérangaOS IA",
+    resume: "Core et l'intelligence artificielle sur votre ordinateur.",
     pour: "IA et science des données",
-    contenu: ["Tout Cyber", "Ollama pour les modèles locaux", "Jupyter, PyTorch (CPU), pandas"],
-    taille: "≈ 7 Go",
+    contenu: ["Tout Core", "Ollama pour les modèles locaux", "JupyterLab, PyTorch (processeur), Transformers", "Prête sans Internet, sauf les modèles à télécharger"],
+    taille: "2,3 Go",
     memoire: "8 Go",
     disque: "40 Go",
-    publiee: false,
+    publiee: true,
+    // Plus de 2 Gio, la limite de GitHub : hébergée sur SourceForge
+    lien: `${SOURCEFORGE}/${VERSION}/terangaos-${VERSION}-ia-amd64.iso/download`,
+    somme: `${SOURCEFORGE}/${VERSION}/terangaos-${VERSION}-ia-amd64.iso.sha256/download`,
   },
 ];
 

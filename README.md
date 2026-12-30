@@ -72,15 +72,17 @@ fériés et réduction de la consommation de données.
 | :--- | :--- | :--- | ---: |
 | `core` | Bureau et développement | GNOME, Firefox, Atelier, Geany, Python, Node.js, Git, Docker | 1,8 Go |
 | `cyber` | Cybersécurité | `core`, nmap, Zenmap, Wireshark, hashcat, sqlmap, Metasploit (Docker) | 2 Go |
-| `full` | Intelligence artificielle | `cyber`, Ollama, PyTorch, Jupyter | environ 7 Go |
+| `ia` | Intelligence artificielle | `core`, Ollama, PyTorch, Transformers, JupyterLab | 2,3 Go |
 
-Les éditions `core` et `cyber` sont disponibles au téléchargement. L'édition
-`full`, trop volumineuse pour GitHub, se construit localement. Les outils d'IA
+Les éditions `core` et `cyber` se téléchargent depuis GitHub. L'édition `ia`,
+trop volumineuse pour GitHub, est sur
+[SourceForge](https://sourceforge.net/projects/terangaos/files/). L'édition
+`full` (`cyber` et `ia` réunies) se construit localement. Les outils d'IA
 s'installent aussi dans `core` et `cyber`, depuis l'Atelier ou avec
 `teranga-ia installer` (environ 3 Go).
 
 **Configuration minimale :** processeur x86-64 à 2 cœurs, 4 Go de mémoire (8 Go
-pour `full`), 25 Go de disque, BIOS ou UEFI.
+pour `ia`), 25 Go de disque (40 Go pour `ia`), BIOS ou UEFI.
 
 ## Installation
 
