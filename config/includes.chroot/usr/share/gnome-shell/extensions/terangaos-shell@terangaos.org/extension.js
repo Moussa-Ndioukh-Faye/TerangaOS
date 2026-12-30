@@ -436,11 +436,17 @@ function diskPercent() {
     }
 }
 
+// Vraies cartes réseau seulement : le trafic de Docker ou d'un VPN passe aussi
+// par elles et serait compté deux fois. « ppp » : certaines clés 4G.
+function isRealInterface(name) {
+    return name.startsWith('ppp') || GLib.file_test(`/sys/class/net/${name}/device`, GLib.FileTest.EXISTS);
+}
+
 function netBytes() {
     let rx = 0, tx = 0;
     for (const line of readText('/proc/net/dev').split('\n').slice(2)) {
         const [name, rest] = line.split(':');
-        if (!rest || name.trim() === 'lo')
+        if (!rest || !isRealInterface(name.trim()))
             continue;
         const f = rest.trim().split(/\s+/).map(Number);
         rx += f[0];
