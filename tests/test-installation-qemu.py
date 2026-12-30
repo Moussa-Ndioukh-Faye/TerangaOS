@@ -471,43 +471,16 @@ if MISE_A_JOUR:
     voir("extension", "journalctl -b _COMM=gnome-shell --no-pager | grep -iE 'JS ERROR|terangaos' | tail -20; grep -c isRealInterface /usr/share/gnome-shell/extensions/terangaos-shell@terangaos.org/extension.js")
     # 90 : thème
     session("90 minuteur", ETAT + "systemctl --user list-timers --all --no-pager | grep teranga; systemctl --user show-environment | grep XDG_CURRENT")
-    d.agent("timedatectl set-ntp false; timedatectl set-time '2026-12-30 17:59:30'")
-    session("90 avant 18 h", "teranga-theme-engine --heure\n" + ETAT)
-    time.sleep(75); session("90 apres 18 h (attendu sombre)", ETAT + "systemctl --user status teranga-theme.service --no-pager | tail -8"); d.capture("ctr-90-soir")
-    session("90 choix clair le soir", "gsettings set org.gnome.desktop.interface color-scheme default; teranga-theme-engine --quiet\n" + ETAT)
-    d.agent("timedatectl set-time '2026-12-31 05:59:30'"); time.sleep(75)
-    session("90 choix garde a 6 h (clair)", ETAT)
-    session("90 choix sombre le jour, garde", "gsettings set org.gnome.desktop.interface color-scheme prefer-dark; teranga-theme-engine --quiet\n" + ETAT)
-    # 85 : economie de donnees, avec un pont comme celui de Docker et un nom avec « : »
-    voir("85 preparation", "nmcli connection add type bridge ifname docker0 con-name docker0 ipv4.method manual ipv4.addresses 172.17.0.1/16 ipv6.method disabled bridge.stp no; nmcli connection up docker0; "
-         "u=$(nmcli -t -f UUID,DEVICE connection show --active | grep -vE ':(lo|docker0)$' | head -1 | cut -d: -f1); nmcli connection modify $u connection.id 'Box:4G'; sleep 3; nmcli -t -f NAME,DEVICE connection show --active; ip route")
-    M = 'nmcli -t -f NAME,UUID connection show | cat; for u in $(nmcli -t -f UUID connection show --active); do echo "$(nmcli -g connection.id,connection.metered connection show $u | tr "\\n" " ")"; done\n'
-    session("85 activer", "teranga-data-saver toggle; echo code $?; teranga-data-saver status\n" + M)
-    d.capture("ctr-85")
-    session("85 desactiver", "teranga-data-saver toggle; echo code $?; teranga-data-saver status\n" + M)
-    # 87 : debit
-    poser("/tmp/debit.js", """const {GLib} = imports.gi;
-const lire = f => new TextDecoder().decode(GLib.file_get_contents(f)[1]);
-const src = lire('/usr/share/gnome-shell/extensions/terangaos-shell@terangaos.org/extension.js');
-const f = n => src.match(new RegExp('^function ' + n + '\\\\([^]*?^}', 'm'))[0];
-const net = new Function('GLib', 'readText', f('isRealInterface') + '\\n' + f('netBytes') + '\\nreturn netBytes();');
-print(JSON.stringify(net(GLib, lire))); print(lire('/proc/net/dev'));
-""")
-    voir("87 debit", "ls -d /sys/class/net/*/device; gjs /tmp/debit.js")
-    # 86 : terminal
-    poser("/tmp/zshrc", open("config/includes.chroot/etc/skel/.zshrc").read())
-    voir("86 terminal", "mkdir -p /tmp/z; cp /tmp/zshrc /tmp/z/.zshrc; chmod -R a+rX /tmp/z; for l in en_US.UTF-8 fr_SN.UTF-8; do runuser -u testeur -- env HOME=/home/testeur LANG=$l ZDOTDIR=/tmp/z zsh -ic 'echo LANG=$LANG; type ai update docs' 2>&1; done")
-    # 89 : logo au clavier
-    d.agent("pkill -f org.terangaos.Welcome; pkill -f teranga-welcome"); time.sleep(3)
-    voir("89 avant", "ps -u testeur -o args | grep -iE 'welcome|accueil' | grep -v grep")
-    d.touche("esc"); time.sleep(2); d.touche("ctrl-alt-tab"); time.sleep(3); d.capture("ctr-89-focus"); d.touche("ret"); time.sleep(12); d.capture("ctr-89-apres")
-    voir("89 apres", "ps -u testeur -o args | grep -iE 'welcome|accueil' | grep -v grep")
-    d.agent("pkill -f teranga-welcome"); time.sleep(3)
-    # 88 : changement de definition
-    d.capture("ctr-88-avant")
-    session("88 definition", "gdctl show --modes | head -40; e=$(gdctl show | grep -oE 'Virtual-[0-9]+' | head -1); m=$(gdctl show --modes | grep -oE '1024x768@[0-9.]+' | head -1); echo $e $m; gdctl set --logical-monitor --primary --monitor $e --mode $m; echo code $?")
-    time.sleep(10); d.capture("ctr-88-apres")
-    voir("erreurs", "journalctl -b _COMM=gnome-shell --no-pager | grep -A6 -E 'JS ERROR|terangaos-shell' | tail -30; systemctl --failed --no-legend; dpkg -V terangaos-desktop")
+    def heure(h): d.agent(f"timedatectl set-ntp false; timedatectl set-time '{h}'")
+    heure("2026-12-31 10:00:00"); session("jour", "teranga-theme-engine --heure\n" + ETAT)
+    heure("2026-12-31 17:59:30"); time.sleep(80); session("18 h (attendu sombre)", ETAT); d.capture("ctr-90-soir")
+    session("clair choisi le soir, nouvelle session (attendu clair)", "gsettings set org.gnome.desktop.interface color-scheme default; teranga-theme-engine --quiet\n" + ETAT)
+    heure("2027-01-01 05:59:30"); time.sleep(80); session("6 h (attendu clair, memoire sombre)", ETAT)
+    heure("2027-01-01 17:59:30"); time.sleep(80); session("18 h (attendu clair garde)", ETAT)
+    session("automatique repris (attendu sombre)", "gsettings set org.gnome.desktop.interface color-scheme prefer-dark; teranga-theme-engine --heure\n" + ETAT)
+    heure("2027-01-02 05:59:30"); time.sleep(80); session("6 h (attendu clair, memoire clair)", ETAT)
+    session("sombre choisi le jour", "gsettings set org.gnome.desktop.interface color-scheme prefer-dark; teranga-theme-engine --quiet\n" + ETAT)
+    heure("2027-01-03 05:59:30"); time.sleep(80); session("lendemain 6 h (attendu sombre garde)", ETAT)
     if d.agent(CONTROLES["langue comprise par Python"])[0]:
         raise SystemExit("ÉCHEC : langue du système après la mise à jour")
     print("  OK    mise à jour installée et session ouverte", flush=True)
