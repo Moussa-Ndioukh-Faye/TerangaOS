@@ -14,6 +14,7 @@ import pathlib
 import polib
 
 EN = {
+    "Réglage de la connexion impossible": "Could not change the connection setting",
     "Quotidien": "Everyday",
     "Seulement sur vos machines, ou avec une autorisation écrite.": "Only on your own machines, or with written permission.",
     "Logiciels s'ouvre : cliquez sur « Installer ».": "Software is opening: click “Install”.",

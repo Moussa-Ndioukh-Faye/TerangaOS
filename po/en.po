@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TérangaOS 1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues\n"
-"POT-Creation-Date: 2026-12-29 00:09+0000\n"
+"POT-Creation-Date: 2026-12-30 20:52+0000\n"
 "Language-Team: English\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -337,27 +337,31 @@ msgstr "variant:"
 msgid "Interface"
 msgstr "Desktop"
 
-#: config/includes.chroot/usr/local/bin/teranga-data-saver:17
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:24
 msgid "ÉCO"
 msgstr "SAVER"
 
-#: config/includes.chroot/usr/local/bin/teranga-data-saver:19
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:26
 msgid "NORMAL"
 msgstr "NORMAL"
 
-#: config/includes.chroot/usr/local/bin/teranga-data-saver:27
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:34
 msgid "Aucune connexion active"
 msgstr "No active connection"
 
-#: config/includes.chroot/usr/local/bin/teranga-data-saver:32
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:41
 msgid "Économie de données désactivée"
 msgstr "Data saver off"
 
-#: config/includes.chroot/usr/local/bin/teranga-data-saver:36
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:45
 msgid "Économie de données activée"
 msgstr "Data saver on"
 
-#: config/includes.chroot/usr/local/bin/teranga-data-saver:43
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:50
+msgid "Réglage de la connexion impossible"
+msgstr "Could not change the connection setting"
+
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:56
 msgid "Usage :"
 msgstr "Usage:"
 

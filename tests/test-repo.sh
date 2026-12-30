@@ -86,6 +86,9 @@ if [ -d config/includes.chroot/usr/lib/terangaos ]; then
     done
 fi
 
+echo "[TEST] Économie de données"
+./tests/test-data-saver.sh
+
 echo "[TEST] Chargeur de démarrage"
 python3 tests/test-chargeur.py
 

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TérangaOS 1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues\n"
-"POT-Creation-Date: 2026-12-29 00:09+0000\n"
+"POT-Creation-Date: 2026-12-30 20:52+0000\n"
 "Language-Team: Wolof\n"
 "Language: wo\n"
 "MIME-Version: 1.0\n"
@@ -356,32 +356,36 @@ msgstr "xeet :"
 msgid "Interface"
 msgstr "Biro"
 
-#: config/includes.chroot/usr/local/bin/teranga-data-saver:17
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:24
 #, fuzzy
 msgid "ÉCO"
 msgstr "ÉKO"
 
-#: config/includes.chroot/usr/local/bin/teranga-data-saver:19
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:26
 #, fuzzy
 msgid "NORMAL"
 msgstr "NORMAL"
 
-#: config/includes.chroot/usr/local/bin/teranga-data-saver:27
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:34
 #, fuzzy
 msgid "Aucune connexion active"
 msgstr "Amul benn connexion bu dox"
 
-#: config/includes.chroot/usr/local/bin/teranga-data-saver:32
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:41
 #, fuzzy
 msgid "Économie de données désactivée"
 msgstr "Denc doone yi dafa fey"
 
-#: config/includes.chroot/usr/local/bin/teranga-data-saver:36
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:45
 #, fuzzy
 msgid "Économie de données activée"
 msgstr "Denc doone yi dafa taal"
 
-#: config/includes.chroot/usr/local/bin/teranga-data-saver:43
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:50
+msgid "Réglage de la connexion impossible"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-data-saver:56
 #, fuzzy
 msgid "Usage :"
 msgstr "Jëfandikoo :"
