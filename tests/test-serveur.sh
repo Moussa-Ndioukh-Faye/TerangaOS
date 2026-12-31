@@ -224,7 +224,7 @@ verifie "Les quatre sont présents" '[ "$(teranga-serveur services | grep -c "\[
 
 titre "Applications : git push"
 # Projets d'essai, un par langage
-P=$T/projets; mkdir -p "$P"/{vitrine,boutique,notes,lycee,paie,react}
+P=$T/projets; mkdir -p "$P"/{vitrine,boutique,notes,lycee,paie,react,perso}
 echo '<h1>vitrine v1</h1>' > "$P/vitrine/index.html"; echo secret > "$P/vitrine/.env"
 cat > "$P/boutique/package.json" <<'S'
 {"name":"boutique","version":"1.0.0","scripts":{"start":"node serveur.js"}}
@@ -276,6 +276,8 @@ S
 cat > "$P/react/package.json" <<'S'
 {"name":"react","version":"1.0.0","scripts":{"build":"mkdir -p dist && echo '<h1>page construite</h1>' > dist/index.html"}}
 S
+# Dockerfile du développeur, sans EXPOSE : le port vient de l'image de base
+printf 'FROM nginx:stable-alpine\nRUN echo "page perso" > /usr/share/nginx/html/index.html\n' > "$P/perso/Dockerfile"
 export GIT_SSH_COMMAND="ssh ${OPTIONS[*]} -i $T/cle-dev -o BatchMode=yes"
 ssh-keygen -q -t ed25519 -N '' -C awa -f "$T/cle-dev"
 pousser() {  # pousser <application> : envoie le projet et garde ce que voit le développeur
@@ -294,7 +296,7 @@ deploie() {
     fi
 }
 montre "Création" 'teranga-serveur app creer vitrine vitrine.sn' 14
-for a in boutique notes lycee paie react; do sudo_ "teranga-serveur app creer $a $a.sn" >/dev/null; done
+for a in boutique notes lycee paie react perso; do sudo_ "teranga-serveur app creer $a $a.sn" >/dev/null; done
 if pousser vitrine; then echec "git push accepté sans clé"; else ok "git push refusé sans clé autorisée"; fi
 refuse "Clé privée refusée" 'printf "%s\n" "-----BEGIN OPENSSH PRIVATE KEY-----" | teranga-serveur app cle'
 ssh_ 'sudo teranga-serveur app cle' < "$T/cle-dev.pub" | grep 'awa peut déployer' >/dev/null && ok "Clé du développeur ajoutée" || echec "ajout de la clé"
@@ -310,6 +312,8 @@ deploie notes "notes sans base" "Python (Flask)"
 deploie lycee "lycee php 8 pgsql" "PHP, dossier public"
 deploie react "page construite" "Site construit (React, Vue)"
 deploie paie "paie java" "Java (Maven)"
+deploie perso "page perso" "Dockerfile du projet"
+if voir lycee secret.php | grep caché >/dev/null; then echec "fichier PHP hors de public servi"; else ok "PHP : seul le dossier public est servi"; fi
 montre "Liste" 'teranga-serveur app liste'
 
 refuse "Domaine déjà pris refusé" 'teranga-serveur app creer autre ecole.sn'

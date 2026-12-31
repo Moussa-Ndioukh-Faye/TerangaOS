@@ -274,8 +274,9 @@ app_detecter() {
 app_demarrer() {  # app_demarrer <version> : lance le conteneur de cette version
     local v=$1 image port interne
     image="teranga-app/$NOM:$v" port=$(app_port "$v")
-    # Port annoncé par le Dockerfile, sinon 8080
-    interne=$(docker image inspect -f '{{range $p, $_ := .Config.ExposedPorts}}{{$p}}{{"\n"}}{{end}}' "$image" | sed -n 's|/tcp$||p' | head -1)
+    # Port noté à la construction, sinon celui de l'image de base, sinon 8080
+    interne=$(docker image inspect -f '{{index .Config.Labels "terangaos.port"}}' "$image")
+    [ -n "$interne" ] || interne=$(docker image inspect -f '{{range $p, $_ := .Config.ExposedPorts}}{{$p}}{{"\n"}}{{end}}' "$image" | sed -n 's|/tcp$||p' | head -1)
     interne=${interne:-8080}
     docker rm -f "$(app_conteneur "$v")" >/dev/null 2>&1 || true
     docker run -d --name "$(app_conteneur "$v")" --network teranga --restart unless-stopped \
@@ -337,7 +338,7 @@ app_versions() {  # numéros des versions gardées, la plus récente d'abord
 }
 
 app_livrer() {
-    local depot branche v d langage debut=$SECONDS
+    local depot branche v d langage port debut=$SECONDS
     app_charger "${1:-}"
     exec 8> "$APPS/$NOM/.verrou"
     flock -n 8 || erreur "une mise en ligne de $NOM est déjà en cours."
@@ -356,7 +357,9 @@ app_livrer() {
     langage=$(app_detecter "$d")
     echo "== $NOM : $langage"
     echo "== Construction"
-    if ! docker build --progress=plain --label "terangaos.app=$NOM" -t "teranga-app/$NOM:$v" "$d" > "$APPS/$NOM/construction.log" 2>&1; then
+    # Le Dockerfile l'emporte sur les ports hérités de l'image de base
+    port=$(sed -n 's/^[[:space:]]*EXPOSE[[:space:]]\+\([0-9]\+\).*/\1/Ip' "$d/Dockerfile" | tail -1)
+    if ! docker build --progress=plain --label "terangaos.app=$NOM" --label "terangaos.port=$port" -t "teranga-app/$NOM:$v" "$d" > "$APPS/$NOM/construction.log" 2>&1; then
         tail -25 "$APPS/$NOM/construction.log"
         erreur "la construction a échoué. $([ "$ENLIGNE" = 0 ] || echo "La version en ligne ne change pas.")"
     fi
