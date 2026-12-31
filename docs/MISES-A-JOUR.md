@@ -28,10 +28,17 @@ Redémarrez ensuite. Le numéro de version se lit dans l'application Accueil ou 
 grep PRETTY_NAME /etc/os-release
 ```
 
-### Passer d'une 1.2, 1.2.1, 1.3 ou 1.4 à la 1.4.1 dès maintenant
+### Depuis une 1.5 ou plus récente
 
-En attendant l'ouverture du dépôt, ce script met à jour un système installé
-(core, cyber, ia ou full) sans réinstaller :
+Un avertissement s'affiche quand une version sort : cliquez sur **Mettre à
+jour**. Vous pouvez aussi ouvrir *Système > Mettre à jour TérangaOS*, ou taper
+`teranga-maj` dans un terminal. `teranga-maj --verifier` dit seulement si le
+système est à jour.
+
+### Passer d'une 1.2, 1.2.1, 1.3, 1.4 ou 1.4.1 à la 1.5
+
+Ce script met à jour un système installé (core, cyber, ia ou full) sans
+réinstaller :
 
 ```bash
 wget -qO- https://terangaos.com/mettre-a-jour.sh | sudo bash

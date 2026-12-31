@@ -4,8 +4,20 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+## [1.5 « Djolof »] — 2026-12-31
+
 ### Ajouté
+- `teranga-maj` : prévient quand une version sort et met à jour le système sans réinstaller (menu Système, ou terminal).
 - Édition `ia` : `core` avec Ollama, JupyterLab, PyTorch et Transformers. L'ISO est sur SourceForge.
+
+### Corrigé
+Contributions d'[abib17Drame](https://github.com/abib17Drame) (#85 à #90) :
+- Économie de données : vise la connexion qui mène à Internet, même avec Docker ou un « : » dans le nom du réseau.
+- Terminal : garde la langue du système (nouveaux comptes).
+- Widget Réseau : le trafic de Docker et des VPN n'est plus compté deux fois.
+- Widgets du bureau : se replacent quand la taille de l'écran change.
+- Logo de la barre du haut : s'ouvre au clavier.
+- Thème : le choix clair ou sombre de l'utilisateur est gardé ; changement automatique à 6 h et à 18 h.
 
 ## [1.4.1 « Djolof »] — 2026-12-30
 

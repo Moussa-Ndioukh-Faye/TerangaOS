@@ -146,15 +146,16 @@ sudo apt update && sudo apt upgrade
 
 ### Nouvelle version de TérangaOS
 
-Cette commande dit si votre système reçoit les nouvelles versions de TérangaOS :
+Un message vous prévient quand une version sort. Cliquez sur **Mettre à jour**,
+ou ouvrez le menu **Système > Mettre à jour TérangaOS**. Dans un terminal :
 
 ```bash
-ls /etc/apt/sources.list.d/terangaos.sources
+teranga-maj              # met à jour
+teranga-maj --verifier   # dit seulement ce qui est à jour
 ```
 
-Si le fichier existe, la commande de mise à jour ci-dessus suffit. S'il est
-absent, sauvegardez vos fichiers puis installez la nouvelle version avec une clé
-USB. Dans les deux cas, les correctifs de Debian continuent d'arriver.
+Sauvegardez vos fichiers avant, puis redémarrez à la fin. Il n'est pas
+nécessaire de réinstaller : vos fichiers, vos comptes et vos réglages sont gardés.
 
 ## 10. Sécurité
 

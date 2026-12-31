@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TérangaOS 1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues\n"
-"POT-Creation-Date: 2026-12-30 20:52+0000\n"
+"POT-Creation-Date: 2026-12-31 01:22+0000\n"
 "Language-Team: Wolof\n"
 "Language: wo\n"
 "MIME-Version: 1.0\n"
@@ -386,6 +386,7 @@ msgid "Réglage de la connexion impossible"
 msgstr ""
 
 #: config/includes.chroot/usr/local/bin/teranga-data-saver:56
+#: config/includes.chroot/usr/local/bin/teranga-maj:65
 #, fuzzy
 msgid "Usage :"
 msgstr "Jëfandikoo :"
@@ -426,6 +427,35 @@ msgstr ""
 
 #: config/includes.chroot/usr/local/bin/teranga-guide:145
 msgid "Le fichier du guide est absent : {}"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-maj:32
+msgid "Mettre à jour"
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-maj:33
+msgid "Une nouvelle version est disponible. Vos fichiers sont gardés."
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-maj:40
+msgid "Session d'essai : la mise à jour se fait sur le système installé."
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-maj:46
+msgid "Le site ne répond pas. Vérifiez Internet, puis relancez."
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-maj:52
+msgid "Mise à jour de TérangaOS. Vos fichiers sont gardés."
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-maj:53
+msgid ""
+"Tapez votre mot de passe, puis Entrée (rien ne s'affiche pendant la saisie)."
+msgstr ""
+
+#: config/includes.chroot/usr/local/bin/teranga-maj:63
+msgid "Appuyez sur Entrée pour fermer."
 msgstr ""
 
 #: config/includes.chroot/usr/local/bin/teranga-services:19
@@ -648,17 +678,17 @@ msgstr ""
 msgid "Impossible d'ouvrir le navigateur"
 msgstr ""
 
-#: config/includes.chroot/usr/local/bin/teranga-theme-engine:14
+#: config/includes.chroot/usr/local/bin/teranga-theme-engine:19
 #, fuzzy
 msgid "Djolof (jour)"
 msgstr "Jolof (bëccëg)"
 
-#: config/includes.chroot/usr/local/bin/teranga-theme-engine:18
+#: config/includes.chroot/usr/local/bin/teranga-theme-engine:22
 #, fuzzy
 msgid "Harmattan (soir)"
 msgstr "Harmattan (ngoon)"
 
-#: config/includes.chroot/usr/local/bin/teranga-theme-engine:27
+#: config/includes.chroot/usr/local/bin/teranga-theme-engine:42
 #, fuzzy
 msgid "Mode activé :"
 msgstr "Anam bi taal na :"

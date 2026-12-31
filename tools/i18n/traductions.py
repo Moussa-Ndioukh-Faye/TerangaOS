@@ -14,6 +14,13 @@ import pathlib
 import polib
 
 EN = {
+    "Mettre à jour": "Update",
+    "Une nouvelle version est disponible. Vos fichiers sont gardés.": "A new version is available. Your files are kept.",
+    "Session d'essai : la mise à jour se fait sur le système installé.": "Trial session: updates are done on the installed system.",
+    "Le site ne répond pas. Vérifiez Internet, puis relancez.": "The website is not responding. Check your Internet connection, then try again.",
+    "Mise à jour de TérangaOS. Vos fichiers sont gardés.": "Updating TérangaOS. Your files are kept.",
+    "Tapez votre mot de passe, puis Entrée (rien ne s'affiche pendant la saisie).": "Type your password, then press Enter (nothing is shown while you type).",
+    "Appuyez sur Entrée pour fermer.": "Press Enter to close.",
     "Réglage de la connexion impossible": "Could not change the connection setting",
     "Quotidien": "Everyday",
     "Seulement sur vos machines, ou avec une autorisation écrite.": "Only on your own machines, or with written permission.",

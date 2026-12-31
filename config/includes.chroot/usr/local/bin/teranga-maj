@@ -1,0 +1,66 @@
+#!/bin/bash
+# TérangaOS — met à jour le système vers la dernière version publiée.
+#   teranga-maj              met à jour (dans un terminal)
+#   teranga-maj --verifier   dit seulement ce qui est à jour
+#   teranga-maj --avertir    prévient si une version est sortie (ouverture de session)
+# Le script vient toujours du site : il connaît la dernière version.
+export TEXTDOMAIN=terangaos
+if command -v gettext >/dev/null 2>&1; then _() { gettext "$1"; }; else _() { printf '%s' "$1"; }; fi
+
+SITE="https://terangaos.com"
+installee() { dpkg-query -W -f '${Version}' terangaos-core 2>/dev/null; }
+publiee() {
+    local v
+    v=$(wget -q --tries=2 --timeout=15 -O - "$SITE/version.txt" 2>/dev/null | head -c 20)
+    [[ "$v" =~ ^[0-9]+(\.[0-9]+)+$ ]] && echo "$v"
+}
+
+avertir() {
+    local nouvelle memoire choix
+    [ ! -d /run/live/medium ] || return 0
+    # Attendre qu'Internet réponde (Wi-Fi lent à se connecter)
+    for _i in 1 2 3 4 5; do
+        nouvelle=$(publiee) && break
+        sleep 60
+    done
+    [ -n "$nouvelle" ] || return 0
+    dpkg --compare-versions "$nouvelle" gt "$(installee)" || return 0
+    # Un seul avertissement par version et par semaine
+    memoire="${XDG_STATE_HOME:-$HOME/.local/state}/terangaos/maj-$nouvelle"
+    [ -z "$(find "$memoire" -mtime -7 2>/dev/null)" ] || return 0
+    mkdir -p "$(dirname "$memoire")" && touch "$memoire"
+    choix=$(notify-send -a "TérangaOS" -i teranga-installer -A "maj=$(_ "Mettre à jour")" \
+        "TérangaOS $nouvelle" "$(_ "Une nouvelle version est disponible. Vos fichiers sont gardés.")")
+    [ "$choix" != maj ] || exec "$0" --fenetre
+}
+
+mettre_a_jour() {
+    local script code
+    if [ -d /run/live/medium ]; then
+        printf '%s\n' "$(_ "Session d'essai : la mise à jour se fait sur le système installé.")"
+        return 1
+    fi
+    script=$(mktemp)
+    if ! wget -q --tries=3 --timeout=20 -O "$script" "$SITE/mettre-a-jour.sh" || ! bash -n "$script"; then
+        rm -f "$script"
+        printf '%s\n' "$(_ "Le site ne répond pas. Vérifiez Internet, puis relancez.")"
+        return 1
+    fi
+    if [ "${1:-}" = --verifier ] || [ "$(id -u)" = 0 ]; then
+        bash "$script" "$@"
+    else
+        printf '%s\n' "$(_ "Mise à jour de TérangaOS. Vos fichiers sont gardés.")" \
+            "$(_ "Tapez votre mot de passe, puis Entrée (rien ne s'affiche pendant la saisie).")" ""
+        sudo bash "$script" "$@"
+    fi
+    code=$?
+    rm -f "$script"
+    return "$code"
+}
+
+case "${1:-}" in
+    --avertir) avertir ;;
+    --fenetre) exec kgx -- bash -c 'teranga-maj; echo; read -r -p "$1" _' bash "$(_ "Appuyez sur Entrée pour fermer.")" ;;
+    ""|--verifier|--tout) mettre_a_jour "$@" ;;
+    *) echo "$(_ "Usage :") teranga-maj [--verifier|--tout]"; exit 2 ;;
+esac
