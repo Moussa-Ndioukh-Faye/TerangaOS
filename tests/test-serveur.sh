@@ -52,6 +52,7 @@ demarrer() {
     if [ "$MODE" = uefi ]; then
         [ -f "$T/vars.fd" ] || cp /usr/share/OVMF/OVMF_VARS_4M.ms.fd "$T/vars.fd"
         # Secure Boot actif : seul le chargeur signé de Debian peut démarrer
+        # shellcheck disable=SC2054  # virgules attendues par QEMU
         firmware=(-machine q35,smm=on -global driver=cfi.pflash01,property=secure,value=on
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.secboot.fd
             -drive "if=pflash,format=raw,file=$T/vars.fd")
