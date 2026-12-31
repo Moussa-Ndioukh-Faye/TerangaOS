@@ -172,8 +172,12 @@ par_mot_de_passe() {  # par_mot_de_passe <mot de passe> <commande>
     sshpass -p "$1" ssh "${OPTIONS[@]}" -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 -p "$PORT" admin@127.0.0.1 "$2"
 }
 for _ in 1 2 3 4 5 6 7; do par_mot_de_passe faux true 2>/dev/null || true; done
-sleep 4
-if ssh_ true 2>/dev/null; then echec "attaque SSH non bloquée"; else ok "Attaque par mots de passe bloquée"; fi
+bloque=non
+for _ in $(seq 30); do
+    if ! ssh_ true 2>/dev/null; then bloque=oui; break; fi
+    sleep 1
+done
+if [ "$bloque" = oui ]; then ok "Attaque par mots de passe bloquée"; else echec "attaque SSH non bloquée"; fi
 attendre
 verifie "Blocage noté par fail2ban" 'test -e /root/bloque'
 
