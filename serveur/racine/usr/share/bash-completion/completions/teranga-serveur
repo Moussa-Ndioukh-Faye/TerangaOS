@@ -2,7 +2,9 @@
 _teranga_serveur() {
     local mot=${COMP_WORDS[COMP_CWORD]}
     case "$COMP_CWORD:${COMP_WORDS[1]}" in
-        1:*) mapfile -t COMPREPLY < <(compgen -W "etat proteger services ajouter retirer site acces sauvegarder restaurer maj aide" -- "$mot") ;;
+        1:*) mapfile -t COMPREPLY < <(compgen -W "etat proteger services ajouter retirer site acces app sauvegarder restaurer journal relancer place maj aide" -- "$mot") ;;
+        2:app) mapfile -t COMPREPLY < <(compgen -W "creer cle liste journal variable base revenir relancer github retirer aide" -- "$mot") ;;
+        2:journal|2:relancer) mapfile -t COMPREPLY < <(compgen -W "web fichiers base conteneurs ssh fail2ban" -- "$mot") ;;
         2:ajouter|2:retirer) mapfile -t COMPREPLY < <(compgen -W "$(cd /usr/lib/terangaos-serveur/services && for f in *.sh; do echo "${f%.sh}"; done)" -- "$mot") ;;
         *:restaurer) mapfile -t COMPREPLY < <(compgen -f -- "$mot") ;;
     esac

@@ -28,6 +28,12 @@ Installe un service et ouvre ses ports si le pare-feu est actif.
 .BI retirer " service"
 Retire un service. Ses données et ses réglages restent.
 .TP
+.BI app " commande"
+Met en ligne une application envoyée avec \fBgit push\fR. Le langage est reconnu
+(site statique, Node.js, Python, PHP, Java) ou décrit par un Dockerfile. La nouvelle
+version ne remplace l'ancienne que si elle répond. Commandes : creer, cle, liste, journal,
+variable, base, revenir, relancer, github, retirer. Voir \fBteranga-serveur app aide\fR.
+.TP
 .BI site " domaine \fR[\fB\-\-https\fR]"
 Crée un site nginx dans /srv/sites/\fIdomaine\fR. \fB\-\-https\fR demande un certificat
 gratuit à Let's Encrypt.
@@ -41,6 +47,15 @@ Les volumes Docker ne sont pas inclus.
 .TP
 .BI restaurer " archive dossier"
 Ouvre une archive dans un nouveau dossier. Rien n'est remplacé dans le système.
+.TP
+.BI journal " service"
+Derniers messages d'un service : web, base, fichiers, conteneurs, ssh ou un nom systemd.
+.TP
+.BI relancer " service"
+Redémarre un service après avoir vérifié sa configuration.
+.TP
+.B place
+Ce qui remplit le disque.
 .TP
 .BR maj " [" \-\-verifier ]
 Met à jour TérangaOS, puis Debian après accord.
@@ -62,6 +77,10 @@ Sauvegardes.
 .B sudo apt purge terangaos\-serveur
 .PP
 Vos services, vos données et votre pare-feu restent en place.
+.SH SÉCURITÉ DES APPLICATIONS
+Une clé ajoutée avec \fBapp cle\fR ne donne pas de terminal, mais la personne peut
+exécuter du code dans un conteneur de ce serveur. Ne l'accordez qu'à des personnes de
+confiance.
 .SH "VOIR AUSSI"
 .BR ufw (8),
 .BR fail2ban\-client (1),

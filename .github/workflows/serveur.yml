@@ -46,7 +46,7 @@ jobs:
       - name: Scripts
         run: |
           shellcheck -S warning serveur/construire-deb.sh serveur/debian/* serveur/racine/usr/bin/teranga-serveur \
-            serveur/racine/usr/lib/terangaos-serveur/services/*.sh serveur/racine/etc/update-motd.d/* \
+            serveur/racine/usr/lib/terangaos-serveur/services/*.sh serveur/racine/usr/lib/terangaos-serveur/apps.sh serveur/racine/usr/lib/terangaos-serveur/reception serveur/racine/etc/update-motd.d/* \
             site/public/serveur.sh tests/test-serveur.sh
           python3 -m py_compile tests/terminal-ssh.py
       - name: Même version partout
@@ -66,7 +66,7 @@ jobs:
     name: Essai serveur (${{ matrix.mode }})
     needs: paquet
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
@@ -76,7 +76,7 @@ jobs:
       - name: Outils
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf cloud-image-utils sshpass
+          sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf cloud-image-utils sshpass python3-yaml
           sudo chmod 666 /dev/kvm
       - name: Image officielle de Debian 13
         run: |

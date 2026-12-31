@@ -5,7 +5,7 @@
 #
 # Transforme Debian, essaie chaque commande, casse volontairement des choses,
 # met à jour vers une version plus récente, redémarre, puis revient à Debian.
-# Prérequis : qemu-system-x86, qemu-utils, ovmf, cloud-image-utils, sshpass, python3
+# Prérequis : qemu-system-x86, qemu-utils, ovmf, cloud-image-utils, sshpass, python3, python3-yaml
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 IMAGE=$(realpath "$1") MODE=$2 JOURNAL=$(realpath -m "${3:-build/essai-serveur-$2}")
@@ -60,7 +60,7 @@ demarrer() {
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.secboot.fd
             -drive "if=pflash,format=raw,file=$T/vars.fd")
     fi
-    qemu-system-x86_64 -enable-kvm -cpu host -m 2048 -smp 2 -display none -daemonize -pidfile "$T/pid" \
+    qemu-system-x86_64 -enable-kvm -cpu host -m 4096 -smp 2 -display none -daemonize -pidfile "$T/pid" \
         "${firmware[@]}" -serial "file:$JOURNAL/console-$1.log" \
         -drive "file=$T/disque.qcow2,if=virtio" -drive "file=$T/seed.img,if=virtio,format=raw" \
         -nic "user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:$PORT-:22,hostfwd=tcp:127.0.0.1:8080-:80,hostfwd=tcp:127.0.0.1:9000-:9000"
@@ -222,6 +222,136 @@ refuse "Service inconnu refusé" 'teranga-serveur ajouter ../../../etc/passwd'
 montre "Liste des services" 'teranga-serveur services'
 verifie "Les quatre sont présents" '[ "$(teranga-serveur services | grep -c "\[OK\]")" = 4 ]'
 
+titre "Applications : git push"
+# Projets d'essai, un par langage
+P=$T/projets; mkdir -p "$P"/{vitrine,boutique,notes,ecole,paie,react}
+echo '<h1>vitrine v1</h1>' > "$P/vitrine/index.html"; echo secret > "$P/vitrine/.env"
+cat > "$P/boutique/package.json" <<'S'
+{"name":"boutique","version":"1.0.0","scripts":{"start":"node serveur.js"}}
+S
+cat > "$P/boutique/serveur.js" <<'S'
+const http = require("http");
+if (process.env.PANNE) process.exit(1);
+http.createServer((q, r) => r.end(`boutique v1 message=${process.env.MESSAGE || "vide"} uid=${process.getuid()}\n`)).listen(process.env.PORT, "0.0.0.0");
+process.on("SIGTERM", () => process.exit(0));
+S
+printf 'flask\npsycopg[binary]\n' > "$P/notes/requirements.txt"
+cat > "$P/notes/app.py" <<'S'
+import os
+import pathlib
+import flask
+import psycopg
+app = flask.Flask(__name__)
+@app.get("/")
+def accueil():
+    if "DATABASE_URL" not in os.environ:
+        return "notes sans base"
+    with psycopg.connect(os.environ["DATABASE_URL"]) as c:
+        c.execute("create table if not exists visites(n int)")
+        c.execute("insert into visites values (1)")
+        n = c.execute("select count(*) from visites").fetchone()[0]
+    pathlib.Path(os.environ["DOSSIER_DONNEES"], "trace.txt").write_text("gardé")
+    return f"notes avec base visites={n}"
+S
+mkdir "$P/ecole/public"; echo '<?php echo "ecole php ", PHP_MAJOR_VERSION, extension_loaded("pdo_pgsql") ? " pgsql" : "";' > "$P/ecole/public/index.php"; echo '<?php echo "caché";' > "$P/ecole/secret.php"
+mkdir -p "$P/paie/src/main/java"
+cat > "$P/paie/src/main/java/Paie.java" <<'S'
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+public class Paie {
+    public static void main(String[] a) throws Exception {
+        HttpServer s = HttpServer.create(new InetSocketAddress(Integer.getInteger("server.port")), 0);
+        s.createContext("/", e -> { byte[] b = "paie java".getBytes(); e.sendResponseHeaders(200, b.length); e.getResponseBody().write(b); e.close(); });
+        s.start();
+    }
+}
+S
+cat > "$P/paie/pom.xml" <<'S'
+<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
+<groupId>sn</groupId><artifactId>paie</artifactId><version>1</version>
+<properties><maven.compiler.release>21</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties>
+<build><plugins><plugin><artifactId>maven-jar-plugin</artifactId><version>3.4.2</version>
+<configuration><archive><manifest><mainClass>Paie</mainClass></manifest></archive></configuration></plugin></plugins></build></project>
+S
+cat > "$P/react/package.json" <<'S'
+{"name":"react","version":"1.0.0","scripts":{"build":"mkdir -p dist && echo '<h1>page construite</h1>' > dist/index.html"}}
+S
+export GIT_SSH_COMMAND="ssh ${OPTIONS[*]} -i $T/cle-dev -o BatchMode=yes"
+ssh-keygen -q -t ed25519 -N '' -C awa -f "$T/cle-dev"
+pousser() {  # pousser <application> : envoie le projet et garde ce que voit le développeur
+    git -C "$P/$1" init -q -b main 2>/dev/null || true
+    git -C "$P/$1" add -A
+    git -C "$P/$1" -c user.name=Awa -c user.email=awa@example.org commit -qm essai --allow-empty
+    git -C "$P/$1" push "ssh://deploiement@127.0.0.1:$PORT/$1" HEAD:main >"$JOURNAL/push.log" 2>&1
+}
+voir() { curl -s -m 15 -H "Host: $1.sn" "http://127.0.0.1:8080/${2:-}"; }
+# deploie <application> <texte attendu> <description>
+deploie() {
+    if pousser "$1" && sleep 1 && voir "$1" | grep -F "$2" >/dev/null; then
+        ok "$3"; grep -E 'OK\]|==' "$JOURNAL/push.log" | sed 's/^/    /'
+    else
+        tail -40 "$JOURNAL/push.log"; voir "$1" | head -5; echec "$3"
+    fi
+}
+montre "Création" 'teranga-serveur app creer vitrine vitrine.sn' 14
+for a in boutique notes ecole paie react; do sudo_ "teranga-serveur app creer $a $a.sn" >/dev/null; done
+if pousser vitrine; then echec "git push accepté sans clé"; else ok "git push refusé sans clé autorisée"; fi
+refuse "Clé privée refusée" 'printf "%s\n" "-----BEGIN OPENSSH PRIVATE KEY-----" | teranga-serveur app cle'
+ssh_ 'sudo teranga-serveur app cle' < "$T/cle-dev.pub" | grep 'awa peut déployer' >/dev/null && ok "Clé du développeur ajoutée" || echec "ajout de la clé"
+dev() { ssh "${OPTIONS[@]}" -i "$T/cle-dev" -o BatchMode=yes -p "$PORT" deploiement@127.0.0.1 "$@"; }
+if dev id >/dev/null 2>&1; then echec "le développeur a un terminal"; else ok "Pas de terminal pour le développeur"; fi
+if dev "git-receive-pack '../../../etc'" </dev/null >/dev/null 2>&1; then echec "chemin dangereux accepté"; else ok "Chemin dangereux refusé"; fi
+refuse "Le compte de déploiement ne peut rien d'autre" 'runuser -u deploiement -- sudo -n teranga-serveur app liste'
+refuse "Le compte de déploiement ne peut pas lire les variables" 'runuser -u deploiement -- cat /var/lib/terangaos/apps/notes/variables'
+deploie vitrine "vitrine v1" "Site statique"
+if voir vitrine .env | grep secret >/dev/null; then echec "fichier .env servi"; else ok "Fichier .env non servi"; fi
+deploie boutique "boutique v1 message=vide uid=1000" "Node.js, sans droits d'administrateur"
+deploie notes "notes sans base" "Python (Flask)"
+deploie ecole "ecole php 8 pgsql" "PHP, dossier public"
+deploie react "page construite" "Site construit (React, Vue)"
+deploie paie "paie java" "Java (Maven)"
+montre "Liste" 'teranga-serveur app liste'
+
+titre "Applications : sans coupure et retour arrière"
+sed -i 's/boutique v1/boutique v2/' "$P/boutique/serveur.js"
+# Un visiteur recharge la page sans arrêt pendant la mise en ligne
+( : > "$T/visites"; while [ ! -e "$T/fini" ]; do curl -s -o /dev/null -m 5 -w '%{http_code}\n' -H 'Host: boutique.sn' http://127.0.0.1:8080/ >> "$T/visites" || true; sleep 0.05; done ) & VISITEUR=$!
+deploie boutique "boutique v2" "Nouvelle version"
+sleep 5; touch "$T/fini"; wait $VISITEUR
+if grep -v '^200$' "$T/visites" | sort | uniq -c | grep .; then echec "visites perdues"; else ok "Aucune coupure sur $(wc -l < "$T/visites") visites"; fi
+sed -i 's/boutique v2/boutique v3/; s/^if (process.env.PANNE).*/process.exit(1);/' "$P/boutique/serveur.js"
+if pousser boutique; then echec "version cassée annoncée comme réussie"; else ok "Version cassée : git push signale l'échec"; fi
+grep "L'ancienne reste en ligne" "$JOURNAL/push.log" | sed 's/^/    /'
+if voir boutique | grep "boutique v2" >/dev/null; then ok "L'ancienne version reste en ligne"; else echec "site cassé par une mauvaise version"; fi
+montre "Retour en arrière" 'teranga-serveur app revenir boutique'
+sleep 1; if voir boutique | grep "boutique v1" >/dev/null; then ok "Version 1 de nouveau en ligne"; else echec "retour en arrière"; fi
+git -C "$P/boutique" checkout -q HEAD~1 -- serveur.js; sed -i 's/boutique v2/boutique v4/' "$P/boutique/serveur.js"
+deploie boutique "boutique v4" "Version corrigée après le retour"
+verifie "Variable enregistrée" 'teranga-serveur app variable boutique "MESSAGE=Jërëjëf = merci"'
+sleep 1; if voir boutique | grep "message=Jërëjëf = merci" >/dev/null; then ok "Variable lue par l'application"; else voir boutique; echec "variable"; fi
+verifie "Valeur jamais affichée" 'teranga-serveur app variable boutique | grep -x MESSAGE && teranga-serveur app variable boutique | (! grep merci)'
+refuse "Mauvais réglage refusé" 'teranga-serveur app variable boutique PANNE=1'
+if voir boutique | grep "boutique v4" >/dev/null; then ok "L'application tient malgré le mauvais réglage"; else echec "application coupée par un réglage"; fi
+sudo_ 'teranga-serveur app variable boutique PANNE=' >/dev/null
+
+titre "Applications : base de données"
+montre "Création de la base" 'teranga-serveur app base notes'
+sleep 1; if voir notes | grep "notes avec base visites=" >/dev/null; then ok "L'application utilise sa base"; else voir notes | head; echec "base inaccessible"; fi
+verifie "Fichiers gardés hors du conteneur" 'grep gardé /srv/apps/notes/trace.txt'
+verifie "PostgreSQL reste fermé à l'extérieur" 'ss -Hlnt | grep 5432 | (! grep -vE "127.0.0.1|\[::1\]|172.31.250.1")'
+refuse "Une application n'atteint pas la base d'une autre" 'docker exec $(docker ps -qf label=terangaos.app=notes) python -c "import os,psycopg; psycopg.connect(os.environ[\"DATABASE_URL\"].rsplit(\"/\",1)[0]+\"/postgres\")"'
+refuse "Conteneurs injoignables sans passer par nginx" 'docker ps --format "{{.Ports}}" --filter label=terangaos.app | grep -E "0\.0\.0\.0|\[::\]"'
+verifie "Déploiement depuis GitHub préparé" 'teranga-serveur app github vitrine > /root/github; grep "BEGIN OPENSSH PRIVATE KEY" /root/github && grep "git push --force deploiement@10.0.2.15:vitrine HEAD:main" /root/github && [ $(grep -c "^command=.*restrict" /var/lib/terangaos/deploiement/.ssh/authorized_keys) = 2 ]'
+sudo_ "sed -n '/^name: Déployer/,/^3\\. /p' /root/github | sed '\$d'" > "$T/github.yml"
+if python3 -c "import yaml,sys; yaml.safe_load(open(sys.argv[1]))['jobs']['deployer']" "$T/github.yml"; then ok "Fichier GitHub Actions valide"; else echec "fichier GitHub Actions"; fi
+
+titre "Gestes courants"
+verifie "Journal d'un service" 'teranga-serveur journal web'
+verifie "Relancer un service" 'teranga-serveur relancer web'
+refuse "Configuration fausse : rien n'est relancé" 'echo "faux" > /etc/nginx/conf.d/faux.conf; teranga-serveur relancer web'
+verifie "nginx tourne toujours" 'rm /etc/nginx/conf.d/faux.conf; systemctl is-active nginx'
+montre "Place sur le disque" 'teranga-serveur place'
+
 titre "Sauvegardes"
 montre "Sauvegarde" 'teranga-serveur sauvegarder'
 verifie "Lisible par l'administrateur seul" '[ "$(stat -c %a /var/backups/terangaos/*.tar.zst)" = 600 ]'
@@ -257,6 +387,14 @@ ok "La machine redémarre"
 verifie "Aucun service en panne" 'systemctl is-system-running --wait; systemctl list-units --failed --plain --no-legend | (! grep .)'
 verifie "Pare-feu actif après le redémarrage" 'ufw status | grep "Status: active"'
 if page '' | grep ma-page >/dev/null; then ok "Site en ligne après le redémarrage"; else echec "site hors ligne après le redémarrage"; fi
+for a in vitrine:"vitrine v1" boutique:"boutique v4" notes:"avec base" ecole:"ecole php" paie:"paie java"; do
+    for _ in $(seq 20); do ! voir "${a%%:*}" | grep -F "${a#*:}" >/dev/null || break; sleep 2; done
+    if voir "${a%%:*}" | grep -F "${a#*:}" >/dev/null; then ok "Application ${a%%:*} revenue après le redémarrage"; else echec "application ${a%%:*} absente après le redémarrage"; fi
+done
+sed -i 's/vitrine v1/vitrine v2/' "$P/vitrine/index.html"
+deploie vitrine "vitrine v2" "Déploiement après une mise à jour et un redémarrage"
+montre "Application retirée" 'teranga-serveur app retirer react --oui'
+verifie "Son adresse ne répond plus, son code est gardé" '! docker ps -a --format "{{.Names}}" | grep app-react && ls -d /var/lib/terangaos/apps/.retirees/react-*/code.git && nginx -t'
 verifie "Services actifs" 'systemctl is-active nginx smbd docker fail2ban ssh teranga-sauvegarde.timer'
 montre "État final" 'teranga-serveur etat --accueil'
 verifie "Accueil affiché en moins d'une seconde" 's=$(date +%s%N); teranga-serveur etat --accueil >/dev/null; [ $((($(date +%s%N) - s) / 1000000)) -lt 1000 ]'

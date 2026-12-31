@@ -10,7 +10,7 @@ export LC_NUMERIC=C
 
 SERVICES=/usr/lib/terangaos-serveur/services
 CONF=/etc/terangaos/serveur.conf
-SAUVEGARDE_DOSSIERS="/etc /home /root /srv"
+SAUVEGARDE_DOSSIERS="/etc /home /root /srv /var/lib/terangaos"
 SAUVEGARDE_VERS=/var/backups/terangaos
 SAUVEGARDE_NOMBRE=7
 SITE=https://terangaos.com
@@ -45,6 +45,9 @@ demander() {
     read -r -p "$1 [O/n] " r </dev/tty || r=n
     case "$r" in [nN]*) return 1 ;; esac
 }
+
+# shellcheck source=/dev/null
+[ ! -r /usr/lib/terangaos-serveur/apps.sh ] || . /usr/lib/terangaos-serveur/apps.sh
 
 # --- etat ------------------------------------------------------------------
 pare_feu_actif() { grep -qs '^ENABLED=yes' /etc/ufw/ufw.conf; }
@@ -91,6 +94,11 @@ etat() {
         ! service_present "$s" || liste="$liste $s"
     done
     [ -z "$liste" ] || ligne "Services" "${liste# }"
+    if [ "$(id -u)" = 0 ] && compgen -G "$APPS/*/reglages" >/dev/null; then
+        nb=$(compgen -G "$APPS/*/reglages" | wc -l)
+        s=$(docker ps -q --filter label=terangaos.app 2>/dev/null | wc -l || true)
+        ligne "Applications" "$s en ligne sur $nb"
+    fi
     # Lisible seulement par l'administrateur (l'accueil est lancé par root)
     if [ -r "$SAUVEGARDE_VERS" ]; then
         derniere=$(find "$SAUVEGARDE_VERS" -maxdepth 1 -name '*.tar.zst' -printf '%T@\n' 2>/dev/null | sort -n | tail -1)
@@ -125,6 +133,8 @@ ports_instant() {
     ss -Hlntup | awk '{
         n = split($5, p, ":"); port = p[n]; a = substr($5, 1, length($5) - length(port) - 1)
         if (a ~ /^127\./ || a ~ /^\[::1\]/ || a ~ /^\[::ffff:127\./) next
+        # Réseau privé des applications : voir apps_pare_feu
+        if (a ~ /^172\.31\.250\./) next
         # Travail du système (DNS, heure, adresse) : pas des services proposés
         if ($0 ~ /"(systemd-resolve|systemd-timesyn|systemd-network|dhcpcd|dhclient|chronyd)"/) next
         if (port == 5355 || ($1 == "udp" && port ~ /^(68|546|123|323|5353)$/)) next
@@ -172,6 +182,7 @@ proteger() {
             ufw allow "$p/tcp" comment "SSH" >/dev/null
             echo "[OK] SSH reste ouvert (port $p)"
         done
+        apps_pare_feu --preparer
         for p in $(ports_ouverts); do
             ! grep -qx "${p%/*}" <<<"$ssh" || [ "${p#*/}" != tcp ] || continue
             if demander "Le port $p est utilisé. Le laisser ouvert ?"; then
@@ -295,6 +306,15 @@ retirer() {
     echo "[OK] $1 est retiré."
 }
 
+domaine_valide() {
+    [[ "$1" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$ ]] \
+        || erreur "donnez un nom de domaine en minuscules, par exemple : exemple.sn"
+}
+site_https() {
+    apt_installer certbot python3-certbot-nginx >/dev/null
+    certbot --nginx -d "$1" --redirect
+}
+
 site() {
     local nom='' https=0 a dossier conf
     for a in "$@"; do
@@ -304,8 +324,7 @@ site() {
             *) nom=$a ;;
         esac
     done
-    [[ "$nom" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$ ]] \
-        || erreur "donnez un nom de domaine en minuscules, par exemple : sudo teranga-serveur site exemple.sn"
+    domaine_valide "$nom"
     admin
     installe nginx || ajouter web
     dossier=/srv/sites/$nom conf=/etc/nginx/sites-available/$nom
@@ -346,10 +365,7 @@ CONF
     else
         echo "[OK] $nom existe déjà : sa configuration est gardée."
     fi
-    if [ "$https" = 1 ]; then
-        apt_installer certbot python3-certbot-nginx >/dev/null
-        certbot --nginx -d "$nom" --redirect
-    fi
+    [ "$https" = 0 ] || site_https "$nom"
 }
 
 acces() {
@@ -432,6 +448,51 @@ restaurer() {
     [ ! -s "$dossier/bases/mariadb.sql" ] || echo "Base MariaDB : sudo mariadb < $dossier/bases/mariadb.sql"
 }
 
+# --- Gestes courants ---------------------------------------------------------
+# Nom simple d'un service vers celui de systemd
+unite() {
+    case "${1:-}" in
+        web) echo nginx ;;
+        fichiers) echo smbd ;;
+        base) echo 'postgresql@*' ;;
+        conteneurs) echo docker ;;
+        ssh|nginx|smbd|docker|fail2ban|mariadb|cron) echo "$1" ;;
+        '') erreur "quel service ? Par exemple : web, base, fichiers, conteneurs, ssh" ;;
+        *) systemctl cat "$1" >/dev/null 2>&1 || erreur "service inconnu : $1"; echo "$1" ;;
+    esac
+}
+journal() {
+    local u
+    u=$(unite "${1:-}")
+    admin
+    journalctl -u "$u" -n 60 --no-pager
+}
+relancer() {
+    local u
+    u=$(unite "${1:-}")
+    admin
+    # Une configuration fausse arrêterait le service : on la vérifie d'abord
+    case "$u" in
+        nginx) nginx -t 2>/dev/null || { nginx -t || true; erreur "configuration de nginx incorrecte : rien n'a été relancé."; } ;;
+        ssh) sshd -t || erreur "configuration de SSH incorrecte : rien n'a été relancé." ;;
+    esac
+    systemctl restart "$u"
+    sleep 1
+    systemctl is-active --quiet "$u" || erreur "$1 ne démarre pas : sudo teranga-serveur journal $1"
+    echo "[OK] $1 relancé."
+}
+place() {
+    admin
+    df -h --output=target,size,used,avail,pcent -x tmpfs -x devtmpfs -x overlay
+    echo
+    echo "Les dossiers les plus gros :"
+    (du -xh --max-depth=2 / 2>/dev/null || true) | sort -rh | awk '$2 != "/"' | head -10
+    if actif docker; then
+        echo
+        echo "Images Docker inutilisées : $(docker system df --format '{{.Type}} {{.Reclaimable}}' | sed -n 's/^Images //p') à récupérer avec : sudo docker image prune -a"
+    fi
+}
+
 # --- maj -------------------------------------------------------------------
 maj() {
     local script code=0
@@ -457,10 +518,15 @@ teranga-serveur <commande>
   services                  ce qui peut être ajouté
   ajouter <service>         web, fichiers, base, conteneurs
   retirer <service>         retire un service et garde ses données
-  site <domaine> [--https]  crée un site web
+  app                       met une application en ligne avec git push
+                            (détails : teranga-serveur app aide)
+  site <domaine> [--https]  crée un site web simple
   acces <nom>               donne accès au dossier partagé
   sauvegarder               copie les fichiers et les bases (--chaque-jour)
   restaurer <archive> <nouveau dossier>
+  journal <service>         les derniers messages d'un service
+  relancer <service>        redémarre un service et vérifie qu'il répond
+  place                     ce qui remplit le disque
   maj [--verifier]          met à jour TérangaOS et Debian
 
   --oui                     répond oui à toutes les questions (scripts)
@@ -478,7 +544,7 @@ set -- "${arguments[@]}"
 commande=${1:-etat}
 [ $# = 0 ] || shift
 case "$commande" in
-    etat|proteger|services|ajouter|retirer|site|acces|sauvegarder|restaurer|maj) "$commande" "$@" ;;
+    etat|proteger|services|ajouter|retirer|site|acces|sauvegarder|restaurer|maj|app|journal|relancer|place) "$commande" "$@" ;;
     aide|--aide|-h|--help) aide ;;
     --version) nom_systeme ;;
     *) echo "Commande inconnue : $commande" >&2; aide >&2; exit 2 ;;
