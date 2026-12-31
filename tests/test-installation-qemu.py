@@ -46,7 +46,7 @@ NOM_DISQUE = "/dev/vda" if DISQUE == "virtio" else "/dev/sda"
 class Machine:
     def __init__(self, nom, options):
         self.nom = nom
-        kvm = ["-accel", "kvm", "-cpu", "host"] if os.access("/dev/kvm", os.W_OK) else ["-accel", "tcg"]
+        kvm = ["-accel", "kvm", "-cpu", "IvyBridge"] if os.access("/dev/kvm", os.W_OK) else ["-accel", "tcg"]
         self.qmp_chemin, self.agent_chemin = f"{travail}/{nom}.qmp", f"{travail}/{nom}.qga"
         commande = [
             "qemu-system-x86_64", *kvm, "-machine", "q35", "-m", "4096", "-smp", "2", "-vga", "std", "-display", "none",
@@ -271,6 +271,40 @@ d.ecrire(MOT_DE_PASSE)
 d.touche("ret")
 time.sleep(45)
 d.capture(f"{mode}-bureau")
+U = "systemd-run --machine=testeur@.host --user --pipe --wait -q "
+MESURE = r"""
+echo "--- cpu"; sed -n 's/^model name[^:]*: //p' /proc/cpuinfo | head -1; nproc
+echo "--- demarrage"; systemd-analyze | head -2; systemd-analyze blame --no-pager | head -14
+echo "--- memoire"; free -m; zramctl 2>/dev/null
+echo "--- disque"; df -h / | tail -1
+echo "--- processus (PSS Mo)"
+for p in /proc/[0-9]*; do [ -r $p/smaps_rollup ] && awk -v n="$(cat $p/comm)" '/^Pss:/ {print int($2/1024), n}' $p/smaps_rollup 2>/dev/null; done | awk '{s[$2]+=$1} END {for (n in s) if (s[n]>=8) print s[n], n}' | sort -rn | head -45
+echo "--- services"; systemctl list-units --type=service --state=running --no-legend --plain | awk '{print $1}' | tr '\\n' ' '
+"""
+FIREFOX = "systemd-run --machine=testeur@.host --user --unit=ff --setenv=WAYLAND_DISPLAY=wayland-0 --setenv=MOZ_ENABLE_WAYLAND=1 firefox-esr about:blank"
+def mesurer(titre):
+    time.sleep(75)
+    print(f"=== MESURE {titre}", flush=True)
+    print(d.agent(MESURE, 60)[1], flush=True)
+    d.agent(FIREFOX, 30); time.sleep(40); d.capture(f"{titre}-firefox")
+    print("--- avec firefox"); print(d.agent("free -m; uptime", 20)[1], flush=True)
+def session():
+    d.attendre_agent(240); time.sleep(40); d.touche("ret"); time.sleep(4); d.ecrire(MOT_DE_PASSE); d.touche("ret"); time.sleep(45)
+mesurer("actuel")
+print(d.agent(r"""
+systemctl disable --now docker.service containerd.service 2>&1 | tail -2; systemctl enable docker.socket 2>&1
+systemctl disable packagekit ModemManager cups-browsed cups.service 2>&1 | tail -2; systemctl enable cups.socket 2>&1
+systemctl mask packagekit 2>&1
+systemctl --global mask localsearch-3.service tracker-miner-fs-3.service evolution-addressbook-factory.service evolution-calendar-factory.service evolution-source-registry.service 2>&1
+rm -f /etc/xdg/autostart/org.gnome.Software.desktop /etc/xdg/autostart/org.gnome.Evolution-alarm-notify.desktop /etc/xdg/autostart/localsearch-3.desktop
+ls /etc/xdg/autostart
+""", 60)[1])
+print(d.agent(U + "gsettings set org.gnome.desktop.interface enable-animations false", 20)[1])
+d.agent("systemd-run --on-active=2 systemctl reboot"); time.sleep(40)
+session()
+mesurer("leger")
+d.arreter()
+raise SystemExit(0)
 # Aspect : fenêtres, menu rapide, calendrier, puis écran de verrouillage
 d.touche("esc")
 for nom, application in (("fichiers", "nautilus --new-window"), ("parametres", "gnome-control-center"),
