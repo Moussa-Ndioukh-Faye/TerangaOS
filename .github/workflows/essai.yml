@@ -1,0 +1,216 @@
+name: Essai ISO 1.5
+
+on:
+  push:
+    branches: ['essai/v15-iso']
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: "Variante à construire"
+        type: choice
+        options: [core, cyber, ia, full]
+        default: core
+
+# Droits minimaux : la CI lit le code, elle ne peut rien modifier dans le dépôt.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Vérification des scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Tests de cohérence du dépôt
+        run: ./tests/test-repo.sh
+
+      - name: Installer desktop-file-utils
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq desktop-file-utils
+
+      - name: Paquets Debian (construction et lintian)
+        run: |
+          sudo apt-get install -y -qq lintian
+          packaging/build-debs.sh build/debs
+          lintian --fail-on error build/debs/*.deb
+
+      - name: Syntaxe bash
+        run: |
+          for f in build.sh build-docker.sh clean.sh packaging/*.sh config/hooks/*/*.hook.chroot config/hooks/*/*.hook.binary \
+                   $(grep -l '^#!/bin/bash' config/includes.chroot/usr/local/bin/teranga-*); do
+            bash -n "$f" && echo "OK $f"
+          done
+
+      - name: Syntaxe Python
+        run: |
+          files=()
+          if [ -d config/includes.chroot/usr/lib/terangaos ]; then
+            files+=(config/includes.chroot/usr/lib/terangaos/*.py)
+          fi
+          for f in config/includes.chroot/usr/local/bin/teranga-*; do
+            if head -n 1 "$f" | grep -q python; then
+              files+=("$f")
+            fi
+          done
+          if [ ${#files[@]} -gt 0 ]; then
+            python3 -c "import ast, sys; [ast.parse(open(p, encoding='utf-8').read(), filename=p) for p in sys.argv[1:]]; print('OK', *sys.argv[1:])" "${files[@]}"
+          fi
+
+      - name: Extension GNOME « TérangaOS Shell »
+        run: |
+          ext=config/includes.chroot/usr/share/gnome-shell/extensions/terangaos-shell@terangaos.org
+          python3 -c "import json, sys; json.load(open(sys.argv[1]))" "$ext/metadata.json"
+          cp "$ext/extension.js" /tmp/extension.mjs && node --check /tmp/extension.mjs
+
+      - name: Fichiers .desktop
+        run: |
+          for f in config/includes.chroot/usr/share/applications/*.desktop; do
+            desktop-file-validate "$f"
+            echo "OK $f"
+          done
+
+      - name: Cibles Exec des lanceurs
+        run: |
+          missing=0
+          for f in config/includes.chroot/usr/share/applications/*.desktop; do
+            cmd=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f" | head -n 1)
+            case "$cmd" in
+              /*)
+                if [ ! -x "config/includes.chroot$cmd" ] && [ ! -x "$cmd" ]; then
+                  echo "Cible Exec introuvable pour $f : $cmd"
+                  missing=1
+                fi
+                ;;
+              *)
+                if [ ! -x "config/includes.chroot/usr/local/bin/$cmd" ] \
+                   && [ ! -x "config/includes.chroot/usr/bin/$cmd" ] \
+                   && ! command -v "$cmd" >/dev/null 2>&1; then
+                  echo "Cible Exec introuvable pour $f : $cmd"
+                  missing=1
+                fi
+                ;;
+            esac
+          done
+          exit "$missing"
+
+      - name: ShellCheck
+        run: |
+          shellcheck -S warning build.sh build-docker.sh clean.sh packaging/*.sh site/public/*.sh \
+            config/hooks/*/*.hook.chroot config/hooks/*/*.hook.binary $(grep -l '^#!/bin/bash' config/includes.chroot/usr/local/bin/teranga-*)
+
+      - name: Hooks exécutables
+        run: |
+          bad=$(find config/hooks config/includes.chroot/usr/local/bin -type f ! -perm -u+x)
+          if [ -n "$bad" ]; then echo "Fichiers non exécutables :"; echo "$bad"; exit 1; fi
+
+  iso:
+    name: ISO ${{ matrix.variant }}
+    # Build complet à la demande (onglet Actions > Run workflow), sur main, ou
+    # sur une pull request portant l'étiquette « build-iso » : pas 1 h de build
+    # à chaque pull request.
+    if: >-
+      github.event_name == 'workflow_dispatch' || github.event_name == 'push' ||
+      contains(github.event.pull_request.labels.*.name, 'build-iso')
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [core, cyber, ia]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Libérer de l'espace disque
+        run: |
+          echo "Suppression des gros dossiers préinstallés..."
+          sudo timeout 180 rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          echo "Nettoyage des images Docker..."
+          sudo timeout 60 docker image prune -af || true
+          df -h /
+
+      - name: Construire l'ISO
+        run: ./build-docker.sh --variant "${{ matrix.variant }}"
+
+      - name: Taille de l'ISO (limite GitHub de 2 Gio par fichier)
+        run: |
+          iso=$(ls build/terangaos-*.iso)
+          t=$(stat -c %s "$iso")
+          echo "$iso : $((t / 1048576)) Mio"
+          [ "$t" -lt 2147483648 ] || echo "::warning::L'ISO dépasse 2 Gio : elle sera publiée en deux parties."
+          sudo mkdir -p /mnt/iso && sudo mount -o loop,ro "$iso" /mnt/iso
+          find /mnt/iso -type f -size +5M -printf '%s %P\n' | sort -rn | head -n 20
+          sudo umount /mnt/iso
+
+      - name: Tester le démarrage dans QEMU (BIOS et UEFI)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf python3-pil xorriso apt-utils ntfs-3g dosfstools
+          # Accès à KVM pour l'utilisateur du runner (accélère le test)
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
+          tests/test-demarrage-qemu.sh build/terangaos-*.iso build/captures
+
+      - name: Installation complète dans QEMU (UEFI, BIOS, BIOS sans chargeur demandé, à côté de Windows)
+        run: |
+          for mode in uefi bios; do
+            tests/test-installation-qemu.py build/terangaos-*.iso build/captures "$mode"
+          done
+          # Disque SATA et aucun chargeur demandé : le système doit démarrer quand même
+          # puis se mettre à jour vers une version plus récente
+          tests/preparer-mise-a-jour.sh /tmp/maj
+          MISE_A_JOUR=/tmp/maj DISQUE=sata INTERNET=oui PARCOURS=sans-chargeur \
+            tests/test-installation-qemu.py build/terangaos-*.iso build/captures-chargeur bios
+          # À côté de Windows : il doit rester intact et apparaître au démarrage
+          for mode in uefi bios; do
+            sudo tests/preparer-disque-windows.sh /tmp/windows.raw "$mode"
+            DISQUE_WINDOWS=/tmp/windows.raw DISQUE=sata PARCOURS=a-cote \
+              tests/test-installation-qemu.py build/terangaos-*.iso build/captures-windows "$mode"
+          done
+          sudo rm -f /tmp/windows.raw
+
+      - name: Aperçu des captures dans le journal (étiquette « captures-journal »)
+        if: always() && true
+        run: |
+          cd build/captures 2>/dev/null || exit 0
+          for f in *.png; do
+            [ -f "$f" ] || continue
+            echo "=== CAPTURE $f"
+            python3 -c "import sys,io,base64;from PIL import Image;i=Image.open(sys.argv[1]).convert('RGB');i.thumbnail((960,960));b=io.BytesIO();i.save(b,'JPEG',quality=70);print(base64.b64encode(b.getvalue()).decode())" "$f"
+            echo "=== FIN $f"
+          done
+
+      - name: Publier les captures du test de démarrage
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: captures-demarrage-${{ matrix.variant }}
+          path: build/captures/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Publier l'ISO
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: terangaos-${{ matrix.variant }}-iso
+          path: |
+            build/terangaos-*.iso
+            build/terangaos-*.sha256
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Publier le journal
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-log-${{ matrix.variant }}
+          path: build/build-*.log
+          retention-days: 7
+          if-no-files-found: ignore
