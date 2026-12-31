@@ -255,7 +255,7 @@ app_detecter() {
         docroot=/app
         [ ! -f "$d/public/index.php" ] || docroot=/app/public
         [ -f "$d/composer.json" ] || printf '{}\n' > "$d/composer.json"
-        sed "s|@DOCROOT@|$docroot|" "$MODELES/php.Dockerfile" > "$d/Dockerfile"
+        sed "s|@DOCROOT@|$docroot|g" "$MODELES/php.Dockerfile" > "$d/Dockerfile"
         echo "PHP"
     elif [ -f "$d/pom.xml" ]; then
         cp "$MODELES/java.Dockerfile" "$d/Dockerfile"
@@ -290,7 +290,10 @@ app_repond() {  # app_repond <version> : attend une réponse correcte
     port=$(app_port "$v") fin=$((SECONDS + ATTENTE))
     while [ "$SECONDS" -lt "$fin" ]; do
         code=$(curl -s -o /dev/null -m 5 -w '%{http_code}' -H "Host: $DOMAINE" "http://127.0.0.1:$port/" || true)
-        [[ ! "$code" =~ ^[234] ]] || return 0
+        if [[ "$code" =~ ^[234] ]]; then
+            [[ ! "$code" =~ ^4 ]] || echo "Attention : la page d'accueil répond par une erreur $code. Normal pour une API, à vérifier sinon."
+            return 0
+        fi
         etat=$(docker inspect -f '{{.State.Status}} {{.RestartCount}}' "$(app_conteneur "$v")" 2>/dev/null || true)
         # Arrêtée plusieurs fois de suite : inutile d'attendre davantage
         [[ ! "$etat" =~ (exited|dead|[3-9]$) ]] || return 1
