@@ -160,7 +160,8 @@ proteger() {
     fi
 
     echo "== Outils : ufw (pare-feu) et fail2ban (bloque les essais de mots de passe)"
-    apt_installer ufw fail2ban python3-systemd >/dev/null
+    # nftables : sans la commande nft, fail2ban note les blocages sans les appliquer
+    apt_installer ufw fail2ban nftables python3-systemd >/dev/null
 
     if pare_feu_actif; then
         echo "[OK] Pare-feu déjà actif : vos règles sont gardées."
