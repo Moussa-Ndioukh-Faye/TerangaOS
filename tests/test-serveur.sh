@@ -19,9 +19,12 @@ fin() {
     rm -rf "$T"
 }
 trap fin EXIT
-echec() {
-    echo "[ÉCHEC] $*"
-    ssh_ 'sudo journalctl -b --no-pager | tail -60' 2>/dev/null || tail -40 "$JOURNAL/console.log"
+ECHECS=()
+# L'essai continue après une erreur : un seul passage les montre toutes
+echec() { ECHECS+=("$*"); echo "[ÉCHEC] $*"; }
+arret() {
+    echo "[ARRÊT] $*"
+    tail -40 "$JOURNAL/console.log"
     exit 1
 }
 
@@ -66,7 +69,7 @@ demarrer() {
 }
 attendre() {
     for _ in $(seq 60); do ! ssh_ true 2>/dev/null || return 0; sleep 3; done
-    echec "la machine ne répond pas en SSH"
+    arret "la machine ne répond pas en SSH"
 }
 redemarrer() {
     local avant
@@ -76,7 +79,7 @@ redemarrer() {
         sleep 3
         [ "$(ssh_ cat /proc/sys/kernel/random/boot_id 2>/dev/null || echo "$avant")" = "$avant" ] || return 0
     done
-    echec "la machine n'a pas redémarré"
+    arret "la machine n'a pas redémarré"
 }
 
 # --- Vérifications -------------------------------------------------------------
@@ -120,12 +123,12 @@ sed -i 's/^......../00000000/' "$T/web/$VERSION/SHA256SUMS"
 refuse "Paquet modifié refusé" "$installation | bash -s -- --oui"
 cp "$T/sommes" "$T/web/$VERSION/SHA256SUMS"
 montre "Installation" "$installation | bash -s -- --oui" 25
-verifie "Nom du système" "grep -q 'TérangaOS Serveur $VERSION' /etc/os-release && grep -q VERSION_CODENAME=trixie /etc/os-release && hostnamectl | grep -q 'TérangaOS Serveur'"
+verifie "Nom du système" "grep -q 'TérangaOS Serveur $VERSION' /etc/os-release && grep -q VERSION_CODENAME=trixie /etc/os-release && hostnamectl | grep 'TérangaOS Serveur'"
 verifie "Aucun port ouvert ou fermé" 'ss -Hlntu | awk "{print \$1,\$5}" | sort | diff /root/ports -'
 verifie "Fichiers gardés" 'grep -q témoin /home/admin/fichier'
 verifie "Réglages du noyau appliqués" '[ "$(sysctl -n kernel.dmesg_restrict)$(sysctl -n net.ipv4.conf.all.accept_redirects)" = 10 ]'
-verifie "Correctifs automatiques" 'apt-config dump | grep -q "Unattended-Upgrade \"1\"" && unattended-upgrade --dry-run -v | grep -i "origins"'
-verifie "Relancer ne change rien" "$installation | bash -s -- --oui | grep -q 'dernière version'"
+verifie "Correctifs automatiques" 'apt-config dump | grep "Unattended-Upgrade \"1\"" && unattended-upgrade --dry-run -v | grep -i "origins"'
+verifie "Relancer ne change rien" "$installation | bash -s -- --oui | grep 'dernière version'"
 verifie "Paquet intact" 'dpkg -V terangaos-serveur && dpkg --audit | (! grep .)'
 
 titre "Accueil et état"
@@ -134,31 +137,31 @@ sed 's/^/    /' "$JOURNAL/terminal.log"
 if grep -q "Dalal ak diam" "$JOURNAL/terminal.log" && grep -q "Pare-feu" "$JOURNAL/terminal.log"; then ok "Accueil affiché à la connexion"; else echec "accueil absent"; fi
 if grep -q "The programs included" "$JOURNAL/terminal.log"; then echec "texte de Debian encore affiché"; else ok "Texte de Debian remplacé"; fi
 montre "État" 'teranga-serveur etat'
-ssh_ teranga-serveur etat >/dev/null && ok "État sans droits d'administrateur"
+if ssh_ teranga-serveur etat >/dev/null; then ok "État sans droits d'administrateur"; else echec "État sans droits d'administrateur"; fi
 verifie "État sans couleurs dans un fichier" 'teranga-serveur etat | (! grep -q $'"'\\\\e'"')'
 if ssh_ teranga-serveur proteger >/dev/null 2>&1; then echec "proteger sans sudo"; else ok "Commande protégée : sudo exigé"; fi
 refuse "Commande inconnue refusée" 'teranga-serveur nimporte'
-verifie "Aide et manuel" 'teranga-serveur aide | grep -q sauvegarder && test -e /usr/share/man/man1/teranga-serveur.1.gz'
+verifie "Aide et manuel" 'teranga-serveur aide | grep sauvegarder && test -e /usr/share/man/man1/teranga-serveur.1.gz'
 
 titre "Pare-feu"
 sudo_ 'systemd-run -q --unit=essai9000 python3 -m http.server 9000'; sleep 2
-curl -sf -m 5 -o /dev/null http://127.0.0.1:9000/ && ok "Port 9000 joignable avant"
+if curl -sf -m 5 -o /dev/null http://127.0.0.1:9000/; then ok "Port 9000 joignable avant"; else echec "Port 9000 joignable avant"; fi
 # Sans confirmation, l'administrateur ne doit pas rester dehors
 terminal "sudo teranga-serveur proteger" "9000/tcp est utilisé=n" "Tapez oui=non" || true
 sed 's/^/    /' "$JOURNAL/terminal.log" | tail -12
-verifie "Sans confirmation : pare-feu désactivé" 'ufw status | grep -q inactive'
+verifie "Sans confirmation : pare-feu désactivé" 'ufw status | grep inactive'
 terminal "sudo teranga-serveur proteger" "9000/tcp est utilisé=n" "Tapez oui=oui" || echec "proteger"
 sed 's/^/    /' "$JOURNAL/terminal.log" | tail -12
-verifie "Confirmé : pare-feu actif" 'ufw status | grep -q "Status: active" && ufw status | grep -q "^22/tcp.*ALLOW"'
+verifie "Confirmé : pare-feu actif" 'ufw status | grep "Status: active" && ufw status | grep "^22/tcp.*ALLOW"'
 verifie "Pas de retour en arrière programmé" '! systemctl is-active teranga-retour.timer'
-ssh_ true && ok "SSH toujours joignable"
+if ssh_ true; then ok "SSH toujours joignable"; else echec "SSH toujours joignable"; fi
 if curl -sf -m 5 -o /dev/null http://127.0.0.1:9000/; then echec "le port 9000 est encore ouvert"; else ok "Port 9000 fermé"; fi
 verifie "fail2ban surveille SSH" 'sleep 3; fail2ban-client status sshd'
 # Le réseau simulé n'a qu'une adresse : bloquer l'attaquant nous bloque aussi.
 # La machine note le blocage, puis le lève toute seule.
 cat > "$T/deblocage" <<'S'
 for _ in $(seq 90); do
-    if fail2ban-client status sshd | grep -q 'Currently banned:.*[1-9]'; then touch /root/bloque; sleep 15; break; fi
+    if fail2ban-client status sshd | grep 'Currently banned:.*[1-9]'; then touch /root/bloque; sleep 15; break; fi
     sleep 1
 done
 fail2ban-client unban --all
@@ -175,29 +178,24 @@ attendre
 verifie "Blocage noté par fail2ban" 'test -e /root/bloque'
 
 titre "SSH par clé seulement"
-par_mot_de_passe essai-1234 true || echec "mot de passe refusé avant"
-ok "Mot de passe accepté avant"
+if par_mot_de_passe essai-1234 true; then ok "Mot de passe accepté avant"; else echec "mot de passe refusé avant"; fi
 sudo_ 'mv /home/admin/.ssh/authorized_keys /home/admin/cles'
 if par_mot_de_passe essai-1234 'sudo teranga-serveur proteger --ssh-cles --oui' >"$JOURNAL/derniere.log" 2>&1; then echec "accepté sans clé"; fi
-grep -q "aucune clé SSH" "$JOURNAL/derniere.log" || echec "message attendu : aucune clé SSH"
-ok "Sans clé : refus, aucune porte fermée"
+if grep -q "aucune clé SSH" "$JOURNAL/derniere.log"; then ok "Sans clé : refus, aucune porte fermée"; else echec "message attendu : aucune clé SSH"; fi
 par_mot_de_passe essai-1234 'sudo mv /home/admin/cles /home/admin/.ssh/authorized_keys'
 montre "SSH par clé" 'SUDO_USER=admin teranga-serveur proteger --ssh-cles --oui'
 if par_mot_de_passe essai-1234 true 2>/dev/null; then echec "mot de passe encore accepté"; else ok "Mot de passe refusé après"; fi
-ssh_ true || echec "la clé ne marche plus"
-ok "La clé fonctionne"
+if ssh_ true; then ok "La clé fonctionne"; else echec "la clé ne marche plus"; fi
 
 titre "Services"
 page() { curl -s -m 10 -H 'Host: ecole.sn' "http://127.0.0.1:8080/$1"; }
 montre "Web : ajout" 'teranga-serveur ajouter web' 3
 montre "Site : création" 'teranga-serveur site ecole.sn'
-page '' | grep 'ecole.sn est en ligne' >/dev/null || echec "site injoignable"
-ok "Site joignable à travers le pare-feu"
+if page '' | grep 'ecole.sn est en ligne' >/dev/null; then ok "Site joignable à travers le pare-feu"; else echec "site injoignable"; fi
 sudo_ 'echo secret > /srv/sites/ecole.sn/.env'
 if page .env | grep secret >/dev/null; then echec "fichier caché servi"; else ok "Fichier caché non servi"; fi
 sudo_ 'echo ma-page > /srv/sites/ecole.sn/index.html; teranga-serveur site ecole.sn'
-page '' | grep ma-page >/dev/null || echec "page remplacée"
-ok "Recréer un site garde ses fichiers"
+if page '' | grep ma-page >/dev/null; then ok "Recréer un site garde ses fichiers"; else echec "page remplacée"; fi
 refuse "Nom de site dangereux refusé" "teranga-serveur site '../../etc'"
 montre "Base : ajout" 'teranga-serveur ajouter base' 3
 verifie "PostgreSQL répond" "cd /; sudo -u postgres psql -qc 'create table eleves(nom text)' -c \"insert into eleves values ('Awa')\""
@@ -252,8 +250,7 @@ redemarrer
 ok "La machine redémarre"
 verifie "Aucun service en panne" 'systemctl is-system-running --wait; systemctl list-units --failed --plain --no-legend | (! grep .)'
 verifie "Pare-feu actif après le redémarrage" 'ufw status | grep "Status: active"'
-page '' | grep ma-page >/dev/null || echec "site hors ligne après le redémarrage"
-ok "Site en ligne après le redémarrage"
+if page '' | grep ma-page >/dev/null; then ok "Site en ligne après le redémarrage"; else echec "site hors ligne après le redémarrage"; fi
 verifie "Services actifs" 'systemctl is-active nginx smbd docker fail2ban ssh teranga-sauvegarde.timer'
 montre "État final" 'teranga-serveur etat --accueil'
 verifie "Accueil affiché en moins d'une seconde" 's=$(date +%s%N); teranga-serveur etat --accueil >/dev/null; [ $((($(date +%s%N) - s) / 1000000)) -lt 1000 ]'
@@ -272,4 +269,9 @@ verifie "Fichiers personnels intacts" 'grep témoin /home/admin/fichier'
 montre "Réinstallation" "$installation | bash -s -- --oui" 3
 
 echo
+if [ ${#ECHECS[@]} -gt 0 ]; then
+    echo "[RATÉ] ${#ECHECS[@]} sur $((REUSSIS + ${#ECHECS[@]})) ($MODE) :"
+    printf '  - %s\n' "${ECHECS[@]}"
+    exit 1
+fi
 echo "[RÉUSSI] $REUSSIS vérifications ($MODE)"
