@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TérangaOS 1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues\n"
-"POT-Creation-Date: 2026-12-30 20:52+0000\n"
+"POT-Creation-Date: 2026-12-31 01:22+0000\n"
 "Language-Team: English\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -362,6 +362,7 @@ msgid "Réglage de la connexion impossible"
 msgstr "Could not change the connection setting"
 
 #: config/includes.chroot/usr/local/bin/teranga-data-saver:56
+#: config/includes.chroot/usr/local/bin/teranga-maj:65
 msgid "Usage :"
 msgstr "Usage:"
 
@@ -402,6 +403,38 @@ msgstr "Guide"
 #: config/includes.chroot/usr/local/bin/teranga-guide:145
 msgid "Le fichier du guide est absent : {}"
 msgstr "The guide file is missing: {}"
+
+#: config/includes.chroot/usr/local/bin/teranga-maj:32
+msgid "Mettre à jour"
+msgstr "Update"
+
+#: config/includes.chroot/usr/local/bin/teranga-maj:33
+msgid "Une nouvelle version est disponible. Vos fichiers sont gardés."
+msgstr "A new version is available. Your files are kept."
+
+#: config/includes.chroot/usr/local/bin/teranga-maj:40
+msgid "Session d'essai : la mise à jour se fait sur le système installé."
+msgstr "Trial session: updates are done on the installed system."
+
+#: config/includes.chroot/usr/local/bin/teranga-maj:46
+msgid "Le site ne répond pas. Vérifiez Internet, puis relancez."
+msgstr ""
+"The website is not responding. Check your Internet connection, then try "
+"again."
+
+#: config/includes.chroot/usr/local/bin/teranga-maj:52
+msgid "Mise à jour de TérangaOS. Vos fichiers sont gardés."
+msgstr "Updating TérangaOS. Your files are kept."
+
+#: config/includes.chroot/usr/local/bin/teranga-maj:53
+msgid ""
+"Tapez votre mot de passe, puis Entrée (rien ne s'affiche pendant la saisie)."
+msgstr ""
+"Type your password, then press Enter (nothing is shown while you type)."
+
+#: config/includes.chroot/usr/local/bin/teranga-maj:63
+msgid "Appuyez sur Entrée pour fermer."
+msgstr "Press Enter to close."
 
 #: config/includes.chroot/usr/local/bin/teranga-services:19
 msgid "Toutes les urgences"
@@ -622,15 +655,15 @@ msgstr "No Internet: websites will not open."
 msgid "Impossible d'ouvrir le navigateur"
 msgstr "Cannot open the browser"
 
-#: config/includes.chroot/usr/local/bin/teranga-theme-engine:14
+#: config/includes.chroot/usr/local/bin/teranga-theme-engine:19
 msgid "Djolof (jour)"
 msgstr "Djolof (day)"
 
-#: config/includes.chroot/usr/local/bin/teranga-theme-engine:18
+#: config/includes.chroot/usr/local/bin/teranga-theme-engine:22
 msgid "Harmattan (soir)"
 msgstr "Harmattan (evening)"
 
-#: config/includes.chroot/usr/local/bin/teranga-theme-engine:27
+#: config/includes.chroot/usr/local/bin/teranga-theme-engine:42
 msgid "Mode activé :"
 msgstr "Mode enabled:"
 

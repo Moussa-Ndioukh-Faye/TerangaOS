@@ -4,6 +4,8 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+## [1.5 « Djolof »] — 2026-12-31
+
 ### Ajouté
 - `teranga-maj` : prévient quand une version sort et met à jour le système sans réinstaller (menu Système, ou terminal).
 - Édition `ia` : `core` avec Ollama, JupyterLab, PyTorch et Transformers. L'ISO est sur SourceForge.
