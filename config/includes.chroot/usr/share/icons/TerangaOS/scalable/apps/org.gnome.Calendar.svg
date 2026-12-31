@@ -1,11 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
 <defs>
-<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7b6b"/><stop offset="1" stop-color="#d6293e"/></linearGradient>
-<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ece9e5"/></linearGradient>
+<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb938"/><stop offset="1" stop-color="#f5930f"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e9e6e2"/></linearGradient>
+<clipPath id="c"><rect x="8" y="8" width="112" height="112" rx="28"/></clipPath>
 </defs>
 <rect x="8" y="12" width="112" height="112" rx="28" fill="#1b0d04" fill-opacity=".22"/>
 <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#f)"/>
+<path clip-path="url(#c)" d="M8 8h112v30H8z" fill="#ff7d1c"/><circle cx="40" cy="23" r="5" fill="#fff"/><circle cx="88" cy="23" r="5" fill="#fff"/><path d="M34 58h17l-10 14c8 0 12 5 12 11 0 8-6 13-13 13-4 0-7-1-9-3" fill="none" stroke="#3b2113" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 65l11-8v39" fill="none" stroke="#3b2113" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="9" y="9" width="110" height="110" rx="27" fill="none" stroke="url(#r)" stroke-width="2"/>
-<g transform="translate(28 31) scale(.28125)" fill="#d6293e" fill-opacity=".55"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM84,184a12,12,0,1,1,12-12A12,12,0,0,1,84,184Zm44,0a12,12,0,1,1,12-12A12,12,0,0,1,128,184Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,128,144Zm44,40a12,12,0,1,1,12-12A12,12,0,0,1,172,184Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,172,144Zm36-64H48V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24Z"/></g>
-<g transform="translate(28 28) scale(.28125)" fill="#fff"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM84,184a12,12,0,1,1,12-12A12,12,0,0,1,84,184Zm44,0a12,12,0,1,1,12-12A12,12,0,0,1,128,184Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,128,144Zm44,40a12,12,0,1,1,12-12A12,12,0,0,1,172,184Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,172,144Zm36-64H48V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24Z"/></g>
 </svg>
