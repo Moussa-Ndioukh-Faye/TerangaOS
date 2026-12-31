@@ -1,0 +1,36 @@
+---
+import Base from "../../layouts/Base.astro";
+---
+<Base titre="Notes de version 1.5 « Djolof »" description="TérangaOS 1.5 : mise à jour depuis le bureau, style clair ou sombre gardé, économie de données plus fiable et widgets corrigés." type="article">
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">Notes de version · 31 décembre 2026</p>
+      <h1>TérangaOS 1.5 « Djolof »</h1>
+      <p class="chapeau">Mettre à jour devient simple, et six défauts sont corrigés grâce à une première contribution extérieure.</p>
+    </div>
+  </header>
+  <div class="section">
+    <article class="conteneur etroit contenu-texte">
+      <h2>Mettre à jour depuis le bureau</h2>
+      <ul>
+        <li><strong>Un avertissement</strong> s'affiche à l'ouverture de session quand une version est sortie, avec un bouton <strong>Mettre à jour</strong>.</li>
+        <li><strong>Menu Système &gt; Mettre à jour TérangaOS</strong> : la même chose, quand vous voulez.</li>
+        <li>Dans un terminal : <code>teranga-maj</code>, ou <code>teranga-maj --verifier</code> pour savoir si le système est à jour.</li>
+      </ul>
+      <p>Vos fichiers et vos applications sont gardés. Sauvegardez tout de même vos documents importants avant une mise à jour.</p>
+      <h2>Corrections</h2>
+      <p>Proposées par <a href="https://github.com/abib17Drame">abib17Drame</a>, merci à lui :</p>
+      <ul>
+        <li><strong>Style clair ou sombre</strong> : votre choix est gardé. Sinon, le style change seul à 6 h et à 18 h, même pendant une session ouverte.</li>
+        <li><strong>Économie de données</strong> : agit sur la connexion qui mène à Internet, même avec Docker ou un nom de réseau qui contient « : ».</li>
+        <li><strong>Widget Réseau</strong> : le trafic de Docker et des VPN n'est plus compté deux fois.</li>
+        <li><strong>Widgets du bureau</strong> : ils se replacent quand la taille de l'écran change.</li>
+        <li><strong>Logo de la barre du haut</strong> : il s'ouvre aussi au clavier.</li>
+        <li><strong>Terminal</strong> : il garde la langue du système (nouveaux comptes seulement).</li>
+      </ul>
+      <h2>Passer à la 1.5</h2>
+      <p>Depuis une 1.2, 1.2.1, 1.3, 1.4 ou 1.4.1 installée, suivez <a href="/documentation#mettre-a-jour">la documentation</a> : pas besoin de réinstaller. Les versions suivantes s'installeront depuis le bureau.</p>
+      <p><a class="bouton" href="/telecharger">Télécharger TérangaOS 1.5</a></p>
+    </article>
+  </div>
+</Base>
