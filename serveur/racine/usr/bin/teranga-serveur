@@ -126,7 +126,7 @@ ports_ouverts() {
         n = split($5, p, ":"); port = p[n]; a = substr($5, 1, length($5) - length(port) - 1)
         if (a ~ /^127\./ || a ~ /^\[::1\]/ || a ~ /^\[::ffff:127\./) next
         # DHCP, heure et découverte locale : pas des services proposés
-        if ($1 == "udp" && port ~ /^(68|546|123|323|5353|5355)$/) next
+        if (port == 5355 || ($1 == "udp" && port ~ /^(68|546|123|323|5353)$/)) next
         print port "/" $1 }' | sort -un
 }
 

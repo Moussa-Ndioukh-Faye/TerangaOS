@@ -138,7 +138,7 @@ if grep -q "Dalal ak diam" "$JOURNAL/terminal.log" && grep -q "Pare-feu" "$JOURN
 if grep -q "The programs included" "$JOURNAL/terminal.log"; then echec "texte de Debian encore affiché"; else ok "Texte de Debian remplacé"; fi
 montre "État" 'teranga-serveur etat'
 if ssh_ teranga-serveur etat >/dev/null; then ok "État sans droits d'administrateur"; else echec "État sans droits d'administrateur"; fi
-verifie "État sans couleurs dans un fichier" 'teranga-serveur etat | (! grep -q $'"'\\\\e'"')'
+verifie "État sans couleurs dans un fichier" 'teranga-serveur etat | (! grep "$(printf "\033")")'
 if ssh_ teranga-serveur proteger >/dev/null 2>&1; then echec "proteger sans sudo"; else ok "Commande protégée : sudo exigé"; fi
 refuse "Commande inconnue refusée" 'teranga-serveur nimporte'
 verifie "Aide et manuel" 'teranga-serveur aide | grep sauvegarder && test -e /usr/share/man/man1/teranga-serveur.1.gz'
@@ -188,7 +188,8 @@ if par_mot_de_passe essai-1234 true 2>/dev/null; then echec "mot de passe encore
 if ssh_ true; then ok "La clé fonctionne"; else echec "la clé ne marche plus"; fi
 
 titre "Services"
-page() { curl -s -m 10 -H 'Host: ecole.sn' "http://127.0.0.1:8080/$1"; }
+# nginx applique ses réglages juste après la commande : on lui laisse une seconde
+page() { sleep 1; curl -s -m 10 --retry 3 --retry-connrefused -H 'Host: ecole.sn' "http://127.0.0.1:8080/$1"; }
 montre "Web : ajout" 'teranga-serveur ajouter web' 3
 montre "Site : création" 'teranga-serveur site ecole.sn'
 if page '' | grep 'ecole.sn est en ligne' >/dev/null; then ok "Site joignable à travers le pare-feu"; else echec "site injoignable"; fi

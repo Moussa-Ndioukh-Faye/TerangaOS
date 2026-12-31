@@ -1,8 +1,11 @@
 #!/bin/sh
 set -e
 if [ "$1" = remove ] || [ "$1" = abort-install ]; then
-    dpkg-divert --package terangaos-serveur --remove --rename \
-        --divert /usr/lib/os-release.debian /usr/lib/os-release >/dev/null
+    if [ -f /usr/lib/os-release.debian ]; then
+        dpkg-divert --package terangaos-serveur --remove --no-rename \
+            --divert /usr/lib/os-release.debian /usr/lib/os-release >/dev/null
+        mv -f /usr/lib/os-release.debian /usr/lib/os-release
+    fi
     if [ -f /etc/issue ] && [ "$(cat /etc/issue)" = '\S \n \l' ]; then
         printf 'Debian GNU/Linux 13 \\n \\l\n\n' > /etc/issue
     fi
