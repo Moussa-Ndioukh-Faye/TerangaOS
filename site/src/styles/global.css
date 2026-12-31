@@ -278,3 +278,38 @@ summary { list-style-position: inside; }
 .section--sombre code { background: var(--bande-carte); }
 
 .champ-recherche { width: 100%; padding: .8rem 1rem; font: inherit; color: var(--texte); background: transparent; border: 2px solid currentColor; border-radius: 12px; }
+
+/* --- Choix de la version (fenêtre ouverte par les boutons « Télécharger ») -- */
+.choix { width: min(100% - 1.5rem, 680px); max-height: calc(100dvh - 1.5rem); margin: auto; padding: 0; border: 1px solid var(--bordure); border-radius: 18px; background: var(--fond); color: var(--texte); box-shadow: 0 24px 70px rgb(0 0 0 / 40%); overflow-y: auto; overscroll-behavior: contain; }
+.choix::backdrop { background: rgb(20 11 5 / 65%); }
+.choix__corps { padding: 1.5rem; }
+.choix__tete { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.choix h2 { font-size: 1.6rem; margin-bottom: .3rem; }
+.choix__fermer { flex: none; width: 44px; height: 44px; margin: -.4rem -.4rem 0 0; border: 0; border-radius: 999px; background: none; color: inherit; cursor: pointer; display: grid; place-items: center; }
+.choix__fermer:hover { background: rgb(242 138 30 / 16%); }
+.choix__fermer svg { width: 22px; height: 22px; }
+.choix__liste { list-style: none; margin: 1.1rem 0; padding: 0; display: grid; gap: .8rem; }
+.choix__version { display: grid; grid-template-columns: 1fr auto; gap: .3rem 1.2rem; align-items: center; padding: 1rem 1.1rem; background: var(--fond-carte); border: 1px solid var(--bordure); border-radius: var(--rayon); }
+.choix__version--conseil { border: 2px solid var(--orange); }
+.choix__version h3 { font-size: 1.12rem; margin: 0; }
+.choix__version p { margin: 0; font-size: .97rem; line-height: 1.45; color: var(--texte-doux); }
+.choix__version .pastille { margin-bottom: .35rem; }
+.choix__version .bouton { white-space: nowrap; }
+.choix [hidden] { display: none; }
+.choix__etapes { padding-left: 1.4rem; margin: 1rem 0 1.3rem; }
+.choix__etapes li { margin-bottom: .6rem; }
+.sur-telephone { display: none; }
+@media (hover: none) and (pointer: coarse) and (max-width: 900px) { .sur-telephone { display: block; } }
+.lien-bouton { background: none; border: 0; padding: .6rem 0; font: inherit; color: var(--lien); text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+@media (max-width: 560px) { .choix__corps { padding: 1.1rem; } .choix__version { grid-template-columns: 1fr; gap: .8rem; } }
+
+.variante__nom { color: var(--accent); font-weight: 700; margin-bottom: .5rem; }
+.variante > .bouton { margin-top: auto; }
+.variante__details { margin: 1rem 0 0; border: 0; background: none; }
+.variante__details summary { padding: .5rem 0; font-weight: 500; }
+.variante__details > div { padding: .3rem 0 0; }
+.conseil { margin: 1.8rem 0 0; }
+.entete-page--courte { padding: clamp(1.6rem, 3.5vw, 2.4rem) 0; }
+.entete-page--courte h1 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); margin-bottom: .3em; }
+.section--courte { padding-top: 2.2rem; }
+[id] { scroll-margin-top: 90px; }

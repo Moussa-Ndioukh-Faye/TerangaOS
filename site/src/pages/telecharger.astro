@@ -1,119 +1,121 @@
 ---
 import Base from "../layouts/Base.astro";
 import Icone from "../components/Icone.astro";
-import { VERSION, NOM_CODE, DEPOT, VERSIONS_GITHUB, VARIANTES, lienIso, LIEN_SOMMES } from "../data/site.js";
+import { VERSION, DEPOT, VERSIONS_GITHUB, VARIANTES, lienEdition, LIEN_SOMMES } from "../data/site.js";
 ---
 <Base
   titre="Télécharger"
-  description={`Téléchargez TérangaOS ${VERSION} « ${NOM_CODE} » : images ISO 64 bits core, cyber et IA, sommes SHA256, configuration requise et guide pour créer une clé USB.`}
+  description={`Téléchargez TérangaOS ${VERSION} gratuitement : choisissez votre version, copiez-la sur une clé USB et essayez-la sans rien installer. Guide simple, étape par étape.`}
   scripts={["/js/telechargement.js"]}
 >
-  <header class="entete-page">
+  <header class="entete-page entete-page--courte">
     <div class="conteneur">
-      <p class="surtitre">TérangaOS {VERSION} « {NOM_CODE} »</p>
-      <h1>Télécharger TérangaOS</h1>
-      <p class="chapeau">Images ISO 64 bits (x86-64), gratuites. Démarrez-les depuis une clé USB ou une machine virtuelle pour essayer, puis installez si vous le souhaitez.</p>
+      <h1>Quelle version télécharger ?</h1>
+      <p class="chapeau">Toutes sont gratuites. <strong>Vous hésitez ? Prenez Core</strong> : vous pourrez ajouter les autres outils plus tard.</p>
     </div>
   </header>
 
-  <section class="section" aria-labelledby="titre-editions" data-depot-api={`https://api.github.com/repos/Moussa-Ndioukh-Faye/TerangaOS`} id="editions">
+  <section class="section section--courte" aria-labelledby="titre-editions" data-depot-api={`https://api.github.com/repos/Moussa-Ndioukh-Faye/TerangaOS`} id="editions">
     <div class="conteneur">
-      <h2 id="titre-editions" class="sr-only">Éditions</h2>
+      <h2 id="titre-editions" class="sr-only">Les trois versions</h2>
+      <p class="sur-telephone encadre">TérangaOS s'installe sur un <strong>ordinateur</strong>, pas sur un téléphone. Ouvrez <strong>terangaos.com</strong> sur votre ordinateur pour le télécharger.</p>
       <div class="grille grille--3">
         {VARIANTES.map((v) => (
           <article class={`carte variante${v.recommande ? " variante--recommandee" : ""}`} id={v.id} data-variante={v.id}>
             {v.recommande && <span class="pastille">Recommandée</span>}
-            <h3>{v.nom}</h3>
-            <p>{v.resume}</p>
-            <ul class="liste-coches">{v.contenu.map((c) => <li>{c}</li>)}</ul>
-            <dl class="variante__infos">
-              <dt>Pour</dt><dd>{v.pour}</dd>
-              <dt>Taille</dt><dd data-taille>{v.taille}</dd>
-              <dt>Mémoire</dt><dd>{v.memoire} minimum</dd>
-              <dt>Disque</dt><dd>{v.disque}</dd>
-            </dl>
-            <div class="boutons">
-              {v.lien ? (
-                <a class="bouton" href={v.lien}><Icone nom="telecharger" /> Télécharger l'ISO {v.id}</a>
-              ) : (
-                <a class="bouton" href={lienIso(v.id)} data-lien-iso>
-                  <Icone nom="telecharger" /> Télécharger l'ISO {v.id}
-                </a>
-              )}
-            </div>
-            <p class="telechargement-etat" data-etat aria-live="polite">
-              {v.lien ? <>Un seul fichier, hébergé sur SourceForge. <a href={v.somme}>Somme SHA256</a></> : "Un seul fichier, prêt à copier sur une clé USB."}
-            </p>
+            <div class="carte__icone"><Icone nom={v.icone} /></div>
+            <h3>{v.public}</h3>
+            <p class="variante__nom">{v.nom}</p>
+            <p>{v.usage}</p>
+            <a class="bouton" href={lienEdition(v)} data-iso={v.nom} data-lien-iso={v.lien ? undefined : ""}><Icone nom="telecharger" /> {`Télécharger (${v.taille})`}</a>
+            <details class="variante__details">
+              <summary>Ce qu'elle contient</summary>
+              <div>
+                <ul class="liste-coches">{v.contenu.map((c) => <li>{c}</li>)}</ul>
+                <dl class="variante__infos">
+                  <dt>Mémoire</dt><dd>{v.memoire} minimum</dd>
+                  <dt>Disque</dt><dd>{v.disque}, si vous l'installez</dd>
+                </dl>
+              </div>
+            </details>
           </article>
         ))}
-      </div>
-      <p class="centre telechargement-etat" data-version-info></p>
-      <div class="boutons boutons--centre">
-        <a class="bouton bouton--contour bouton--petit" href={LIEN_SOMMES} data-lien-sommes>Sommes de contrôle SHA256SUMS</a>
-        <a class="bouton bouton--contour bouton--petit" href={`/notes-de-version/${VERSION}`}>Notes de version {VERSION}</a>
-        <a class="bouton bouton--contour bouton--petit" href={VERSIONS_GITHUB}>Versions précédentes</a>
       </div>
     </div>
   </section>
 
-  <section class="section section--sable" aria-labelledby="titre-config">
+  <section class="section section--sable" aria-labelledby="titre-usb" id="cle-usb">
+    <div class="conteneur etroit">
+      <h2 id="titre-usb">Et après le téléchargement ?</h2>
+      <p>Il vous faut une clé USB de 8 Go ou plus. <strong>Attention : tout son contenu sera effacé.</strong></p>
+      <ol class="etapes">
+        <li><h3>Installez l'outil de copie</h3><p>Téléchargez <a href="https://etcher.balena.io">balenaEtcher</a>, gratuit, pour Windows, Mac et Linux. Copier le fichier à la main sur la clé ne suffit pas.</p></li>
+        <li><h3>Préparez la clé</h3><p>Branchez la clé et ouvrez balenaEtcher. Choisissez le fichier TérangaOS téléchargé, puis votre clé, et lancez la copie.</p></li>
+        <li><h3>Démarrez l'ordinateur sur la clé</h3><p>Laissez la clé branchée et redémarrez. Dès l'allumage, appuyez plusieurs fois sur <kbd>F12</kbd>, <kbd>F9</kbd>, <kbd>Échap</kbd> ou <kbd>F2</kbd> selon la marque, puis choisissez la clé USB.</p></li>
+        <li><h3>Choisissez « Essayer TérangaOS »</h3><p>Vous pouvez tout tester : votre ordinateur n'est pas modifié.</p></li>
+        <li><h3>Installez-le si vous l'aimez</h3><p>Sauvegardez d'abord vos fichiers. Cliquez ensuite sur « Installer TérangaOS » et suivez le <a href="/documentation#installer">guide d'installation</a>.</p></li>
+      </ol>
+      <p>Un problème ? La page <a href="/depannage">Dépannage</a> donne les solutions aux erreurs fréquentes.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-config">
     <div class="conteneur">
       <div class="section__entete">
-        <h2 id="titre-config">Configuration requise</h2>
-        <p class="chapeau">TérangaOS fonctionne sur la plupart des ordinateurs des dix dernières années.</p>
+        <h2 id="titre-config">Mon ordinateur peut-il le faire tourner ?</h2>
+        <p class="chapeau">Oui, pour la plupart des ordinateurs des dix dernières années.</p>
       </div>
       <div class="carte">
         <table>
           <caption class="sr-only">Configuration minimale et conseillée</caption>
           <thead><tr><th scope="col">Élément</th><th scope="col">Minimum</th><th scope="col">Conseillé</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Processeur</th><td>64 bits (x86-64), 2 cœurs</td><td>4 cœurs</td></tr>
+            <tr><th scope="row">Processeur</th><td>64 bits, 2 cœurs</td><td>4 cœurs</td></tr>
             <tr><th scope="row">Mémoire</th><td>4 Go (8 Go pour IA)</td><td>8 Go</td></tr>
-            <tr><th scope="row">Disque</th><td>25 Go (40 Go pour IA)</td><td>40 Go, SSD</td></tr>
-            <tr><th scope="row">Démarrage</th><td>BIOS ou UEFI</td><td>UEFI</td></tr>
-            <tr><th scope="row">Clé USB</th><td>4 Go (8 Go pour cyber et IA)</td><td>USB 3</td></tr>
+            <tr><th scope="row">Disque</th><td>25 Go (30 Go pour Cyber, 40 Go pour IA)</td><td>40 Go, SSD</td></tr>
           </tbody>
         </table>
-        <p>Les ordinateurs à processeur ARM (Raspberry Pi, Mac Apple Silicon) ne sont pas encore pris en charge.</p>
+        <p>Ne fonctionne pas sur les Mac à puce Apple (M1 et suivantes), le Raspberry Pi et les autres ordinateurs à processeur ARM.</p>
       </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="titre-verifier">
+  <section class="section section--sable" aria-labelledby="titre-autres">
     <div class="conteneur etroit">
-      <h2 id="titre-verifier">Vérifier le téléchargement</h2>
-      <p>Avant d'utiliser l'ISO, vérifiez qu'il est complet et authentique en comparant sa somme SHA256 à celle du fichier <code>SHA256SUMS</code> publié avec la version. Pour l'édition IA, utilisez le lien « Somme SHA256 » de sa carte.</p>
-      <h3>Sous Linux ou macOS</h3>
-      <pre><code>sha256sum -c SHA256SUMS --ignore-missing
+      <h2 id="titre-autres">Autres cas</h2>
+      <details id="deja-teranga">
+        <summary>J'ai déjà TérangaOS</summary>
+        <div><p>Pas besoin de tout télécharger : <a href="/documentation#mettre-a-jour">passez à la version {VERSION} sans réinstaller</a>.</p></div>
+      </details>
+      <details>
+        <summary>Je veux l'utiliser dans une machine virtuelle</summary>
+        <div><p>Avec VirtualBox, VMware ou GNOME Boxes, donnez 4 Go de mémoire et 2 processeurs, puis activez l'accélération 3D et l'UEFI.</p></div>
+      </details>
+      <details>
+        <summary>Je cherche une ancienne version ou les nouveautés</summary>
+        <div><p><a href={`/notes-de-version/${VERSION}`}>Nouveautés de la version {VERSION}</a> · <a href={VERSIONS_GITHUB}>Toutes les versions</a></p></div>
+      </details>
+      <details id="titre-verifier">
+        <summary>Utilisateurs avancés : vérifier le fichier téléchargé</summary>
+        <div>
+          <p>Comparez la somme SHA256 du fichier à celle de <a href={LIEN_SOMMES} data-lien-sommes>SHA256SUMS</a>. Pour la version IA, utilisez <a href={VARIANTES.find((v) => v.somme).somme}>sa somme SHA256</a>.</p>
+          <p>Sous Linux ou macOS :</p>
+          <pre><code>sha256sum -c SHA256SUMS --ignore-missing
 # Résultat attendu : terangaos-{VERSION}-core-amd64.iso: OK</code></pre>
-      <h3>Sous Windows (PowerShell)</h3>
-      <pre><code>Get-FileHash .\terangaos-{VERSION}-core-amd64.iso -Algorithm SHA256</code></pre>
-      <p>Comparez la valeur affichée avec la ligne correspondante de <code>SHA256SUMS</code>. Si elles diffèrent, ne l'utilisez pas : téléchargez-le à nouveau.</p>
-          </div>
-  </section>
-
-  <section class="section section--sable" aria-labelledby="titre-usb" id="cle-usb">
-    <div class="conteneur etroit">
-      <h2 id="titre-usb">Créer une clé USB démarrable</h2>
-      <p>Attention : tout le contenu de la clé sera effacé.</p>
-      <ol class="etapes">
-        <li><h3>Choisissez un outil</h3><p><a href="https://etcher.balena.io">balenaEtcher</a> (Windows, macOS, Linux), <a href="https://rufus.ie">Rufus</a> sous Windows en mode « DD », ou l'application <em>Disques</em> de GNOME.</p></li>
-        <li><h3>Écrivez l'ISO sur la clé</h3><p>Sélectionnez l'ISO, la clé USB, puis lancez l'écriture. En ligne de commande sous Linux (remplacez <code>/dev/sdX</code> par votre clé, vérifiez deux fois) :</p><pre><code>sudo dd if=terangaos-{VERSION}-core-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync</code></pre></li>
-        <li><h3>Démarrez sur la clé</h3><p>Redémarrez l'ordinateur et ouvrez le menu de démarrage (souvent <kbd>F12</kbd>, <kbd>F9</kbd>, <kbd>Échap</kbd> ou <kbd>F2</kbd>). Choisissez la clé USB, puis « Essayer TérangaOS ».</p></li>
-        <li><h3>Installez si TérangaOS vous plaît</h3><p>Lancez « Installer TérangaOS » depuis le dock et suivez l'assistant. Détails dans le <a href="/documentation#installer">guide d'installation</a>.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="titre-autres">
-    <div class="conteneur">
-      <h2 id="titre-autres">Autres façons d'obtenir TérangaOS</h2>
-      <p><strong>Vous avez déjà TérangaOS 1.2 ?</strong> Pas besoin de l'ISO : <a href="/documentation#mettre-a-jour">passez à la {VERSION} sans réinstaller</a>.</p>
-      <div class="grille grille--3">
-        <article class="carte"><div class="carte__icone"><Icone nom="bureau" /></div><h3>Machine virtuelle</h3><p>VirtualBox, VMware ou GNOME Boxes : donnez 4 Go de mémoire et 2 processeurs, activez l'accélération 3D et l'UEFI.</p></article>
-        <article class="carte"><div class="carte__icone"><Icone nom="code" /></div><h3>Construire l'ISO</h3><p>Depuis Ubuntu ou Debian avec Docker : <code>./build-docker.sh --variant core</code>. Toutes les étapes sont dans le <a href={DEPOT}>dépôt GitHub</a>.</p></article>
-        <article class="carte"><div class="carte__icone"><Icone nom="maj" /></div><h3>Déjà sous TérangaOS ?</h3><p><code>sudo apt update &amp;&amp; sudo apt upgrade</code> met à jour les paquets Debian. Les nouveautés propres à TérangaOS demandent encore une nouvelle installation.</p></article>
-      </div>
+          <p>Sous Windows (PowerShell) :</p>
+          <pre><code>Get-FileHash .\terangaos-{VERSION}-core-amd64.iso -Algorithm SHA256</code></pre>
+          <p>Si les valeurs diffèrent, n'utilisez pas le fichier : téléchargez-le à nouveau.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Utilisateurs avancés : copier en ligne de commande ou construire l'ISO</summary>
+        <div>
+          <p>Sous Linux, remplacez <code>/dev/sdX</code> par votre clé et vérifiez deux fois :</p>
+          <pre><code>sudo dd if=terangaos-{VERSION}-core-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync</code></pre>
+          <p>Avec <a href="https://rufus.ie">Rufus</a> sous Windows, choisissez le mode « DD ».</p>
+          <p>Pour construire l'ISO avec Docker, lancez <code>./build-docker.sh --variant core</code>. Les étapes sont dans le <a href={DEPOT}>dépôt GitHub</a>.</p>
+        </div>
+      </details>
     </div>
   </section>
 </Base>

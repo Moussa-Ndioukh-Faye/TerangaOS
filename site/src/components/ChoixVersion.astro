@@ -1,0 +1,52 @@
+---
+// Fenêtre ouverte par les boutons « Télécharger » (js/choix-version.js).
+// Sans JavaScript, ces boutons mènent à la page /telecharger.
+import Icone from "./Icone.astro";
+import { VARIANTES, lienEdition } from "../data/site.js";
+---
+<dialog class="choix" id="choix-version" aria-labelledby="choix-titre">
+  <div class="choix__corps">
+    <div data-vue="choix">
+      <div class="choix__tete">
+        <div>
+          <h2 id="choix-titre">Quelle version voulez-vous ?</h2>
+          <p>Toutes sont gratuites. Vous hésitez ? Prenez la première.</p>
+        </div>
+        <button class="choix__fermer" type="button" data-fermer aria-label="Fermer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <p class="sur-telephone encadre">TérangaOS s'installe sur un <strong>ordinateur</strong>, pas sur un téléphone. Ouvrez <strong>terangaos.com</strong> sur votre ordinateur.</p>
+      <ul class="choix__liste">
+        {VARIANTES.map((v) => (
+          <li class={`choix__version${v.recommande ? " choix__version--conseil" : ""}`}>
+            <div>
+              {v.recommande && <span class="pastille">Recommandée</span>}
+              <h3>{v.public}</h3>
+              <p>{v.nom}. {v.usage}</p>
+            </div>
+            <a class={`bouton${v.recommande ? "" : " bouton--contour"}`} href={lienEdition(v)} data-iso={v.nom} aria-label={`Télécharger ${v.nom}, ${v.taille}`}><Icone nom="telecharger" /> Télécharger ({v.taille})</a>
+          </li>
+        ))}
+      </ul>
+      <a href="/telecharger" data-page>Comparer les versions en détail</a>
+    </div>
+
+    <div data-vue="suite" hidden>
+      <div class="choix__tete">
+        <h2 id="choix-suite" tabindex="-1">Votre téléchargement commence</h2>
+        <button class="choix__fermer" type="button" data-fermer aria-label="Fermer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <p><strong data-nom>TérangaOS</strong> est un gros fichier : le téléchargement peut durer longtemps. Pendant ce temps, préparez la suite :</p>
+      <ol class="choix__etapes">
+        <li>Prenez une clé USB de 8 Go ou plus. <strong>Son contenu sera effacé.</strong></li>
+        <li>Installez <a href="https://etcher.balena.io" target="_blank" rel="noopener">balenaEtcher</a>, l'outil gratuit qui prépare la clé.</li>
+        <li>Copiez TérangaOS sur la clé, puis redémarrez l'ordinateur dessus.</li>
+      </ol>
+      <div class="boutons"><a class="bouton" href="/telecharger#cle-usb" data-page>Voir le guide pas à pas</a></div>
+      <p>Rien ne se passe ? <a href="/telecharger" data-reessayer>Relancer le téléchargement</a> · <button class="lien-bouton" type="button" data-retour>Choisir une autre version</button></p>
+    </div>
+  </div>
+</dialog>
