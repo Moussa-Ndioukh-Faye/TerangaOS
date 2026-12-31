@@ -16,7 +16,7 @@ interface Props {
   imageHeros?: { href: string; srcset: string; sizes: string } | null;
 }
 
-const { titre, description, image = "/images/og-terangaos.jpg", type = "website", jsonld = null, scripts = [], noindex = false, imageHeros = null } = Astro.props;
+const { titre, description, image = "/images/partage.jpg", type = "website", jsonld = null, scripts = [], noindex = false, imageHeros = null } = Astro.props;
 const site = Astro.site ?? new URL("https://terangaos.com");
 // Sans barre finale : c'est l'adresse servie (trailingSlash: false sur Vercel)
 const chemin = Astro.url.pathname.replace(/(.)\/$/, "$1");
@@ -84,7 +84,7 @@ const filAriane = chemin === "/" ? null : {
     <meta property="og:image" content={imageAbsolue} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Logo TérangaOS, un baobab dans un croissant, sur fond de savane" />
+    <meta property="og:image:alt" content="Le bureau de TérangaOS, avec un baobab au coucher du soleil" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={titreComplet} />
     <meta name="twitter:description" content={description} />
