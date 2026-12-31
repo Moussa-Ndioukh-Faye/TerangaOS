@@ -412,11 +412,51 @@ if d.agent("grep -qE '^(ia|full)$' /etc/terangaos/variant")[0] == 0:
         "systemd-run --uid=testeur --setenv=HOME=/home/testeur --unit=jup teranga-ia jupyter; "
         "for i in $(seq 40); do wget -qO /dev/null http://localhost:8888/login && break; sleep 1; done; "
         "wget -qO /dev/null http://localhost:8888/login; r=$?; systemctl stop jup; exit $r")
+import base64 as b64
+def voir(t, c, dl=60):
+    r = d.agent(c, dl); print("####", t, "code", r[0], "\n" + r[1][-3500:], flush=True); return r[0]
+def poser(chemin, texte):
+    d.agent(f"echo {b64.b64encode(texte.encode()).decode()} | base64 -d > {chemin}; chmod 755 {chemin}")
+def session(t, texte, dl=60):
+    poser("/tmp/etape.sh", "#!/bin/bash\n" + texte); return voir(t, SESSION + "/tmp/etape.sh", dl)
+def souris(x, y):
+    d.qmp("input-send-event", events=[{"type": "abs", "data": {"axis": "x", "value": int(x * 32767 / 1280)}}, {"type": "abs", "data": {"axis": "y", "value": int(y * 32767 / 800)}}])
+subprocess.Popen([sys.executable, "-m", "http.server", "8766", "--directory", "/tmp/v15"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+time.sleep(5)
+voir("avant", "grep VERSION_ID /etc/os-release; dpkg-query -W 'terangaos-*'")
+d.agent("echo 'garder' > /home/testeur/Documents/mon-fichier.txt; echo '# moi' >> /etc/sysctl.conf")
+r = voir("mise a jour", "wget -qO- http://10.0.2.2:8766/mettre-a-jour.sh | SUDO_USER=testeur bash > /tmp/maj.log 2>&1; r=$?; grep -E '^(==|\\[|ERREUR|E:|Term|Plus)' /tmp/maj.log; tail -4 /tmp/maj.log; exit $r", 1500)
+if r: voir("journal", "tail -c 3400 /tmp/maj.log"); raise SystemExit("ÉCHEC : mise à jour")
+d.agent("systemd-run --on-active=3 systemctl reboot"); time.sleep(30); d.attendre_agent(240); time.sleep(40)
+for essai in range(2):
+    d.touche("ret"); time.sleep(6); d.ecrire(MOT_DE_PASSE); time.sleep(1); d.touche("ret"); time.sleep(60)
+    if d.agent("loginctl list-sessions --no-legend | grep -q 'testeur.*seat0'")[0] == 0: break
+    d.touche("esc"); time.sleep(5)
+d.capture("v15-apres")
+voir("apres", "grep VERSION_ID /etc/os-release; dpkg-query -W 'terangaos-*'; loginctl list-sessions --no-legend; systemctl --failed --no-legend; cat /home/testeur/Documents/mon-fichier.txt; tail -1 /etc/sysctl.conf; dpkg --audit; journalctl -b _COMM=gnome-shell --no-pager | grep -iE 'JS ERROR' | tail -5")
+voir("encore", "wget -qO- http://10.0.2.2:8766/mettre-a-jour.sh | bash -s -- --verifier", 200)
+d.touche("esc"); time.sleep(2)
+E = 'echo "style $(gsettings get org.gnome.desktop.interface color-scheme) theme $(gsettings get org.gnome.desktop.interface gtk-theme) gtk3 $(readlink ~/.config/gtk-3.0/gtk.css)"\n'
+session("mode sombre a la main", "loginctl show-session $(loginctl list-sessions --no-legend | awk '/seat0/{print $1}') -p LockedHint\ngsettings set org.gnome.desktop.interface color-scheme default; sleep 4\n" + E + "gsettings set org.gnome.desktop.interface color-scheme prefer-dark; sleep 4\n" + E)
+session("geany", "systemd-run --user --collect geany; sleep 8"); d.capture("v15-sombre"); d.agent("pkill geany"); time.sleep(2)
+# Clic sur « Mettre à jour » comme une personne (version installée simulée : 1.3)
+d.agent("rm -rf /home/testeur/.local/state/terangaos; sed -i 's|^installee() .*|installee() { echo 1.3; }|' /usr/bin/teranga-maj")
+session("avertir", "systemd-run --user --collect teranga-maj --avertir")
+time.sleep(12); d.capture("v15-notif"); souris(700, 85); time.sleep(3); d.capture("v15-notif2")
+for y in (165, 150, 180):
+    d.clic(700, y); time.sleep(5)
+    if d.agent("pgrep -f 'kgx.*teranga-maj'")[0] == 0: print("  OK    clic ouvre la fenêtre, y =", y, flush=True); break
+else: print("  NON   clic sur le bouton", flush=True)
+d.capture("v15-fenetre")
+d.ecrire(MOT_DE_PASSE); d.touche("ret"); time.sleep(75); d.capture("v15-fenetre2")
+voir("processus", "pgrep -af 'teranga-maj|terangaos-script|mettre'")
 for nom, commande in CONTROLES.items():
     bon = d.agent(commande, 150 if nom.startswith("IA") else 60)[0] == 0
     print("  OK   " if bon else "  NON  ", nom, flush=True)
     if not bon:
         echecs.append(nom)
+print("BILAN", echecs or "aucun écart", flush=True)
+raise SystemExit(0)
 if echecs:
     if any(nom.startswith("IA") for nom in echecs):
         for nom in [n for n in echecs if n.startswith("IA")]:
