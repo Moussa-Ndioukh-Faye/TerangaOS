@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import EnTete from "../components/EnTete.astro";
 import PiedDePage from "../components/PiedDePage.astro";
+import ChoixVersion from "../components/ChoixVersion.astro";
 import { VERSION, DEPOT } from "../data/site.js";
 
 interface Props {
@@ -94,6 +95,7 @@ const filAriane = chemin === "/" ? null : {
     {filAriane && <script type="application/ld+json" set:html={JSON.stringify(filAriane)} />}
     {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
     <script src="/js/site.js" defer is:inline></script>
+    <script src="/js/choix-version.js" defer is:inline></script>
     {scripts.map((s) => <script src={s} defer is:inline></script>)}
   </head>
   <body>
@@ -106,5 +108,6 @@ const filAriane = chemin === "/" ? null : {
       <slot />
     </main>
     <PiedDePage version={VERSION} />
+    <ChoixVersion />
   </body>
 </html>
