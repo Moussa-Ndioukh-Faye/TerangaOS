@@ -1,0 +1,19 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ] || [ "$1" = abort-install ]; then
+    dpkg-divert --package terangaos-serveur --remove --rename \
+        --divert /usr/lib/os-release.debian /usr/lib/os-release >/dev/null
+    if [ -f /etc/issue ] && [ "$(cat /etc/issue)" = '\S \n \l' ]; then
+        printf 'Debian GNU/Linux 13 \\n \\l\n\n' > /etc/issue
+    fi
+    if [ -f /etc/motd ] && [ ! -s /etc/motd ] && [ -f /usr/share/base-files/motd ]; then
+        cp /usr/share/base-files/motd /etc/motd
+    fi
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload || true
+    fi
+fi
+if [ "$1" = purge ]; then
+    rmdir --ignore-fail-on-non-empty /etc/terangaos 2>/dev/null || true
+fi
+exit 0

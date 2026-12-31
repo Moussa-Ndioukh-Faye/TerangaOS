@@ -1,0 +1,3 @@
+#!/bin/sh
+# Accueil affiché à chaque connexion. Le désactiver : chmod -x sur ce fichier.
+[ -x /usr/bin/teranga-serveur ] && exec teranga-serveur etat --accueil

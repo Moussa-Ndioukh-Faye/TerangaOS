@@ -1,0 +1,68 @@
+.TH TERANGA-SERVEUR 1 "2026-12-31" "TérangaOS Serveur" "Commandes TérangaOS"
+.SH NOM
+teranga-serveur \- les gestes courants d'un serveur TérangaOS
+.SH SYNOPSIS
+.B teranga-serveur
+[\fIcommande\fR] [\fB\-\-oui\fR]
+.SH DESCRIPTION
+Utilise les outils de Debian (apt, ufw, fail2ban, nginx, Samba, PostgreSQL, Docker, tar)
+sans les remplacer : tout reste modifiable à la main.
+Sans commande, affiche l'état du serveur.
+.SH COMMANDES
+.TP
+.B etat
+État du serveur : mémoire, disque, pare-feu, services, sauvegarde, mises à jour.
+.TP
+.BR proteger " [" \-\-ssh\-cles ]
+Active le pare-feu et fail2ban. Le port SSH reste ouvert ; pour chaque autre port utilisé,
+une question est posée. Sans confirmation dans les 80 secondes, le pare-feu est désactivé :
+une erreur ne vous enferme pas dehors. Avec \fB\-\-ssh\-cles\fR, SSH refuse les mots de
+passe ; la commande s'arrête si vous n'avez pas encore de clé.
+.TP
+.B services
+Liste des services proposés.
+.TP
+.BI ajouter " service"
+Installe un service et ouvre ses ports si le pare-feu est actif.
+.TP
+.BI retirer " service"
+Retire un service. Ses données et ses réglages restent.
+.TP
+.BI site " domaine \fR[\fB\-\-https\fR]"
+Crée un site nginx dans /srv/sites/\fIdomaine\fR. \fB\-\-https\fR demande un certificat
+gratuit à Let's Encrypt.
+.TP
+.BI acces " nom"
+Donne à une personne l'accès au dossier partagé, sans accès au serveur.
+.TP
+.BR sauvegarder " [" \-\-chaque\-jour ]
+Copie les dossiers choisis et les bases de données dans une archive vérifiée.
+Les volumes Docker ne sont pas inclus.
+.TP
+.BI restaurer " archive dossier"
+Ouvre une archive dans un nouveau dossier. Rien n'est remplacé dans le système.
+.TP
+.BR maj " [" \-\-verifier ]
+Met à jour TérangaOS, puis Debian après accord.
+.SH OPTIONS
+.TP
+.B \-\-oui
+Répond oui à toutes les questions, pour les scripts.
+.SH FICHIERS
+.TP
+.I /etc/terangaos/serveur.conf
+Réglages des sauvegardes et adresse du site.
+.TP
+.I /usr/lib/terangaos-serveur/services/
+Un fichier par service.
+.TP
+.I /var/backups/terangaos/
+Sauvegardes.
+.SH REVENIR À DEBIAN
+.B sudo apt purge terangaos\-serveur
+.PP
+Vos services, vos données et votre pare-feu restent en place.
+.SH "VOIR AUSSI"
+.BR ufw (8),
+.BR fail2ban\-client (1),
+.BR systemctl (1)

@@ -1,0 +1,6 @@
+// TérangaOS Serveur — correctifs de sécurité de Debian installés chaque jour
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+APT::Periodic::AutocleanInterval "7";
+// Un serveur ne redémarre jamais seul : l'accueil dit quand c'est nécessaire.
+Unattended-Upgrade::Automatic-Reboot "false";

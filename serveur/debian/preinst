@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+# os-release appartient à base-files : le détournement garde l'original de Debian,
+# que les mises à jour de Debian continuent de tenir à jour à côté.
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+    dpkg-divert --package terangaos-serveur --add --rename \
+        --divert /usr/lib/os-release.debian /usr/lib/os-release >/dev/null
+fi
+exit 0

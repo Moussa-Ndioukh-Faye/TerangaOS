@@ -1,0 +1,10 @@
+# shellcheck shell=bash
+_teranga_serveur() {
+    local mot=${COMP_WORDS[COMP_CWORD]}
+    case "$COMP_CWORD:${COMP_WORDS[1]}" in
+        1:*) mapfile -t COMPREPLY < <(compgen -W "etat proteger services ajouter retirer site acces sauvegarder restaurer maj aide" -- "$mot") ;;
+        2:ajouter|2:retirer) mapfile -t COMPREPLY < <(compgen -W "$(cd /usr/lib/terangaos-serveur/services && for f in *.sh; do echo "${f%.sh}"; done)" -- "$mot") ;;
+        *:restaurer) mapfile -t COMPREPLY < <(compgen -f -- "$mot") ;;
+    esac
+}
+complete -F _teranga_serveur teranga-serveur
