@@ -63,11 +63,59 @@ export const VARIANTES = [
   },
 ];
 
+// Version serveur : publiée à part (voir serveur/VERSION)
+export const VERSION_SERVEUR = "1.0";
+export const COMMANDE_SERVEUR = "wget -qO- https://terangaos.com/serveur.sh | sudo bash";
+
+// Fin des correctifs de Debian 13 : https://www.debian.org/releases/trixie/
+export const FIN_DEBIAN = "9 août 2028";
+export const FIN_DEBIAN_LTS = "30 juin 2030";
+
+// Un rapport par ordinateur essayé (ticket « Rapport de test matériel »)
+// { modele, version, demarrage, wifi, son, veille, secureBoot, ticket }
+export const ORDINATEURS_TESTES = [];
+
 export const NAVIGATION = [
-  { href: "/fonctionnalites", texte: "Fonctionnalités" },
-  { href: "/documentation", texte: "Documentation" },
-  { href: "/depannage", texte: "Dépannage" },
+  {
+    texte: "Produits",
+    liens: [
+      { href: "/fonctionnalites", texte: "Ordinateur", detail: "Le bureau complet, pour tous" },
+      { href: "/telecharger#cyber", texte: "Cybersécurité", detail: "Les outils pour apprendre à protéger" },
+      { href: "/telecharger#ia", texte: "Intelligence artificielle", detail: "Des modèles sur votre machine" },
+      { href: "/serveur", texte: "Serveur", detail: "Sites, fichiers, bases de données" },
+    ],
+  },
+  {
+    texte: "Support",
+    liens: [
+      { href: "/documentation", texte: "Documentation", detail: "Installer, utiliser, mettre à jour" },
+      { href: "/depannage", texte: "Dépannage", detail: "Les erreurs fréquentes et leurs solutions" },
+      { href: "/support", texte: "Durée de support", detail: "Jusqu'à quand chaque version est corrigée" },
+      { href: "/materiel", texte: "Ordinateurs testés", detail: "Ce qui marche, et ce qu'il faut essayer" },
+      { href: "/securite", texte: "Sécurité", detail: "Protections et signalement d'une faille" },
+    ],
+  },
+  {
+    texte: "Le projet",
+    liens: [
+      { href: "/a-propos", texte: "À propos", detail: "Mission, histoire et licence" },
+      { href: "/actualites", texte: "Actualités", detail: "Les nouveautés, version par version" },
+      { href: "/systeme-exploitation-senegalais", texte: "Pourquoi au Sénégal", detail: "Un système pensé pour nos réalités" },
+      { href: "/venir-de-windows", texte: "Venir de Windows", detail: "Retrouver ses repères et ses fichiers" },
+    ],
+  },
   { href: "/communaute", texte: "Communauté" },
-  { href: "/securite", texte: "Sécurité" },
-  { href: "/a-propos", texte: "À propos" },
 ];
+
+// Actualités, de la plus récente à la plus ancienne
+export const ACTUALITES = [
+  { date: "2026-12-31", titre: "TérangaOS Serveur 1.0", texte: "Une commande transforme un Debian 13 en serveur prêt à héberger des sites et des fichiers.", href: "/serveur" },
+  { date: "2026-12-31", titre: "TérangaOS 1.5", texte: "La mise à jour se lance depuis le bureau, et six défauts sont corrigés par un premier contributeur extérieur.", href: "/notes-de-version/1.5" },
+  { date: "2026-12-30", titre: "TérangaOS 1.4.1", texte: "Correction de la langue du système : JupyterLab et d'autres outils Python démarrent.", href: "/notes-de-version/1.4.1" },
+  { date: "2026-12-29", titre: "TérangaOS 1.4", texte: "Des logiciels pour chaque métier, de nouvelles icônes et une transition plus facile depuis Windows.", href: "/notes-de-version/1.4" },
+  { date: "2026-12-28", titre: "TérangaOS 1.3", texte: "L'installation fonctionne sans Internet et le système est mieux protégé.", href: "/notes-de-version/1.3" },
+  { date: "2026-12-26", titre: "TérangaOS 1.2.1", texte: "Une correction importante de l'installation sur les ordinateurs en mode BIOS.", href: "/notes-de-version/1.2.1" },
+  { date: "2026-12-26", titre: "TérangaOS 1.2", texte: "Un nouveau design, du bureau à l'écran de connexion.", href: "/notes-de-version/1.2" },
+  { date: "2026-12-25", titre: "TérangaOS 1.1", texte: "Mises à jour de sécurité automatiques et interface en anglais et en wolof.", href: "/notes-de-version/1.1" },
+];
+export const dateLongue = (d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

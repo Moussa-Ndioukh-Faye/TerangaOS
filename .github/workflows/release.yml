@@ -204,18 +204,24 @@ jobs:
           cat *.sha256 > SHA256SUMS
           sha256sum ./*.deb | sed 's| \./| |' >> SHA256SUMS
           cat SHA256SUMS
+      - name: Signer les sommes
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+        run: packaging/signer-sommes.sh dist/SHA256SUMS
       - name: Créer la version
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.preparer.outputs.version }}
           # Publication automatique : toujours en pré-version
+          CLE_SIGNATURE: ${{ secrets.APT_GPG_PRIVATE_KEY }}
           PRERELEASE: ${{ github.event_name != 'workflow_dispatch' || inputs.prerelease }}
         run: |
           # Version déjà publiée : on ajoute seulement les ISO qui manquaient.
           if gh release view "v$VERSION" >/dev/null 2>&1; then
-            rm -f dist/*.deb dist/SHA256SUMS
+            rm -f dist/*.deb dist/SHA256SUMS dist/SHA256SUMS.asc
             gh release download "v$VERSION" --pattern SHA256SUMS --dir anciennes
             cat anciennes/SHA256SUMS dist/*.sha256 | sort -u -k2 > dist/SHA256SUMS
+            APT_GPG_PRIVATE_KEY="$CLE_SIGNATURE" packaging/signer-sommes.sh dist/SHA256SUMS
             gh release upload "v$VERSION" dist/* --clobber
             for f in $(gh release view "v$VERSION" --json assets --jq '.assets[].name | select(endswith(".log"))'); do
               gh release delete-asset "v$VERSION" "$f" --yes

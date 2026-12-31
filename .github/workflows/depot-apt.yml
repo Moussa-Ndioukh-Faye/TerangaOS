@@ -46,6 +46,9 @@ jobs:
           fi
           version=$(tr -d '[:space:]' < VERSION)
           gh release download "v$version" --pattern '*.deb' --dir debs
+          # La version serveur est publiée à part
+          gh release download "serveur-$(tr -d '[:space:]' < serveur/VERSION)" --pattern '*.deb' --dir debs \
+            || echo "::notice::Version serveur absente du dépôt."
           # Versions antérieures à terangaos-depot : on ajoute ce seul paquet
           if ! compgen -G "debs/terangaos-depot_*.deb" >/dev/null; then
             packaging/build-debs.sh build/debs

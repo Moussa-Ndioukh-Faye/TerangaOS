@@ -27,6 +27,7 @@ import { DEPOT } from "../data/site.js";
           <tr><td>1.0 « Djolof »</td><td>Debian 13</td><td>Correctifs Debian seulement ; installez la 1.5</td></tr>
         </tbody>
       </table>
+      <p>Le calendrier complet est sur la page <a href="/support">Durée de support</a>.</p>
 
       <h2>Protections actives</h2>
       <ul>
@@ -43,7 +44,8 @@ import { DEPOT } from "../data/site.js";
       <ul>
         <li>Les paquets viennent des dépôts officiels Debian, dont le dépôt <code>trixie-security</code>, suivi par l'équipe de sécurité Debian.</li>
         <li>Les correctifs s'installent automatiquement chaque jour (<code>unattended-upgrades</code>), sauf sur connexion limitée.</li>
-        <li>Les paquets propres à TérangaOS n'ont pas encore de dépôt de mise à jour en ligne : leurs corrections arrivent avec une nouvelle image ISO.</li>
+        <li>Les paquets propres à TérangaOS se mettent à jour depuis le bureau ou avec <code>teranga-maj</code>, sans nouvelle ISO. Leur somme SHA-256 est vérifiée avant l'installation.</li>
+        <li>Prochaine étape : signer ces paquets et les sommes SHA-256 avec la clé GPG du projet, pour prouver aussi leur origine.</li>
       </ul>
 
       <h2>Vérifier ce que vous installez</h2>

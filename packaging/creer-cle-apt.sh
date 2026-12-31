@@ -21,7 +21,7 @@ export GNUPGHOME
 trap 'rm -rf "$GNUPGHOME"' EXIT
 
 gpg --batch --quiet --passphrase '' --quick-generate-key \
-    "TérangaOS Archive Signing Key <fayemoussandioukh@gmail.com>" ed25519 sign 3y
+    "TérangaOS <contact@terangaos.com>" ed25519 sign 3y
 FPR=$(gpg --list-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
 gpg --armor --export "$FPR" > terangaos-archive-keyring.asc
 gpg --armor --export-secret-keys "$FPR" > ../terangaos-apt-prive.asc

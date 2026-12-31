@@ -121,13 +121,21 @@ etat() {
 ports_ssh() { (sshd -T 2>/dev/null || true) | awk '$1 == "port" {print $2}' | sort -un; }
 
 # Ports ouverts à d'autres machines, un « port/protocole » par ligne
-ports_ouverts() {
-    ss -Hlntu | awk '{
+ports_instant() {
+    ss -Hlntup | awk '{
         n = split($5, p, ":"); port = p[n]; a = substr($5, 1, length($5) - length(port) - 1)
         if (a ~ /^127\./ || a ~ /^\[::1\]/ || a ~ /^\[::ffff:127\./) next
-        # DHCP, heure et découverte locale : pas des services proposés
+        # Travail du système (DNS, heure, adresse) : pas des services proposés
+        if ($0 ~ /"(systemd-resolve|systemd-timesyn|systemd-network|dhcpcd|dhclient|chronyd)"/) next
         if (port == 5355 || ($1 == "udp" && port ~ /^(68|546|123|323|5353)$/)) next
-        print port "/" $1 }' | sort -un
+        print port "/" $1 }' | sort -u
+}
+# Deux relevés : un port temporaire (question DNS en cours) n'est pas un service
+ports_ouverts() {
+    local avant
+    avant=$(ports_instant)
+    sleep 3
+    comm -12 <(echo "$avant") <(ports_instant) | sed '/^$/d' | sort -n
 }
 
 proteger() {

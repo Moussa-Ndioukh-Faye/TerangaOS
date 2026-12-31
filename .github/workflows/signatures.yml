@@ -1,0 +1,35 @@
+name: Signatures
+
+# Signe les sommes SHA-256 des versions déjà publiées, quand la clé publique du
+# projet est ajoutée ou à la main. Les versions suivantes sont signées dès leur
+# publication (release.yml et serveur.yml).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - packaging/terangaos-archive-keyring.asc
+
+permissions:
+  contents: read
+
+jobs:
+  signer:
+    name: Signer les versions publiées
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for version in "v$(tr -d '[:space:]' < VERSION)" "serveur-$(tr -d '[:space:]' < serveur/VERSION)"; do
+            gh release view "$version" >/dev/null 2>&1 || { echo "$version : pas encore publiée"; continue; }
+            gh release download "$version" --pattern SHA256SUMS --dir "$version"
+            packaging/signer-sommes.sh "$version/SHA256SUMS"
+            [ ! -f "$version/SHA256SUMS.asc" ] || gh release upload "$version" "$version/SHA256SUMS.asc" --clobber
+          done
