@@ -5,6 +5,10 @@ Toutes les dates sont au format AAAA-MM-JJ.
 ## [Non publié]
 
 ### Ajouté
+- Nouveau bureau : dock flottant en bas avec le nom des applications, barre du haut en trois pastilles, carte avec l'heure et l'état de l'ordinateur. Le dock à gauche et la barre comme Windows restent au choix.
+- Modes clair et sombre complets : fonds d'écran, barre du haut, menus et fenêtres changent ensemble.
+- Nouvelles icônes « Terre et Sable », accents du Sénégal : dossier, magasin, calculatrice, calendrier…
+- Police Figtree (licence libre OFL).
 - TérangaOS Serveur 1.0 « Walo » : une commande transforme un Debian 13 en serveur TérangaOS (`serveur/`, commande `teranga-serveur`). Essais complets en machine virtuelle, UEFI et BIOS.
 
 ## [1.5 « Djolof »] — 2026-12-31

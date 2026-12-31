@@ -8,7 +8,7 @@ version en ligne est sur <https://terangaos.com/documentation>.
 
 - **Accueil** : choix du dock ou de la barre en bas, premiers réglages. Ouverte au
   premier démarrage et à tout moment avec `Super + F1`.
-- **Guide** : ce document, dans le dock (**Aide**) ou le menu *Système*. La
+- **Guide** : ce document, dans le dock (**Aide**) ou le menu *Applications > Système*. La
   recherche fonctionne sans accents.
 - **Rechercher une application** : appuyez sur `Super` et tapez son nom.
 - **Installer un logiciel** : **Atelier** propose les plus utiles par métier.
@@ -111,7 +111,7 @@ une connexion Internet est donc nécessaire.
 ## 7. Économie de données
 
 Avant d'utiliser un forfait mobile ou un partage de connexion, activez
-**Économie de données** (menu *Système* ou application du même nom). La
+**Économie de données** (menu *Applications > Système* ou application du même nom). La
 connexion est alors marquée « limitée » : les mises à jour et GNOME Logiciels
 ne téléchargent plus en arrière-plan.
 
@@ -147,7 +147,7 @@ sudo apt update && sudo apt upgrade
 ### Nouvelle version de TérangaOS
 
 Un message vous prévient quand une version sort. Cliquez sur **Mettre à jour**,
-ou ouvrez le menu **Système > Mettre à jour TérangaOS**. Dans un terminal :
+ou ouvrez le menu **Applications > Système > Mettre à jour TérangaOS**. Dans un terminal :
 
 ```bash
 teranga-maj              # met à jour
@@ -336,7 +336,7 @@ sudo timedatectl set-local-rtc 1
 
 ### L'ordinateur est lent
 
-Ouvrez **Moniteur système** (menu *Système*) pour voir l'application qui utilise
+Ouvrez **Moniteur système** (menu *Applications > Système*) pour voir l'application qui utilise
 le plus de mémoire ou de processeur. Avec 4 Go de mémoire, fermez les onglets du
 navigateur que vous n'utilisez pas.
 

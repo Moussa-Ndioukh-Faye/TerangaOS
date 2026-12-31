@@ -116,6 +116,7 @@ class WelcomeWindow(Adw.ApplicationWindow):
         choix = Adw.PreferencesGroup(title=_("Où voulez-vous vos applications ?"),
                                      description=_("Le changement est immédiat, et vous pouvez revenir en arrière ici."))
         cartes = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, max_children_per_line=3,
+                             min_children_per_line=1,
                              column_spacing=14, row_spacing=14, margin_top=6)
         try:
             actuelle = DISPOSITION.read_text(encoding="utf-8").strip()
@@ -127,7 +128,9 @@ class WelcomeWindow(Adw.ApplicationWindow):
             contenu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
             image = Gtk.Picture.new_for_filename(str(BRANDING / f"disposition-{valeur}.png"))
             image.set_can_shrink(True)
-            image.set_size_request(200, 119)
+            image.set_content_fit(Gtk.ContentFit.CONTAIN)
+            contenu.set_size_request(150, -1)
+            image.set_size_request(150, 89)
             contenu.append(image)
             contenu.append(Gtk.Label(label=titre, wrap=True, css_classes=["heading"]))
             bouton = Gtk.ToggleButton(child=contenu, group=premier, active=valeur == actuelle,
