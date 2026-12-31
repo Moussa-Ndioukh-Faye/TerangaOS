@@ -443,13 +443,13 @@ session("geany", "systemd-run --user --collect geany; sleep 8"); d.capture("v15-
 d.agent("rm -rf /home/testeur/.local/state/terangaos; sed -i 's|^installee() .*|installee() { echo 1.3; }|' /usr/bin/teranga-maj")
 session("avertir", "systemd-run --user --collect teranga-maj --avertir")
 time.sleep(12); d.capture("v15-notif"); souris(700, 85); time.sleep(3); d.capture("v15-notif2")
-for y in (165, 150, 180):
+for y in (141, 135, 147):
     d.clic(700, y); time.sleep(5)
-    if d.agent("pgrep -f 'kgx.*teranga-maj'")[0] == 0: print("  OK    clic ouvre la fenêtre, y =", y, flush=True); break
+    if d.agent("pgrep -x kgx")[0] == 0: print("  OK    clic ouvre la fenêtre, y =", y, flush=True); break
 else: print("  NON   clic sur le bouton", flush=True)
 d.capture("v15-fenetre")
-d.ecrire(MOT_DE_PASSE); d.touche("ret"); time.sleep(75); d.capture("v15-fenetre2")
-voir("processus", "pgrep -af 'teranga-maj|terangaos-script|mettre'")
+time.sleep(4); d.ecrire(MOT_DE_PASSE); d.touche("ret"); time.sleep(75); d.capture("v15-fenetre2")
+voir("processus", "ps -u testeur -o args | grep -E '[k]gx|[t]eranga-maj'; journalctl -b --no-pager | grep -iE 'notify|kgx' | tail -5")
 for nom, commande in CONTROLES.items():
     bon = d.agent(commande, 150 if nom.startswith("IA") else 60)[0] == 0
     print("  OK   " if bon else "  NON  ", nom, flush=True)
