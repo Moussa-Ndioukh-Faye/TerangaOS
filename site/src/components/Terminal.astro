@@ -1,6 +1,18 @@
 ---
 // Terminal animé : le texte vient de vrais essais de TérangaOS Serveur
+const { mode = "accueil" } = Astro.props;
 ---
+{mode === "deploiement" ? (
+<div class="terminal" data-terminal>
+  <div class="terminal__barre" aria-hidden="true"><span></span><span></span><span></span><b>awa@portable : ~/boutique</b></div>
+  <pre tabindex="0" aria-label="Exemple : mise en ligne d'une application avec git push"><code><span class="t-l t-c">git push serveur main</span>
+<span class="t-l">remote: == boutique : Node.js 24</span>
+<span class="t-l">remote: == Construction</span>
+<span class="t-l">remote: == Vérification</span>
+<span class="t-l">remote: <u>[OK]</u> boutique version 2 en ligne</span>
+<span class="t-l">remote:      https://boutique.sn</span></code></pre>
+</div>
+) : (
 <div class="terminal" data-terminal>
   <div class="terminal__barre" aria-hidden="true"><span></span><span></span><span></span><b>awa@ndar</b></div>
   <pre tabindex="0" aria-label="Exemple : connexion à un serveur TérangaOS et création d'un site"><code><span class="t-l t-c">ssh awa@ndar</span>
@@ -15,3 +27,4 @@
 <span class="t-l t-c">sudo teranga-serveur site ecole.sn</span>
 <span class="t-l"><u>[OK]</u> http://ecole.sn — fichiers dans /srv/sites/ecole.sn</span></code></pre>
 </div>
+)}

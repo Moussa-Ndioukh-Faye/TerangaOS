@@ -385,7 +385,7 @@ summary { list-style-position: inside; }
 .terminal__barre { display: flex; align-items: center; gap: .45rem; padding: .7rem 1rem; background: rgb(255 255 255 / 7%); }
 .terminal__barre span { width: 11px; height: 11px; border-radius: 50%; background: rgb(255 255 255 / 28%); }
 .terminal__barre b { margin-left: .6rem; font-size: .88rem; font-weight: 500; color: #c9d0ff; }
-.terminal pre { margin: 0; border-radius: 0; background: none; color: #e9ecff; font-size: clamp(.72rem, 1.25vw, .95rem); line-height: 1.55; white-space: pre; min-height: 20em; }
+.terminal pre { margin: 0; border-radius: 0; background: none; color: #e9ecff; font-size: clamp(.72rem, 1.25vw, .95rem); line-height: 1.55; white-space: pre; }
 .terminal i { font-style: normal; color: #e8b45a; }
 .terminal em { font-style: normal; color: #7f8fff; }
 .terminal u { text-decoration: none; color: #6fdc9b; }
@@ -409,3 +409,8 @@ summary { list-style-position: inside; }
 .frise strong, .frise span { display: block; }
 .frise span { color: var(--texte-doux); font-size: .97rem; }
 @media (max-width: 620px) { .frise { grid-template-columns: 1fr; } .frise li, .frise li:last-child { border-top: 0; border-left: 4px solid var(--orange); padding: 0 0 1.5rem 1.4rem; } .frise li:last-child { border-left-color: transparent; } .frise li::before { left: -11px; top: .15rem; } }
+.preuves--suite { margin-top: 3.5rem; }
+.section--nuit code { background: rgb(255 255 255 / 14%); }
+.section--sable code { background: rgb(28 20 16 / 7%); }
+.section--sable pre code, .section--nuit pre code { background: none; }
+.section--sable .services code { background: var(--fond-carte); }

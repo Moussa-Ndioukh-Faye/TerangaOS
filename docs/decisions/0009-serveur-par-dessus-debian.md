@@ -30,6 +30,21 @@ Option 3 : un seul paquet, `terangaos-serveur`, et la commande `teranga-serveur`
 - **Sa propre version** (`serveur/VERSION`, étiquettes `serveur-*`) : un
   correctif serveur ne reconstruit pas les ISO.
 
+## Mise en ligne des applications
+Dokku et Coolify proposent déjà `git push` sur son propre serveur. Les intégrer
+aurait ajouté un dépôt tiers et un second système de réglages. `teranga-serveur
+app` reste un fichier de shell au-dessus de Git, Docker et nginx de Debian :
+
+- Dockerfile généré à partir de modèles lisibles (`modeles/`), sauf si le projet
+  a le sien ;
+- deux ports par application : la nouvelle version est vérifiée avant la bascule ;
+- PostgreSQL de Debian, joint par un réseau privé, donc inclus dans les
+  sauvegardes ;
+- les clés de déploiement n'ouvrent pas de terminal et le compte n'a qu'un droit
+  `sudo` : demander la mise en ligne.
+
+Limite acceptée : une seule machine, pas de mise à l'échelle automatique.
+
 ## Conséquences
 - Essais complets dans de vraies machines Debian à chaque modification et chaque
   semaine (`tests/test-serveur.sh`, `.github/workflows/serveur.yml`).

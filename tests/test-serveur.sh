@@ -224,7 +224,7 @@ verifie "Les quatre sont présents" '[ "$(teranga-serveur services | grep -c "\[
 
 titre "Applications : git push"
 # Projets d'essai, un par langage
-P=$T/projets; mkdir -p "$P"/{vitrine,boutique,notes,ecole,paie,react}
+P=$T/projets; mkdir -p "$P"/{vitrine,boutique,notes,lycee,paie,react}
 echo '<h1>vitrine v1</h1>' > "$P/vitrine/index.html"; echo secret > "$P/vitrine/.env"
 cat > "$P/boutique/package.json" <<'S'
 {"name":"boutique","version":"1.0.0","scripts":{"start":"node serveur.js"}}
@@ -253,7 +253,7 @@ def accueil():
     pathlib.Path(os.environ["DOSSIER_DONNEES"], "trace.txt").write_text("gardé")
     return f"notes avec base visites={n}"
 S
-mkdir "$P/ecole/public"; echo '<?php echo "ecole php ", PHP_MAJOR_VERSION, extension_loaded("pdo_pgsql") ? " pgsql" : "";' > "$P/ecole/public/index.php"; echo '<?php echo "caché";' > "$P/ecole/secret.php"
+mkdir "$P/lycee/public"; echo '<?php echo "lycee php ", PHP_MAJOR_VERSION, extension_loaded("pdo_pgsql") ? " pgsql" : "";' > "$P/lycee/public/index.php"; echo '<?php echo "caché";' > "$P/lycee/secret.php"
 mkdir -p "$P/paie/src/main/java"
 cat > "$P/paie/src/main/java/Paie.java" <<'S'
 import com.sun.net.httpserver.HttpServer;
@@ -294,7 +294,7 @@ deploie() {
     fi
 }
 montre "Création" 'teranga-serveur app creer vitrine vitrine.sn' 14
-for a in boutique notes ecole paie react; do sudo_ "teranga-serveur app creer $a $a.sn" >/dev/null; done
+for a in boutique notes lycee paie react; do sudo_ "teranga-serveur app creer $a $a.sn" >/dev/null; done
 if pousser vitrine; then echec "git push accepté sans clé"; else ok "git push refusé sans clé autorisée"; fi
 refuse "Clé privée refusée" 'printf "%s\n" "-----BEGIN OPENSSH PRIVATE KEY-----" | teranga-serveur app cle'
 ssh_ 'sudo teranga-serveur app cle' < "$T/cle-dev.pub" | grep 'awa peut déployer' >/dev/null && ok "Clé du développeur ajoutée" || echec "ajout de la clé"
@@ -307,10 +307,12 @@ deploie vitrine "vitrine v1" "Site statique"
 if voir vitrine .env | grep secret >/dev/null; then echec "fichier .env servi"; else ok "Fichier .env non servi"; fi
 deploie boutique "boutique v1 message=vide uid=1000" "Node.js, sans droits d'administrateur"
 deploie notes "notes sans base" "Python (Flask)"
-deploie ecole "ecole php 8 pgsql" "PHP, dossier public"
+deploie lycee "lycee php 8 pgsql" "PHP, dossier public"
 deploie react "page construite" "Site construit (React, Vue)"
 deploie paie "paie java" "Java (Maven)"
 montre "Liste" 'teranga-serveur app liste'
+
+refuse "Domaine déjà pris refusé" 'teranga-serveur app creer autre ecole.sn'
 
 titre "Applications : sans coupure et retour arrière"
 sed -i 's/boutique v1/boutique v2/' "$P/boutique/serveur.js"
@@ -387,7 +389,7 @@ ok "La machine redémarre"
 verifie "Aucun service en panne" 'systemctl is-system-running --wait; systemctl list-units --failed --plain --no-legend | (! grep .)'
 verifie "Pare-feu actif après le redémarrage" 'ufw status | grep "Status: active"'
 if page '' | grep ma-page >/dev/null; then ok "Site en ligne après le redémarrage"; else echec "site hors ligne après le redémarrage"; fi
-for a in vitrine:"vitrine v1" boutique:"boutique v4" notes:"avec base" ecole:"ecole php" paie:"paie java"; do
+for a in vitrine:"vitrine v1" boutique:"boutique v4" notes:"avec base" lycee:"lycee php" paie:"paie java"; do
     for _ in $(seq 20); do ! voir "${a%%:*}" | grep -F "${a#*:}" >/dev/null || break; sleep 2; done
     if voir "${a%%:*}" | grep -F "${a#*:}" >/dev/null; then ok "Application ${a%%:*} revenue après le redémarrage"; else echec "application ${a%%:*} absente après le redémarrage"; fi
 done

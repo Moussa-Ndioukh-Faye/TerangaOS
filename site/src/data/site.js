@@ -82,7 +82,7 @@ export const NAVIGATION = [
       { href: "/fonctionnalites", texte: "Ordinateur", detail: "Le bureau complet, pour tous" },
       { href: "/telecharger#cyber", texte: "Cybersécurité", detail: "Les outils pour apprendre à protéger" },
       { href: "/telecharger#ia", texte: "Intelligence artificielle", detail: "Des modèles sur votre machine" },
-      { href: "/serveur", texte: "Serveur", detail: "Sites, fichiers, bases de données" },
+      { href: "/serveur", texte: "Serveur", detail: "Applications, sites et fichiers" },
     ],
   },
   {
@@ -109,7 +109,7 @@ export const NAVIGATION = [
 
 // Actualités, de la plus récente à la plus ancienne
 export const ACTUALITES = [
-  { date: "2026-12-31", titre: "TérangaOS Serveur 1.0", texte: "Une commande transforme un Debian 13 en serveur prêt à héberger des sites et des fichiers.", href: "/serveur" },
+  { date: "2026-12-31", titre: "TérangaOS Serveur 1.0", texte: "Une commande transforme un Debian 13 en serveur, et git push met vos applications en ligne.", href: "/serveur" },
   { date: "2026-12-31", titre: "TérangaOS 1.5", texte: "La mise à jour se lance depuis le bureau, et six défauts sont corrigés par un premier contributeur extérieur.", href: "/notes-de-version/1.5" },
   { date: "2026-12-30", titre: "TérangaOS 1.4.1", texte: "Correction de la langue du système : JupyterLab et d'autres outils Python démarrent.", href: "/notes-de-version/1.4.1" },
   { date: "2026-12-29", titre: "TérangaOS 1.4", texte: "Des logiciels pour chaque métier, de nouvelles icônes et une transition plus facile depuis Windows.", href: "/notes-de-version/1.4" },
