@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Icone from "../components/Icone.astro";
-import { VERSION, NOM_CODE, DATE_VERSION, DEPOT, VARIANTES } from "../data/site.js";
+import { VERSION, NOM_CODE, DATE_VERSION, DEPOT, VARIANTES, lienEdition } from "../data/site.js";
 
 const jsonld = {
   "@context": "https://schema.org",
@@ -44,11 +44,11 @@ const atouts = [
         <p class="chapeau">Un système d'exploitation sénégalais, libre et gratuit, basé sur Linux et Debian, pour étudier, travailler, coder et apprendre la cybersécurité, même avec une petite connexion.</p>
         <div class="boutons">
           <a class="bouton bouton--grand" href="/telecharger">
-            <Icone nom="telecharger" /> Télécharger TérangaOS {VERSION}
+            <Icone nom="telecharger" /> Télécharger gratuitement
           </a>
           <a class="bouton bouton--grand bouton--contour" href="/fonctionnalites">Découvrir</a>
         </div>
-        <p class="heros__meta">Debian 13 « trixie » · GNOME 48 · 64 bits · Licence GPL-3.0</p>
+        <p class="heros__meta">Pour ordinateur. Vous pouvez l'essayer depuis une clé USB, sans rien installer.</p>
       </div>
       <picture>
         <source type="image/webp" srcset="/images/atelier-v14-640.webp 640w, /images/atelier-v14-960.webp 960w" sizes="(max-width: 900px) 100vw, 560px" />
@@ -114,20 +114,23 @@ const atouts = [
     <div class="conteneur">
       <div class="section__entete section__entete--centre">
         <p class="surtitre">Trois éditions</p>
-        <h2 id="titre-variantes">Choisissez votre TérangaOS</h2>
+        <h2 id="titre-variantes">Quelle version vous faut-il ?</h2>
         <p class="chapeau">Même système, mêmes mises à jour : seuls les outils installés changent.</p>
       </div>
       <div class="grille grille--3">
         {VARIANTES.map((v) => (
           <article class={`carte variante${v.recommande ? " variante--recommandee" : ""}`}>
             {v.recommande && <span class="pastille">Recommandée</span>}
-            <h3>{v.nom}</h3>
-            <p>{v.resume}</p>
+            <div class="carte__icone"><Icone nom={v.icone} /></div>
+            <h3>{v.public}</h3>
+            <p class="variante__nom">{v.nom}</p>
+            <p>{v.usage}</p>
             <ul class="liste-coches">{v.contenu.map((c) => <li>{c}</li>)}</ul>
-            <div class="boutons"><a class="bouton bouton--contour" href={`/telecharger#${v.id}`}>{`Télécharger ${v.id}`}</a></div>
+            <div class="boutons"><a class={`bouton${v.recommande ? "" : " bouton--contour"}`} href={lienEdition(v)} data-iso={v.nom}><Icone nom="telecharger" /> {`Télécharger (${v.taille})`}</a></div>
           </article>
         ))}
       </div>
+      <p class="centre conseil"><strong>Vous hésitez ?</strong> Prenez Core : vous pourrez ajouter les autres outils plus tard.</p>
     </div>
   </section>
 
@@ -180,8 +183,7 @@ const atouts = [
       <h2 id="titre-appel">Essayez sans rien installer</h2>
       <p class="chapeau">Démarrez TérangaOS depuis une clé USB ou une machine virtuelle : la session d'essai ne touche pas à votre disque.</p>
       <div class="boutons boutons--centre">
-        <a class="bouton bouton--grand" href="/telecharger">Télécharger</a>
-        <a class="bouton bouton--grand bouton--contour" href="/documentation#installer">Guide d'installation</a>
+        <a class="bouton bouton--grand" href="/telecharger#cle-usb">Voir comment faire</a>
       </div>
     </div>
   </section>

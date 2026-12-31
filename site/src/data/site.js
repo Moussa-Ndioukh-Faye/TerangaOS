@@ -7,6 +7,8 @@ export const DEPOT = "https://github.com/Moussa-Ndioukh-Faye/TerangaOS";
 export const DEPOT_API = "https://api.github.com/repos/Moussa-Ndioukh-Faye/TerangaOS";
 export const VERSIONS_GITHUB = `${DEPOT}/releases`;
 export const SOURCEFORGE = "https://sourceforge.net/projects/terangaos/files";
+// Lien de téléchargement d'une édition (voir VARIANTES)
+export const lienEdition = (v) => v.lien ?? lienIso(v.id);
 // Lien direct vers l'ISO entière (un seul fichier, moins de 2 Gio)
 export const lienIso = (id) => `${DEPOT}/releases/download/v${VERSION}/terangaos-${VERSION}-${id}-amd64.iso`;
 export const LIEN_SOMMES = `${DEPOT}/releases/download/v${VERSION}/SHA256SUMS`;
@@ -15,6 +17,9 @@ export const DEPOT_APT = "https://terangaos.com/apt";
 export const VARIANTES = [
   {
     id: "core",
+    public: "Pour tout le monde",
+    usage: "Internet, études, vidéos, documents et programmation.",
+    icone: "bureau",
     nom: "TérangaOS Core",
     resume: "Le bureau complet et les outils de développement.",
     pour: "Études, bureautique, programmation",
@@ -27,6 +32,9 @@ export const VARIANTES = [
   },
   {
     id: "cyber",
+    public: "Pour apprendre la cybersécurité",
+    usage: "La version Core, avec les outils de sécurité en plus.",
+    icone: "bouclier",
     nom: "TérangaOS Cyber",
     resume: "Core et une boîte à outils de cybersécurité.",
     pour: "Étudiants et professionnels de la sécurité",
@@ -38,6 +46,9 @@ export const VARIANTES = [
   },
   {
     id: "ia",
+    public: "Pour l'intelligence artificielle",
+    usage: "La version Core, avec les outils d'IA en plus. Il faut 8 Go de mémoire.",
+    icone: "ia",
     nom: "TérangaOS IA",
     resume: "Core et l'intelligence artificielle sur votre ordinateur.",
     pour: "IA et science des données",
