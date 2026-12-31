@@ -107,6 +107,7 @@ EN = {
     "Bien démarrer": "Get started",
     "Où voulez-vous vos applications ?": "Where do you want your apps?",
     "Le changement est immédiat, et vous pouvez revenir en arrière ici.": "The change is immediate, and you can switch back here.",
+    "Dock en bas": "Dock at the bottom",
     "Dock à gauche": "Dock on the left",
     "Barre en bas, comme Windows": "Taskbar at the bottom, like Windows",
     "Et ensuite ?": "What next?",

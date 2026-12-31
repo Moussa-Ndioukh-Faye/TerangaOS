@@ -36,12 +36,14 @@ trap 'rm -rf "$STAGE"' EXIT
 BRANDING_PATHS=(
     usr/share/backgrounds/terangaos
     usr/share/gnome-background-properties
+    usr/share/fonts/truetype/terangaos
     usr/share/grub/themes/terangaos
     usr/share/icons/hicolor
     usr/share/icons/TerangaOS
     usr/share/pixmaps
     usr/share/terangaos
     usr/share/themes/TerangaOS
+    usr/share/themes/TerangaOS-Clair
     etc/default/grub.d/50-terangaos.cfg
 )
 DESKTOP_PATHS=(

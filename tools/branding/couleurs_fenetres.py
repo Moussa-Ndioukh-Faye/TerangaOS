@@ -18,49 +18,47 @@ REPERE_CLAIR, REPERE_SOMBRE = 0xFF, 0x39  # rouge de --thumbnail-bg-color dans c
 
 # variable : (clair, sombre)
 COULEURS = {
-    "accent-color": ("#c2620a", "#f5a14a"),
-    "accent-bg-color": ("#e07a1f", "#e07a1f"),
+    "accent-color": ("#b4560a", "#f5a14a"),
+    "accent-bg-color": ("#d2660f", "#d2660f"),
     "accent-fg-color": ("#ffffff", "#ffffff"),
-    "headerbar-bg-color": ("#4a2a16", "#38200f"),
-    "headerbar-fg-color": ("#fdf3e4", "#fdf3e4"),
-    "headerbar-backdrop-color": ("#5c3820", "#2e1a0c"),
-    "headerbar-border-color": ("#fdf3e4", "#fdf3e4"),
-    "headerbar-shade-color": ("rgba(30,15,5,0.30)", "rgba(30,15,5,0.30)"),
-    "window-bg-color": ("#f8efe4", "#24140a"),
-    "window-fg-color": ("#33200f", "#f7e9d6"),
-    "view-bg-color": ("#fdf7ef", "#1c0f07"),
-    "view-fg-color": ("#33200f", "#f7e9d6"),
-    "sidebar-bg-color": ("#efe0cf", "#2f1a0d"),
-    "sidebar-fg-color": ("#33200f", "#f7e9d6"),
-    "sidebar-backdrop-color": ("#f3e7d9", "#2a170b"),
-    "secondary-sidebar-bg-color": ("#f3e7d9", "#2a170b"),
-    "secondary-sidebar-fg-color": ("#33200f", "#f7e9d6"),
-    "card-bg-color": ("#fffaf3", "rgba(255,225,185,0.07)"),
-    "card-fg-color": ("#33200f", "#f7e9d6"),
-    "dialog-bg-color": ("#f8efe4", "#2f1a0d"),
-    "dialog-fg-color": ("#33200f", "#f7e9d6"),
-    "popover-bg-color": ("#fffaf3", "#38200f"),
-    "popover-fg-color": ("#33200f", "#f7e9d6"),
-    "overview-bg-color": ("#efe0cf", "#2f1a0d"),
-    "overview-fg-color": ("#33200f", "#f7e9d6"),
+    "headerbar-bg-color": ("#ffffff", "#211d1f"),
+    "headerbar-fg-color": ("#201a16", "#f3eee9"),
+    "headerbar-backdrop-color": ("#faf8f5", "#1d1a1b"),
+    "headerbar-border-color": ("#201a16", "#f3eee9"),
+    "headerbar-shade-color": ("rgba(32,26,22,0.10)", "rgba(0,0,0,0.36)"),
+    "window-bg-color": ("#faf8f5", "#211d1f"),
+    "window-fg-color": ("#201a16", "#f3eee9"),
+    "view-bg-color": ("#ffffff", "#1b1819"),
+    "view-fg-color": ("#201a16", "#f3eee9"),
+    "sidebar-bg-color": ("#f4f1ec", "#2a2527"),
+    "sidebar-fg-color": ("#201a16", "#f3eee9"),
+    "sidebar-backdrop-color": ("#f7f5f1", "#262224"),
+    "secondary-sidebar-bg-color": ("#f7f5f1", "#262224"),
+    "secondary-sidebar-fg-color": ("#201a16", "#f3eee9"),
+    "card-bg-color": ("#ffffff", "rgba(255,255,255,0.07)"),
+    "card-fg-color": ("#201a16", "#f3eee9"),
+    "dialog-bg-color": ("#faf8f5", "#2a2527"),
+    "dialog-fg-color": ("#201a16", "#f3eee9"),
+    "popover-bg-color": ("#ffffff", "#322c2f"),
+    "popover-fg-color": ("#201a16", "#f3eee9"),
+    "overview-bg-color": ("#f4f1ec", "#2a2527"),
+    "overview-fg-color": ("#201a16", "#f3eee9"),
 }
 
 REGLES = """
-/* Barre de titre brune, y compris au-dessus des panneaux latéraux */
-headerbar, .top-bar, toolbarview > .top-bar {
-  background-color: var(--headerbar-bg-color);
-  background-image: none;
-  color: #fdf3e4;
-}
-toolbarview > .top-bar headerbar { background: none; }
-headerbar:backdrop { color: rgba(253, 243, 228, 0.75); }
-/* Élément choisi dans les panneaux latéraux : orange plein */
+/* Barre de titre de la couleur de la fenêtre, et panneau latéral d'un seul tenant */
+headerbar, .top-bar, toolbarview > .top-bar { background-image: none; box-shadow: none; }
+/* Élément choisi dans les panneaux latéraux : orange doux, texte toujours lisible */
 .navigation-sidebar > row:selected,
 .sidebar-pane row:selected,
 placessidebar row:selected {
-  background-color: #e07a1f;
-  color: #ffffff;
+  background-color: alpha(#e8791a, 0.24);
+  color: inherit;
+  font-weight: 600;
 }
+/* Boutons de fenêtre : symboles connus (réduire, agrandir, fermer), fermer en orange */
+windowcontrols > button.close > image { background-color: #d2660f; color: #ffffff; }
+windowcontrols > button.close:hover > image { background-color: #b4560a; }
 """
 
 
@@ -82,7 +80,7 @@ def valeur(clair, sombre):
 
 
 if __name__ == "__main__":
-    texte = ("/* TérangaOS — couleurs des applications GNOME, claires (crème) et sombres (brun).\n"
+    texte = ("/* TérangaOS — couleurs des applications GNOME, claires et sombres.\n"
              " * Généré par tools/branding/couleurs_fenetres.py : ne pas modifier à la main.\n"
              " * Relié depuis ~/.config/gtk-4.0/gtk.css par l'extension terangaos-shell. */\n:root {\n")
     texte += "".join(f"  --{nom}: {valeur(*c)};\n" for nom, c in COULEURS.items())

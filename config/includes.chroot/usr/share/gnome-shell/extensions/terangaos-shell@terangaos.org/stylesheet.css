@@ -1,101 +1,91 @@
-/* TérangaOS Shell — styles de l'extension */
+/* TérangaOS Shell — styles de l'extension.
+ * Couleurs sombres par défaut ; « .teranga-clair » pour le mode clair. */
 
 /* --- Barre du haut ---------------------------------------------------------- */
-.teranga-logo-box { spacing: 8px; padding: 0 4px; }
-.teranga-logo-label { font-weight: 800; font-size: 11pt; color: #f5edd8; }
-.teranga-menu-box { spacing: 4px; }
+.teranga-menu-box { spacing: 10px; padding: 0 6px; }
 
 /* --- Menu rapide ------------------------------------------------------------- */
 .teranga-user-row { border-radius: 14px; padding: 4px 8px; margin-bottom: 4px; }
-.teranga-user-row:hover, .teranga-user-row:focus { background-color: rgba(242, 138, 30, 0.18); }
+.teranga-user-row:hover, .teranga-user-row:focus { background-color: rgba(232, 121, 26, 0.18); }
 .teranga-user-row .user-icon { icon-size: 36px; color: #4a2a16; background-color: #f7e3c8; }
-.teranga-user-row .user-widget-label { color: #fdf3e4; font-weight: 700; font-size: 11.5pt; margin-left: 10px; }
+.teranga-user-row .user-widget-label { font-weight: 700; font-size: 11.5pt; margin-left: 10px; }
 
-/* --- Dock vertical ---------------------------------------------------------- */
+/* --- Dock ---------------------------------------------------------------------- */
 .teranga-dock {
-  background-color: rgba(43, 22, 10, 0.86);
-  border-radius: 20px;
+  background-color: rgba(26, 22, 24, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #f3eee9;
+  border-radius: 24px;
   padding: 10px 6px;
-  border: 1px solid rgba(242, 138, 30, 0.14);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
+}
+.teranga-dock.teranga-clair {
+  background-color: rgba(255, 250, 244, 0.82);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #201a16;
 }
 .teranga-dock-apps { spacing: 6px; }
 .teranga-dock-item {
   border-radius: 14px;
   padding: 7px 2px 5px 2px;
   min-width: 78px;
-  color: #f5edd8;
   transition-duration: 150ms;
 }
-.teranga-dock-item:hover { background-color: rgba(242, 138, 30, 0.16); }
-.teranga-dock-item:active,
-.teranga-dock-item:focus { background-color: rgba(242, 138, 30, 0.28); }
-.teranga-dock-label {
-  font-size: 9pt;
-  font-weight: 600;
-  margin-top: 3px;
-  max-width: 80px;
-  text-align: center;
-}
-.teranga-dock-dot {
-  width: 5px;
-  height: 5px;
-  margin-top: 2px;
-  border-radius: 3px;
-  background-color: #f28a1e;
-}
+.teranga-dock-item:hover { background-color: rgba(232, 121, 26, 0.18); }
+.teranga-dock-item:active, .teranga-dock-item:focus { background-color: rgba(232, 121, 26, 0.30); }
+.teranga-dock-label { font-size: 9pt; font-weight: 600; margin-top: 3px; max-width: 80px; text-align: center; }
+.teranga-dock-dot { width: 16px; height: 4px; margin-top: 2px; border-radius: 2px; background-color: #e8791a; }
 .teranga-dock-grid { padding: 10px 2px; }
-
-/* --- Widgets du bureau ------------------------------------------------------- */
-.teranga-widgets { spacing: 14px; }
-.teranga-card {
-  background-color: rgba(70, 38, 18, 0.62);
-  border-radius: 16px;
-  padding: 14px 16px;
-  spacing: 10px;
-  border: 1px solid rgba(255, 220, 170, 0.10);
-}
-.teranga-card-title { color: #fff3df; font-weight: 700; font-size: 11pt; }
-.teranga-meter { spacing: 6px; }
-.teranga-meter-title,
-.teranga-meter-value { color: #f5edd8; font-size: 10pt; font-weight: 600; }
-.teranga-meter-track {
-  height: 7px;
-  border-radius: 4px;
-  background-color: rgba(255, 240, 220, 0.16);
-}
-.teranga-meter-fill {
-  height: 7px;
-  border-radius: 4px;
-  background-color: #f0a040;
-}
-.teranga-net-speeds { spacing: 12px; }
-.teranga-net-up,
-.teranga-net-down { color: #f5edd8; font-size: 10pt; font-weight: 600; }
-.teranga-net-graph { height: 46px; }
-
 /* Application en cours d'ouverture */
-.teranga-dock-launching {
-    background-color: rgba(242, 138, 30, 0.35);
-}
+.teranga-dock-launching { background-color: rgba(232, 121, 26, 0.35); }
 
-/* Barre des tâches en bas de l'écran */
-.teranga-dock-bas {
+/* Dock flottant, au milieu du bas de l'écran */
+.teranga-dock-flottant { padding: 4px 8px; spacing: 6px; }
+.teranga-dock-flottant .teranga-dock-apps { spacing: 2px; }
+.teranga-dock-flottant .teranga-dock-item { min-width: 50px; padding: 4px 4px 2px 4px; }
+
+/* Barre des tâches, comme sous Windows */
+.teranga-dock-bas, .teranga-dock-bas.teranga-clair {
   border-radius: 0;
   border: none;
   padding: 3px 10px;
-  background-color: rgba(43, 22, 10, 0.94);
   spacing: 10px;
 }
+.teranga-dock-bas { background-color: rgba(26, 22, 24, 0.94); }
+.teranga-dock-bas.teranga-clair { background-color: rgba(255, 250, 244, 0.95); }
 .teranga-dock-bas .teranga-dock-item { min-width: 48px; padding: 4px 4px 2px 4px; border-radius: 10px; }
 .teranga-dock-bas .teranga-dock-apps { spacing: 4px; }
 
 /* Nom au survol d'une icône */
 .teranga-dock-tip {
-  background-color: rgba(30, 14, 5, 0.95);
-  color: #fdf3e4;
-  border-radius: 8px;
+  background-color: rgba(26, 22, 24, 0.95);
+  color: #ffffff;
+  border-radius: 9px;
   padding: 6px 12px;
   font-weight: 600;
   font-size: 10.5pt;
 }
+
+/* --- Carte du bureau ----------------------------------------------------------- */
+.teranga-card {
+  background-color: rgba(26, 22, 24, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #f3eee9;
+  border-radius: 22px;
+  padding: 18px 22px 20px 22px;
+  spacing: 11px;
+}
+.teranga-card.teranga-clair {
+  background-color: rgba(255, 250, 244, 0.80);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #201a16;
+}
+.teranga-card-time { font-size: 44pt; font-weight: 300; }
+.teranga-card-date { font-size: 12pt; font-weight: 500; margin-bottom: 6px; }
+.teranga-meter, .teranga-net { spacing: 8px; }
+.teranga-meter-title { width: 84px; font-size: 11pt; font-weight: 500; }
+.teranga-meter-value { font-size: 11pt; font-weight: 500; text-align: right; }
+.teranga-meter-track { height: 6px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.18); }
+.teranga-clair .teranga-meter-track { background-color: rgba(32, 26, 22, 0.14); }
+.teranga-meter-fill { height: 6px; border-radius: 3px; background-color: #e8791a; }
+.teranga-net-speed { font-size: 10pt; font-weight: 500; }

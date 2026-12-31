@@ -1,8 +1,8 @@
 # TérangaOS — réglages GNOME par défaut (modifiables par chaque utilisateur)
 
 [org/gnome/desktop/background]
-picture-uri='file:///usr/share/backgrounds/terangaos/terangaos-baobab-dore-signe.jpg'
-picture-uri-dark='file:///usr/share/backgrounds/terangaos/terangaos-baobab-dore-signe.jpg'
+picture-uri='file:///usr/share/backgrounds/terangaos/terangaos-baobab-dore.jpg'
+picture-uri-dark='file:///usr/share/backgrounds/terangaos/terangaos-dakar-nuit.jpg'
 picture-options='zoom'
 primary-color='#2a1408'
 
@@ -16,8 +16,8 @@ accent-color='orange'
 gtk-theme='Yaru'
 icon-theme='TerangaOS'
 cursor-theme='Yaru'
-font-name='Ubuntu 11'
-document-font-name='Ubuntu 11'
+font-name='Figtree 11'
+document-font-name='Figtree 11'
 monospace-font-name='Ubuntu Mono 13'
 clock-show-date=true
 clock-show-weekday=true
@@ -32,18 +32,18 @@ sources=[('xkb', 'fr')]
 
 [org/gnome/desktop/wm/preferences]
 button-layout=':minimize,maximize,close'
-titlebar-font='Ubuntu Bold 11'
+titlebar-font='Figtree Bold 11'
 
 [org/gnome/mutter]
 center-new-windows=true
 
 [org/gnome/shell]
-favorite-apps=['org.terangaos.Welcome.desktop', 'firefox-esr.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Console.desktop', 'org.gnome.Settings.desktop', 'org.gnome.Software.desktop', 'org.terangaos.Atelier.desktop', 'org.terangaos.Guide.desktop', 'install-terangaos.desktop']
+favorite-apps=['org.terangaos.Welcome.desktop', 'firefox-esr.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Console.desktop', 'org.gnome.Software.desktop', 'org.terangaos.Atelier.desktop', 'teranga-services.desktop', 'org.terangaos.Guide.desktop', 'org.gnome.Settings.desktop', 'install-terangaos.desktop']
 enabled-extensions=['user-theme@gnome-shell-extensions.gcampax.github.com', 'terangaos-shell@terangaos.org', 'terangaos-connexion@terangaos.org', 'ubuntu-appindicators@ubuntu.com']
 disable-user-extensions=false
 
 [org/gnome/shell/extensions/user-theme]
-name='TerangaOS'
+name='TerangaOS-Clair'
 
 [org/gnome/shell/extensions/dash-to-dock]
 dock-position='LEFT'

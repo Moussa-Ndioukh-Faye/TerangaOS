@@ -22,7 +22,6 @@ GRIS, NUIT, BRUN = ("#93a1b5", "#4d5b70"), ("#4b566b", "#1b2230"), ("#a8683a", "
 
 # nom de l'icône : (symbole Phosphor, couleurs)
 SYSTEME = {
-    "org.gnome.Nautilus": ("folder", ORANGE),
     "org.gnome.Console": ("terminal", NUIT),
     "org.gnome.Settings": ("gear-six", GRIS),
     "org.gnome.Software": ("bag", CIEL),
@@ -62,7 +61,7 @@ SYSTEME = {
     "sqlitebrowser": ("database", SARCELLE),
 }
 ALIAS = {
-    "org.gnome.Nautilus": ["system-file-manager"], "org.gnome.Console": ["utilities-terminal"],
+    "org.gnome.Console": ["utilities-terminal"],
     "org.gnome.Settings": ["preferences-system", "gnome-control-center"], "org.gnome.Yelp": ["help-browser", "yelp-icon"],
     "org.gnome.TextEditor": ["accessories-text-editor"], "org.gnome.SimpleScan": ["simple-scan", "scanner"],
     "org.gnome.SystemMonitor": ["utilities-system-monitor"],
@@ -71,8 +70,7 @@ ALIAS = {
 TERANGA = {
     "teranga-accueil": ("house-line", ORANGE),
     "teranga-atelier": ("toolbox", ORANGE),
-    "teranga-guide": ("book-open-text", SARCELLE),
-    "teranga-services": ("map-pin-area", VERT),
+    "teranga-guide": ("question", CIEL),
     "teranga-economie": ("cell-signal-medium", SARCELLE),
     "teranga-installer": ("download-simple", VERT),
     "teranga-windows": ("app-window", BLEU),
@@ -128,6 +126,27 @@ MODELE = """<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" vie
 </svg>
 """
 
+# Deux dessins que tout le monde reconnaît sans lire : le dossier et le drapeau
+DOSSIER = """<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a21c"/><stop offset="1" stop-color="#d98206"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset="1" stop-color="#fdb52f"/></linearGradient>
+</defs>
+<rect x="8" y="42" width="112" height="76" rx="12" fill="#1b0d04" fill-opacity=".2"/>
+<path d="M8 30a12 12 0 0 1 12-12h26a12 12 0 0 1 9 4l9 10h44a12 12 0 0 1 12 12v50H8z" fill="url(#a)"/>
+<rect x="8" y="42" width="112" height="72" rx="12" fill="url(#b)"/>
+<path d="M20 43h88" stroke="#fff" stroke-opacity=".65" stroke-width="2" stroke-linecap="round"/>
+</svg>
+"""
+DRAPEAU = """<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs><clipPath id="c"><rect x="8" y="8" width="112" height="112" rx="28"/></clipPath></defs>
+<rect x="8" y="12" width="112" height="112" rx="28" fill="#1b0d04" fill-opacity=".22"/>
+<g clip-path="url(#c)"><path d="M8 8h38v112H8z" fill="#00853f"/><path d="M45 8h38v112H45z" fill="#fdef42"/><path d="M83 8h37v112H83z" fill="#e31b23"/></g>
+<path d="M64 46l4.300 13.100h13.800l-11.200 8.100 4.300 13.100L64 72.200l-11.200 8.100 4.300-13.100-11.200-8.100h13.800z" fill="#00853f"/>
+<rect x="9" y="9" width="110" height="110" rx="27" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+</svg>
+"""
+
 
 def dessiner(source, symbole, couleurs):
     svg = (source / f"{symbole}-fill.svg").read_text(encoding="utf-8")
@@ -145,7 +164,10 @@ def main():
             (theme / f"{sortie}.svg").write_text(dessiner(source, symbole, couleurs), encoding="utf-8")
     for nom, (symbole, couleurs) in TERANGA.items():
         (commun / f"{nom}.svg").write_text(dessiner(source, symbole, couleurs), encoding="utf-8")
-    print(f"{len(SYSTEME) + len(TERANGA)} icônes")
+    for nom in ("org.gnome.Nautilus", "system-file-manager"):
+        (theme / f"{nom}.svg").write_text(DOSSIER, encoding="utf-8")
+    (commun / "teranga-services.svg").write_text(DRAPEAU, encoding="utf-8")
+    print(f"{len(SYSTEME) + len(TERANGA) + 3} icônes")
 
 
 if __name__ == "__main__":
