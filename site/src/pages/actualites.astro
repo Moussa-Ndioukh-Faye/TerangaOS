@@ -1,0 +1,22 @@
+---
+import Base from "../layouts/Base.astro";
+import { ACTUALITES, VERSIONS_GITHUB, dateLongue } from "../data/site.js";
+---
+<Base titre="Actualités" description="Les nouveautés de TérangaOS, version par version : ordinateur, cybersécurité, intelligence artificielle et serveur.">
+  <header class="entete-page">
+    <div class="conteneur">
+      <h1>Actualités</h1>
+      <p class="chapeau">Ce qui change dans TérangaOS, du plus récent au plus ancien.</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="conteneur etroit">
+      <ul class="actualites actualites--liste">
+        {ACTUALITES.map((a) => (
+          <li><time datetime={a.date}>{dateLongue(a.date)}</time><h2><a href={a.href}>{a.titre}</a></h2><p>{a.texte}</p></li>
+        ))}
+      </ul>
+      <p>Suivre chaque version : <a href={`${VERSIONS_GITHUB}.atom`}>flux d'actualités</a> · <a href={VERSIONS_GITHUB}>versions sur GitHub</a></p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,135 @@
+---
+import Base from "../layouts/Base.astro";
+import Terminal from "../components/Terminal.astro";
+import { COMMANDE_SERVEUR, VERSION_SERVEUR, DEPOT, FIN_DEBIAN, FIN_DEBIAN_LTS } from "../data/site.js";
+
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "TérangaOS Serveur",
+  applicationCategory: "OperatingSystem",
+  operatingSystem: "Debian 13",
+  softwareVersion: VERSION_SERVEUR,
+  license: "https://www.gnu.org/licenses/gpl-3.0.html",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "XOF" },
+};
+---
+<Base titre="TérangaOS Serveur" description="Transformez un Debian 13 en serveur en une commande : applications en ligne avec git push, sites web, base de données, pare-feu et sauvegardes. Libre, gratuit et réversible." jsonld={jsonld} scripts={["/js/demo.js"]}>
+  <section class="section section--nuit serveur-tete" aria-labelledby="titre">
+    <div class="conteneur alterne">
+      <div>
+        <h1 id="titre">Votre serveur, sans être un expert</h1>
+        <p class="chapeau">TérangaOS Serveur transforme un Debian 13 en serveur prêt à l'emploi : les développeurs y mettent leurs applications en ligne avec <code>git push</code>, les écoles et les entreprises y partagent leurs fichiers.</p>
+        <a class="bouton bouton--clair" href="#installer">Installer</a>
+      </div>
+      <Terminal />
+    </div>
+  </section>
+
+  <section class="section" id="developpeurs" aria-labelledby="titre-dev">
+    <div class="conteneur">
+      <div class="alterne">
+        <div>
+          <h2 id="titre-dev">Pour les développeurs : <code>git push</code>, et c'est en ligne</h2>
+          <p class="chapeau">TérangaOS Serveur reconnaît votre langage, construit l'application et la met en ligne derrière votre nom de domaine.</p>
+          <ul class="liste-coches">
+            <li>Sites statiques, React, Vue, Node.js, Python, PHP et Java</li>
+            <li>Tout autre langage avec un Dockerfile</li>
+            <li>Déploiement automatique depuis GitHub</li>
+          </ul>
+        </div>
+        <Terminal mode="deploiement" />
+      </div>
+      <div class="preuves preuves--suite">
+        <div><h3>Sans coupure</h3><p>La nouvelle version démarre à côté de l'ancienne. Les visiteurs ne basculent que si elle répond correctement.</p></div>
+        <div><h3>Une erreur ne casse rien</h3><p>Une version en panne n'est jamais mise en ligne, et <code>app revenir</code> remet la précédente en une commande.</p></div>
+        <div><h3>Une base reliée toute seule</h3><p><code>app base</code> crée une base PostgreSQL réservée à l'application et lui donne l'adresse et le mot de passe.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sable" aria-labelledby="titre-services">
+    <div class="conteneur">
+      <h2 id="titre-services" class="grand-titre">Ajoutez seulement ce dont vous avez besoin</h2>
+      <div class="services">
+        <div><h3>Un site web</h3><p>Le site de l'école ou du commerce, avec le HTTPS gratuit.</p><code>teranga-serveur site ecole.sn --https</code></div>
+        <div><h3>Un dossier partagé</h3><p>Les mêmes documents pour tous, depuis Windows, Mac ou Linux. Réservé au réseau local.</p><code>teranga-serveur ajouter fichiers</code></div>
+        <div><h3>Une base de données</h3><p>PostgreSQL, jamais ouverte à Internet.</p><code>teranga-serveur ajouter base</code></div>
+        <div><h3>Des conteneurs</h3><p>Docker et Compose, pour installer vos applications.</p><code>teranga-serveur ajouter conteneurs</code></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-confiance">
+    <div class="conteneur">
+      <h2 id="titre-confiance" class="grand-titre">Fait pour éviter les mauvaises surprises</h2>
+      <div class="preuves">
+        <div><h3>Vous ne restez pas dehors</h3><p>Le pare-feu s'active à l'essai. Sans votre confirmation, il se désactive seul au bout de 90 secondes.</p></div>
+        <div><h3>Des sauvegardes vérifiées</h3><p>Fichiers et bases de données dans une archive contrôlée, chaque nuit si vous le voulez. La restauration ne remplace rien sans vous.</p></div>
+        <div><h3>Pas de redémarrage surprise</h3><p>Les correctifs de Debian s'installent chaque jour. Si un redémarrage est utile, l'accueil vous le dit et vous choisissez l'heure.</p></div>
+        <div><h3>Debian reste Debian</h3><p>Aucun outil caché : apt, ufw, nginx, Samba et systemd. Vos connaissances et vos guides restent valables jusqu'au {FIN_DEBIAN_LTS}, fin du support long de Debian 13.</p></div>
+        <div><h3>Essayé pour de vrai</h3><p>À chaque modification, plus de cent vérifications tournent dans de vraies machines Debian, avec redémarrages et retour en arrière.</p></div>
+        <div><h3>Retour possible</h3><p>Une commande rend le système à Debian, avec vos services et vos fichiers.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sable" id="installer" aria-labelledby="titre-installer">
+    <div class="conteneur etroit contenu-texte">
+      <h2 id="titre-installer">Installer</h2>
+      <p>Il vous faut un <strong>Debian 13 sans bureau</strong>, avec 2 Go de mémoire et 20 Go de disque : un serveur loué, une machine virtuelle ou un vieil ordinateur. Choisissez une machine sans données importantes pour un premier essai.</p>
+      <ol class="etapes">
+        <li>
+          <h3>Transformez Debian</h3>
+          <div class="commande"><pre><code>{COMMANDE_SERVEUR}</code></pre><button type="button" class="bouton bouton--petit" data-copier={COMMANDE_SERVEUR} hidden>Copier</button></div>
+          <p>La commande dit ce qui va changer et attend votre accord. Ajoutez <code>-s -- --verifier</code> après <code>bash</code> pour voir sans rien installer.</p>
+        </li>
+        <li>
+          <h3>Activez la protection</h3>
+          <pre><code>sudo teranga-serveur proteger</code></pre>
+          <p>Le pare-feu garde SSH ouvert et bloque les essais répétés de mots de passe.</p>
+        </li>
+        <li>
+          <h3>Ajoutez vos services</h3>
+          <pre><code>teranga-serveur services{"\n"}sudo teranga-serveur ajouter web</code></pre>
+        </li>
+        <li>
+          <h3>Programmez les sauvegardes</h3>
+          <pre><code>sudo teranga-serveur sauvegarder --chaque-jour</code></pre>
+          <p>Copiez régulièrement ces archives sur une autre machine : si le disque tombe en panne, une copie au même endroit ne sert à rien.</p>
+        </li>
+      </ol>
+
+      <h2>Mettre une application en ligne</h2>
+      <ol class="etapes">
+        <li>
+          <h3>Sur le serveur, créez l'application</h3>
+          <pre><code>sudo teranga-serveur app creer boutique boutique.sn --https</code></pre>
+          <p>Pas encore de nom de domaine ? Ne mettez que <code>boutique</code> : vous recevez une adresse gratuite pour vos essais.</p>
+        </li>
+        <li>
+          <h3>Autorisez votre ordinateur</h3>
+          <pre><code>sudo teranga-serveur app cle</code></pre>
+          <p>Collez le contenu de <code>~/.ssh/id_ed25519.pub</code>. Cette clé permet d'envoyer du code, pas d'ouvrir un terminal. Donnez-la seulement à des personnes de confiance.</p>
+        </li>
+        <li>
+          <h3>Dans votre projet, envoyez le code</h3>
+          <pre><code>git remote add serveur deploiement@ADRESSE:boutique{"\n"}git push serveur main</code></pre>
+        </li>
+        <li>
+          <h3>Au besoin, ajoutez une base, des réglages ou GitHub</h3>
+          <pre><code>sudo teranga-serveur app base boutique{"\n"}sudo teranga-serveur app variable boutique CLE_API{"\n"}sudo teranga-serveur app github boutique</code></pre>
+          <p>Les fichiers à garder d'une version à l'autre vont dans le dossier <code>/donnees</code>. Ils sont inclus dans les sauvegardes, comme la base.</p>
+        </li>
+      </ol>
+
+      <h2>Questions fréquentes</h2>
+      <details><summary>Puis-je l'installer sur un serveur déjà utilisé ?</summary><div><p>Oui : vos services et vos ports ne changent pas à l'installation. Faites tout de même une sauvegarde avant, comme pour toute mise à jour. Si un pare-feu est déjà réglé, la commande <code>proteger</code> n'y touche pas.</p></div></details>
+      <details><summary>Quelle différence avec TérangaOS pour ordinateur ?</summary><div><p>Le serveur n'a pas de bureau : on s'y connecte à distance. Il a son propre nom, ses propres versions et ne peut pas être installé en même temps que le bureau.</p></div></details>
+      <details><summary>Comment le mettre à jour ?</summary><div><p><code>sudo teranga-serveur maj</code> met à jour TérangaOS, puis Debian après votre accord. Debian 13 reçoit des correctifs jusqu'au {FIN_DEBIAN}, puis un support long.</p></div></details>
+      <details><summary>Docker et le pare-feu ?</summary><div><p>Un port publié par Docker passe à travers le pare-feu. Pour le garder sur le serveur, écrivez <code>-p 127.0.0.1:8080:80</code>.</p></div></details>
+      <details><summary>Comment revenir à Debian ?</summary><div><pre><code>sudo apt purge terangaos-serveur</code></pre><p>Vos services, vos données et votre pare-feu restent en place.</p></div></details>
+      <p>Toutes les commandes : <code>teranga-serveur aide</code> ou <code>man teranga-serveur</code>. Le code est dans le <a href={`${DEPOT}/tree/main/serveur`}>dépôt GitHub</a>.</p>
+    </div>
+  </section>
+</Base>

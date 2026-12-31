@@ -172,6 +172,7 @@ main() {
     grep -q '^ID=terangaos$' /etc/os-release || erreur "ce système n'est pas TérangaOS."
     [ ! -d /run/live/medium ] || erreur "session d'essai : lancez ce script sur le système installé."
     script_recent "$@"
+    ! installe terangaos-serveur || erreur "ceci est un TérangaOS Serveur. Lancez : sudo teranga-serveur maj"
     installe terangaos-core || erreur "version trop ancienne : sauvegardez vos fichiers et installez la $VERSION avec une clé USB."
 
     export DEBIAN_FRONTEND=noninteractive

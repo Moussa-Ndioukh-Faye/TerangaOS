@@ -1,0 +1,10 @@
+[Unit]
+Description=Sauvegarde du serveur TérangaOS
+Documentation=man:teranga-serveur(1)
+RequiresMountsFor=/var/backups
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/teranga-serveur sauvegarder
+Nice=10
+IOSchedulingClass=idle

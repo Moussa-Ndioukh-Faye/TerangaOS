@@ -19,10 +19,23 @@ const actif = (href: string) => chemin === href || chemin.startsWith(href + "/")
       <span class="sr-only">Menu</span>
     </button>
     <nav id="navigation-principale" class="navigation" aria-label="Navigation principale">
-      <ul>
-        {NAVIGATION.map((l) => (
+      <ul class="navigation__liste">
+        {NAVIGATION.map((n) => (
           <li>
-            <a href={l.href} aria-current={actif(l.href) ? "page" : undefined}>{l.texte}</a>
+            {n.liens ? (
+              <details class="volet" name="menu">
+                <summary class={n.liens.some((l) => actif(l.href)) ? "volet__actif" : undefined}>{n.texte}</summary>
+                <ul class="volet__panneau">
+                  {n.liens.map((l) => (
+                    <li>
+                      <a href={l.href} aria-current={actif(l.href) ? "page" : undefined}><strong>{l.texte}</strong><span>{l.detail}</span></a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : (
+              <a href={n.href} aria-current={actif(n.href) ? "page" : undefined}>{n.texte}</a>
+            )}
           </li>
         ))}
       </ul>

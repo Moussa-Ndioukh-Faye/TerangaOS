@@ -1,0 +1,121 @@
+name: TérangaOS Serveur
+
+# Essaie la version serveur dans de vraies machines Debian 13, puis la publie.
+#
+#   - pull request ou main : paquet, vérifications, essai complet (UEFI avec
+#     Secure Boot, et BIOS) ;
+#   - main, si serveur/VERSION n'est pas encore publiée : version GitHub
+#     « serveur-<version> », seulement si tous les essais ont réussi ;
+#   - chaque lundi : nouvel essai avec les derniers paquets de Debian.
+
+on:
+  pull_request:
+    paths:
+      - "serveur/**"
+      - site/public/serveur.sh
+      - tests/test-serveur.sh
+      - tests/terminal-ssh.py
+      - .github/workflows/serveur.yml
+  push:
+    branches: [main, "essai/serveur**"]
+    paths:
+      - "serveur/**"
+      - site/public/serveur.sh
+      - tests/test-serveur.sh
+      - tests/terminal-ssh.py
+      - .github/workflows/serveur.yml
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: serveur-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  paquet:
+    name: Paquet serveur
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Outils
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lintian shellcheck man-db
+      - name: Scripts
+        run: |
+          shellcheck -S warning serveur/construire-deb.sh serveur/debian/* serveur/racine/usr/bin/teranga-serveur \
+            serveur/racine/usr/lib/terangaos-serveur/services/*.sh serveur/racine/usr/lib/terangaos-serveur/apps.sh serveur/racine/usr/lib/terangaos-serveur/reception serveur/racine/etc/update-motd.d/* \
+            site/public/serveur.sh tests/test-serveur.sh
+          python3 -m py_compile tests/terminal-ssh.py
+      - name: Même version partout
+        run: grep -qx "VERSION=$(cat serveur/VERSION)" site/public/serveur.sh
+      - name: Construire et vérifier
+        run: |
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          serveur/construire-deb.sh dist
+          lintian --fail-on error dist/*.deb
+      - uses: actions/upload-artifact@v7
+        with:
+          name: terangaos-serveur
+          path: dist/*
+          if-no-files-found: error
+
+  essai:
+    name: Essai serveur (${{ matrix.mode }})
+    needs: paquet
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [uefi, bios]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Outils
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf cloud-image-utils sshpass python3-yaml
+          sudo chmod 666 /dev/kvm
+      - name: Image officielle de Debian 13
+        run: |
+          url=https://cloud.debian.org/images/cloud/trixie/latest
+          curl -fsSL --retry 3 -O "$url/debian-13-genericcloud-amd64.qcow2"
+          curl -fsSL --retry 3 "$url/SHA512SUMS" | grep ' debian-13-genericcloud-amd64.qcow2$' | sha512sum -c -
+      - name: Transformer, utiliser, mettre à jour, revenir à Debian
+        run: tests/test-serveur.sh debian-13-genericcloud-amd64.qcow2 "${{ matrix.mode }}" build/journal
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: journal-${{ matrix.mode }}
+          path: build/journal
+
+  publier:
+    name: Publication serveur
+    needs: essai
+    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: terangaos-serveur
+          path: dist
+      - name: Signer les sommes
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+        run: packaging/signer-sommes.sh dist/SHA256SUMS
+      - name: Créer la version si elle est nouvelle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(cat serveur/VERSION)
+          if gh release view "serveur-$v" >/dev/null 2>&1; then
+            echo "serveur-$v est déjà publiée."
+            exit 0
+          fi
+          gh release create "serveur-$v" dist/* --title "TérangaOS Serveur $v « Walo »" \
+            --notes-file "docs/notes-de-version/serveur-$v.md" --target "$GITHUB_SHA" --prerelease --latest=false

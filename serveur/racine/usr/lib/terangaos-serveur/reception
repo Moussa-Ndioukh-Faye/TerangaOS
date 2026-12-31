@@ -1,0 +1,18 @@
+#!/bin/sh
+# TérangaOS Serveur — seule commande permise à une clé de déploiement : envoyer
+# ou relire le code d'une application existante. Aucun terminal.
+depots=/var/lib/terangaos/deploiement
+demande=${SSH_ORIGINAL_COMMAND:-}
+service=${demande%% *}
+nom=$(printf '%s' "${demande#* }" | tr -d "'" | sed -e 's|^/||' -e 's|\.git$||')
+case "$service" in
+    git-receive-pack|git-upload-pack) ;;
+    *) echo "Cette clé sert seulement à git push." >&2; exit 1 ;;
+esac
+if ! printf '%s' "$nom" | grep -Eqx '[a-z][a-z0-9-]{0,30}' || [ ! -d "$depots/$nom.git" ]; then
+    echo "Application inconnue : $nom. Créez-la sur le serveur : sudo teranga-serveur app creer $nom" >&2
+    exit 1
+fi
+"$service" "$depots/$nom.git" || exit $?
+# Mise en ligne ratée : git push doit le dire (GitHub Actions s'arrête en rouge)
+[ "$service" != git-receive-pack ] || [ ! -e "$depots/$nom.git/echec" ]

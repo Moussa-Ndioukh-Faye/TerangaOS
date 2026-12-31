@@ -1,0 +1,43 @@
+---
+import Base from "../layouts/Base.astro";
+import { VERSION, COURRIEL, DEPOT, FIN_DEBIAN, FIN_DEBIAN_LTS } from "../data/site.js";
+---
+<Base titre="Durée de support" description="Jusqu'à quand TérangaOS est corrigé : base Debian 13 suivie jusqu'en 2030, versions de TérangaOS prises en charge et aide disponible.">
+  <header class="entete-page">
+    <div class="conteneur">
+      <h1>Durée de support</h1>
+      <p class="chapeau">Installez aujourd'hui un système qui recevra encore des correctifs dans plusieurs années.</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="conteneur etroit contenu-texte">
+      <h2>La base du système : jusqu'en 2030</h2>
+      <p>TérangaOS repose sur Debian 13. L'essentiel des logiciels vient de Debian et reçoit ses correctifs de sécurité, installés automatiquement chaque jour.</p>
+      <ol class="frise">
+        <li><strong>9 août 2025</strong><span>Sortie de Debian 13</span></li>
+        <li><strong>{FIN_DEBIAN}</strong><span>Fin des correctifs de l'équipe de sécurité de Debian</span></li>
+        <li><strong>{FIN_DEBIAN_LTS}</strong><span>Fin du support long, assuré par l'équipe LTS de Debian</span></li>
+      </ol>
+      <p>Source : <a href="https://www.debian.org/releases/trixie/">calendrier officiel de Debian 13</a>.</p>
+
+      <h2>Les versions de TérangaOS</h2>
+      <p>Le bureau, les applications TérangaOS et l'installateur sont corrigés dans la <strong>dernière version</strong>. Y passer est gratuit et garde vos fichiers.</p>
+      <table>
+        <thead><tr><th scope="col">Version</th><th scope="col">Correctifs Debian</th><th scope="col">Corrections TérangaOS</th></tr></thead>
+        <tbody>
+          <tr><td>{VERSION}</td><td>Oui</td><td>Oui</td></tr>
+          <tr><td>1.2 à 1.4.1</td><td>Oui</td><td><a href="/documentation#mettre-a-jour">En passant à la {VERSION}</a>, sans réinstaller</td></tr>
+          <tr><td>1.0 et 1.1</td><td>Oui</td><td>En réinstallant avec une clé USB</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Obtenir de l'aide</h2>
+      <ul>
+        <li>Une erreur précise : cherchez-la dans le <a href="/depannage">dépannage</a>.</li>
+        <li>Un défaut à signaler : <a href={`${DEPOT}/issues`}>ouvrez un ticket</a>.</li>
+        <li>Une école, une association ou une entreprise : écrivez à <a href={`mailto:${COURRIEL}`}>{COURRIEL}</a>.</li>
+      </ul>
+      <p>TérangaOS est un projet bénévole : nous répondons dès que possible, sans délai garanti.</p>
+    </div>
+  </section>
+</Base>

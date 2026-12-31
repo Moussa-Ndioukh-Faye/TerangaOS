@@ -1,0 +1,413 @@
+% =============================================================================
+%  TérangaOS Serveur — Guide d'utilisation
+%  Compilation : depuis docs/documentation, ./compiler.sh serveur
+% =============================================================================
+\documentclass[11pt,a4paper,openany]{report}
+\usepackage{commun/terangaos}
+
+\renewcommand{\docTitre}{Guide de\\[2pt] TérangaOS Serveur}
+\renewcommand{\docTitreCourt}{Guide de TérangaOS Serveur}
+\renewcommand{\docTitreFiche}{Guide de TérangaOS Serveur 1.0}
+\renewcommand{\docSousTitre}{Installer, protéger, mettre des applications\\ en ligne et sauvegarder}
+\renewcommand{\docType}{GUIDE D'UTILISATION}
+\renewcommand{\docReference}{TOS-GUI-SRV-001}
+\renewcommand{\docVersion}{1.0}
+\renewcommand{\docStatut}{Publié avec TérangaOS Serveur 1.0}
+\renewcommand{\docDate}{31 décembre 2026}
+\renewcommand{\docNorme}{Mise en forme des documents TérangaOS}
+\renewcommand{\docPastille}{TérangaOS Serveur 1.0 \enspace{\color{or}«~Walo~»}}
+\renewcommand{\docProjet}{TérangaOS Serveur 1.0 «~Walo~» — \url{https://github.com/Moussa-Ndioukh-Faye/TerangaOS}}
+\hypersetup{pdftitle={Guide de TérangaOS Serveur 1.0},pdfsubject={TOS-GUI-SRV-001}}
+
+\newcolumntype{C}[1]{>{\leavevmode\raggedright\arraybackslash\ttfamily\footnotesize\color{brunmoyen}}p{#1}}
+\newcolumntype{B}[1]{>{\leavevmode\raggedright\arraybackslash\bfseries\color{brunmoyen}}p{#1}}
+\lstset{language=bash,keywordstyle={}}
+
+\begin{document}
+\pagedegarde
+
+\pagenumbering{roman}
+\fichedocument
+
+\begin{historique}
+1.0 & 31/12/2026 & M. N. Faye & Création : installation, premiers pas, applications, sauvegardes, commandes, dépannage, tests et limites. \\
+\end{historique}
+
+\clearpage
+{\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage
+\pagenumbering{arabic}
+
+% =============================================================================
+\chapter{Présentation}
+% =============================================================================
+TérangaOS Serveur transforme un \textbf{Debian 13} en serveur prêt à l'emploi, avec une seule commande en français : \cmd{teranga-serveur}. Debian, vos services, vos comptes et vos fichiers restent en place.
+
+\section{À quoi il sert}
+Il simplifie les gestes courants d'un serveur, sans cacher les outils de Debian (apt, ufw, nginx, systemd, Docker). Un administrateur peut continuer à la main à tout moment.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{B{4.6cm} Y}
+\toprule
+\rowcolor{creme} Vous êtes & Ce que vous pouvez faire \\
+\midrule
+Développeur & Mettre une application en ligne avec \texttt{git push}, avec sa base de données \\
+École, petite entreprise & Héberger un site et partager un dossier sur le réseau local \\
+Administrateur & Activer le pare-feu, sauvegarder et mettre à jour en quelques commandes \\
+Étudiant & Apprendre l'administration d'un vrai serveur Debian \\
+\bottomrule
+\end{tabularx}
+\caption{Usages de TérangaOS Serveur.}
+\end{table}
+
+\begin{note}
+Cette version n'a pas de bureau : tout se fait dans le terminal, souvent à distance par SSH. Pour un ordinateur de tous les jours, choisissez TérangaOS Core, Cyber ou IA.
+\end{note}
+
+\section{Comment c'est fait}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  b/.style={draw=brunclair,fill=white,rounded corners=4pt,align=center,text width=2.75cm,minimum height=1.15cm},
+  e/.style={fill=brun,text=creme,rounded corners=4pt,align=center,text width=2.2cm,minimum height=1.15cm,font=\small\bfseries},
+  f/.style={-{Stealth},orange,line width=1.1pt}]
+  \node[e] (v) at (0,0) {Visiteurs};
+  \node[e] (d) at (0,-2.4) {Développeur};
+  \node[b] (n) at (4.7,0) {\textbf{nginx}\\HTTP et HTTPS};
+  \node[b] (g) at (4.7,-2.4) {\textbf{Dépôt Git}\\compte sans terminal};
+  \node[b,fill=orange!12,draw=orange] (a) at (9.7,0) {\textbf{Application}\\conteneur Docker};
+  \node[b] (p) at (9.7,-2.4) {\textbf{PostgreSQL}\\une base par application};
+  \draw[f] (v) -- (n);
+  \draw[f] (n) -- (a);
+  \draw[f] (d) -- node[above,font=\scriptsize,text=gristexte]{git push} (g);
+  \draw[f] (g.north east) -- node[above,sloped,font=\scriptsize,text=gristexte]{construction} (a.south west);
+  \draw[f] (a) -- (p);
+  \begin{scope}[on background layer]
+    \node[draw=cremefonce,fill=sable,rounded corners=8pt,fit=(n)(g)(a)(p),inner xsep=12pt,inner ysep=15pt,
+      label={[font=\small\bfseries,text=brunclair]above:Le serveur (Debian 13)}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{Les éléments d'un serveur qui héberge une application.}
+\end{figure}
+
+% =============================================================================
+\chapter{Installer}
+% =============================================================================
+\section{Ce qu'il faut}
+\begin{itemize}
+  \item un \textbf{Debian 13 (trixie)} sans bureau ;
+  \item un accès administrateur (\texttt{sudo}) et Internet ;
+  \item un ordinateur, un serveur loué (VPS) ou une machine virtuelle.
+\end{itemize}
+
+\section{La commande}
+Pour voir ce qui changerait, sans rien installer :
+\begin{lstlisting}
+wget -qO- https://terangaos.com/serveur.sh | bash -s -- --verifier
+\end{lstlisting}
+Pour installer :
+\begin{lstlisting}
+wget -qO- https://terangaos.com/serveur.sh | sudo bash
+\end{lstlisting}
+Le script télécharge un seul paquet, vérifie son empreinte SHA-256, puis l'installe. Il demande votre accord avant de commencer. Il n'ouvre et ne ferme aucun port, et ne redémarre pas la machine.
+
+\section{Ce qui change et ce qui reste}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{Y Y}
+\toprule
+\rowcolor{creme} \bfseries Ce qui change & \bfseries Ce qui reste \\
+\midrule
+Le nom du système et l'accueil à la connexion & Debian et ses dépôts \\
+Des réglages de sécurité du noyau et du réseau & Vos services et leurs réglages \\
+Les correctifs de sécurité installés chaque jour & Vos comptes et vos fichiers \\
+La commande \cmd{teranga-serveur} & Vos ports ouverts \\
+\bottomrule
+\end{tabularx}
+\caption{Effets de l'installation.}
+\end{table}
+\begin{note}
+Le serveur ne redémarre jamais seul. Quand une mise à jour le demande, l'accueil l'affiche.
+\end{note}
+
+% =============================================================================
+\chapter{Les premiers pas}
+% =============================================================================
+Commencez par le pare-feu, puis ajoutez seulement les services dont vous avez besoin.
+
+\section{Protéger le serveur}
+\begin{lstlisting}
+sudo teranga-serveur proteger
+\end{lstlisting}
+\begin{enumerate}
+  \item La commande garde SSH ouvert et demande, pour chaque autre port utilisé, s'il doit rester ouvert.
+  \item Elle active le pare-feu \textbf{à l'essai pendant 90 secondes}.
+  \item Ouvrez une deuxième connexion SSH pour vérifier que vous pouvez entrer.
+  \item Tapez \texttt{oui} pour garder le pare-feu. Sans réponse, il se désactive seul.
+\end{enumerate}
+Elle installe aussi fail2ban : après 5 essais ratés en 10 minutes, l'adresse est bloquée une heure.
+
+Pour refuser les mots de passe en SSH et n'accepter que les clés, copiez d'abord votre clé avec \texttt{ssh-copy-id}, puis lancez :
+\begin{lstlisting}
+sudo teranga-serveur proteger --ssh-cles
+\end{lstlisting}
+
+\clearpage
+\section{Ajouter un service}
+\begin{lstlisting}
+sudo teranga-serveur ajouter web
+\end{lstlisting}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{C{2.3cm} Y p{5.2cm}}
+\toprule
+\rowcolor{creme}\normalfont\small\bfseries Service & \bfseries Ce qu'il installe & \bfseries Accès \\
+\midrule
+web & nginx, pour héberger des sites & Internet, ports 80 et 443 \\
+fichiers & Samba, un dossier partagé pour Windows, Mac et Linux & Réseau local seulement \\
+base & PostgreSQL & Ce serveur et ses applications \\
+conteneurs & Docker et Compose & Selon les ports publiés \\
+\bottomrule
+\end{tabularx}
+\caption{Services disponibles.}
+\end{table}
+Pour le dossier partagé, donnez un accès à chaque personne : \cmd{sudo teranga-serveur acces awa}.
+
+\section{Créer un site simple}
+\begin{lstlisting}
+sudo teranga-serveur site exemple.sn --https
+\end{lstlisting}
+Le nom de domaine doit déjà mener à l'adresse du serveur. Mettez ensuite vos fichiers dans \fichier{/srv/sites/exemple.sn}.
+
+% =============================================================================
+\chapter{Mettre une application en ligne}
+% =============================================================================
+Le développeur tape \texttt{git push}, et le serveur construit, essaie puis met en ligne l'application.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  b/.style={draw=brunclair,fill=white,rounded corners=4pt,align=center,text width=2.6cm,minimum height=1.1cm},
+  f/.style={-{Stealth},orange,line width=1.1pt},t/.style={font=\scriptsize,text=gristexte}]
+  \node[b] (a) at (0,0) {git push\\serveur main};
+  \node[b] (c) at (4,0) {Construction\\et essai};
+  \node[diamond,aspect=1.7,draw=brunclair,fill=creme,align=center,inner sep=1pt] (q) at (8.1,0) {Elle\\répond ?};
+  \node[b,fill=orange!12,draw=orange,line width=1pt] (l) at (12.4,0) {\textbf{En ligne,}\\\textbf{sans coupure}};
+  \node[b] (o) at (8.1,-2.5) {L'ancienne\\version reste};
+  \draw[f] (a)--(c); \draw[f] (c)--(q);
+  \draw[f] (q)-- node[above,t]{oui} (l);
+  \draw[f] (q)-- node[right,t]{non} (o);
+  \draw[f] (o) -| node[above,pos=0.25,t]{message d'erreur, puis correction} (a);
+\end{tikzpicture}
+\caption{Une version en panne ne remplace jamais celle qui marche.}
+\end{figure}
+
+\section{Préparer l'application}
+\begin{enumerate}
+  \item Sur le serveur, créez l'application :
+\begin{lstlisting}
+sudo teranga-serveur app creer boutique boutique.sn --https
+\end{lstlisting}
+  \item Sur l'ordinateur du développeur, affichez sa clé publique :
+\begin{lstlisting}
+cat ~/.ssh/id_ed25519.pub
+\end{lstlisting}
+  \item Sur le serveur, autorisez cette clé. Elle permet d'envoyer du code, pas d'ouvrir un terminal :
+\begin{lstlisting}
+sudo teranga-serveur app cle
+\end{lstlisting}
+  \item Dans le dossier du projet, envoyez le code :
+\begin{lstlisting}
+git remote add serveur deploiement@ADRESSE:boutique
+git push serveur main
+\end{lstlisting}
+\end{enumerate}
+Avec un nom de domaine, celui-ci doit déjà mener à l'adresse du serveur. Sans nom de domaine, retirez \texttt{boutique.sn --https} : l'application reçoit une adresse de test gratuite, grâce au service extérieur sslip.io.
+
+\section{Langages reconnus}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{B{3.4cm} C{4.2cm} Y}
+\toprule
+\rowcolor{creme} Projet & \normalfont\small\bfseries Fichier attendu & \bfseries À savoir \\
+\midrule
+Site statique & index.html & Rien à régler \\
+Node.js, React, Vue & package.json & Il faut un script \texttt{start} ou \texttt{build} \\
+Python, Django, FastAPI & requirements.txt ou manage.py & \texttt{app.py} ou \texttt{main.py}, sinon un \texttt{Procfile} \\
+PHP & composer.json ou index.php & Le dossier \texttt{public} est reconnu \\
+Java & pom.xml & Projet Maven \\
+Autre langage & Dockerfile & Il passe avant tous les autres \\
+\bottomrule
+\end{tabularx}
+\caption{Projets reconnus automatiquement.}
+\end{table}
+\begin{attention}
+L'application doit écouter sur \texttt{0.0.0.0} et sur le port donné par la variable \texttt{PORT}.
+\end{attention}
+
+\section{Base de données et mots de passe}
+\begin{lstlisting}
+sudo teranga-serveur app base boutique
+sudo teranga-serveur app variable boutique CLE_API
+\end{lstlisting}
+La première commande crée une base PostgreSQL et donne son adresse à l'application dans \texttt{DATABASE\_URL}. La seconde demande la valeur sans l'afficher.
+
+Les fichiers à garder d'une version à l'autre vont dans \fichier{/donnees}. Tout autre fichier écrit par l'application disparaît à la version suivante.
+
+\section{Revenir en arrière}
+\begin{lstlisting}
+sudo teranga-serveur app revenir boutique
+\end{lstlisting}
+Le serveur garde les 3 dernières versions. Votre code Git et votre base ne changent pas : corrigez le code avant le prochain \texttt{git push}.
+
+% =============================================================================
+\chapter{Sauvegarder et mettre à jour}
+% =============================================================================
+\section{Sauvegarder}
+\begin{lstlisting}
+sudo teranga-serveur sauvegarder
+sudo teranga-serveur sauvegarder --chaque-jour
+\end{lstlisting}
+La première commande copie les fichiers et les bases. La seconde programme cette copie chaque nuit, entre 2~h~30 et 3~h.
+\begin{description}[leftmargin=3.2cm,style=sameline,font=\bfseries\color{brunmoyen}]
+  \item[Contenu] \fichier{/etc}, \fichier{/home}, \fichier{/root}, \fichier{/srv}, les applications, et les bases PostgreSQL et MariaDB.
+  \item[Emplacement] \fichier{/var/backups/terangaos}, avec les 7 dernières archives.
+  \item[Réglages] Dossiers, destination et nombre se changent dans \fichier{/etc/terangaos/serveur.conf}.
+\end{description}
+\begin{attention}
+Gardez aussi une copie sur une autre machine : si le disque tombe en panne, les sauvegardes qu'il contient sont perdues. L'archive n'est pas chiffrée et contient des mots de passe. Gardez-la dans un endroit protégé.
+\end{attention}
+
+\section{Restaurer}
+\begin{lstlisting}
+sudo teranga-serveur restaurer ARCHIVE.tar.zst /root/retour
+\end{lstlisting}
+Rien n'est remplacé sur le système. Vous copiez vous-même les fichiers utiles, et la commande affiche comment remettre les bases.
+
+\section{Mettre à jour}
+\begin{lstlisting}
+teranga-serveur maj --verifier
+sudo teranga-serveur maj
+\end{lstlisting}
+La première commande dit seulement ce qui est à faire. La seconde met à jour TérangaOS et Debian. Faites une sauvegarde avant.
+
+% =============================================================================
+\chapter{Toutes les commandes}
+% =============================================================================
+Ajoutez \texttt{sudo} devant celles qui modifient le serveur. L'option \texttt{--oui} répond oui à toutes les questions, pour les scripts. Avec \texttt{proteger}, elle supprime aussi l'essai de 90 secondes.
+
+\section{Le serveur}
+Chaque commande commence par \cmd{teranga-serveur}.
+{\small
+\begin{longtable}{C{6.2cm} p{8.8cm}}
+\toprule
+\rowcolor{creme}\normalfont\small\bfseries Commande & \bfseries Effet \\
+\midrule\endhead
+etat & Mémoire, disque, pare-feu, services, sauvegardes \\
+proteger [--ssh-cles] & Pare-feu et blocage des attaques SSH \\
+services & Services disponibles et installés \\
+ajouter SERVICE & Installe un service et ouvre ses ports \\
+retirer SERVICE & Retire un service, garde ses données \\
+site DOMAINE [--https] & Crée un site simple \\
+acces NOM & Donne accès au dossier partagé \\
+sauvegarder [--chaque-jour] & Copie les fichiers et les bases \\
+restaurer ARCHIVE DOSSIER & Ouvre une sauvegarde dans un nouveau dossier \\
+journal SERVICE & Les 60 derniers messages d'un service \\
+relancer SERVICE & Vérifie, redémarre et contrôle un service \\
+place & Ce qui remplit le disque \\
+maj [--verifier] & Met à jour TérangaOS et Debian \\
+aide & La liste des commandes \\
+\bottomrule
+\caption{Commandes du serveur.}
+\end{longtable}}
+
+\clearpage
+\section{Les applications}
+Chaque commande commence par \cmd{teranga-serveur app}.
+{\small
+\begin{longtable}{C{6.2cm} p{8.8cm}}
+\toprule
+\rowcolor{creme}\normalfont\small\bfseries Commande & \bfseries Effet \\
+\midrule\endhead
+creer NOM [DOMAINE] [--https] & Prépare une application \\
+cle [FICHIER.pub] & Autorise un développeur à déployer \\
+liste & Les applications et leur état \\
+journal NOM [--suivre] & Ce que l'application écrit \\
+variable NOM [CLE] & Réglages et mots de passe \\
+base NOM & Crée une base PostgreSQL et la relie \\
+revenir NOM & Remet la version précédente en ligne \\
+relancer NOM & Redémarre sans coupure \\
+github NOM & Prépare le déploiement depuis GitHub \\
+retirer NOM & Retire l'application, garde ses données \\
+\bottomrule
+\caption{Commandes des applications.}
+\end{longtable}}
+
+% =============================================================================
+\chapter{Dépannage et retour à Debian}
+% =============================================================================
+\section{Problèmes courants}
+Commencez toujours par \cmd{sudo teranga-serveur etat} : il montre ce qui est en panne et ce qui reste à faire.
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{B{5cm} Y}
+\toprule
+\rowcolor{creme} Problème & Que faire \\
+\midrule
+Le site ne s'ouvre pas & Vérifiez que le domaine mène au serveur, puis \texttt{journal web} \\
+\texttt{git push} est refusé & Autorisez la clé publique du développeur : \texttt{app cle} \\
+«~L'application ne répond pas~» & Elle doit écouter sur \texttt{0.0.0.0} et sur le port de la variable \texttt{PORT} \\
+«~Projet non reconnu~» & Ajoutez le fichier attendu par votre langage, ou un Dockerfile \\
+L'application a une erreur & \texttt{app journal NOM}, ou \texttt{app revenir NOM} pour la version précédente \\
+Le HTTPS échoue & Le domaine doit déjà mener au serveur et le port 80 doit être ouvert \\
+Le disque est plein & \texttt{place} \\
+«~Un autre pare-feu est déjà réglé~» & Gardez le vôtre : la commande n'a rien changé \\
+\bottomrule
+\end{tabularx}
+\caption{Problèmes et solutions. Ajoutez \texttt{sudo teranga-serveur} devant chaque commande.}
+\end{table}
+Chez un hébergeur, un deuxième pare-feu existe parfois dans son panneau. Il faut aussi y ouvrir les ports 80 et 443.
+
+\section{Revenir à Debian}
+\begin{lstlisting}
+sudo apt purge terangaos-serveur
+\end{lstlisting}
+Le nom, l'accueil et les réglages de Debian reviennent. Les services ajoutés, comme nginx ou PostgreSQL, restent installés avec leurs données.
+\begin{attention}
+La sauvegarde de chaque nuit s'arrête et \texttt{git push} ne met plus les applications en ligne. Prévoyez un autre moyen avant de retirer le paquet.
+\end{attention}
+
+% =============================================================================
+\chapter{Tests et limites}
+% =============================================================================
+\section{Tests réalisés}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{B{5cm} Y}
+\toprule
+\rowcolor{creme} Machine virtuelle & Résultat \\
+\midrule
+BIOS & 149 vérifications réussies sur 149 \\
+UEFI avec Secure Boot & 151 vérifications réussies sur 151 \\
+\bottomrule
+\end{tabularx}
+\caption{Résultats des tests automatiques, décembre 2026.}
+\end{table}
+Les tests partent d'un vrai Debian 13. Ils installent, déploient, mettent en panne, sauvegardent, redémarrent, mettent à jour, puis reviennent à Debian. Pendant une mise à jour d'application, plus de 200 visites ont été faites de suite, sans une seule erreur.
+
+\textbf{Aucun essai n'a encore été fait chez un hébergeur ou sur un serveur physique.}
+
+\section{Limites à connaître}
+\begin{description}[leftmargin=0pt,style=nextline,font=\bfseries\color{brunmoyen}]
+  \item[Première version] Essayez-la d'abord sur une machine sans données importantes.
+  \item[Docker et le pare-feu] Un port publié à la main avec \texttt{-p 8080:80} passe à travers le pare-feu. Pour le garder sur le serveur, écrivez \texttt{-p 127.0.0.1:8080:80}.
+  \item[Volumes Docker] Ceux que vous créez à la main ne sont pas sauvegardés.
+  \item[Personnes autorisées] Une personne qui peut déployer exécute son code sur le serveur, dans un conteneur. N'autorisez que des personnes de confiance.
+  \item[GitHub Actions] La préparation est faite, mais l'envoi depuis un vrai dépôt GitHub reste à essayer.
+  \item[Un seul serveur] La version 1.0 ne répartit pas une application sur plusieurs machines.
+\end{description}
+
+\textbf{Signaler un problème :} sur GitHub, \url{https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues}, ou par courriel, \href{mailto:contact@terangaos.com}{contact@terangaos.com}.
+
+\end{document}

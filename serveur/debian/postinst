@@ -1,0 +1,18 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    # Texte de Debian remplacé seulement si l'administrateur ne l'a pas changé.
+    # « \S » : le nom du système, lu par agetty dans os-release.
+    if [ -f /etc/issue ] && [ "$(cat /etc/issue)" = 'Debian GNU/Linux 13 \n \l' ]; then
+        printf '\\S \\n \\l\n\n' > /etc/issue
+    fi
+    if [ -f /etc/motd ] && cmp -s /etc/motd /usr/share/base-files/motd; then
+        : > /etc/motd
+    fi
+    # Un conteneur peut refuser ces réglages : ils ne bloquent pas l'installation
+    sysctl -q -p /etc/sysctl.d/60-terangaos-serveur.conf 2>/dev/null || true
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload || true
+    fi
+fi
+exit 0

@@ -35,6 +35,16 @@ body:
         - label: Pavé tactile
         - label: Mise en veille et réveil
         - label: Installation sur le disque
+  - type: dropdown
+    id: secure-boot
+    attributes:
+      label: Secure Boot
+      description: "Réglage dans le BIOS/UEFI. En cas de doute, tapez `mokutil --sb-state` dans TérangaOS."
+      options:
+        - Activé, TérangaOS démarre
+        - Activé, TérangaOS ne démarre pas
+        - Désactivé
+        - Je ne sais pas
   - type: textarea
     id: details
     attributes:

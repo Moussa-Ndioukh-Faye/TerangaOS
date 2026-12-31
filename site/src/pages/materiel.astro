@@ -1,0 +1,57 @@
+---
+import Base from "../layouts/Base.astro";
+import { DEPOT, VERSION, ORDINATEURS_TESTES } from "../data/site.js";
+const RAPPORT = `${DEPOT}/issues/new?template=03-materiel.yml`;
+---
+<Base titre="Ordinateurs testés" description="Les ordinateurs sur lesquels TérangaOS a été essayé : démarrage, Wi-Fi, son, mise en veille et Secure Boot. Ajoutez le vôtre.">
+  <header class="entete-page">
+    <div class="conteneur">
+      <h1>Ordinateurs testés</h1>
+      <p class="chapeau">Nous n'affichons ici que des essais réels, avec le rapport de la personne qui l'a fait.</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="conteneur etroit contenu-texte">
+      <h2>Vrais ordinateurs</h2>
+      {ORDINATEURS_TESTES.length === 0 ? (
+        <div class="encadre">
+          <p><strong>La liste est encore vide.</strong> Soyez la première personne à y ajouter un ordinateur : l'essai se fait depuis une clé USB, sans toucher à votre disque, en 15 minutes environ.</p>
+          <p><a class="bouton" href={RAPPORT}>Ajouter mon ordinateur</a></p>
+        </div>
+      ) : (
+        <Fragment>
+          <table>
+            <thead><tr><th scope="col">Ordinateur</th><th scope="col">Version</th><th scope="col">Démarrage</th><th scope="col">Wi-Fi</th><th scope="col">Son</th><th scope="col">Veille</th><th scope="col">Secure Boot</th></tr></thead>
+            <tbody>
+              {ORDINATEURS_TESTES.map((o) => (
+                <tr><td><a href={`${DEPOT}/issues/${o.ticket}`}>{o.modele}</a></td><td>{o.version}</td><td>{o.demarrage}</td><td>{o.wifi}</td><td>{o.son}</td><td>{o.veille}</td><td>{o.secureBoot}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p><a class="bouton" href={RAPPORT}>Ajouter mon ordinateur</a></p>
+        </Fragment>
+      )}
+
+      <h2>Machines virtuelles</h2>
+      <p>Avant chaque sortie, ces essais sont faits automatiquement avec QEMU. Un échec bloque la publication.</p>
+      <table>
+        <thead><tr><th scope="col">Essai</th><th scope="col">Résultat pour la {VERSION}</th></tr></thead>
+        <tbody>
+          <tr><td>Installation en mode UEFI</td><td>Réussie</td></tr>
+          <tr><td>Installation en mode BIOS</td><td>Réussie</td></tr>
+          <tr><td>Installation à côté de Windows</td><td>Réussie</td></tr>
+          <tr><td>Démarrage avec Secure Boot</td><td>Réussi en machine virtuelle, à confirmer sur de vrais ordinateurs</td></tr>
+          <tr><td>Mise à jour depuis 1.2 à 1.4.1</td><td>Réussie</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Votre ordinateur devrait convenir si…</h2>
+      <ul>
+        <li>son processeur est un Intel ou un AMD 64 bits, d'une dizaine d'années au plus ;</li>
+        <li>il a au moins 4 Go de mémoire, 8 Go pour l'intelligence artificielle ;</li>
+        <li>il a 25 Go libres sur le disque, si vous voulez l'installer.</li>
+      </ul>
+      <p>TérangaOS ne démarre pas sur les Mac à puce Apple, ni sur le Raspberry Pi.</p>
+    </div>
+  </section>
+</Base>

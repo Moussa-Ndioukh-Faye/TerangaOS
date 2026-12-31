@@ -1,0 +1,551 @@
+#!/bin/bash
+# TérangaOS Serveur — les gestes courants d'un serveur, en une commande.
+#
+# Principe : utiliser les outils de Debian (apt, ufw, nginx, systemd, tar), sans
+# les remplacer. Tout reste dans des fichiers lisibles ; un administrateur peut
+# continuer à la main à tout moment. Sans « --oui », rien d'important ne change
+# sans accord. Chaque service est un petit fichier de $SERVICES.
+set -euo pipefail
+export LC_NUMERIC=C
+
+SERVICES=/usr/lib/terangaos-serveur/services
+CONF=/etc/terangaos/serveur.conf
+SAUVEGARDE_DOSSIERS="/etc /home /root /srv /var/lib/terangaos"
+SAUVEGARDE_VERS=/var/backups/terangaos
+SAUVEGARDE_NOMBRE=7
+SITE=https://terangaos.com
+# shellcheck source=/dev/null
+[ ! -r "$CONF" ] || . "$CONF"
+
+BLEU='' OR='' VERT='' ROUGE='' GRAS='' FIN=''
+couleurs() {
+    BLEU=$'\e[38;5;69m' OR=$'\e[38;5;179m' VERT=$'\e[32m' ROUGE=$'\e[31m' GRAS=$'\e[1m' FIN=$'\e[0m'
+}
+[ ! -t 1 ] || [ -n "${NO_COLOR:-}" ] || couleurs
+
+erreur() { echo "ERREUR : $*" >&2; exit 1; }
+admin() { [ "$(id -u)" = 0 ] || erreur "commande réservée à l'administrateur : ajoutez sudo devant."; }
+installe() { [ "$(dpkg-query -W -f '${db:Status-Status}' "$1" 2>/dev/null)" = installed ]; }
+actif() { systemctl is-active --quiet "$1" 2>/dev/null; }
+nom_systeme() { sed -n 's/^PRETTY_NAME="\(.*\)"$/\1/p' /etc/os-release; }
+adresse() { hostname -I 2>/dev/null | awk '{print $1}'; }
+apt_() {
+    DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 \
+        -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$@"
+}
+apt_installer() {
+    apt_ update -qq || erreur "les dépôts Debian ne répondent pas. Vérifiez Internet, puis relancez."
+    apt_ install -y "$@"
+}
+# demander <question> : oui par défaut ; la réponse vient du terminal
+demander() {
+    local r
+    [ "$OUI" = 0 ] || return 0
+    { : </dev/tty; } 2>/dev/null || erreur "pas de terminal pour répondre : ajoutez --oui."
+    read -r -p "$1 [O/n] " r </dev/tty || r=n
+    case "$r" in [nN]*) return 1 ;; esac
+}
+
+# shellcheck source=/dev/null
+[ ! -r /usr/lib/terangaos-serveur/apps.sh ] || . /usr/lib/terangaos-serveur/apps.sh
+
+# --- etat ------------------------------------------------------------------
+pare_feu_actif() { grep -qs '^ENABLED=yes' /etc/ufw/ufw.conf; }
+
+ligne() {
+    # printf compte les octets : « é » vaut deux. On ne compte que le premier.
+    local LC_ALL=C lettres=${1//[$'\x80'-$'\xbf']/}
+    printf '  %s%s%s%*s%s\n' "$GRAS" "$1" "$FIN" "$((15 - ${#lettres}))" "" "$2"
+}
+
+etat() {
+    local accueil=0 mem libre nb age derniere s liste='' version
+    if [ "${1:-}" = --accueil ]; then
+        accueil=1
+        couleurs
+    fi
+    version=$(nom_systeme)
+    if [ "$accueil" = 1 ]; then
+        printf '%s   ▄▄██▄██▄▄%s\n%s  ▀▀▀▐██▌▀▀▀%s   %s%s%s\n%s     ▐██▌%s     Dalal ak diam sur %s\n%s   ~~~~~~~~%s\n' \
+            "$OR" "$FIN" "$OR" "$FIN" "$GRAS" "$version" "$FIN" "$OR" "$FIN" "$(hostname)" "$BLEU" "$FIN"
+    else
+        echo "$BLEU$GRAS$version$FIN sur $(hostname)"
+    fi
+    echo
+    ligne "Adresse" "$(adresse)"
+    ligne "Allumé" "$(uptime -p | sed -e 's/^up //' -e 's/weeks\?/sem./' -e 's/days\?/j/' -e 's/hours\?/h/' -e 's/minutes\?/min/' -e 's/,//g')"
+    mem=$(awk '/^MemTotal/ {t=$2} /^MemAvailable/ {a=$2} END {printf "%d %% de %.1f Go", (t-a)*100/t, t/1048576}' /proc/meminfo)
+    ligne "Mémoire" "$mem"
+    libre=$(df -h --output=avail,pcent / | awk 'NR==2 {sub("%","",$2); printf "%s libres, %s %% utilisés", $1, $2}')
+    if [ "$(df --output=pcent / | tail -1 | tr -dc 0-9)" -ge 90 ]; then
+        ligne "Disque" "$ROUGE$libre : bientôt plein$FIN"
+    else
+        ligne "Disque" "$libre"
+    fi
+    if pare_feu_actif; then
+        ligne "Pare-feu" "${VERT}actif$FIN"
+    elif actif nftables || actif firewalld; then
+        ligne "Pare-feu" "${VERT}actif$FIN (réglé par vous)"
+    else
+        ligne "Pare-feu" "${ROUGE}inactif$FIN : sudo teranga-serveur proteger"
+    fi
+    for s in "$SERVICES"/*.sh; do
+        s=$(basename "$s" .sh)
+        ! service_present "$s" || liste="$liste $s"
+    done
+    [ -z "$liste" ] || ligne "Services" "${liste# }"
+    if [ "$(id -u)" = 0 ] && compgen -G "$APPS/*/reglages" >/dev/null; then
+        nb=$(compgen -G "$APPS/*/reglages" | wc -l)
+        s=$(docker ps -q --filter label=terangaos.app 2>/dev/null | wc -l || true)
+        ligne "Applications" "$s en ligne sur $nb"
+    fi
+    # Lisible seulement par l'administrateur (l'accueil est lancé par root)
+    if [ -r "$SAUVEGARDE_VERS" ]; then
+        derniere=$(find "$SAUVEGARDE_VERS" -maxdepth 1 -name '*.tar.zst' -printf '%T@\n' 2>/dev/null | sort -n | tail -1)
+        if [ -n "$derniere" ]; then
+            age=$(( ($(date +%s) - ${derniere%.*}) / 86400 ))
+            if [ "$age" = 0 ]; then age="aujourd'hui"; else age="il y a $age j"; fi
+            ligne "Sauvegarde" "$age"
+        else
+            ligne "Sauvegarde" "${ROUGE}aucune$FIN : sudo teranga-serveur sauvegarder"
+        fi
+    elif [ ! -e "$SAUVEGARDE_VERS" ]; then
+        ligne "Sauvegarde" "${ROUGE}aucune$FIN : sudo teranga-serveur sauvegarder"
+    fi
+    nb=$(systemctl list-units --failed --plain --no-legend 2>/dev/null | wc -l || true)
+    [ "$nb" = 0 ] || ligne "En panne" "$ROUGE$nb$FIN : systemctl --failed"
+    [ ! -e /run/reboot-required ] || ligne "À faire" "${OR}redémarrer$FIN, une mise à jour l'attend"
+    if [ "$accueil" = 0 ]; then
+        nb=$(LC_ALL=C apt-get -s --with-new-pkgs upgrade 2>/dev/null | grep -c '^Inst ' || true)
+        if [ "$nb" = 0 ]; then ligne "Mises à jour" "à jour"; else ligne "Mises à jour" "$nb à installer : sudo teranga-serveur maj"; fi
+    else
+        echo
+        echo "  Aide : teranga-serveur aide"
+    fi
+    echo
+}
+
+# --- proteger --------------------------------------------------------------
+ports_ssh() { (sshd -T 2>/dev/null || true) | awk '$1 == "port" {print $2}' | sort -un; }
+
+# Ports ouverts à d'autres machines, un « port/protocole » par ligne
+ports_instant() {
+    ss -Hlntup | awk '{
+        n = split($5, p, ":"); port = p[n]; a = substr($5, 1, length($5) - length(port) - 1)
+        if (a ~ /^127\./ || a ~ /^\[::1\]/ || a ~ /^\[::ffff:127\./) next
+        # Réseau privé des applications : voir apps_pare_feu
+        if (a ~ /^172\.31\.250\./) next
+        # Travail du système (DNS, heure, adresse) : pas des services proposés
+        if ($0 ~ /"(systemd-resolve|systemd-timesyn|systemd-network|dhcpcd|dhclient|chronyd)"/) next
+        if (port == 5355 || ($1 == "udp" && port ~ /^(68|546|123|323|5353)$/)) next
+        print port "/" $1 }' | sort -u
+}
+# Deux relevés : un port temporaire (question DNS en cours) n'est pas un service
+ports_ouverts() {
+    local avant
+    avant=$(ports_instant)
+    sleep 3
+    comm -12 <(echo "$avant") <(ports_instant) | sed '/^$/d' | sort -n
+}
+
+proteger() {
+    local cles=0 a p ssh reponse maison
+    for a in "$@"; do
+        case "$a" in
+            --ssh-cles) cles=1 ;;
+            *) erreur "option inconnue : $a" ;;
+        esac
+    done
+    admin
+    if actif firewalld || actif nftables || actif netfilter-persistent; then
+        erreur "un autre pare-feu est déjà réglé sur ce serveur. Rien n'a été changé."
+    fi
+    ssh=$(ports_ssh)
+    # Vérifier la clé avant tout changement
+    if [ "$cles" = 1 ]; then
+        [ -n "$ssh" ] || erreur "le serveur SSH n'est pas installé."
+        maison=$(getent passwd "${SUDO_USER:-root}" | cut -d: -f6)
+        grep -qsE '^[^#]*(ssh-|ecdsa-|sk-)' "$maison/.ssh/authorized_keys" \
+            || erreur "aucune clé SSH pour ${SUDO_USER:-root} : sans elle, vous ne pourriez plus entrer. Depuis votre ordinateur : ssh-copy-id ${SUDO_USER:-root}@$(adresse)"
+    fi
+
+    echo "== Outils : ufw (pare-feu) et fail2ban (bloque les essais de mots de passe)"
+    # nftables : sans la commande nft, fail2ban note les blocages sans les appliquer
+    apt_installer ufw fail2ban nftables python3-systemd >/dev/null
+
+    if pare_feu_actif; then
+        echo "[OK] Pare-feu déjà actif : vos règles sont gardées."
+    else
+        ufw default deny incoming >/dev/null
+        ufw default allow outgoing >/dev/null
+        for p in $ssh; do
+            ufw allow "$p/tcp" comment "SSH" >/dev/null
+            echo "[OK] SSH reste ouvert (port $p)"
+        done
+        apps_pare_feu --preparer
+        for p in $(ports_ouverts); do
+            ! grep -qx "${p%/*}" <<<"$ssh" || [ "${p#*/}" != tcp ] || continue
+            if demander "Le port $p est utilisé. Le laisser ouvert ?"; then
+                ufw allow "$p" >/dev/null
+                echo "[OK] Port $p ouvert"
+            else
+                echo "[OK] Port $p fermé"
+            fi
+        done
+        if [ "$OUI" = 1 ]; then
+            ufw --force enable >/dev/null
+        else
+            # Une erreur ne doit jamais enfermer l'administrateur dehors
+            systemd-run --quiet --collect --on-active=90 --unit=teranga-retour ufw --force disable
+            ufw --force enable >/dev/null
+            echo
+            echo "Pare-feu actif, à l'essai pendant 90 secondes."
+            echo "Ouvrez une DEUXIÈME connexion SSH pour vérifier que vous pouvez entrer."
+            read -r -t 80 -p "Ça marche ? Tapez oui pour garder : " reponse </dev/tty || reponse=''
+            if [ "$reponse" != oui ]; then
+                ufw --force disable >/dev/null
+                systemctl stop teranga-retour.timer 2>/dev/null || true
+                erreur "pas de confirmation : pare-feu désactivé. Rien n'est bloqué."
+            fi
+            systemctl stop teranga-retour.timer
+        fi
+        echo "[OK] Pare-feu actif, aussi après un redémarrage"
+    fi
+
+    cat > /etc/fail2ban/jail.d/terangaos.conf <<CONF
+# TérangaOS Serveur — 5 essais ratés en 10 minutes : bloqué une heure
+[sshd]
+enabled = true
+backend = systemd
+port = $(paste -sd, <<<"${ssh:-22}")
+maxretry = 5
+findtime = 10m
+bantime = 1h
+CONF
+    systemctl enable --quiet fail2ban
+    systemctl restart fail2ban
+    echo "[OK] fail2ban surveille SSH"
+
+    if [ "$cles" = 1 ]; then
+        cat > /etc/ssh/sshd_config.d/10-terangaos.conf <<'CONF'
+# TérangaOS Serveur — connexion par clé SSH seulement
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+CONF
+        if ! sshd -t; then
+            rm -f /etc/ssh/sshd_config.d/10-terangaos.conf
+            erreur "configuration SSH refusée : rien n'a été changé dans SSH."
+        fi
+        systemctl reload ssh
+        echo "[OK] SSH : mots de passe refusés, clés seulement"
+    fi
+}
+
+# --- services --------------------------------------------------------------
+charger() {
+    [[ "${1:-}" =~ ^[a-z][a-z0-9-]*$ ]] && [ -r "$SERVICES/$1.sh" ] \
+        || erreur "service inconnu : ${1:-(aucun)}. Liste : teranga-serveur services"
+    RESEAU=tous PORTS=''
+    # shellcheck source=/dev/null
+    . "$SERVICES/$1.sh"
+}
+service_present() {  # dans un sous-shell : ne garde pas les variables du service
+    (charger "$1"; installe "${PAQUETS%% *}")
+}
+
+# regles <allow|delete> : ports du service chargé
+regles() {
+    local p r reseaux="any"
+    pare_feu_actif || return 0
+    [ "$RESEAU" != local ] || reseaux="10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fe80::/10 fc00::/7"
+    for p in $PORTS; do
+        for r in $reseaux; do
+            if [ "$1" = delete ]; then
+                ufw delete allow proto "${p#*/}" from "$r" to any port "${p%/*}" >/dev/null 2>&1 || true
+            else
+                ufw allow proto "${p#*/}" from "$r" to any port "${p%/*}" >/dev/null
+            fi
+        done
+    done
+}
+
+services() {
+    local s nom marque
+    for s in "$SERVICES"/*.sh; do
+        nom=$(basename "$s" .sh)
+        marque="      "
+        ! service_present "$nom" || marque="${VERT}[OK]$FIN  "
+        (charger "$nom"; printf '%s%-11s %s\n' "$marque" "$nom" "$DESCRIPTION")
+    done
+    echo
+    echo "Ajouter : sudo teranga-serveur ajouter <service>"
+}
+
+ajouter() {
+    charger "${1:-}"
+    admin
+    echo "== $DESCRIPTION"
+    # shellcheck disable=SC2086
+    apt_installer $PAQUETS
+    regles allow
+    apres
+    echo "[OK] $1 est prêt."
+}
+
+retirer() {
+    local liste
+    charger "${1:-}"
+    admin
+    service_present "$1" || erreur "$1 n'est pas installé."
+    demander "Retirer « $1 » ? Vos données et vos réglages restent sur le disque." || { echo "Rien n'a été changé."; return 0; }
+    # shellcheck disable=SC2086
+    liste=$(dpkg-query -W -f '${db:Status-Status} ${Package}\n' $RETRAIT 2>/dev/null | awk '$1 == "installed" {print $2}')
+    # shellcheck disable=SC2086
+    apt_ remove -y $liste
+    regles delete
+    echo "[OK] $1 est retiré."
+}
+
+domaine_valide() {
+    [[ "$1" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$ ]] \
+        || erreur "donnez un nom de domaine en minuscules, par exemple : exemple.sn"
+}
+site_https() {
+    apt_installer certbot python3-certbot-nginx >/dev/null
+    certbot --nginx -d "$1" --redirect
+}
+
+site() {
+    local nom='' https=0 a dossier conf
+    for a in "$@"; do
+        case "$a" in
+            --https) https=1 ;;
+            -*) erreur "option inconnue : $a" ;;
+            *) nom=$a ;;
+        esac
+    done
+    domaine_valide "$nom"
+    admin
+    installe nginx || ajouter web
+    dossier=/srv/sites/$nom conf=/etc/nginx/sites-available/$nom
+    if [ ! -e "$conf" ]; then
+        if [ ! -d "$dossier" ]; then
+            install -d -m 755 /srv/sites
+            install -d -m 755 -o "${SUDO_USER:-root}" "$dossier"
+            printf '<!DOCTYPE html>\n<html lang="fr">\n<meta charset="utf-8">\n<title>%s</title>\n<h1>%s est en ligne</h1>\n<p>Remplacez ce fichier : %s/index.html</p>\n</html>\n' \
+                "$nom" "$nom" "$dossier" > "$dossier/index.html"
+            chown "${SUDO_USER:-root}" "$dossier/index.html"
+        fi
+        cat > "$conf" <<CONF
+server {
+    listen 80;
+    listen [::]:80;
+    server_name $nom;
+    root $dossier;
+    index index.html;
+
+    location / {
+        try_files \$uri \$uri/ =404;
+    }
+    # Fichiers cachés (.git, .env) jamais servis ; .well-known sert au HTTPS
+    location ~ /\.(?!well-known) {
+        deny all;
+    }
+}
+CONF
+        ln -sfn "$conf" "/etc/nginx/sites-enabled/$nom"
+        if ! nginx -t 2>/dev/null; then
+            rm -f "$conf" "/etc/nginx/sites-enabled/$nom"
+            nginx -t || true
+            erreur "nginx refuse la configuration : le site n'a pas été créé."
+        fi
+        systemctl reload nginx
+        echo "[OK] http://$nom — fichiers dans $dossier"
+        echo "Le nom $nom doit mener à l'adresse de ce serveur (DNS)."
+    else
+        echo "[OK] $nom existe déjà : sa configuration est gardée."
+    fi
+    [ "$https" = 0 ] || site_https "$nom"
+}
+
+acces() {
+    local nom=${1:-}
+    [[ "$nom" =~ ^[a-z][a-z0-9-]{0,30}$ ]] || erreur "donnez un nom simple en minuscules, par exemple : sudo teranga-serveur acces awa"
+    admin
+    installe samba || erreur "ajoutez d'abord le partage : sudo teranga-serveur ajouter fichiers"
+    if ! id "$nom" >/dev/null 2>&1; then
+        # Compte pour le partage seulement : aucune connexion au serveur
+        useradd --no-create-home --shell /usr/sbin/nologin "$nom"
+    fi
+    usermod -aG partage "$nom"
+    echo "Mot de passe du partage pour $nom :"
+    smbpasswd -a "$nom"
+}
+
+# --- sauvegardes -----------------------------------------------------------
+sauvegarder() {
+    local vers=$SAUVEGARDE_VERS nom besoin libre code=0 d relatifs=()
+    TEMPORAIRE=''
+    admin
+    if [ "${1:-}" = --chaque-jour ]; then
+        systemctl enable --quiet --now teranga-sauvegarde.timer
+        echo "[OK] Sauvegarde chaque nuit vers 2 h 30, dans $vers"
+        return 0
+    fi
+    [ $# = 0 ] || erreur "option inconnue : $1"
+    [[ "$vers" = /* && "$SAUVEGARDE_NOMBRE" =~ ^[1-9][0-9]*$ ]] || erreur "réglages de sauvegarde incorrects dans $CONF"
+    for d in $SAUVEGARDE_DOSSIERS; do
+        [ ! -d "$d" ] || relatifs+=("${d#/}")
+    done
+    [ ${#relatifs[@]} -gt 0 ] || erreur "aucun dossier à sauvegarder : voir $CONF"
+    umask 077
+    mkdir -p "$vers"
+    exec 9> "$vers/.verrou"
+    flock -n 9 || erreur "une sauvegarde est déjà en cours."
+    TEMPORAIRE=$(mktemp -d "$vers/.encours.XXXXXX")
+    trap 'rm -rf "$TEMPORAIRE"' EXIT
+    cd /
+    besoin=$(du -skc --exclude="$vers" "${relatifs[@]}" 2>/dev/null | tail -1 | cut -f1)
+    libre=$(df -k --output=avail "$vers" | tail -1)
+    [ "$besoin" -lt "$libre" ] || erreur "pas assez de place dans $vers."
+
+    mkdir "$TEMPORAIRE/bases"
+    if command -v pg_lsclusters >/dev/null && grep -q online <<<"$(pg_lsclusters -h)"; then
+        echo "== Base PostgreSQL"
+        (cd / && runuser -u postgres -- pg_dumpall) > "$TEMPORAIRE/bases/postgresql.sql" || erreur "copie de PostgreSQL impossible."
+    fi
+    if actif mariadb; then
+        echo "== Base MariaDB"
+        mariadb-dump --all-databases --single-transaction > "$TEMPORAIRE/bases/mariadb.sql" || erreur "copie de MariaDB impossible."
+    fi
+    echo "== Fichiers : $SAUVEGARDE_DOSSIERS"
+    # Code 1 : un fichier a changé pendant la copie, l'archive reste valable
+    tar --zstd --anchored --exclude="${vers#/}" --warning=no-file-changed --warning=no-file-ignored \
+        -cpf "$TEMPORAIRE/archive" -C / "${relatifs[@]}" -C "$TEMPORAIRE" bases || code=$?
+    [ "$code" -le 1 ] || erreur "la sauvegarde a échoué."
+    zstd -tq "$TEMPORAIRE/archive" || erreur "l'archive est abîmée."
+    nom="$vers/$(hostname)-$(date +%Y-%m-%d-%H%M%S).tar.zst"
+    mv "$TEMPORAIRE/archive" "$nom"
+    # Les plus anciennes laissent la place, seulement après une réussite
+    find "$vers" -maxdepth 1 -name '*.tar.zst' -printf '%T@ %p\n' | sort -rn | tail -n "+$((SAUVEGARDE_NOMBRE + 1))" \
+        | cut -d' ' -f2- | while IFS= read -r d; do rm -f -- "$d"; done
+    echo "[OK] $nom ($(du -h "$nom" | cut -f1))"
+    [ "$(df --output=source "$vers" | tail -1)" != "$(df --output=source / | tail -1)" ] \
+        || echo "Conseil : copiez-la aussi sur une autre machine. Si ce disque tombe en panne, elle est perdue."
+}
+
+restaurer() {
+    local archive=${1:-} dossier=${2:-}
+    [ -f "$archive" ] && [ -n "$dossier" ] || erreur "usage : sudo teranga-serveur restaurer <archive> <nouveau dossier>"
+    admin
+    # Jamais par-dessus le système : l'administrateur choisit ce qu'il remet
+    [ ! -e "$dossier" ] || erreur "$dossier existe déjà : choisissez un nouveau dossier."
+    zstd -tq "$archive" || erreur "l'archive est abîmée."
+    (umask 077; mkdir -p "$dossier")
+    tar --zstd --same-owner -xpf "$archive" -C "$dossier"
+    echo "[OK] Fichiers dans $dossier. Copiez à leur place ceux dont vous avez besoin."
+    [ ! -s "$dossier/bases/postgresql.sql" ] || echo "Base PostgreSQL : sudo -u postgres psql < $dossier/bases/postgresql.sql"
+    [ ! -s "$dossier/bases/mariadb.sql" ] || echo "Base MariaDB : sudo mariadb < $dossier/bases/mariadb.sql"
+}
+
+# --- Gestes courants ---------------------------------------------------------
+# Nom simple d'un service vers celui de systemd
+unite() {
+    case "${1:-}" in
+        web) echo nginx ;;
+        fichiers) echo smbd ;;
+        base) echo 'postgresql@*' ;;
+        conteneurs) echo docker ;;
+        ssh|nginx|smbd|docker|fail2ban|mariadb|cron) echo "$1" ;;
+        '') erreur "quel service ? Par exemple : web, base, fichiers, conteneurs, ssh" ;;
+        *) systemctl cat "$1" >/dev/null 2>&1 || erreur "service inconnu : $1"; echo "$1" ;;
+    esac
+}
+journal() {
+    local u
+    u=$(unite "${1:-}")
+    admin
+    journalctl -u "$u" -n 60 --no-pager
+}
+relancer() {
+    local u
+    u=$(unite "${1:-}")
+    admin
+    # Une configuration fausse arrêterait le service : on la vérifie d'abord
+    case "$u" in
+        nginx) nginx -t 2>/dev/null || { nginx -t || true; erreur "configuration de nginx incorrecte : rien n'a été relancé."; } ;;
+        ssh) sshd -t || erreur "configuration de SSH incorrecte : rien n'a été relancé." ;;
+    esac
+    systemctl restart "$u"
+    sleep 1
+    systemctl is-active --quiet "$u" || erreur "$1 ne démarre pas : sudo teranga-serveur journal $1"
+    echo "[OK] $1 relancé."
+}
+place() {
+    admin
+    df -h --output=target,size,used,avail,pcent -x tmpfs -x devtmpfs -x overlay
+    echo
+    echo "Les dossiers les plus gros :"
+    (du -xh --max-depth=2 / 2>/dev/null || true) | sort -rh | awk '$2 != "/"' | head -10
+    if actif docker; then
+        echo
+        echo "Images Docker inutilisées : $(docker system df --format '{{.Type}} {{.Reclaimable}}' | sed -n 's/^Images //p') à récupérer avec : sudo docker image prune -a"
+    fi
+}
+
+# --- maj -------------------------------------------------------------------
+maj() {
+    local script code=0
+    [ "${1:-}" = --verifier ] || admin
+    script=$(mktemp)
+    if ! wget -q --tries=3 --timeout=20 -O "$script" "$SITE/serveur.sh" || ! bash -n "$script"; then
+        rm -f "$script"
+        erreur "le site ne répond pas. Vérifiez Internet, puis relancez."
+    fi
+    [ "$OUI" = 0 ] || set -- "$@" --oui
+    bash "$script" "$@" || code=$?
+    rm -f "$script"
+    return "$code"
+}
+
+aide() {
+    cat <<'TEXTE'
+teranga-serveur <commande>
+
+  etat                      l'état du serveur en un coup d'œil
+  proteger [--ssh-cles]     pare-feu et blocage des attaques ; --ssh-cles refuse
+                            aussi les mots de passe en SSH
+  services                  ce qui peut être ajouté
+  ajouter <service>         web, fichiers, base, conteneurs
+  retirer <service>         retire un service et garde ses données
+  app                       met une application en ligne avec git push
+                            (détails : teranga-serveur app aide)
+  site <domaine> [--https]  crée un site web simple
+  acces <nom>               donne accès au dossier partagé
+  sauvegarder               copie les fichiers et les bases (--chaque-jour)
+  restaurer <archive> <nouveau dossier>
+  journal <service>         les derniers messages d'un service
+  relancer <service>        redémarre un service et vérifie qu'il répond
+  place                     ce qui remplit le disque
+  maj [--verifier]          met à jour TérangaOS et Debian
+
+  --oui                     répond oui à toutes les questions (scripts)
+
+Manuel : man teranga-serveur
+TEXTE
+}
+
+# --oui peut être placé n'importe où
+OUI=0 arguments=()
+for a in "$@"; do
+    if [ "$a" = --oui ]; then OUI=1; else arguments+=("$a"); fi
+done
+set -- "${arguments[@]}"
+commande=${1:-etat}
+[ $# = 0 ] || shift
+case "$commande" in
+    etat|proteger|services|ajouter|retirer|site|acces|sauvegarder|restaurer|maj|app|journal|relancer|place) "$commande" "$@" ;;
+    aide|--aide|-h|--help) aide ;;
+    --version) nom_systeme ;;
+    *) echo "Commande inconnue : $commande" >&2; aide >&2; exit 2 ;;
+esac

@@ -1,0 +1,13 @@
+PRETTY_NAME="TérangaOS Serveur @VERSION@ (Walo)"
+NAME="TérangaOS Serveur"
+VERSION_ID="@VERSION@"
+VERSION="@VERSION@ (Walo)"
+VERSION_CODENAME=trixie
+ID=terangaos
+ID_LIKE=debian
+VARIANT="Serveur"
+VARIANT_ID=serveur
+HOME_URL="https://terangaos.com/serveur"
+SUPPORT_URL="https://terangaos.com/serveur"
+BUG_REPORT_URL="https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues"
+ANSI_COLOR="38;5;69"
