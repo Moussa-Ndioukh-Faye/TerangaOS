@@ -12,5 +12,6 @@ Chaque décision importante est notée dans un fichier court : le contexte, les 
 | [0006](0006-images-originales.md) | Images créées par code | Acceptée |
 | [0007](0007-metasploit-docker.md) | Metasploit fourni par son image Docker officielle | Acceptée |
 | [0008](0008-paquets-et-depot-apt.md) | Fichiers TérangaOS en paquets Debian, dépôt APT signé | Acceptée |
+| [0009](0009-serveur-par-dessus-debian.md) | TérangaOS Serveur s'installe par-dessus Debian | Proposée |
 
 Modèle : copier un fichier existant, prendre le numéro suivant, proposer par pull request.

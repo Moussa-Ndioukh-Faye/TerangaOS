@@ -4,6 +4,9 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+### Ajouté
+- TérangaOS Serveur 1.0 « Walo » : une commande transforme un Debian 13 en serveur TérangaOS (`serveur/`, commande `teranga-serveur`). Essais complets en machine virtuelle, UEFI et BIOS.
+
 ## [1.5 « Djolof »] — 2026-12-31
 
 ### Ajouté

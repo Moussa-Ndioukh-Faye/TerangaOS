@@ -161,7 +161,7 @@ verifie "fail2ban surveille SSH" 'sleep 3; fail2ban-client status sshd'
 # La machine note le blocage, puis le lève toute seule.
 cat > "$T/deblocage" <<'S'
 for _ in $(seq 90); do
-    if fail2ban-client status sshd | grep 'Currently banned:.*[1-9]'; then touch /root/bloque; sleep 15; break; fi
+    if fail2ban-client status sshd | grep 'Currently banned:.*[1-9]'; then touch /root/bloque; sleep 45; break; fi
     sleep 1
 done
 fail2ban-client unban --all
