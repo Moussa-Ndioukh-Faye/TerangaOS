@@ -161,7 +161,7 @@ verifie "fail2ban surveille SSH" 'sleep 3; fail2ban-client status sshd'
 # La machine note le blocage, puis le lève toute seule.
 cat > "$T/deblocage" <<'S'
 for _ in $(seq 90); do
-    if fail2ban-client status sshd | grep 'Currently banned:.*[1-9]'; then touch /root/bloque; sleep 45; break; fi
+    if fail2ban-client status sshd | grep 'Currently banned:.*[1-9]'; then touch /root/bloque; { date; nft list ruleset | grep -B6 -A6 f2b; } > /root/regles 2>&1; sleep 45; break; fi
     sleep 1
 done
 fail2ban-client unban --all
@@ -180,6 +180,7 @@ done
 if [ "$bloque" = oui ]; then ok "Attaque par mots de passe bloquée"; else echec "attaque SSH non bloquée"; fi
 attendre
 verifie "Blocage noté par fail2ban" 'test -e /root/bloque'
+montre "Diagnostic" 'cat /var/log/fail2ban.log | tail -40; fail2ban-client get sshd actions; fail2ban-client get sshd action nftables-multiport actionban; cat /root/regles; journalctl -u ssh --no-pager | grep -iE "fail|penal|drop" | tail -20' 100
 
 titre "SSH par clé seulement"
 if par_mot_de_passe essai-1234 true; then ok "Mot de passe accepté avant"; else echec "mot de passe refusé avant"; fi
