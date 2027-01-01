@@ -6,10 +6,15 @@ derniers fichiers. Les documents s'ouvrent dans LibreOffice, réglé pour Téran
 Usage : teranga-one [fichier…]
 """
 import gettext
+import json
 import shutil
 import subprocess
 import sys
+import threading
+import urllib.request
+import zipfile
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 _ = gettext.translation("terangaos", fallback=True).gettext
 
@@ -30,6 +35,20 @@ LISTE_MODELES = [
     ("facture.xlsx", _("Facture"), _("En F CFA, TVA calculée"), "teranga-tableur"),
     ("budget.xlsx", _("Budget du mois"), _("Dépenses et reste à vivre"), "teranga-tableur"),
     ("expose.pptx", _("Exposé"), _("Cinq diapositives"), "teranga-presentation"),
+]
+# L'IA tourne sur l'ordinateur (Ollama, ou celui d'Alpaca) : le texte n'en sort pas.
+SERVEURS_IA = ("http://127.0.0.1:11434", "http://127.0.0.1:11435")
+MODELE_IA = "qwen2.5:1.5b"  # licence Apache 2.0, environ 1 Go, utilisable avec 8 Go de mémoire
+AIDES = [
+    # (nom, description, ce qu'il faut écrire, consigne donnée à l'IA)
+    (_("Écrire"), _("Une lettre, un message, un plan"), _("Dites ce que vous voulez, et à qui c'est destiné."),
+     "Rédige en français le texte demandé. Ton simple et poli. N'invente ni nom, ni date, ni chiffre : "
+     "mets des crochets, par exemple [date], quand une information manque. Donne seulement le texte."),
+    (_("Corriger"), _("Fautes et formulation"), _("Collez votre texte."),
+     "Corrige l'orthographe, la grammaire et la ponctuation de ce texte. Garde sa langue, son sens et son ton. "
+     "Donne seulement le texte corrigé."),
+    (_("Résumer"), _("L'essentiel d'un long texte"), _("Collez le texte à résumer."),
+     "Résume ce texte en français, en cinq phrases courtes au plus. N'ajoute rien qui n'y figure pas."),
 ]
 TYPES = {
     "teranga-texte": (".docx", ".doc", ".odt", ".rtf"),
@@ -62,6 +81,45 @@ def chemin_libre(dossier, nom):
     return fichier
 
 
+def appeler_ia(adresse, chemin, demande=None, attente=5):
+    """Ouvre une requête vers l'IA de cet ordinateur, sans passer par un serveur mandataire."""
+    requete = urllib.request.Request(adresse + chemin, headers={"Content-Type": "application/json"},
+                                     data=json.dumps(demande).encode() if demande else None)
+    return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(requete, timeout=attente)
+
+
+def chercher_ia():
+    """(adresse, modèles installés) du premier serveur présent, ou (None, [])."""
+    trouve = (None, [])
+    for adresse in SERVEURS_IA:
+        try:
+            with appeler_ia(adresse, "/api/tags") as reponse:
+                modeles = [m["name"] for m in json.load(reponse).get("models", []) if "embed" not in m["name"]]
+        except (OSError, ValueError, KeyError):
+            continue
+        if modeles:
+            return adresse, modeles
+        trouve = trouve if trouve[0] else (adresse, [])
+    return trouve
+
+
+def ecrire_docx(fichier, texte):
+    """Document Word simple : un paragraphe par ligne."""
+    w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+    ooxml = "http://schemas.openxmlformats.org/"
+    lignes = "".join(f'<w:p><w:r><w:t xml:space="preserve">{escape(ligne)}</w:t></w:r></w:p>' for ligne in texte.split("\n"))
+    with zipfile.ZipFile(fichier, "x", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("[Content_Types].xml", f'''<?xml version="1.0" encoding="UTF-8"?><Types xmlns="{ooxml}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>''')
+        archive.writestr("_rels/.rels", f'''<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="{ooxml}package/2006/relationships"><Relationship Id="r1" Type="{ooxml}officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>''')
+        archive.writestr("word/document.xml", f'''<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="{w}"><w:body>{lignes}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1247" w:bottom="1134" w:left="1247" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>''')
+
+
+def dossier_documents():
+    dossier = Path(GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOCUMENTS) or Path.home())
+    dossier.mkdir(parents=True, exist_ok=True)
+    return dossier
+
+
 import gi  # noqa: E402
 
 gi.require_version("Gtk", "4.0")
@@ -72,7 +130,192 @@ CSS = """
 .bouton-carte { padding: 0; font-weight: normal; }
 .grande { padding: 20px; }
 .petite { padding: 12px 14px; }
+.zone { padding: 12px; border-radius: 12px; }
 """
+
+
+class FenetreAide(Adw.Window):
+    """Écrire, corriger ou résumer avec l'IA de l'ordinateur."""
+
+    def __init__(self, parent, aide):
+        self.nom, detail, invite, self.consigne = aide
+        super().__init__(transient_for=parent, title=self.nom, default_width=760, default_height=640)
+        self.parent, self.adresse, self.travail = parent, None, 0
+        self.pile = Gtk.Stack(vexpand=True)
+        self.pile.add_named(Adw.StatusPage(title=_("Recherche de l'IA…")), "recherche")
+
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=12, margin_bottom=18,
+                       margin_start=18, margin_end=18)
+        page.append(Gtk.Label(label=invite, xalign=0, wrap=True, css_classes=["heading"]))
+        self.demande, zone = self.zone_texte(True)
+        page.append(zone)
+        ligne = Gtk.Box(spacing=10)
+        self.choix = Gtk.DropDown(tooltip_text=_("Modèle d'IA installé"))
+        self.bouton = Gtk.Button(label=self.nom, css_classes=["suggested-action"])
+        self.bouton.connect("clicked", self.demander)
+        ligne.append(self.choix)
+        ligne.append(Gtk.Label(label=_("Reste sur cet ordinateur"), hexpand=True, xalign=0, css_classes=["dim-label", "caption"]))
+        ligne.append(self.bouton)
+        page.append(ligne)
+        self.resultat, zone = self.zone_texte(False)
+        page.append(zone)
+        fin = Gtk.Box(spacing=10)
+        fin.append(Gtk.Label(label=_("Relisez toujours : l'IA peut se tromper."), hexpand=True, xalign=0, wrap=True,
+                             css_classes=["dim-label", "caption"]))
+        self.fins = []
+        for texte, action in ((_("Copier"), self.copier), (_("Ouvrir dans Téranga Texte"), self.creer)):
+            bouton = Gtk.Button(label=texte, sensitive=False)
+            bouton.connect("clicked", action)
+            fin.append(bouton)
+            self.fins.append(bouton)
+        page.append(fin)
+        self.pile.add_named(page, "travail")
+
+        self.absence = Adw.StatusPage(icon_name="teranga-aide")
+        self.action = Gtk.Button(halign=Gtk.Align.CENTER, css_classes=["pill", "suggested-action"])
+        self.action.connect("clicked", self.preparer)
+        self.absence.set_child(self.action)
+        self.pile.add_named(self.absence, "absente")
+
+        self.messages = Adw.ToastOverlay(child=self.pile)
+        vue = Adw.ToolbarView(content=self.messages)
+        vue.add_top_bar(Adw.HeaderBar(title_widget=Adw.WindowTitle(title=self.nom, subtitle=detail)))
+        self.set_content(vue)
+        self.connect("close-request", self.fermer)
+        self.en_arriere_plan(chercher_ia, self.montrer)
+
+    @staticmethod
+    def zone_texte(modifiable):
+        texte = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, editable=modifiable, accepts_tab=False,
+                             css_classes=["card", "zone"])
+        return texte, Gtk.ScrolledWindow(child=texte, vexpand=True, min_content_height=120)
+
+    @staticmethod
+    def lire(vue):
+        tampon = vue.get_buffer()
+        return tampon.get_text(tampon.get_start_iter(), tampon.get_end_iter(), False).strip()
+
+    def en_arriere_plan(self, calcul, suite):
+        """La fenêtre reste utilisable pendant que l'IA travaille."""
+        def courir():
+            try:
+                resultat = calcul()
+            except (OSError, ValueError, KeyError) as erreur:
+                resultat = erreur
+            GLib.idle_add(lambda: suite(resultat) and False)
+        threading.Thread(target=courir, daemon=True).start()
+
+    def fermer(self, *_args):
+        self.travail += 1  # arrête la réponse en cours
+        return False
+
+    def montrer(self, trouve):
+        self.adresse, modeles = trouve if isinstance(trouve, tuple) else (None, [])
+        self.action.set_sensitive(True)
+        if modeles:
+            self.choix.set_model(Gtk.StringList.new(modeles))
+            self.pile.set_visible_child_name("travail")
+            self.demande.grab_focus()
+            return
+        if self.adresse:
+            self.absence.set_title(_("Il manque un modèle"))
+            self.absence.set_description(_("Téléchargement d'environ 1 Go, une seule fois. Ensuite, l'aide marche sans Internet."))
+            self.action.set_label(_("Télécharger"))
+        else:
+            self.absence.set_title(_("L'IA n'est pas installée"))
+            self.absence.set_description(_("Installez Alpaca depuis l'Atelier, rubrique Intelligence artificielle. "
+                                           "Il faut 8 Go de mémoire. Vos textes restent sur cet ordinateur."))
+            self.action.set_label(_("Ouvrir l'Atelier"))
+        self.pile.set_visible_child_name("absente")
+
+    def preparer(self, *_args):
+        if not self.adresse:
+            subprocess.Popen(["teranga-atelier"], start_new_session=True)
+            self.close()
+            return
+        self.action.set_sensitive(False)
+        self.travail += 1
+        numero = self.travail
+
+        def telecharger():
+            with appeler_ia(self.adresse, "/api/pull", {"model": MODELE_IA}, 600) as reponse:
+                for ligne in reponse:
+                    etape = json.loads(ligne)
+                    if "error" in etape:
+                        raise ValueError(etape["error"])
+                    if numero != self.travail:
+                        return None
+                    if etape.get("total"):
+                        GLib.idle_add(self.action.set_label, f"{100 * etape.get('completed', 0) // etape['total']} %")
+            return chercher_ia()
+
+        def fini(resultat):
+            if isinstance(resultat, Exception):
+                self.messages.add_toast(Adw.Toast(title=_("Téléchargement interrompu : vérifiez Internet, puis réessayez.")))
+                resultat = (self.adresse, [])
+            if resultat:
+                self.montrer(resultat)
+        self.en_arriere_plan(telecharger, fini)
+
+    def demander(self, *_args):
+        if self.bouton.get_label() != self.nom:  # « Arrêter »
+            self.travail += 1
+            self.terminer()
+            return
+        texte = self.lire(self.demande)
+        if not texte:
+            self.messages.add_toast(Adw.Toast(title=_("Écrivez d'abord votre texte.")))
+            return
+        modele = self.choix.get_selected_item().get_string()
+        self.travail += 1
+        numero = self.travail
+        self.resultat.get_buffer().set_text("")
+        self.bouton.set_label(_("Arrêter"))
+        for bouton in self.fins:
+            bouton.set_sensitive(False)
+
+        def ajouter(morceau):
+            if numero == self.travail:
+                tampon = self.resultat.get_buffer()
+                tampon.insert(tampon.get_end_iter(), morceau)
+
+        def generer():
+            with appeler_ia(self.adresse, "/api/chat", {"model": modele, "options": {"temperature": 0.3}, "messages": [
+                    {"role": "system", "content": self.consigne}, {"role": "user", "content": texte}]}, 600) as reponse:
+                for ligne in reponse:
+                    if numero != self.travail:
+                        return None
+                    etape = json.loads(ligne)
+                    if "error" in etape:
+                        raise ValueError(etape["error"])
+                    GLib.idle_add(ajouter, etape.get("message", {}).get("content", ""))
+            return True
+
+        def fini(resultat):
+            if numero != self.travail:
+                return
+            if isinstance(resultat, Exception):
+                self.messages.add_toast(Adw.Toast(title=_("L'IA n'a pas répondu. Réessayez avec un texte plus court.")))
+            self.terminer()
+        self.en_arriere_plan(generer, fini)
+
+    def terminer(self):
+        self.bouton.set_label(self.nom)
+        for bouton in self.fins:
+            bouton.set_sensitive(bool(self.lire(self.resultat)))
+
+    def copier(self, *_args):
+        self.get_clipboard().set(self.lire(self.resultat))
+        self.messages.add_toast(Adw.Toast(title=_("Copié"), timeout=2))
+
+    def creer(self, *_args):
+        try:
+            fichier = chemin_libre(dossier_documents(), _("Mon texte") + ".docx")
+            ecrire_docx(fichier, self.lire(self.resultat))
+        except OSError as erreur:
+            self.messages.add_toast(Adw.Toast(title=_("Copie impossible : {}").format(erreur.strerror)))
+            return
+        self.parent.ouvrir(fichier)
 
 
 class FenetreOne(Adw.ApplicationWindow):
@@ -88,6 +331,9 @@ class FenetreOne(Adw.ApplicationWindow):
         page.append(self.grille(_("Partir d'un modèle"), [
             self.carte(nom, detail, icone, 36, "petite", self.depuis_modele, (fichier, nom))
             for fichier, nom, detail, icone in LISTE_MODELES], 3))
+        page.append(self.grille(_("Aide de l'IA, sur cet ordinateur"), [
+            self.carte(aide[0], aide[1], "teranga-aide", 36, "petite", lambda a: FenetreAide(self, a).present(), aide)
+            for aide in AIDES], 3))
         self.recents = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         page.append(self.recents)
 
@@ -159,10 +405,8 @@ class FenetreOne(Adw.ApplicationWindow):
 
     def depuis_modele(self, modele):
         fichier, nom = modele
-        dossier = Path(GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOCUMENTS) or Path.home())
         try:
-            dossier.mkdir(parents=True, exist_ok=True)
-            copie = chemin_libre(dossier, nom + Path(fichier).suffix)
+            copie = chemin_libre(dossier_documents(), nom + Path(fichier).suffix)
             shutil.copyfile(MODELES / fichier, copie)
         except OSError as erreur:
             self.messages.add_toast(Adw.Toast(title=_("Copie impossible : {}").format(erreur.strerror)))
