@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Téranga One
+Comment=Textes, tableaux, présentations et modèles
+Exec=teranga-one
+Icon=teranga-one
+Terminal=false
+Categories=Office;
+StartupNotify=true
+StartupWMClass=org.terangaos.One
+Keywords=word;excel;powerpoint;bureautique;cv;lettre;facture;budget;rapport;office;

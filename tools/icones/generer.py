@@ -53,6 +53,11 @@ TERANGA = {
     "teranga-windows": ("app-window", BLEU),
     # Logiciels proposés par l'Atelier, avant leur installation
     "teranga-bureautique": ("files", BLEU),
+    # Téranga One : la couleur dit le type de document, comme dans Word, Excel et PowerPoint
+    "teranga-one": ("files", ORANGE),
+    "teranga-texte": ("article", BLEU),
+    "teranga-tableur": ("table", VERT),
+    "teranga-presentation": ("presentation-chart", ROUGE),
     "teranga-photo": ("palette", ROSE),
     "teranga-code": ("code", BLEU),
     "teranga-editeur": ("pencil-line", JAUNE),

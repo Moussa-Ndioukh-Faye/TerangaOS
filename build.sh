@@ -128,6 +128,7 @@ check_host() {
 package_lists_for_variant() {
     echo base desktop live installer dev
     case "$VARIANT" in
+        core)  echo bureautique ;;  # les autres éditions l'installent depuis Téranga One
         cyber) echo cybersec ;;
         ia)    echo ai ;;
         full)  echo cybersec ai ;;

@@ -59,6 +59,8 @@ DESKTOP_PATHS=(
     etc/sysctl.d
     etc/modprobe.d/terangaos.conf
     etc/terangaos/docs
+    etc/libreoffice/registry/terangaos.xcd
+    usr/local/share/applications  # passe avant /usr/share : renomme les lanceurs de LibreOffice
     etc/xdg/autostart
     etc/xdg/fastfetch
     usr/lib/systemd/user/teranga-theme.service

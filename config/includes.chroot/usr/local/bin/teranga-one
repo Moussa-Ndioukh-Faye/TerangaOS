@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""Téranga One — la bureautique de TérangaOS : textes, tableaux et présentations.
+
+Une seule fenêtre pour créer un document, partir d'un modèle et retrouver ses
+derniers fichiers. Les documents s'ouvrent dans LibreOffice, réglé pour TérangaOS.
+Usage : teranga-one [fichier…]
+"""
+import gettext
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+_ = gettext.translation("terangaos", fallback=True).gettext
+
+APP_ID = "org.terangaos.One"
+MODELES = Path("/usr/share/terangaos/modeles")
+
+LOGICIELS = [
+    # (module LibreOffice, nom, description, icône)
+    ("writer", _("Téranga Texte"), _("Lettres, rapports, CV"), "teranga-texte"),
+    ("calc", _("Téranga Tableur"), _("Budgets, factures, notes"), "teranga-tableur"),
+    ("impress", _("Téranga Présentation"), _("Exposés et projets"), "teranga-presentation"),
+]
+LISTE_MODELES = [
+    # (fichier, nom, description, icône)
+    ("cv.docx", _("CV"), _("Une page, prête à remplir"), "teranga-texte"),
+    ("lettre.docx", _("Lettre administrative"), _("Demande, motivation"), "teranga-texte"),
+    ("rapport.docx", _("Rapport"), _("Page de garde, plan, sommaire"), "teranga-texte"),
+    ("facture.xlsx", _("Facture"), _("En F CFA, TVA calculée"), "teranga-tableur"),
+    ("budget.xlsx", _("Budget du mois"), _("Dépenses et reste à vivre"), "teranga-tableur"),
+    ("expose.pptx", _("Exposé"), _("Cinq diapositives"), "teranga-presentation"),
+]
+TYPES = {
+    "teranga-texte": (".docx", ".doc", ".odt", ".rtf"),
+    "teranga-tableur": (".xlsx", ".xls", ".ods", ".csv"),
+    "teranga-presentation": (".pptx", ".ppt", ".odp"),
+}
+
+
+def programme():
+    """Commande de LibreOffice : paquet Debian, sinon version Flatpak déjà installée."""
+    for nom in ("libreoffice", "soffice"):
+        if shutil.which(nom):
+            return [nom]
+    if shutil.which("flatpak") and not subprocess.run(
+            ["flatpak", "info", "org.libreoffice.LibreOffice"], capture_output=True).returncode:
+        return ["flatpak", "run", "org.libreoffice.LibreOffice"]
+    return []
+
+
+def icone_de(nom):
+    return next((i for i, fins in TYPES.items() if nom.lower().endswith(fins)), None)
+
+
+def chemin_libre(dossier, nom):
+    """« Facture.xlsx », puis « Facture 2.xlsx » : un fichier existant n'est jamais écrasé."""
+    fichier, n = dossier / nom, 2
+    while fichier.exists():
+        fichier = dossier / f"{Path(nom).stem} {n}{Path(nom).suffix}"
+        n += 1
+    return fichier
+
+
+import gi  # noqa: E402
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
+
+CSS = """
+.bouton-carte { padding: 0; font-weight: normal; }
+.grande { padding: 20px; }
+.petite { padding: 12px 14px; }
+"""
+
+
+class FenetreOne(Adw.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="Téranga One")
+        self.set_default_size(1000, 720)
+        self.set_size_request(340, 320)
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=26, margin_top=18, margin_bottom=28,
+                       margin_start=18, margin_end=18)
+        page.append(self.grille(_("Nouveau document"), [
+            self.carte(nom, detail, icone, 56, "grande", self.nouveau, module)
+            for module, nom, detail, icone in LOGICIELS], 3))
+        page.append(self.grille(_("Partir d'un modèle"), [
+            self.carte(nom, detail, icone, 36, "petite", self.depuis_modele, (fichier, nom))
+            for fichier, nom, detail, icone in LISTE_MODELES], 3))
+        self.recents = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        page.append(self.recents)
+
+        self.messages = Adw.ToastOverlay(child=Gtk.ScrolledWindow(
+            child=Adw.Clamp(child=page, maximum_size=1060, tightening_threshold=1000), hscrollbar_policy=Gtk.PolicyType.NEVER))
+        vue = Adw.ToolbarView(content=self.messages)
+        barre = Adw.HeaderBar()
+        ouvrir = Gtk.Button(label=_("Ouvrir…"), tooltip_text=_("Ouvrir un fichier Word, Excel ou PowerPoint"))
+        ouvrir.connect("clicked", self.choisir)
+        barre.pack_start(ouvrir)
+        a_propos = Gtk.Button(icon_name="help-about-symbolic", tooltip_text=_("À propos"))
+        a_propos.connect("clicked", self.a_propos)
+        barre.pack_end(a_propos)
+        vue.add_top_bar(barre)
+        self.set_content(vue)
+        Gtk.RecentManager.get_default().connect("changed", self.montrer_recents)
+        self.montrer_recents()
+
+    @staticmethod
+    def grille(titre, cartes, colonnes):
+        boite = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        boite.append(Gtk.Label(label=titre, xalign=0, css_classes=["title-4"]))
+        grille = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, min_children_per_line=1,
+                             max_children_per_line=colonnes, column_spacing=12, row_spacing=12)
+        for carte in cartes:
+            grille.append(Gtk.FlowBoxChild(child=carte, focusable=False))
+        boite.append(grille)
+        return boite
+
+    @staticmethod
+    def carte(nom, detail, icone, taille, genre, action, valeur):
+        boite = Gtk.Box(spacing=14, css_classes=[genre])
+        boite.append(Gtk.Image(icon_name=icone, pixel_size=taille))
+        textes = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+        textes.append(Gtk.Label(label=nom, xalign=0, ellipsize=Pango.EllipsizeMode.END, css_classes=["heading"]))
+        textes.append(Gtk.Label(label=detail, xalign=0, ellipsize=Pango.EllipsizeMode.END,
+                                css_classes=["dim-label", "caption"]))
+        boite.append(textes)
+        bouton = Gtk.Button(child=boite, css_classes=["card", "bouton-carte"])
+        bouton.set_size_request(290, -1)
+        bouton.connect("clicked", lambda *_a: action(valeur))
+        return bouton
+
+    def montrer_recents(self, *_args):
+        while (ancien := self.recents.get_first_child()):
+            self.recents.remove(ancien)
+        fichiers = [i for i in Gtk.RecentManager.get_default().get_items()
+                    if i.is_local() and i.exists() and icone_de(i.get_display_name())]
+        fichiers.sort(key=lambda i: i.get_modified().to_unix(), reverse=True)
+        if fichiers:
+            cartes = [self.carte(i.get_display_name(), i.get_modified().format("%d/%m/%Y"),
+                                 icone_de(i.get_display_name()), 36, "petite", self.ouvrir,
+                                 GLib.filename_from_uri(i.get_uri())[0]) for i in fichiers[:6]]
+            self.recents.append(self.grille(_("Derniers documents"), cartes, 3))
+
+    def lancer(self, *arguments):
+        commande = programme()
+        if not commande:
+            self.proposer_installation()
+            return
+        subprocess.Popen([*commande, "--nologo", *arguments], start_new_session=True)
+        self.messages.add_toast(Adw.Toast(title=_("Ouverture…"), timeout=2))
+
+    def nouveau(self, module):
+        self.lancer(f"--{module}")
+
+    def ouvrir(self, chemin):
+        self.lancer(str(chemin))
+
+    def depuis_modele(self, modele):
+        fichier, nom = modele
+        dossier = Path(GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOCUMENTS) or Path.home())
+        try:
+            dossier.mkdir(parents=True, exist_ok=True)
+            copie = chemin_libre(dossier, nom + Path(fichier).suffix)
+            shutil.copyfile(MODELES / fichier, copie)
+        except OSError as erreur:
+            self.messages.add_toast(Adw.Toast(title=_("Copie impossible : {}").format(erreur.strerror)))
+            return
+        self.ouvrir(copie)
+
+    def choisir(self, *_args):
+        filtre = Gtk.FileFilter(name=_("Documents"))
+        for fins in TYPES.values():
+            for fin in fins:
+                filtre.add_suffix(fin[1:])
+        filtres = Gio.ListStore.new(Gtk.FileFilter)
+        filtres.append(filtre)
+
+        def choisi(fenetre, resultat):
+            try:
+                self.ouvrir(fenetre.open_finish(resultat).get_path())
+            except GLib.Error:
+                pass  # fenêtre fermée sans choisir
+        Gtk.FileDialog(title=_("Ouvrir un document"), filters=filtres).open(self, None, choisi)
+
+    def proposer_installation(self):
+        question = Adw.AlertDialog(heading=_("Installer la bureautique ?"),
+                                   body=_("Les logiciels ne sont pas encore sur cet ordinateur. L'Atelier les installe."))
+        question.add_response("non", _("Plus tard"))
+        question.add_response("oui", _("Ouvrir l'Atelier"))
+        question.set_response_appearance("oui", Adw.ResponseAppearance.SUGGESTED)
+        question.connect("response", lambda _q, r: r == "oui" and subprocess.Popen(["teranga-atelier"]))
+        question.present(self)
+
+    def a_propos(self, *_args):
+        Adw.AboutDialog(application_name="Téranga One", application_icon="teranga-one", developer_name="TérangaOS",
+                        website="https://terangaos.com", license_type=Gtk.License.GPL_3_0,
+                        comments=_("Les documents s'ouvrent avec LibreOffice, un logiciel libre de "
+                                   "The Document Foundation (licence MPL 2.0).")).present(self)
+
+
+class AppOne(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id=APP_ID)
+
+    def do_startup(self):
+        Adw.Application.do_startup(self)
+        style = Gtk.CssProvider()
+        style.load_from_string(CSS)
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+    def do_activate(self):
+        (self.props.active_window or FenetreOne(self)).present()
+
+
+def main():
+    arguments = sys.argv[1:]
+    if any(a in ("-h", "--help") for a in arguments):
+        print(__doc__.strip())
+        return 0
+    if arguments and (commande := programme()):
+        return subprocess.call([*commande, "--nologo", *arguments])
+    GLib.set_prgname(APP_ID)
+    return AppOne().run([sys.argv[0]])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

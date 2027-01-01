@@ -1,0 +1,5 @@
+# TérangaOS — bureautique de Téranga One
+libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3
+libreoffice-l10n-fr hunspell-fr hyphen-fr
+# Mêmes largeurs que Calibri et Cambria : un document Word garde sa mise en page
+fonts-crosextra-carlito fonts-crosextra-caladea

@@ -24,7 +24,8 @@ APP_ID = "org.terangaos.Atelier"
 RUBRIQUES = [
     ("quotidien", _("Quotidien"), "user-home-symbolic", [
         ("LibreOffice", _("Textes, tableaux, présentations. Ouvre Word, Excel et PowerPoint."), "teranga-bureautique",
-         "org.libreoffice.LibreOffice.desktop", "flathub:org.libreoffice.LibreOffice"),
+         "libreoffice-writer.desktop", "apt:libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 "
+         "libreoffice-l10n-fr hunspell-fr fonts-crosextra-carlito fonts-crosextra-caladea"),
         ("VLC", _("Lit toutes les vidéos et musiques"), "teranga-video",
          "org.videolan.VLC.desktop", "flathub:org.videolan.VLC"),
         ("Thunderbird", _("Courrier, comme Outlook"), "teranga-courrier",
