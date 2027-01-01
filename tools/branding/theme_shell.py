@@ -56,7 +56,8 @@ MODELE = """/* TérangaOS — thème GNOME Shell {nom}
   background-color: transparent;
   border-color: transparent;
 }
-#panel.unlock-screen .panel-button, #panel.login-screen .panel-button { color: #ffffff; }
+#panel.unlock-screen .panel-button, #panel.login-screen .panel-button,
+#panel:overview .panel-button, #panel:overview .panel-button.clock-display .clock { color: #ffffff; }
 
 /* Menus, réglages rapides, calendrier, notifications */
 .popup-menu-content, .quick-settings, .quick-toggle-menu, .candidate-popup-content, .osd-window, .modal-dialog {
