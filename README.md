@@ -93,7 +93,7 @@ pour `ia`), 25 Go de disque (40 Go pour `ia`), BIOS ou UEFI.
 vérifier l'image :
 
 ```bash
-sha256sum -c terangaos-1.6-core-amd64.iso.sha256
+sha256sum -c terangaos-1.6.1-core-amd64.iso.sha256
 ```
 
 **2. Créer une clé USB** avec [balenaEtcher](https://etcher.balena.io), ou
