@@ -201,18 +201,24 @@ for nom in ("2-emplacement", "3-clavier", "4-partitions"):
     m.touche("alt-s")
     time.sleep(8)
     m.capture(f"{mode}-{nom}")
-m.clic(390, 233)  # « Effacer le disque » ; avec un autre système, « Installer à côté »
+# Fenêtre au milieu de l'écran, au-dessus du dock flottant (écran de 1280 x 800)
+m.clic(332, 205)  # « Effacer le disque » ; avec un autre système, « Installer à côté »
 time.sleep(3)
 if PARCOURS == "a-cote":
-    m.clic(956, 574 if mode == "uefi" else 565)  # la partition de Windows, à réduire
+    m.clic(898, 538 if mode == "uefi" else 530)  # la partition de Windows, à réduire
     time.sleep(3)
 if PARCOURS == "sans-chargeur":
-    m.clic(834, 699)  # « Emplacement du chargeur de démarrage » : dernier choix
+    m.clic(776, 663)  # « Emplacement du chargeur de démarrage » : dernier choix
     time.sleep(1)
     m.touche("end")
     m.touche("ret")
     time.sleep(2)
 m.capture(f"{mode}-5-effacer")
+if PARCOURS == "sans-chargeur":  # sinon le test passerait sans avoir essayé ce cas
+    choix = m.agent(f"grep -a 'PCM::setBootLoaderInstallPath' {JOURNAL} | tail -n 1")[1].strip()
+    print(f"Chargeur choisi : {choix}", flush=True)
+    if not choix or "/dev/" in choix:
+        raise SystemExit("ÉCHEC : « aucun chargeur » n'a pas été choisi dans l'installateur")
 m.touche("alt-s")
 time.sleep(5)
 if PARCOURS == "retour":  # l'utilisateur hésite : page précédente, puis suivante
