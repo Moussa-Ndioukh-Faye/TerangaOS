@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TérangaOS 1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/Moussa-Ndioukh-Faye/TerangaOS/issues\n"
-"POT-Creation-Date: 2026-12-31 23:27+0000\n"
+"POT-Creation-Date: 2027-01-01 23:47+0000\n"
 "Language-Team: English\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -15,29 +15,29 @@ msgstr ""
 msgid "Quotidien"
 msgstr "Everyday"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:36
+#: config/includes.chroot/usr/local/bin/teranga-atelier:37
 #: config/includes.chroot/usr/local/bin/teranga-check:85
-#: config/includes.chroot/usr/local/bin/teranga-welcome:247
+#: config/includes.chroot/usr/local/bin/teranga-welcome:249
 msgid "Développement"
 msgstr "Development"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:58
+#: config/includes.chroot/usr/local/bin/teranga-atelier:59
 #: config/includes.chroot/usr/local/bin/teranga-check:89
-#: config/includes.chroot/usr/local/bin/teranga-welcome:249
+#: config/includes.chroot/usr/local/bin/teranga-welcome:251
 msgid "Cybersécurité"
 msgstr "Cybersecurity"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:79
+#: config/includes.chroot/usr/local/bin/teranga-atelier:80
 #: config/includes.chroot/usr/local/bin/teranga-check:94
-#: config/includes.chroot/usr/local/bin/teranga-welcome:251
+#: config/includes.chroot/usr/local/bin/teranga-welcome:253
 msgid "Intelligence artificielle"
 msgstr "Artificial intelligence"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:130
+#: config/includes.chroot/usr/local/bin/teranga-atelier:131
 msgid "Seulement sur vos machines, ou avec une autorisation écrite."
 msgstr "Only on your own machines, or with written permission."
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:271
+#: config/includes.chroot/usr/local/bin/teranga-atelier:272
 msgid "Logiciels s'ouvre : cliquez sur « Installer »."
 msgstr "Software is opening: click “Install”."
 
@@ -47,172 +47,172 @@ msgstr ""
 "Documents, spreadsheets, presentations. Opens Word, Excel and PowerPoint "
 "files."
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:28
+#: config/includes.chroot/usr/local/bin/teranga-atelier:29
 msgid "Lit toutes les vidéos et musiques"
 msgstr "Plays every video and music file"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:30
+#: config/includes.chroot/usr/local/bin/teranga-atelier:31
 msgid "Courrier, comme Outlook"
 msgstr "Email, like Outlook"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:32
+#: config/includes.chroot/usr/local/bin/teranga-atelier:33
 msgid "Retouche de photos"
 msgstr "Photo editing"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:33
+#: config/includes.chroot/usr/local/bin/teranga-atelier:34
 msgid "Fait marcher certains programmes Windows (.exe)"
 msgstr "Runs some Windows programs (.exe)"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:37
+#: config/includes.chroot/usr/local/bin/teranga-atelier:38
 msgid "Éditeur de code complet : VS Code sans le suivi de Microsoft"
 msgstr "Full code editor: VS Code without Microsoft tracking"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:39
+#: config/includes.chroot/usr/local/bin/teranga-atelier:40
 msgid "Éditeur de code léger, prêt sans Internet"
 msgstr "Lightweight code editor, ready offline"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:40
+#: config/includes.chroot/usr/local/bin/teranga-atelier:41
 msgid "Créer et lire des bases de données"
 msgstr "Create and read databases"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:42
+#: config/includes.chroot/usr/local/bin/teranga-atelier:43
 msgid "Historique Git en images"
 msgstr "Git history as a graph"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:43
+#: config/includes.chroot/usr/local/bin/teranga-atelier:44
 msgid "Comparer deux fichiers ou deux dossiers"
 msgstr "Compare two files or folders"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:44
+#: config/includes.chroot/usr/local/bin/teranga-atelier:45
 msgid "Console interactive, pip et environnements virtuels"
 msgstr "Interactive console, pip and virtual environments"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:45
+#: config/includes.chroot/usr/local/bin/teranga-atelier:46
 msgid "JavaScript et npm"
 msgstr "JavaScript and npm"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:46
+#: config/includes.chroot/usr/local/bin/teranga-atelier:47
 msgid "Conteneurs et Docker Compose"
 msgstr "Containers and Docker Compose"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:47
+#: config/includes.chroot/usr/local/bin/teranga-atelier:48
 msgid "gcc, g++ et make"
 msgstr "gcc, g++ and make"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:48
+#: config/includes.chroot/usr/local/bin/teranga-atelier:49
 msgid "Client en ligne de commande"
 msgstr "Command-line client"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:49
+#: config/includes.chroot/usr/local/bin/teranga-atelier:50
 msgid "Applications Android"
 msgstr "Android apps"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:51
+#: config/includes.chroot/usr/local/bin/teranga-atelier:52
 msgid "Java et Kotlin"
 msgstr "Java and Kotlin"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:53
+#: config/includes.chroot/usr/local/bin/teranga-atelier:54
 msgid "Toutes les bases de données : MySQL, PostgreSQL, Oracle…"
 msgstr "All databases: MySQL, PostgreSQL, Oracle…"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:55
+#: config/includes.chroot/usr/local/bin/teranga-atelier:56
 msgid "Tester des API, comme Postman"
 msgstr "Test APIs, like Postman"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:59
+#: config/includes.chroot/usr/local/bin/teranga-atelier:60
 msgid "Voir le trafic du réseau"
 msgstr "See network traffic"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:61
+#: config/includes.chroot/usr/local/bin/teranga-atelier:62
 msgid "Machines et ports ouverts d'un réseau"
 msgstr "Machines and open ports on a network"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:62
+#: config/includes.chroot/usr/local/bin/teranga-atelier:63
 msgid "Nmap avec des fenêtres"
 msgstr "Nmap with windows"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:63
+#: config/includes.chroot/usr/local/bin/teranga-atelier:64
 msgid "Tests d'intrusion (téléchargé au premier lancement)"
 msgstr "Penetration testing (downloaded on first launch)"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:65
+#: config/includes.chroot/usr/local/bin/teranga-atelier:66
 msgid "Injections SQL"
 msgstr "SQL injection"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:66
+#: config/includes.chroot/usr/local/bin/teranga-atelier:67
 msgid "Failles connues d'un site web"
 msgstr "Known flaws of a website"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:67
+#: config/includes.chroot/usr/local/bin/teranga-atelier:68
 msgid "Pages cachées d'un site"
 msgstr "Hidden pages of a site"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:68
+#: config/includes.chroot/usr/local/bin/teranga-atelier:69
 msgid "Robustesse des mots de passe, avec la carte graphique"
 msgstr "Password strength, using the graphics card"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:70
+#: config/includes.chroot/usr/local/bin/teranga-atelier:71
 msgid "Robustesse des mots de passe"
 msgstr "Password strength"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:71
+#: config/includes.chroot/usr/local/bin/teranga-atelier:72
 msgid "Robustesse d'une page de connexion"
 msgstr "Login page strength"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:72
+#: config/includes.chroot/usr/local/bin/teranga-atelier:73
 msgid "Sécurité du Wi-Fi"
 msgstr "Wi-Fi security"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:73
+#: config/includes.chroot/usr/local/bin/teranga-atelier:74
 msgid "Contenu d'un fichier binaire"
 msgstr "Contents of a binary file"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:74
+#: config/includes.chroot/usr/local/bin/teranga-atelier:75
 msgid "Débogueur de programmes"
 msgstr "Program debugger"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:75
+#: config/includes.chroot/usr/local/bin/teranga-atelier:76
 msgid "Audit d'un site web"
 msgstr "Website audit"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:76
+#: config/includes.chroot/usr/local/bin/teranga-atelier:77
 msgid "Rétro-ingénierie"
 msgstr "Reverse engineering"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:80
+#: config/includes.chroot/usr/local/bin/teranga-atelier:81
 msgid "Discuter avec une IA sur votre ordinateur, sans envoyer vos données"
 msgstr "Chat with an AI on your computer, without sending your data"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:82
+#: config/includes.chroot/usr/local/bin/teranga-atelier:83
 msgid "Cahiers Python avec PyTorch et Transformers (environ 3 Go)"
 msgstr "Python notebooks with PyTorch and Transformers (about 3 GB)"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:84
+#: config/includes.chroot/usr/local/bin/teranga-atelier:85
 msgid "Console Python avec les bibliothèques d'IA"
 msgstr "Python console with the AI libraries"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:191
+#: config/includes.chroot/usr/local/bin/teranga-atelier:192
 msgid "Ouvrir"
 msgstr "Open"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:191
+#: config/includes.chroot/usr/local/bin/teranga-atelier:192
 msgid "Installer"
 msgstr "Install"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:219
-#: config/includes.chroot/usr/local/bin/teranga-atelier:246
+#: config/includes.chroot/usr/local/bin/teranga-atelier:220
+#: config/includes.chroot/usr/local/bin/teranga-atelier:247
 msgid "Atelier"
 msgstr "Workshop"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:237
+#: config/includes.chroot/usr/local/bin/teranga-atelier:238
 msgid "Pas d'Internet : seuls les logiciels déjà installés s'ouvriront."
 msgstr "No Internet: only software already installed will open."
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:281
+#: config/includes.chroot/usr/local/bin/teranga-atelier:282
 msgid "Programme Windows"
 msgstr "Windows program"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:286
+#: config/includes.chroot/usr/local/bin/teranga-atelier:287
 msgid ""
 "Cherchez d'abord le même logiciel dans Logiciels : beaucoup existent pour "
 "TérangaOS. Sinon, Bottles fait marcher une partie des programmes Windows."
@@ -220,31 +220,31 @@ msgstr ""
 "First look for the same software in Software: many exist for TérangaOS. "
 "Otherwise, Bottles runs some Windows programs."
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:291
+#: config/includes.chroot/usr/local/bin/teranga-atelier:292
 msgid "Ouvrir Logiciels"
 msgstr "Open Software"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:292
+#: config/includes.chroot/usr/local/bin/teranga-atelier:293
 msgid "Équivalents des logiciels Windows"
 msgstr "Equivalents of Windows software"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:123
+#: config/includes.chroot/usr/local/bin/teranga-atelier:124
 msgid "Outil inconnu"
 msgstr "Unknown tool"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:127
+#: config/includes.chroot/usr/local/bin/teranga-atelier:128
 msgid "Pas installé"
 msgstr "Not installed"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:293
+#: config/includes.chroot/usr/local/bin/teranga-atelier:294
 msgid "Ouvrir Bottles"
 msgstr "Open Bottles"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:293
+#: config/includes.chroot/usr/local/bin/teranga-atelier:294
 msgid "Installer Bottles"
 msgstr "Install Bottles"
 
-#: config/includes.chroot/usr/local/bin/teranga-atelier:285
+#: config/includes.chroot/usr/local/bin/teranga-atelier:286
 msgid "« {} » est fait pour Windows"
 msgstr "“{}” is made for Windows"
 
@@ -321,7 +321,7 @@ msgid "Copiez-le dans un rapport de test :"
 msgstr "Paste it into a test report:"
 
 #: config/includes.chroot/usr/local/bin/teranga-check:70
-#: config/includes.chroot/usr/local/bin/teranga-welcome:245
+#: config/includes.chroot/usr/local/bin/teranga-welcome:247
 msgid "inconnue"
 msgstr "unknown"
 
@@ -376,6 +376,7 @@ msgid "Rechercher dans le guide"
 msgstr "Search the guide"
 
 #: config/includes.chroot/usr/local/bin/teranga-guide:259
+#: config/includes.chroot/usr/local/bin/teranga-one:176
 msgid "Copier"
 msgstr "Copy"
 
@@ -435,6 +436,371 @@ msgstr ""
 #: config/includes.chroot/usr/local/bin/teranga-maj:63
 msgid "Appuyez sur Entrée pour fermer."
 msgstr "Press Enter to close."
+
+#: config/includes.chroot/usr/local/bin/teranga-one:30
+msgid "Téranga Texte"
+msgstr "Téranga Writer"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:30
+msgid "Lettres, rapports, CV"
+msgstr "Letters, reports, CVs"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:31
+msgid "Téranga Tableur"
+msgstr "Téranga Sheets"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:31
+msgid "Budgets, factures, notes"
+msgstr "Budgets, invoices, marks"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:32
+msgid "Téranga Présentation"
+msgstr "Téranga Slides"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:32
+msgid "Exposés et projets"
+msgstr "Talks and projects"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:36
+msgid "CV"
+msgstr "CV"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:36
+msgid "Une page, prête à remplir"
+msgstr "One page, ready to fill in"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:37
+msgid "Lettre administrative"
+msgstr "Formal letter"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:37
+msgid "Demande, motivation"
+msgstr "Request, cover letter"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:38
+msgid "Rapport"
+msgstr "Report"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:38
+msgid "Page de garde, plan, sommaire"
+msgstr "Cover page and outline"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:39
+msgid "Facture"
+msgstr "Invoice"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:39
+msgid "En F CFA, TVA calculée"
+msgstr "In CFA francs, VAT included"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:40
+msgid "Budget du mois"
+msgstr "Monthly budget"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:40
+msgid "Dépenses et reste à vivre"
+msgstr "Spending and what is left"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:41
+msgid "Exposé"
+msgstr "Presentation"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:41
+msgid "Cinq diapositives"
+msgstr "Five slides"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:51
+msgid "Écrire"
+msgstr "Write"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:51
+msgid "Une lettre, un message, un plan"
+msgstr "A letter, a message, an outline"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:51
+msgid "Dites ce que vous voulez, et à qui c'est destiné."
+msgstr "Say what you want, and who it is for."
+
+#: config/includes.chroot/usr/local/bin/teranga-one:54
+msgid "Corriger"
+msgstr "Correct"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:54
+msgid "Fautes et formulation"
+msgstr "Mistakes and wording"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:54
+msgid "Collez votre texte."
+msgstr "Paste your text."
+
+#: config/includes.chroot/usr/local/bin/teranga-one:57
+msgid "Résumer"
+msgstr "Summarise"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:57
+msgid "L'essentiel d'un long texte"
+msgstr "The main points of a long text"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:57
+msgid "Collez le texte à résumer."
+msgstr "Paste the text to summarise."
+
+#: config/includes.chroot/usr/local/bin/teranga-one:288
+msgid "Aucun texte trouvé. Un document scanné ne peut pas être lu."
+msgstr "No text found. Scanned documents cannot be read."
+
+#: config/includes.chroot/usr/local/bin/teranga-one:307
+msgid "Arrêter"
+msgstr "Stop"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:468
+msgid "Plus tard"
+msgstr "Later"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:469
+#: config/includes.chroot/usr/local/bin/teranga-one:239
+msgid "Ouvrir l'Atelier"
+msgstr "Open Workshop"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:160
+msgid "Modèle d'IA installé"
+msgstr "Installed AI model"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:164
+msgid "Lire un fichier…"
+msgstr "Read a file…"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:164
+msgid "Word, Excel, PowerPoint, PDF ou texte"
+msgstr "Word, Excel, PowerPoint, PDF or text"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:176
+msgid "Ouvrir dans Téranga Texte"
+msgstr "Open in Téranga Writer"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:231
+msgid "Il manque un modèle"
+msgstr "A model is missing"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:234
+msgid "Télécharger"
+msgstr "Download"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:236
+msgid "L'IA n'est pas installée"
+msgstr "The AI is not installed"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:237
+msgid ""
+"Installez Alpaca depuis l'Atelier, rubrique Intelligence artificielle. Ni "
+"compte, ni clé : vos textes restent sur cet ordinateur."
+msgstr ""
+"Install Alpaca from Workshop, Artificial intelligence section. No account, "
+"no key: your texts stay on this computer."
+
+#: config/includes.chroot/usr/local/bin/teranga-one:272
+#: config/includes.chroot/usr/local/bin/teranga-one:451
+msgid "Documents"
+msgstr "Documents"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:291
+msgid "Fichier long : seul le début est lu."
+msgstr "Long file: only the beginning was read."
+
+#: config/includes.chroot/usr/local/bin/teranga-one:291
+msgid "Fichier lu"
+msgstr "File read"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:362
+msgid "Nouveau document"
+msgstr "New document"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:365
+msgid "Partir d'un modèle"
+msgstr "Start from a template"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:368
+msgid "Aide de l'IA, sur cet ordinateur"
+msgstr "AI help, on this computer"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:378
+msgid "Ouvrir…"
+msgstr "Open…"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:378
+msgid "Ouvrir un fichier Word, Excel ou PowerPoint"
+msgstr "Open a Word, Excel or PowerPoint file"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:381
+#: config/includes.chroot/usr/local/bin/teranga-welcome:89
+msgid "À propos"
+msgstr "About"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:466
+msgid "Installer la bureautique ?"
+msgstr "Install the office apps?"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:467
+msgid ""
+"Les logiciels ne sont pas encore sur cet ordinateur. L'Atelier les installe."
+msgstr "The apps are not on this computer yet. Workshop installs them."
+
+#: config/includes.chroot/usr/local/bin/teranga-one:152
+msgid "Recherche de l'IA…"
+msgstr "Looking for the AI…"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:167
+msgid "Reste sur cet ordinateur"
+msgstr "Stays on this computer"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:173
+msgid "Relisez toujours : l'IA peut se tromper."
+msgstr "Always check the result: AI makes mistakes."
+
+#: config/includes.chroot/usr/local/bin/teranga-one:343
+msgid "Copié"
+msgstr "Copied"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:347
+msgid "Mon texte"
+msgstr "My text"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:424
+msgid "Derniers documents"
+msgstr "Recent documents"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:432
+msgid "Ouverture…"
+msgstr "Opening…"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:232
+msgid ""
+"Téléchargement d'environ {}, une seule fois. Ensuite, l'aide marche sans "
+"Internet, sans compte et sans clé."
+msgstr ""
+"One download of about {}. After that it works without Internet, account or "
+"key."
+
+#: config/includes.chroot/usr/local/bin/teranga-one:284
+msgid "Lire un fichier"
+msgstr "Read a file"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:301
+msgid "Écrivez d'abord votre texte."
+msgstr "Write your text first."
+
+#: config/includes.chroot/usr/local/bin/teranga-one:463
+msgid "Ouvrir un document"
+msgstr "Open a document"
+
+#: config/includes.chroot/usr/local/bin/teranga-one:477
+msgid ""
+"Les documents s'ouvrent avec LibreOffice, un logiciel libre de The Document "
+"Foundation (licence MPL 2.0)."
+msgstr ""
+"Documents open with LibreOffice, free software from The Document Foundation "
+"(MPL 2.0 licence)."
+
+#: config/includes.chroot/usr/local/bin/teranga-one:265
+msgid "Téléchargement interrompu : vérifiez Internet, puis réessayez."
+msgstr "Download interrupted: check your connection, then try again."
+
+#: config/includes.chroot/usr/local/bin/teranga-one:332
+msgid "L'IA n'a pas répondu. Réessayez avec un texte plus court."
+msgstr "The AI did not answer. Try again with a shorter text."
+
+#: config/includes.chroot/usr/local/bin/teranga-one:350
+#: config/includes.chroot/usr/local/bin/teranga-one:446
+msgid "Copie impossible : {}"
+msgstr "Could not copy: {}"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:120
+msgid "Ne pas ranger"
+msgstr "Leave here"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:59
+msgid "Désactiver"
+msgstr "Turn off"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:61
+#: config/includes.chroot/usr/local/bin/teranga-ranger:208
+msgid "Annuler"
+msgstr "Undo"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:78
+msgid "Vos téléchargements se rangent tout seuls"
+msgstr "Your downloads now sort themselves"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:79
+msgid ""
+"Seuls les nouveaux fichiers seront rangés, dans le dossier qui convient."
+msgstr "Only new files will be moved, each to the right folder."
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:124
+#: config/includes.chroot/usr/local/bin/teranga-ranger:63
+msgid "Rangement"
+msgstr "Tidy up"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:130
+msgid "Ranger mes téléchargements automatiquement"
+msgstr "Sort my downloads automatically"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:131
+msgid "Seulement les nouveaux fichiers. Une notification permet d'annuler."
+msgstr "New files only. A notification lets you undo."
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:147
+msgid "Choisir un autre dossier"
+msgstr "Choose another folder"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:150
+msgid "Annuler le dernier rangement"
+msgstr "Undo the last sort"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:176
+msgid "Corrigez si besoin : la prochaine fois, il saura."
+msgstr "Correct it if needed: it will remember next time."
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:90
+msgid "Fichier rangé dans « {} »"
+msgstr "File moved to “{}”"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:92
+#: config/includes.chroot/usr/local/bin/teranga-ranger:207
+msgid "{} fichiers rangés"
+msgstr "{} files sorted"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:196
+msgid "Ranger 1 fichier"
+msgstr "Sort 1 file"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:196
+msgid "Rien à ranger"
+msgstr "Nothing to sort"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:207
+msgid "{} fichier rangé"
+msgstr "{} file sorted"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:170
+msgid "Tout est rangé"
+msgstr "Everything is tidy"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:196
+msgid "Ranger {} fichiers"
+msgstr "Sort {} files"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:225
+msgid "Dossier à ranger"
+msgstr "Folder to sort"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:215
+msgid "{} fichiers remis à leur place"
+msgstr "{} files put back"
+
+#: config/includes.chroot/usr/local/bin/teranga-ranger:171
+msgid "Aucun fichier à ranger dans « {} »."
+msgstr "No files to sort in “{}”."
 
 #: config/includes.chroot/usr/local/bin/teranga-services:19
 msgid "Toutes les urgences"
@@ -638,8 +1004,8 @@ msgid "Quotidien national"
 msgstr "National daily"
 
 #: config/includes.chroot/usr/local/bin/teranga-services:95
-#: config/includes.chroot/usr/local/bin/teranga-welcome:147
-#: config/includes.chroot/usr/local/bin/teranga-welcome:268
+#: config/includes.chroot/usr/local/bin/teranga-welcome:149
+#: config/includes.chroot/usr/local/bin/teranga-welcome:270
 msgid "Services Sénégal"
 msgstr "Senegal Services"
 
@@ -671,16 +1037,12 @@ msgstr "Mode enabled:"
 msgid "Bien démarrer"
 msgstr "Get started"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:89
-msgid "À propos"
-msgstr "About"
-
 #: config/includes.chroot/usr/local/bin/teranga-welcome:90
 msgid "Fonctionnalités"
 msgstr "Features"
 
 #: config/includes.chroot/usr/local/bin/teranga-welcome:91
-#: config/includes.chroot/usr/local/bin/teranga-welcome:280
+#: config/includes.chroot/usr/local/bin/teranga-welcome:282
 msgid "Licence"
 msgstr "License"
 
@@ -708,44 +1070,44 @@ msgstr "Taskbar at the bottom, like Windows"
 msgid "Dock à gauche"
 msgstr "Dock on the left"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:141
+#: config/includes.chroot/usr/local/bin/teranga-welcome:143
 msgid "Et ensuite ?"
 msgstr "What next?"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:143
+#: config/includes.chroot/usr/local/bin/teranga-welcome:145
 msgid "Installer vos logiciels"
 msgstr "Install your software"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:144
+#: config/includes.chroot/usr/local/bin/teranga-welcome:146
 msgid "Bureautique, développement, cybersécurité, IA : l'Atelier les réunit."
 msgstr "Office, development, cybersecurity, AI: all in the Workshop."
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:145
+#: config/includes.chroot/usr/local/bin/teranga-welcome:147
 msgid "Vous venez de Windows ?"
 msgstr "Coming from Windows?"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:146
+#: config/includes.chroot/usr/local/bin/teranga-welcome:148
 msgid "Où sont les choses, les raccourcis et les logiciels équivalents."
 msgstr "Where things are, shortcuts and equivalent software."
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:148
+#: config/includes.chroot/usr/local/bin/teranga-welcome:150
 msgid "Numéros d'urgence, démarches et factures."
 msgstr "Emergency numbers, procedures and bills."
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:149
-#: config/includes.chroot/usr/local/bin/teranga-welcome:267
+#: config/includes.chroot/usr/local/bin/teranga-welcome:151
+#: config/includes.chroot/usr/local/bin/teranga-welcome:269
 msgid "Guide (sans Internet)"
 msgstr "Guide (offline)"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:150
+#: config/includes.chroot/usr/local/bin/teranga-welcome:152
 msgid "Wi-Fi, imprimante, son, pannes : les réponses, même hors ligne."
 msgstr "Wi-Fi, printer, sound, problems: answers, even offline."
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:200
+#: config/includes.chroot/usr/local/bin/teranga-welcome:202
 msgid "Une distribution Linux africaine, pensée pour vous."
 msgstr "An African Linux distribution, designed for you."
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:204
+#: config/includes.chroot/usr/local/bin/teranga-welcome:206
 msgid ""
 "TérangaOS allie performance, simplicité et identité africaine pour une "
 "expérience numérique souveraine."
@@ -753,35 +1115,35 @@ msgstr ""
 "TérangaOS combines performance, simplicity and African identity for a "
 "sovereign digital experience."
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:211
+#: config/includes.chroot/usr/local/bin/teranga-welcome:213
 msgid "Performances optimales"
 msgstr "Optimised performance"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:212
+#: config/includes.chroot/usr/local/bin/teranga-welcome:214
 msgid "Sécurité renforcée"
 msgstr "Stronger security"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:213
+#: config/includes.chroot/usr/local/bin/teranga-welcome:215
 msgid "Personnalisation avancée"
 msgstr "Advanced customisation"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:214
+#: config/includes.chroot/usr/local/bin/teranga-welcome:216
 msgid "Communauté active"
 msgstr "Active community"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:220
+#: config/includes.chroot/usr/local/bin/teranga-welcome:222
 msgid "Découvrir plus →"
 msgstr "Learn more →"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:226
+#: config/includes.chroot/usr/local/bin/teranga-welcome:228
 msgid "Ouvrir le guide"
 msgstr "Open the guide"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:244
+#: config/includes.chroot/usr/local/bin/teranga-welcome:246
 msgid "Les piliers de TérangaOS"
 msgstr "The pillars of TérangaOS"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:248
+#: config/includes.chroot/usr/local/bin/teranga-welcome:250
 msgid ""
 "Geany, Python, Node.js, Git et Docker prêts à l'emploi, et VSCodium en un "
 "clic."
@@ -789,55 +1151,55 @@ msgstr ""
 "Geany, Python, Node.js, Git and Docker ready to use, and VSCodium in one "
 "click."
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:250
+#: config/includes.chroot/usr/local/bin/teranga-welcome:252
 msgid ""
 "nmap, Wireshark, hashcat, sqlmap, Metasploit (variantes cyber et full)."
 msgstr ""
 "nmap, Wireshark, hashcat, sqlmap, Metasploit (cyber and full variants)."
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:252
+#: config/includes.chroot/usr/local/bin/teranga-welcome:254
 msgid "JupyterLab, PyTorch et modèles locaux : à installer depuis l'Atelier."
 msgstr "JupyterLab, PyTorch and local models: install them from the Workshop."
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:253
+#: config/includes.chroot/usr/local/bin/teranga-welcome:255
 msgid "Services sénégalais"
 msgstr "Senegalese services"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:254
+#: config/includes.chroot/usr/local/bin/teranga-welcome:256
 msgid "Accès rapide aux services publics : SUPER + ALT + S."
 msgstr "Quick access to public services: SUPER + ALT + S."
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:255
+#: config/includes.chroot/usr/local/bin/teranga-welcome:257
 msgid "Économie de données"
 msgstr "Data saver"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:256
+#: config/includes.chroot/usr/local/bin/teranga-welcome:258
 msgid ""
 "Marque la connexion comme limitée pour stopper les téléchargements en "
 "arrière-plan."
 msgstr "Marks the connection as metered to stop background downloads."
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:257
+#: config/includes.chroot/usr/local/bin/teranga-welcome:259
 msgid "Thème Djolof / Harmattan"
 msgstr "Djolof / Harmattan theme"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:258
+#: config/includes.chroot/usr/local/bin/teranga-welcome:260
 msgid "Clair le jour, sombre le soir, et les jours fériés du Sénégal."
 msgstr "Light by day, dark in the evening, and Senegal's public holidays."
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:266
+#: config/includes.chroot/usr/local/bin/teranga-welcome:268
 msgid "Raccourcis"
 msgstr "Shortcuts"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:269
+#: config/includes.chroot/usr/local/bin/teranga-welcome:271
 msgid "Vérifier le système"
 msgstr "Check the system"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:270
+#: config/includes.chroot/usr/local/bin/teranga-welcome:272
 msgid "Logiciels"
 msgstr "Software"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:282
+#: config/includes.chroot/usr/local/bin/teranga-welcome:284
 msgid ""
 "TérangaOS est un logiciel libre distribué sous licence GNU GPL version 3. Il est basé sur Debian GNU/Linux et intègre de nombreux logiciels libres, chacun sous sa propre licence (voir /usr/share/doc/*/copyright).\n"
 "\n"
@@ -847,11 +1209,11 @@ msgstr ""
 "\n"
 "The “crescent and baobab” logo and the wallpapers are original creations of the TérangaOS project. The icon symbols come from Phosphor Icons (MIT licence)."
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:293
+#: config/includes.chroot/usr/local/bin/teranga-welcome:295
 msgid "Texte de la licence GPL-3.0"
 msgstr "GPL-3.0 licence text"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:294
+#: config/includes.chroot/usr/local/bin/teranga-welcome:296
 msgid "Code source de TérangaOS"
 msgstr "TérangaOS source code"
 
@@ -863,10 +1225,10 @@ msgstr "Home"
 msgid "Bienvenue dans TérangaOS"
 msgstr "Welcome to TérangaOS"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:232
+#: config/includes.chroot/usr/local/bin/teranga-welcome:234
 msgid "Installer TérangaOS"
 msgstr "Install TérangaOS"
 
-#: config/includes.chroot/usr/local/bin/teranga-welcome:245
+#: config/includes.chroot/usr/local/bin/teranga-welcome:247
 msgid "Variante installée : {}"
 msgstr "Installed variant: {}"

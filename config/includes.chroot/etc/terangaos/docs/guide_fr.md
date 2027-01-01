@@ -56,7 +56,7 @@ tâches en bas de l'écran : **Accueil**, puis **Barre en bas, comme Windows**.
 
 | Logiciel Windows | À la place |
 | :--- | :--- |
-| Word, Excel, PowerPoint | **LibreOffice** (ouvre et enregistre les mêmes fichiers) |
+| Word, Excel, PowerPoint | **Téranga One** (ouvre et enregistre les mêmes fichiers) |
 | Outlook | **Thunderbird** |
 | Edge, Chrome | **Firefox**, déjà installé ; Chrome est dans **Logiciels** |
 | Visual Studio Code | **VSCodium** (même éditeur) |
@@ -69,6 +69,27 @@ Un `.exe` est fait pour Windows. Cherchez d'abord le même logiciel dans
 **Logiciels**. Sinon, **Bottles** (dans l'Atelier) fait marcher une partie des
 programmes Windows. Les jeux avec anti-triche et certains logiciels de
 Microsoft ou d'Adobe ne marchent pas.
+
+### Documents, tableaux et présentations
+
+**Téranga One** (dans le dock) crée un document, part d'un modèle (CV, lettre, rapport,
+facture, budget, exposé) et montre vos derniers fichiers. Les documents s'enregistrent
+aux formats Word, Excel et PowerPoint. Le moteur est LibreOffice.
+
+**Écrire**, **Corriger** et **Résumer** utilisent une IA qui tourne sur votre ordinateur.
+Installez d'abord **Alpaca** depuis l'Atelier. Relisez toujours le résultat : l'IA peut
+se tromper.
+
+### Ranger les téléchargements
+
+Les nouveaux fichiers du dossier **Téléchargements** vont dans le bon dossier quelques
+minutes après leur arrivée. Un dossier qui existe déjà, ici ou dans **Documents**, est
+utilisé. Pour corriger, annuler ou couper le rangement, ouvrez **Rangement**. Dans un
+terminal :
+
+```bash
+teranga-ranger --desactiver   # ou --activer
+```
 
 ## 4. Internet, Wi-Fi et 4G
 

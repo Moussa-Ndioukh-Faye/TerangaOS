@@ -4,6 +4,14 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+## [1.6.1 « Djolof »] — 2027-01-02
+
+### Ajouté
+- **Téranga One** (`teranga-one`) : Téranga Texte, Tableur et Présentation (moteur LibreOffice), modèles, derniers documents, formats Word, Excel et PowerPoint par défaut, menus en rubans. LibreOffice est préinstallé dans l'édition `core`.
+- Aide de l'IA dans Téranga One : écrire, corriger, résumer, avec un modèle local léger (Ollama), sans compte ni clé.
+- **Rangement** (`teranga-ranger`) : les nouveaux téléchargements vont dans le bon dossier, automatiquement. Classement local qui apprend des corrections ; annulation et arrêt en un clic.
+- Dépôt APT prêt pour les puces ARM (`arm64`).
+
 ## [1.6 « Djolof »] — 2027-01-01
 
 ### Ajouté
