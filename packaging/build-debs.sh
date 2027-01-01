@@ -63,6 +63,9 @@ DESKTOP_PATHS=(
     usr/local/share/applications  # passe avant /usr/share : renomme les lanceurs de LibreOffice
     etc/xdg/autostart
     etc/xdg/fastfetch
+    usr/lib/systemd/user/teranga-ranger.service
+    usr/lib/systemd/user/teranga-ranger.timer
+    usr/lib/systemd/user/timers.target.wants/teranga-ranger.timer
     usr/lib/systemd/user/teranga-theme.service
     usr/lib/systemd/user/teranga-theme.timer
     usr/lib/systemd/user/timers.target.wants/teranga-theme.timer

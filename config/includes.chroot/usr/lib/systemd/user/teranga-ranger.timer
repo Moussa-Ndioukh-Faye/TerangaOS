@@ -1,0 +1,9 @@
+[Unit]
+Description=Rangement des téléchargements toutes les 10 minutes
+
+[Timer]
+OnStartupSec=3min
+OnUnitInactiveSec=10min
+
+[Install]
+WantedBy=timers.target

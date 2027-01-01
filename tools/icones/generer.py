@@ -53,11 +53,6 @@ TERANGA = {
     "teranga-windows": ("app-window", BLEU),
     # Logiciels proposés par l'Atelier, avant leur installation
     "teranga-bureautique": ("files", BLEU),
-    # Téranga One : la couleur dit le type de document, comme dans Word, Excel et PowerPoint
-    "teranga-one": ("files", ORANGE),
-    "teranga-texte": ("article", BLEU),
-    "teranga-tableur": ("table", VERT),
-    "teranga-presentation": ("presentation-chart", ROUGE),
     "teranga-photo": ("palette", ROSE),
     "teranga-code": ("code", BLEU),
     "teranga-editeur": ("pencil-line", JAUNE),
@@ -153,7 +148,55 @@ FERMETURE = "".join(f'<rect x="{57 if k % 2 else 64}" y="{9 + 7 * k}" width="7" 
 CARTE = ('<path d="M24 50l26-10v50l-26 10z" fill="#3aa655"/><path d="M50 40l28 10v50L50 90z" fill="#fde28a"/>'
          '<path d="M78 50l26-10v50l-26 10z" fill="#3aa655"/><path d="M24 76l26-14 28 16 26-16" stroke="#fff" stroke-width="5" fill="none"/>')
 
+
+
+def feuille(x, y, contenu, pli="#d5dbe6"):
+    """Page blanche au coin plié (54 × 70), pour les documents de Téranga One."""
+    page = f'<path d="M{x + 7} {y}h{30}l17 17v{46}a7 7 0 0 1-7 7h-40a7 7 0 0 1-7-7v-56a7 7 0 0 1 7-7z" fill="url(#b)"/>'
+    return (ombre(page, 4, ".22") + f'<path d="M{x + 37} {y}l17 17h-12a5 5 0 0 1-5-5z" fill="{pli}"/>'
+            f'<g transform="translate({x} {y})">{contenu}</g>')
+
+
+def eventail(angle, couleur):
+    """Une page de couleur, tournée : les trois documents de Téranga One."""
+    return (f'<g transform="rotate({angle} 64 112)">' + ombre(f'<rect x="41" y="30" width="46" height="62" rx="8" fill="{couleur}"/>', 3, ".2")
+            + '<rect x="41.750" y="30.750" width="44.500" height="60.500" rx="7.250" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.500"/></g>')
+
+
+ETINCELLE = "M0-13c1.500 7.500 5.500 11.500 13 13-7.500 1.500-11.500 5.500-13 13-1.500-7.500-5.500-11.500-13-13 7.500-1.500 11.500-5.500 13-13z"
+
 PRINCIPALES = {
+    # Téranga One : la couleur dit le type de document, comme partout ailleurs
+    "teranga-one": tuile("#ff9a2e", "#dc5206",
+        eventail(-21, "#2f74f0") + eventail(21, "#d93a30")
+        + ombre('<rect x="39" y="29" width="50" height="68" rx="8" fill="url(#b)"/>', 4, ".25")
+        + f'<path transform="translate(64 86) scale(.42)" d="{BAOBAB}" fill="#dc5206" fill-rule="evenodd"/>'),
+    "teranga-texte": tuile("#4b93ff", "#1149c9", feuille(37, 28,
+        '<path d="M10 17h18" stroke="#1149c9" stroke-width="6" stroke-linecap="round"/>'
+        '<path d="M10 31h34M10 41h34M10 51h34M10 61h20" stroke="#9db4dc" stroke-width="4" stroke-linecap="round"/>')),
+    "teranga-tableur": tuile("#3fb960", "#0b6a33",
+        ombre('<rect x="27" y="33" width="74" height="62" rx="8" fill="url(#b)"/>', 4, ".22")
+        + '<path d="M27 48V41a8 8 0 0 1 8-8h58a8 8 0 0 1 8 8v7z" fill="#0b6a33"/>'
+        '<path d="M27 64h74M27 80h74M51 48v47M76 48v47" stroke="#b9d3c1" stroke-width="2.500"/>'
+        '<path d="M34 40.500h10M58 40.500h11M83 40.500h10" stroke="#fff" stroke-opacity=".85" stroke-width="3.500" stroke-linecap="round"/>'
+        '<rect x="51" y="64" width="25" height="16" fill="#3fb960" fill-opacity=".28" stroke="#149447" stroke-width="3.500"/>'
+        '<rect x="73" y="77" width="6" height="6" rx="1" fill="#149447" stroke="#fff" stroke-width="1.500"/>'),
+    "teranga-presentation": tuile("#ff6f5e", "#c0241b",
+        '<path d="M64 84v10M64 90l-14 14M64 90l14 14" stroke="#fff" stroke-width="5.500" stroke-linecap="round"/>'
+        + ombre('<rect x="26" y="33" width="76" height="52" rx="7" fill="url(#b)"/>', 4, ".22")
+        + '<rect x="22" y="28" width="84" height="9" rx="4.500" fill="#fff"/><rect x="22" y="33" width="84" height="4" rx="2" fill="#7c120c" fill-opacity=".16"/>'
+        '<path d="M50 48a13 13 0 1 0 13 13H50z" fill="#c0241b"/><path d="M54 44a13 13 0 0 1 13 13H54z" fill="#ff9a8d"/>'
+        '<path d="M75 50h17M75 60h17M75 70h10" stroke="#d6aaa5" stroke-width="4" stroke-linecap="round"/>'),
+    "teranga-ranger": tuile("#2fb3a6", "#0b6c66",
+        '<path d="M27 52a7 7 0 0 1 7-7h17a7 7 0 0 1 5 2l6 7h32a7 7 0 0 1 7 7v32H27z" fill="#ee8b0d"/>'
+        + ombre('<rect x="42" y="26" width="38" height="46" rx="6" fill="url(#b)"/>', 3, ".2")
+        + '<path d="M50 38h22M50 47h22" stroke="#9cc9c4" stroke-width="4" stroke-linecap="round"/>'
+        + ombre('<rect x="27" y="62" width="74" height="41" rx="8" fill="url(#o)"/>', 3, ".2")
+        + '<path d="M52 82l9 9 16-17" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'),
+    "teranga-aide": tuile("#a368f2", "#5620ad",
+        feuille(33, 32, '<path d="M10 18h16M10 30h30M10 41h34M10 52h18" stroke="#b9a5dc" stroke-width="4" stroke-linecap="round"/>', "#ddd2ef")
+        + ombre(f'<path transform="translate(85 39) scale(1.350)" d="{ETINCELLE}" fill="#ffd25c"/>', 2, ".2")
+        + f'<path transform="translate(97 66) scale(.620)" d="{ETINCELLE}" fill="#fff"/>'),
     "org.gnome.Nautilus system-file-manager": tuile("#fff3d8", "#f8dfae",
         '<path d="M26 38a7 7 0 0 1 7-7h19a7 7 0 0 1 5 2l6 7h33a7 7 0 0 1 7 7v40H26z" fill="#ee8b0d"/>'
         '<rect x="33" y="44" width="62" height="24" rx="4" fill="#fff"/>'

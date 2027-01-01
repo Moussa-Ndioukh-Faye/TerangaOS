@@ -85,6 +85,7 @@ echo "[TEST] Applications GTK"
 test -x config/includes.chroot/usr/local/bin/teranga-welcome
 python3 tests/test-guide.py
 python3 tests/verifier-services.py
+python3 tests/test-rangement.py
 # Le script de mise à jour doit viser la version proposée sur le site
 grep -q "^VERSION=$(sed -n 's/.*VERSION = "\(.*\)".*/\1/p' site/src/data/site.js | head -1)$" site/public/mettre-a-jour.sh
 # Le script lit ce numéro pour savoir s'il est lui-même à jour

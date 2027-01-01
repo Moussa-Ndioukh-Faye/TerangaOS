@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Rangement
+Name[en]=Tidy up
+Comment=Ranger les téléchargements dans les bons dossiers
+Exec=teranga-ranger
+Icon=teranga-ranger
+Terminal=false
+Categories=Utility;
+StartupNotify=true
+StartupWMClass=org.terangaos.Rangement
+Keywords=ranger;trier;dossier;fichier;téléchargement;whatsapp;

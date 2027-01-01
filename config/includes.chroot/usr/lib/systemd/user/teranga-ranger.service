@@ -1,0 +1,8 @@
+[Unit]
+Description=Rangement des téléchargements
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env teranga-ranger --auto
+Nice=15
+IOSchedulingClass=idle
