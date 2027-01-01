@@ -9,10 +9,10 @@ jobs:
       - uses: actions/checkout@v7
       - shell: bash {0}
         run: |
-          export DEBIAN_FRONTEND=noninteractive; apt-get update -qq; apt-get install -y -qq --no-install-recommends libreoffice-writer libreoffice-gtk3 xvfb imagemagick x11-apps dbus-x11 python3 procps adwaita-icon-theme fonts-crosextra-carlito >/dev/null
+          export DEBIAN_FRONTEND=noninteractive; apt-get update -qq; apt-get install -y -qq --no-install-recommends libreoffice-writer libreoffice-gtk3 xvfb xauth imagemagick x11-apps dbus-x11 python3 procps adwaita-icon-theme fonts-crosextra-carlito >/dev/null
           ls -la /usr/lib/libreoffice/share/registry /etc/libreoffice/registry | head -40
           grep -n "CONFIGURATION_LAYERS" -r /usr/lib/libreoffice/program/fundamentalrc /etc/libreoffice 2>/dev/null | cut -c1-500
-          cp config/includes.chroot/etc/libreoffice/registry/terangaos.xcd /etc/libreoffice/registry/
+          cp config/includes.chroot/usr/lib/libreoffice/share/registry/terangaos.xcd /usr/lib/libreoffice/share/registry/
           python3 - <<'P'
           import re
           s=open('/etc/libreoffice/registry/main.xcd').read()
