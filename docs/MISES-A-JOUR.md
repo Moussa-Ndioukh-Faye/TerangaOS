@@ -31,11 +31,11 @@ grep PRETTY_NAME /etc/os-release
 ### Depuis une 1.5 ou plus récente
 
 Un avertissement s'affiche quand une version sort : cliquez sur **Mettre à
-jour**. Vous pouvez aussi ouvrir *Système > Mettre à jour TérangaOS*, ou taper
+jour**. Vous pouvez aussi ouvrir *Applications > Système > Mettre à jour TérangaOS*, ou taper
 `teranga-maj` dans un terminal. `teranga-maj --verifier` dit seulement si le
 système est à jour.
 
-### Passer d'une 1.2, 1.2.1, 1.3, 1.4 ou 1.4.1 à la 1.5
+### Passer d'une 1.2, 1.2.1, 1.3, 1.4 ou 1.4.1 à la dernière version
 
 Ce script met à jour un système installé (core, cyber, ia ou full) sans
 réinstaller :

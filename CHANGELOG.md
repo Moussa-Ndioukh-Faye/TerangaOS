@@ -4,6 +4,8 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+## [1.6 « Djolof »] — 2027-01-01
+
 ### Ajouté
 - Nouveau bureau : dock flottant en bas avec le nom des applications, barre du haut en trois pastilles, carte avec l'heure et l'état de l'ordinateur. Le dock à gauche et la barre comme Windows restent au choix.
 - Modes clair et sombre complets : fonds d'écran, barre du haut, menus et fenêtres changent ensemble.
