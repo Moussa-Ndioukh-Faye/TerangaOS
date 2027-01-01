@@ -53,9 +53,14 @@ echo "[TERANGA] Conteneur $IMAGE — build.sh $*"
         fi
         export DEBIAN_FRONTEND=noninteractive
         apt-get update -qq
+        # Outils de démarrage de la puce : PC (amd64) ou ARM (arm64)
+        if [ "$(dpkg --print-architecture)" = arm64 ]; then
+            amorce="grub-efi-arm64-bin"
+        else
+            amorce="isolinux syslinux-common grub-efi-amd64-bin grub-pc-bin"
+        fi
         apt-get install -y -qq --no-install-recommends \
-            live-build debootstrap xorriso squashfs-tools isolinux syslinux-common \
-            grub-efi-amd64-bin grub-pc-bin mtools dosfstools \
+            live-build debootstrap xorriso squashfs-tools $amorce mtools dosfstools \
             ca-certificates curl gnupg git rsync cpio file apt-utils >/dev/null
         ./build.sh "$@"
     ' build-docker "$@"

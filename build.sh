@@ -14,6 +14,8 @@ cd "$TERANGA_DIR"
 
 # --- Paramètres (modifiables par variables d'environnement) ------------------
 VARIANT="${VARIANT:-full}"
+# Puce visée : amd64 (PC) ou arm64 (Mac Apple en machine virtuelle, PC ARM)
+ARCH="${ARCH:-$(dpkg --print-architecture 2>/dev/null || echo amd64)}"
 SUITE="${SUITE:-trixie}"
 MIRROR="${MIRROR:-http://deb.debian.org/debian/}"
 SECURITY_MIRROR="${SECURITY_MIRROR:-http://security.debian.org/debian-security/}"
@@ -74,6 +76,15 @@ check_root() {
     [ "$(id -u)" -eq 0 ] || die "lancez le build avec sudo (live-build a besoin des droits root)."
 }
 
+check_arch() {
+    case "$ARCH" in
+        amd64|arm64) ;;
+        *) die "puce non prise en charge : '$ARCH' (choix : amd64, arm64)" ;;
+    esac
+    [ "$ARCH" = "$(dpkg --print-architecture)" ] \
+        || die "pour une ISO $ARCH, construisez sur une machine $ARCH (ici : $(dpkg --print-architecture))."
+}
+
 check_variant() {
     case "$VARIANT" in
         core|cyber|ia|full) ;;
@@ -83,6 +94,7 @@ check_variant() {
 
 check_host() {
     log "Vérification de la machine hôte..."
+    check_arch
 
     # live-build d'Ubuntu (3.0~a57) ne sait pas construire une Debian récente
     local host_id="" host_codename=""
@@ -156,6 +168,14 @@ can_check_packages() {
         && [ "${SKIP_PACKAGE_CHECK:-0}" != 1 ]
 }
 
+# Les listes sont écrites pour les PC (amd64). Pour une puce ARM : chargeur de
+# démarrage arm64, et pas de démarrage BIOS, qui n'existe que sur les PC.
+paquets_puce() {
+    if [ "$ARCH" = amd64 ]; then cat; else
+        sed -E "s/\bgrub-pc(-bin)?\b//g; s/\bgrub-efi-amd64\b/grub-efi-$ARCH/g"
+    fi
+}
+
 stage_package_lists() {
     log "Listes de paquets (variante $VARIANT)..."
     local dest="$WORK_DIR/config/package-lists"
@@ -172,7 +192,7 @@ stage_package_lists() {
         local src="config/package-lists/$list.list.chroot"
         [ -f "$src" ] || die "liste introuvable : $src"
         : > "$dest/$list.list.chroot"
-        for pkg in $(sed -e 's/#.*//' "$src"); do
+        for pkg in $(sed -e 's/#.*//' "$src" | paquets_puce); do
             if [ "$check" -eq 1 ] && ! package_available "$pkg"; then
                 missing+=("$pkg")
                 continue
@@ -183,7 +203,9 @@ stage_package_lists() {
 
     # Listes « binary » : paquets copiés dans le dépôt de l'ISO (pool/), pour
     # que l'installateur puisse installer le chargeur de démarrage hors ligne.
-    cp config/package-lists/*.list.binary "$dest/" 2>/dev/null || true
+    for list in config/package-lists/*.list.binary; do
+        sed -e 's/#.*//' "$list" | paquets_puce > "$dest/$(basename "$list")"
+    done
 
     if [ ${#missing[@]} -ne 0 ]; then
         warn "paquets absents de Debian $SUITE, ignorés : ${missing[*]}"
@@ -249,7 +271,7 @@ stage_terangaos_packages() {
 }
 
 configure_live_build() {
-    log "Configuration de live-build ($SUITE, amd64)..."
+    log "Configuration de live-build ($SUITE, $ARCH)..."
     mkdir -p "$WORK_DIR"
     (
         cd "$WORK_DIR"
@@ -260,7 +282,7 @@ configure_live_build() {
         lb config \
             --mode debian \
             --distribution "$SUITE" \
-            --architecture amd64 \
+            --architecture "$ARCH" \
             --archive-areas "main contrib non-free non-free-firmware" \
             --mirror-bootstrap "$MIRROR" \
             --mirror-chroot "$MIRROR" \
@@ -327,7 +349,7 @@ finalize() {
     iso=$(find "$WORK_DIR" -maxdepth 1 -name '*.iso' -print -quit)
     [ -n "$iso" ] || die "aucune ISO produite, voir $LOG_FILE"
 
-    local final="$BUILD_ROOT/terangaos-$VERSION-$VARIANT-amd64.iso"
+    local final="$BUILD_ROOT/terangaos-$VERSION-$VARIANT-$ARCH.iso"
     mv -f "$iso" "$final"
     (cd "$BUILD_ROOT" && sha256sum "$(basename "$final")" > "$(basename "$final").sha256")
 
