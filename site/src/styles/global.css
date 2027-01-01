@@ -420,3 +420,11 @@ summary { list-style-position: inside; }
 .total-iso { text-align: center; margin: 1.75rem 0 0; }
 .tableau-compteur td, .compteur strong { font-variant-numeric: tabular-nums; }
 .tableau-compteur th:nth-child(n+3), .tableau-compteur td:nth-child(n+3) { text-align: right; }
+
+/* Avis d'un utilisateur, publié avec son accord */
+.avis { max-width: 820px; margin: 3.5rem auto 0; text-align: center; }
+.avis blockquote { margin: 0; }
+.avis blockquote p { font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.35; font-weight: 600; margin: 0; }
+.avis blockquote p::before { content: "« "; }
+.avis blockquote p::after { content: " »"; }
+.avis figcaption { margin-top: 1rem; }
