@@ -1,7 +1,9 @@
 // Données communes du site TérangaOS
-export const VERSION = "1.5";
+export const VERSION = "1.6";
 export const NOM_CODE = "Djolof";
-export const DATE_VERSION = "2026-12-31";
+// L'ISO IA est construite et envoyée à part (SourceForge) : elle peut suivre plus tard
+export const VERSION_IA = "1.5";
+export const DATE_VERSION = "2027-01-01";
 export const COURRIEL = "contact@terangaos.com";
 export const DEPOT = "https://github.com/Moussa-Ndioukh-Faye/TerangaOS";
 export const DEPOT_API = "https://api.github.com/repos/Moussa-Ndioukh-Faye/TerangaOS";
@@ -47,7 +49,7 @@ export const VARIANTES = [
   {
     id: "ia",
     public: "Pour l'intelligence artificielle",
-    usage: "La version Core, avec les outils d'IA en plus. Il faut 8 Go de mémoire.",
+    usage: `La version Core, avec les outils d'IA en plus. Il faut 8 Go de mémoire.${VERSION_IA === VERSION ? "" : ` C'est la ${VERSION_IA} : passez à la ${VERSION} après l'installation, sans réinstaller.`}`,
     icone: "ia",
     nom: "TérangaOS IA",
     resume: "Core et l'intelligence artificielle sur votre ordinateur.",
@@ -58,8 +60,8 @@ export const VARIANTES = [
     disque: "40 Go",
     publiee: true,
     // Plus de 2 Gio, la limite de GitHub : hébergée sur SourceForge
-    lien: `${SOURCEFORGE}/${VERSION}/terangaos-${VERSION}-ia-amd64.iso/download`,
-    somme: `${SOURCEFORGE}/${VERSION}/terangaos-${VERSION}-ia-amd64.iso.sha256/download`,
+    lien: `${SOURCEFORGE}/${VERSION_IA}/terangaos-${VERSION_IA}-ia-amd64.iso/download`,
+    somme: `${SOURCEFORGE}/${VERSION_IA}/terangaos-${VERSION_IA}-ia-amd64.iso.sha256/download`,
   },
 ];
 
@@ -109,6 +111,7 @@ export const NAVIGATION = [
 
 // Actualités, de la plus récente à la plus ancienne
 export const ACTUALITES = [
+  { date: "2027-01-01", titre: "TérangaOS 1.6", texte: "Un nouveau bureau : dock en bas, modes clair et sombre complets, et des icônes que tout le monde reconnaît.", href: "/notes-de-version/1.6" },
   { date: "2026-12-31", titre: "TérangaOS Serveur 1.0", texte: "Une commande transforme un Debian 13 en serveur, et git push met vos applications en ligne.", href: "/serveur" },
   { date: "2026-12-31", titre: "TérangaOS 1.5", texte: "La mise à jour se lance depuis le bureau, et six défauts sont corrigés par un premier contributeur extérieur.", href: "/notes-de-version/1.5" },
   { date: "2026-12-30", titre: "TérangaOS 1.4.1", texte: "Correction de la langue du système : JupyterLab et d'autres outils Python démarrent.", href: "/notes-de-version/1.4.1" },

@@ -52,7 +52,7 @@ const fenetres = [
     </div>
     <div class="conteneur demo" data-demo>
       <div class="demo__ecran">
-        <img class="demo__bureau" src="/images/demo-bureau-1600.webp" srcset="/images/demo-bureau-800.webp 800w, /images/demo-bureau-1600.webp 1600w" sizes="(max-width: 1180px) 100vw, 1100px" alt="Bureau de TérangaOS : un baobab au coucher du soleil, le dock à gauche, l'état du système à droite" width="1600" height="900" fetchpriority="high" />
+        <img class="demo__bureau" src="/images/demo-bureau-1600.webp" srcset="/images/demo-bureau-800.webp 800w, /images/demo-bureau-1600.webp 1600w" sizes="(max-width: 1180px) 100vw, 1100px" alt="Bureau de TérangaOS : un baobab au coucher du soleil, le dock en bas, l'heure et l'état de l'ordinateur à droite" width="1600" height="900" fetchpriority="high" />
         {fenetres.map((f, n) => (
           <img class={`demo__fenetre${n === 0 ? " visible" : ""}`} src={`/images/demo-${f.id}.webp`} alt={f.alt} width="960" height={f.hauteur} decoding="async" />
         ))}
@@ -85,7 +85,7 @@ const fenetres = [
       <div class="alterne">
         <div>
           <h2 id="titre-quotidien">Vos repères dès la première minute</h2>
-          <p>Le dock à gauche, ou une barre en bas comme sous Windows. Le style devient clair le jour et sombre le soir. Chaque application porte son nom, on ne cherche pas.</p>
+          <p>Le dock en bas, ou une barre comme sous Windows. Le style devient clair le jour et sombre le soir. Un dossier jaune, un calendrier, une calculatrice : chaque icône se reconnaît, et son nom est écrit dessous.</p>
           <ul class="liste-coches">
             <li>Des milliers d'applications dans Logiciels</li>
             <li>Word et Excel s'ouvrent avec LibreOffice, en un clic dans Atelier</li>
