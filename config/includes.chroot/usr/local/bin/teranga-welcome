@@ -115,9 +115,8 @@ class WelcomeWindow(Adw.ApplicationWindow):
 
         choix = Adw.PreferencesGroup(title=_("Où voulez-vous vos applications ?"),
                                      description=_("Le changement est immédiat, et vous pouvez revenir en arrière ici."))
-        cartes = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, max_children_per_line=3,
-                             min_children_per_line=1,
-                             column_spacing=14, row_spacing=14, margin_top=6)
+        cartes = Gtk.Box(homogeneous=True, spacing=14, margin_top=6)
+        self.etroit.add_setter(cartes, "orientation", Gtk.Orientation.VERTICAL)
         try:
             actuelle = DISPOSITION.read_text(encoding="utf-8").strip()
         except OSError:
@@ -137,7 +136,7 @@ class WelcomeWindow(Adw.ApplicationWindow):
                                       css_classes=["flat", "teranga-choix"])
             bouton.connect("toggled", self.changer_disposition, valeur)
             premier = premier or bouton
-            cartes.append(Gtk.FlowBoxChild(child=bouton, focusable=False))
+            cartes.append(bouton)
         choix.add(cartes)
         page.append(choix)
 

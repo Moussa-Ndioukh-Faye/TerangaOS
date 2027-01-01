@@ -56,7 +56,7 @@ const CATEGORIES = [
     ['Game', 'Jeux', 'applications-games-symbolic'],
     ['Utility', 'Accessoires', 'applications-utilities-symbolic'],
     ['Settings', 'Paramètres', 'preferences-system-symbolic'],
-    ['System', 'Système', 'applications-system-symbolic'],
+    ['System', 'Outils du système', 'applications-system-symbolic'],
 ];
 
 function logoIcon(size) {
