@@ -24,7 +24,7 @@ const RAPPORT = `${DEPOT}/issues/new?template=03-materiel.yml`;
             <thead><tr><th scope="col">Ordinateur</th><th scope="col">Mémoire</th><th scope="col">Version</th><th scope="col">Démarrage</th><th scope="col">Wi-Fi</th><th scope="col">Son</th><th scope="col">Veille</th><th scope="col">Secure Boot</th></tr></thead>
             <tbody>
               {ORDINATEURS_TESTES.map((o) => (
-                <tr><td>{o.ticket ? <a href={`${DEPOT}/issues/${o.ticket}`}>{o.modele}</a> : <strong>{o.modele}</strong>}{o.par && <small><br />Essai de {o.par}</small>}</td>{[o.memoire, o.version, o.demarrage, o.wifi, o.son, o.veille, o.secureBoot].map((x) => <td>{x ?? "Non précisé"}</td>)}</tr>
+                <tr><td>{o.ticket ? <a href={`${DEPOT}/issues/${o.ticket}`}>{o.modele}</a> : <strong>{o.modele}</strong>}{o.par && <small><br />Essai de <a href="/communaute#merci">{o.par}</a></small>}</td>{[o.memoire, o.version, o.demarrage, o.wifi, o.son, o.veille, o.secureBoot].map((x) => <td>{x ?? "Non précisé"}</td>)}</tr>
               ))}
             </tbody>
           </table></div>
