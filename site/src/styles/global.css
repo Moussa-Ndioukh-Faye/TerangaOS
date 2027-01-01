@@ -414,3 +414,21 @@ summary { list-style-position: inside; }
 .section--sable code { background: rgb(28 20 16 / 7%); }
 .section--sable pre code, .section--nuit pre code { background: none; }
 .section--sable .services code { background: var(--fond-carte); }
+
+/* Nombre de téléchargements */
+.compteur { margin-bottom: 2rem; }
+.total-iso { text-align: center; margin: 1.75rem 0 0; }
+.tableau-compteur td, .compteur strong { font-variant-numeric: tabular-nums; }
+.tableau-compteur th:nth-child(n+3), .tableau-compteur td:nth-child(n+3) { text-align: right; }
+
+/* Avis d'un utilisateur, publié avec son accord */
+.avis { max-width: 820px; margin: 3.5rem auto 0; text-align: center; }
+.avis blockquote { margin: 0; }
+.avis blockquote p { font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.35; font-weight: 600; margin: 0; }
+.avis blockquote p::before { content: "« "; }
+.avis blockquote p::after { content: " »"; }
+.avis figcaption { margin-top: 1rem; }
+
+/* Tableau large : il défile dans son cadre sur un téléphone */
+.defile { overflow-x: auto; }
+.defile table { min-width: 720px; }

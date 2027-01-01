@@ -13,9 +13,26 @@
   };
   const date = (iso) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
-  fetch(api + "/releases?per_page=10", { headers: { Accept: "application/vnd.github+json" } })
+  fetch(api + "/releases?per_page=100", { headers: { Accept: "application/vnd.github+json" } })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
     .then((versions) => {
+      const total = document.querySelector("[data-total-iso]");
+      if (total) {
+        // Les premières versions étaient en deux morceaux : on compte le premier
+        const n = versions.filter((v) => !v.draft).flatMap((v) => v.assets)
+          .reduce((s, a) => s + (/-(core|cyber)-amd64\.iso(\.part0)?$/.test(a.name) ? a.download_count : 0), 0);
+        const afficher = (nombre, texte) => {
+          total.querySelector("strong").textContent = nombre.toLocaleString("fr-FR");
+          total.querySelector("span").textContent = texte;
+          total.hidden = false;
+        };
+        if (n) {
+          fetch("/api/telechargements-ia")
+            .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+            .then((d) => afficher(Object.values(d.versions).reduce((s, x) => s + x, n), "téléchargements"))
+            .catch(() => afficher(n, "téléchargements de Core et Cyber"));
+        }
+      }
       const version = versions.find((v) => !v.draft && v.assets && v.assets.some((a) => /\.iso(\.part\d+)?$/.test(a.name)));
       if (!version) return;
       const info = document.querySelector("[data-version-info]");

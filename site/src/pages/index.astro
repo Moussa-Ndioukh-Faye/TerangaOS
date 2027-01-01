@@ -28,9 +28,9 @@ const usages = [
   { icone: "serveur", titre: "Serveur", texte: "Vos applications en ligne avec git push, des sites et des fichiers partagés.", lien: "/serveur", action: "Découvrir le serveur" },
 ];
 const fenetres = [
-  { id: "atelier", texte: "Des outils pour créer", alt: "Application Atelier : outils de développement à ouvrir ou à installer en un clic", hauteur: 628 },
-  { id: "services", texte: "Les services du pays", alt: "Application Services Sénégal : numéros d'urgence et services en ligne", hauteur: 672 },
-  { id: "geany", texte: "Un éditeur de code", alt: "Éditeur de code Geany ouvert sur un programme", hauteur: 679 },
+  { id: "atelier", texte: "Des outils pour créer", alt: "Application Atelier : outils de développement à ouvrir ou à installer en un clic", hauteur: 630 },
+  { id: "services", texte: "Les services du pays", alt: "Application Services Sénégal : numéros d'urgence et services en ligne", hauteur: 674 },
+  { id: "geany", texte: "Un éditeur de code", alt: "Éditeur de code Geany ouvert sur un programme", hauteur: 681 },
 ];
 ---
 <Base
@@ -52,7 +52,7 @@ const fenetres = [
     </div>
     <div class="conteneur demo" data-demo>
       <div class="demo__ecran">
-        <img class="demo__bureau" src="/images/demo-bureau-1600.webp" srcset="/images/demo-bureau-800.webp 800w, /images/demo-bureau-1600.webp 1600w" sizes="(max-width: 1180px) 100vw, 1100px" alt="Bureau de TérangaOS : un baobab au coucher du soleil, le dock à gauche, l'état du système à droite" width="1600" height="900" fetchpriority="high" />
+        <img class="demo__bureau" src="/images/demo-bureau-1600.webp" srcset="/images/demo-bureau-800.webp 800w, /images/demo-bureau-1600.webp 1600w" sizes="(max-width: 1180px) 100vw, 1100px" alt="Bureau de TérangaOS : un baobab au coucher du soleil, le dock en bas, l'heure et l'état de l'ordinateur à droite" width="1600" height="900" fetchpriority="high" />
         {fenetres.map((f, n) => (
           <img class={`demo__fenetre${n === 0 ? " visible" : ""}`} src={`/images/demo-${f.id}.webp`} alt={f.alt} width="960" height={f.hauteur} decoding="async" />
         ))}
@@ -85,7 +85,7 @@ const fenetres = [
       <div class="alterne">
         <div>
           <h2 id="titre-quotidien">Vos repères dès la première minute</h2>
-          <p>Le dock à gauche, ou une barre en bas comme sous Windows. Le style devient clair le jour et sombre le soir. Chaque application porte son nom, on ne cherche pas.</p>
+          <p>Le dock en bas, ou une barre comme sous Windows. Le style devient clair le jour et sombre le soir. Un dossier jaune, un calendrier, une calculatrice : chaque icône se reconnaît, et son nom est écrit dessous.</p>
           <ul class="liste-coches">
             <li>Des milliers d'applications dans Logiciels</li>
             <li>Word et Excel s'ouvrent avec LibreOffice, en un clic dans Atelier</li>
@@ -93,7 +93,7 @@ const fenetres = [
           </ul>
           <a href="/venir-de-windows">Venir de Windows</a>
         </div>
-        <img class="capture" src="/images/barre-v14-960.webp" srcset="/images/barre-v14-640.webp 640w, /images/barre-v14-960.webp 960w" sizes="(max-width: 860px) 100vw, 560px" alt="TérangaOS avec la barre en bas de l'écran et l'application Fichiers ouverte" width="960" height="540" loading="lazy" decoding="async" />
+        <img class="capture" src="/images/barre-v16-960.webp" srcset="/images/barre-v16-640.webp 640w, /images/barre-v16-960.webp 960w" sizes="(max-width: 860px) 100vw, 560px" alt="TérangaOS avec la barre en bas de l'écran et l'application Fichiers ouverte" width="960" height="540" loading="lazy" decoding="async" />
       </div>
       <div class="alterne alterne--inverse">
         <div>
@@ -102,7 +102,7 @@ const fenetres = [
           <p>Sur un partage de téléphone, le mode <strong>Économie de données</strong> arrête les téléchargements en arrière-plan.</p>
           <a href="/fonctionnalites">Toutes les fonctionnalités</a>
         </div>
-        <img class="capture" src="/images/calendrier-v13-960.webp" srcset="/images/calendrier-v13-640.webp 640w, /images/calendrier-v13-960.webp 960w" sizes="(max-width: 860px) 100vw, 560px" alt="Calendrier et notifications de TérangaOS, avec les jours fériés du Sénégal" width="960" height="600" loading="lazy" decoding="async" />
+        <img class="capture" src="/images/calendrier-v16-960.webp" srcset="/images/calendrier-v16-640.webp 640w, /images/calendrier-v16-960.webp 960w" sizes="(max-width: 860px) 100vw, 560px" alt="Calendrier et notifications de TérangaOS, avec les jours fériés du Sénégal" width="960" height="540" loading="lazy" decoding="async" />
       </div>
     </div>
   </section>
@@ -127,6 +127,10 @@ const fenetres = [
         <div><h3>Testé avant chaque sortie</h3><p>Chaque version est installée, démarrée et mise à jour automatiquement en machine virtuelle. Un seul échec bloque la publication.</p><a href="/materiel">Ordinateurs testés</a></div>
         <div><h3>Ouvert et vérifiable</h3><p>Tout le code est public, sous licence GPL. Pas de publicité, pas de pisteur, aucun compte obligatoire.</p><a href={DEPOT}>Voir le code sur GitHub</a></div>
       </div>
+      <figure class="avis">
+        <blockquote><p>Ça démarre assez vite, rien de lent. L'interface GNOME est dynamique et répond vite, même avec 4 Go de RAM.</p></blockquote>
+        <figcaption><strong>Jean Jacques Boucheret</strong>, <a href="https://technews365.fr/">Technews365</a>, sur son MSI CR70</figcaption>
+      </figure>
     </div>
   </section>
 
