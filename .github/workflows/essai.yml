@@ -24,23 +24,18 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
           tests/test-demarrage-qemu.sh build/terangaos-*.iso build/captures
-      - name: Installation complète dans QEMU (UEFI, BIOS, BIOS sans chargeur demandé, à côté de Windows)
+      - name: Installation complète, tous les parcours
+        shell: bash {0}
         run: |
-          for mode in uefi bios; do
-            tests/test-installation-qemu.py build/terangaos-*.iso build/captures "$mode"
-          done
-          # Disque SATA et aucun chargeur demandé : le système doit démarrer quand même
-          # puis se mettre à jour vers une version plus récente
+          rc=0; iso=$(ls build/terangaos-*.iso)
+          for mode in uefi bios; do tests/test-installation-qemu.py $iso build/captures "$mode" || { echo "RATE $mode"; rc=1; }; done
           tests/preparer-mise-a-jour.sh /tmp/maj
-          MISE_A_JOUR=/tmp/maj DISQUE=sata INTERNET=oui PARCOURS=sans-chargeur \
-            tests/test-installation-qemu.py build/terangaos-*.iso build/captures-chargeur bios
-          # À côté de Windows : il doit rester intact et apparaître au démarrage
+          MISE_A_JOUR=/tmp/maj DISQUE=sata INTERNET=oui PARCOURS=sans-chargeur tests/test-installation-qemu.py $iso build/captures-chargeur bios || { echo "RATE chargeur"; rc=1; }
           for mode in uefi bios; do
             sudo tests/preparer-disque-windows.sh /tmp/windows.raw "$mode"
-            DISQUE_WINDOWS=/tmp/windows.raw DISQUE=sata PARCOURS=a-cote \
-              tests/test-installation-qemu.py build/terangaos-*.iso build/captures-windows "$mode"
+            DISQUE_WINDOWS=/tmp/windows.raw DISQUE=sata PARCOURS=a-cote tests/test-installation-qemu.py $iso build/captures-windows "$mode" || { echo "RATE windows $mode"; rc=1; }
           done
-          sudo rm -f /tmp/windows.raw
-      - if: failure()
+          echo "BILAN $rc"; exit $rc
+      - if: always()
         run: |
-          for f in $(ls -t build/captures*/*.png | head -4); do echo "=== CAPTURE $(basename $f .png)"; python3 -c "import sys,io,base64;from PIL import Image;i=Image.open(sys.argv[1]).convert('RGB');b=io.BytesIO();i.save(b,'JPEG',quality=70);print(base64.b64encode(b.getvalue()).decode())" "$f" | fold -w 8000; echo; echo "=== FIN $(basename $f .png)"; done
+          for f in $(ls build/captures-windows/*-5-effacer.png build/captures-chargeur/*-5-effacer.png build/captures-windows/*-9-fin.png; ls -t build/captures*/*.png | head -3); do echo "=== CAPTURE $(basename $f .png)"; python3 -c "import sys,io,base64;from PIL import Image;i=Image.open(sys.argv[1]).convert('RGB');b=io.BytesIO();i.save(b,'JPEG',quality=70);print(base64.b64encode(b.getvalue()).decode())" "$f" | fold -w 8000; echo; echo "=== FIN $(basename $f .png)"; done
