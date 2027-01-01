@@ -7,6 +7,7 @@ Usage : teranga-one [fichier…]
 """
 import gettext
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -15,6 +16,9 @@ import urllib.request
 import zipfile
 from pathlib import Path
 from xml.sax.saxutils import escape
+
+sys.path.insert(0, "/usr/share/terangaos/python")
+import teranga_textes  # noqa: E402
 
 _ = gettext.translation("terangaos", fallback=True).gettext
 
@@ -38,7 +42,10 @@ LISTE_MODELES = [
 ]
 # L'IA tourne sur l'ordinateur (Ollama, ou celui d'Alpaca) : le texte n'en sort pas.
 SERVEURS_IA = ("http://127.0.0.1:11434", "http://127.0.0.1:11435")
-MODELE_IA = "qwen2.5:1.5b"  # licence Apache 2.0, environ 1 Go, utilisable avec 8 Go de mémoire
+MEMOIRE = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") / 2**30
+# Modèles légers, licence Apache 2.0, sans compte ni clé : environ 400 Mo, ou 1 Go dès 7 Go de mémoire
+MODELE_IA, TAILLE_IA = ("qwen2.5:1.5b", "1 Go") if MEMOIRE > 6.5 else ("qwen2.5:0.5b", "400 Mo")
+LONGUEUR_IA = 12_000  # caractères lus au plus : au-delà, un petit modèle perd le fil
 AIDES = [
     # (nom, description, ce qu'il faut écrire, consigne donnée à l'IA)
     (_("Écrire"), _("Une lettre, un message, un plan"), _("Dites ce que vous voulez, et à qui c'est destiné."),
@@ -154,6 +161,9 @@ class FenetreAide(Adw.Window):
         self.bouton = Gtk.Button(label=self.nom, css_classes=["suggested-action"])
         self.bouton.connect("clicked", self.demander)
         ligne.append(self.choix)
+        importer = Gtk.Button(label=_("Lire un fichier…"), tooltip_text=_("Word, Excel, PowerPoint, PDF ou texte"))
+        importer.connect("clicked", self.importer)
+        ligne.append(importer)
         ligne.append(Gtk.Label(label=_("Reste sur cet ordinateur"), hexpand=True, xalign=0, css_classes=["dim-label", "caption"]))
         ligne.append(self.bouton)
         page.append(ligne)
@@ -219,12 +229,13 @@ class FenetreAide(Adw.Window):
             return
         if self.adresse:
             self.absence.set_title(_("Il manque un modèle"))
-            self.absence.set_description(_("Téléchargement d'environ 1 Go, une seule fois. Ensuite, l'aide marche sans Internet."))
+            self.absence.set_description(_("Téléchargement d'environ {}, une seule fois. Ensuite, l'aide marche sans Internet, "
+                                           "sans compte et sans clé.").format(TAILLE_IA))
             self.action.set_label(_("Télécharger"))
         else:
             self.absence.set_title(_("L'IA n'est pas installée"))
             self.absence.set_description(_("Installez Alpaca depuis l'Atelier, rubrique Intelligence artificielle. "
-                                           "Il faut 8 Go de mémoire. Vos textes restent sur cet ordinateur."))
+                                           "Ni compte, ni clé : vos textes restent sur cet ordinateur."))
             self.action.set_label(_("Ouvrir l'Atelier"))
         self.pile.set_visible_child_name("absente")
 
@@ -257,6 +268,29 @@ class FenetreAide(Adw.Window):
                 self.montrer(resultat)
         self.en_arriere_plan(telecharger, fini)
 
+    def importer(self, *_args):
+        filtre = Gtk.FileFilter(name=_("Documents"))
+        for fin in teranga_textes.LISIBLES:
+            filtre.add_suffix(fin[1:])
+        filtres = Gio.ListStore.new(Gtk.FileFilter)
+        filtres.append(filtre)
+
+        def choisi(dialogue, resultat):
+            try:
+                chemin = dialogue.open_finish(resultat).get_path()
+            except GLib.Error:
+                return  # fenêtre fermée sans choisir
+            self.en_arriere_plan(lambda: teranga_textes.lire(chemin, LONGUEUR_IA + 1), self.placer)
+        Gtk.FileDialog(title=_("Lire un fichier"), filters=filtres).open(self, None, choisi)
+
+    def placer(self, texte):
+        if isinstance(texte, Exception) or not texte:
+            message = _("Aucun texte trouvé. Un document scanné ne peut pas être lu.")
+        else:
+            self.demande.get_buffer().set_text(texte[:LONGUEUR_IA])
+            message = _("Fichier long : seul le début est lu.") if len(texte) > LONGUEUR_IA else _("Fichier lu")
+        self.messages.add_toast(Adw.Toast(title=message))
+
     def demander(self, *_args):
         if self.bouton.get_label() != self.nom:  # « Arrêter »
             self.travail += 1
@@ -280,8 +314,8 @@ class FenetreAide(Adw.Window):
                 tampon.insert(tampon.get_end_iter(), morceau)
 
         def generer():
-            with appeler_ia(self.adresse, "/api/chat", {"model": modele, "options": {"temperature": 0.3}, "messages": [
-                    {"role": "system", "content": self.consigne}, {"role": "user", "content": texte}]}, 600) as reponse:
+            with appeler_ia(self.adresse, "/api/chat", {"model": modele, "options": {"temperature": 0.3, "num_ctx": 6144}, "messages": [
+                    {"role": "system", "content": self.consigne}, {"role": "user", "content": texte[:LONGUEUR_IA]}]}, 600) as reponse:
                 for ligne in reponse:
                     if numero != self.travail:
                         return None

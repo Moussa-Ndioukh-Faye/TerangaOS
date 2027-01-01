@@ -187,6 +187,12 @@ PRINCIPALES = {
         + '<rect x="22" y="28" width="84" height="9" rx="4.500" fill="#fff"/><rect x="22" y="33" width="84" height="4" rx="2" fill="#7c120c" fill-opacity=".16"/>'
         '<path d="M50 48a13 13 0 1 0 13 13H50z" fill="#c0241b"/><path d="M54 44a13 13 0 0 1 13 13H54z" fill="#ff9a8d"/>'
         '<path d="M75 50h17M75 60h17M75 70h10" stroke="#d6aaa5" stroke-width="4" stroke-linecap="round"/>'),
+    "teranga-ranger": tuile("#2fb3a6", "#0b6c66",
+        '<path d="M27 52a7 7 0 0 1 7-7h17a7 7 0 0 1 5 2l6 7h32a7 7 0 0 1 7 7v32H27z" fill="#ee8b0d"/>'
+        + ombre('<rect x="42" y="26" width="38" height="46" rx="6" fill="url(#b)"/>', 3, ".2")
+        + '<path d="M50 38h22M50 47h22" stroke="#9cc9c4" stroke-width="4" stroke-linecap="round"/>'
+        + ombre('<rect x="27" y="62" width="74" height="41" rx="8" fill="url(#o)"/>', 3, ".2")
+        + '<path d="M52 82l9 9 16-17" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'),
     "teranga-aide": tuile("#a368f2", "#5620ad",
         feuille(33, 32, '<path d="M10 18h16M10 30h30M10 41h34M10 52h18" stroke="#b9a5dc" stroke-width="4" stroke-linecap="round"/>', "#ddd2ef")
         + ombre(f'<path transform="translate(85 39) scale(1.350)" d="{ETINCELLE}" fill="#ffd25c"/>', 2, ".2")
