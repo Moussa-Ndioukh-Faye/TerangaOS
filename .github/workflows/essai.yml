@@ -1,0 +1,46 @@
+name: Essai
+on: {push: {branches: ['essai/v16']}}
+permissions: {contents: read}
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy: {fail-fast: false, matrix: {variant: [core, cyber]}}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Libérer de l'espace disque
+        run: |
+          sudo timeout 300 rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache || true
+          sudo timeout 60 docker image prune -af || true
+          df -h /
+      - name: Construire l'ISO
+        run: |
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          ./build-docker.sh --variant "${{ matrix.variant }}"
+      - name: Tester le démarrage dans QEMU
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf python3-pil xorriso apt-utils ntfs-3g dosfstools
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
+          tests/test-demarrage-qemu.sh build/terangaos-*.iso build/captures
+      - name: Installation complète dans QEMU (UEFI, BIOS, BIOS sans chargeur demandé, à côté de Windows)
+        run: |
+          for mode in uefi bios; do
+            tests/test-installation-qemu.py build/terangaos-*.iso build/captures "$mode"
+          done
+          # Disque SATA et aucun chargeur demandé : le système doit démarrer quand même
+          # puis se mettre à jour vers une version plus récente
+          tests/preparer-mise-a-jour.sh /tmp/maj
+          MISE_A_JOUR=/tmp/maj DISQUE=sata INTERNET=oui PARCOURS=sans-chargeur \
+            tests/test-installation-qemu.py build/terangaos-*.iso build/captures-chargeur bios
+          # À côté de Windows : il doit rester intact et apparaître au démarrage
+          for mode in uefi bios; do
+            sudo tests/preparer-disque-windows.sh /tmp/windows.raw "$mode"
+            DISQUE_WINDOWS=/tmp/windows.raw DISQUE=sata PARCOURS=a-cote \
+              tests/test-installation-qemu.py build/terangaos-*.iso build/captures-windows "$mode"
+          done
+          sudo rm -f /tmp/windows.raw
+      - if: failure()
+        run: |
+          for f in $(ls -t build/captures*/*.png | head -4); do echo "=== CAPTURE $(basename $f .png)"; python3 -c "import sys,io,base64;from PIL import Image;i=Image.open(sys.argv[1]).convert('RGB');b=io.BytesIO();i.save(b,'JPEG',quality=70);print(base64.b64encode(b.getvalue()).decode())" "$f" | fold -w 8000; echo; echo "=== FIN $(basename $f .png)"; done
