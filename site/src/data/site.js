@@ -75,9 +75,12 @@ export const COMMANDE_SERVEUR = "wget -qO- https://terangaos.com/serveur.sh | su
 export const FIN_DEBIAN = "9 août 2028";
 export const FIN_DEBIAN_LTS = "30 juin 2030";
 
-// Un rapport par ordinateur essayé (ticket « Rapport de test matériel »)
-// { modele, version, demarrage, wifi, son, veille, secureBoot, ticket }
-export const ORDINATEURS_TESTES = [];
+// Un rapport par ordinateur essayé : ticket « Rapport de test matériel » ou message
+// reçu, avec l'accord de la personne. Ce qu'elle n'a pas dit reste « Non précisé ».
+// { modele, memoire, version, demarrage, wifi, son, veille, secureBoot, ticket | par }
+export const ORDINATEURS_TESTES = [
+  { modele: "MSI CR70", memoire: "4 Go", version: "1.5 IA", demarrage: "Oui, rapide", par: "Jean Jacques Boucheret" },
+];
 
 export const NAVIGATION = [
   {

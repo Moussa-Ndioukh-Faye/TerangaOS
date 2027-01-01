@@ -428,3 +428,7 @@ summary { list-style-position: inside; }
 .avis blockquote p::before { content: "« "; }
 .avis blockquote p::after { content: " »"; }
 .avis figcaption { margin-top: 1rem; }
+
+/* Tableau large : il défile dans son cadre sur un téléphone */
+.defile { overflow-x: auto; }
+.defile table { min-width: 720px; }
