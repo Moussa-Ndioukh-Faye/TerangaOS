@@ -14,8 +14,9 @@ version en ligne est sur <https://terangaos.com/documentation>.
 - **Installer un logiciel** : **Atelier** propose les plus utiles par métier.
   **Logiciels** contient tous les autres (paquets Debian et Flathub). Dans un
   terminal : `sudo apt install nom-du-paquet`.
-- **Menus de la barre du haut** : *Applications*, *Raccourcis* et *Système*
-  (réglages, économie de données, verrouillage, extinction).
+- **Menu Applications**, en haut à gauche : les logiciels par métier, vos dossiers,
+  le système (mise à jour, économie de données) et la place du dock.
+- **En haut à droite** : Wi-Fi, son, style sombre, verrouillage et extinction.
 
 ## 2. Raccourcis clavier
 
