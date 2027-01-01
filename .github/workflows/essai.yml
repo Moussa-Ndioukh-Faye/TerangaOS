@@ -1,0 +1,26 @@
+name: Essai
+on: {push: {branches: ['essai/ruban']}}
+permissions: {contents: read}
+jobs:
+  ruban:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - uses: actions/checkout@v7
+      - shell: bash {0}
+        run: |
+          export DEBIAN_FRONTEND=noninteractive; apt-get update -qq; apt-get install -y -qq --no-install-recommends libreoffice-writer libreoffice-gtk3 xvfb imagemagick x11-apps dbus-x11 python3 procps adwaita-icon-theme fonts-crosextra-carlito >/dev/null
+          ls -la /usr/lib/libreoffice/share/registry /etc/libreoffice/registry | head -40
+          grep -n "CONFIGURATION_LAYERS" -r /usr/lib/libreoffice/program/fundamentalrc /etc/libreoffice 2>/dev/null | cut -c1-500
+          cp config/includes.chroot/etc/libreoffice/registry/terangaos.xcd /etc/libreoffice/registry/
+          python3 - <<'P'
+          import re
+          s=open('/etc/libreoffice/registry/main.xcd').read()
+          for m in re.finditer(r'oor:name="ToolbarMode"[^>]*>',s): print('>>',m.start(),s[m.start():m.start()+900].replace('\n',' '))
+          P
+          cat > /tmp/v.sh <<'V'
+          soffice --norestore --nologo -n config/includes.chroot/usr/share/terangaos/modeles/rapport.docx & sleep 25; import -window root /tmp/ruban-$1.png; pkill soffice.bin; sleep 2
+          grep -a -o 'oor:path="[^"]*\(Toolbar\|notebook\)[^"]*".\{0,200\}' ~/.config/libreoffice/4/user/registrymodifications.xcu | head
+          V
+          export HOME=/root; for g in gtk3 gen; do rm -rf ~/.config/libreoffice; SAL_USE_VCLPLUGIN=$g xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session bash /tmp/v.sh $g 2>&1 | tail -12
+          echo "=== CAPTURE ruban-$g"; convert /tmp/ruban-$g.png -quality 70 /tmp/r.jpg; base64 -w 8000 /tmp/r.jpg; echo; echo "=== FIN ruban-$g"; done
