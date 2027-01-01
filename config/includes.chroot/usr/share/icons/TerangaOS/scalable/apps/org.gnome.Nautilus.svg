@@ -1,11 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
 <defs>
-<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa63d"/><stop offset="1" stop-color="#e8590c"/></linearGradient>
-<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d8"/><stop offset="1" stop-color="#f8dfae"/></linearGradient>
+<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb938"/><stop offset="1" stop-color="#f5930f"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e9e6e2"/></linearGradient>
+<clipPath id="c"><rect x="8" y="8" width="112" height="112" rx="28"/></clipPath>
 </defs>
 <rect x="8" y="12" width="112" height="112" rx="28" fill="#1b0d04" fill-opacity=".22"/>
 <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#f)"/>
+<path d="M26 38a7 7 0 0 1 7-7h19a7 7 0 0 1 5 2l6 7h33a7 7 0 0 1 7 7v40H26z" fill="#ee8b0d"/><rect x="33" y="44" width="62" height="24" rx="4" fill="#fff"/><g transform="translate(0 3)" opacity=".18"><rect x="26" y="53" width="77" height="48" rx="8" fill="#000"/></g><rect x="26" y="53" width="77" height="48" rx="8" fill="url(#o)"/><path d="M34 54.500h61" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
 <rect x="9" y="9" width="110" height="110" rx="27" fill="none" stroke="url(#r)" stroke-width="2"/>
-<g transform="translate(28 31) scale(.28125)" fill="#e8590c" fill-opacity=".55"><path d="M216,72H131.31L104,44.69A15.88,15.88,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.41,15.41,0,0,0,39.39,216h177.5A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40Z"/></g>
-<g transform="translate(28 28) scale(.28125)" fill="#fff"><path d="M216,72H131.31L104,44.69A15.88,15.88,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.41,15.41,0,0,0,39.39,216h177.5A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40Z"/></g>
 </svg>

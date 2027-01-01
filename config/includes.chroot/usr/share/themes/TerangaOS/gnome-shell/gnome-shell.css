@@ -1,80 +1,82 @@
-/* TérangaOS — thème GNOME Shell
- * Reprend le thème sombre officiel de GNOME Shell et ne change que les
- * couleurs : barre du haut et menus brun « terre de Djolof », accent orange.
- */
+/* TérangaOS — thème GNOME Shell sombre
+ * Généré par tools/branding/theme_shell.py : ne pas modifier à la main.
+ * Reprend le thème officiel de GNOME Shell et ne change que ses couleurs. */
 @import url("resource:///org/gnome/shell/theme/gnome-shell-dark.css");
 
-/* Barre du haut */
-#panel {
-  background-color: rgba(38, 19, 8, 0.94);
-  font-weight: bold;
+/* Barre du haut : trois pastilles posées sur le fond d'écran */
+#panel { background-color: transparent; box-shadow: none; height: 46px; font-weight: 600; font-size: 11pt; }
+#panel #panelLeft, #panel #panelCenter, #panel #panelRight {
+  background-color: rgba(26, 22, 24, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 13px;
+  margin-top: 8px;
 }
-#panel .panel-button { color: #f5edd8; }
-#panel .panel-button:hover,
-#panel .panel-button:active,
-#panel .panel-button:checked,
-#panel .panel-button:focus {
-  box-shadow: inset 0 0 0 100px rgba(242, 138, 30, 0.22);
+#panel #panelLeft { margin-left: 12px; }
+#panel #panelRight { margin-right: 12px; }
+#panel .panel-corner { -panel-corner-radius: 0; }
+#panel .panel-button, #panel .panel-button.clock-display .clock { color: #f3eee9; }
+#panel .panel-button { border-radius: 12px; }
+#panel .panel-button.clock-display:hover .clock, #panel .panel-button.clock-display:active .clock,
+#panel .panel-button.clock-display:checked .clock, #panel .panel-button.clock-display:focus .clock {
+  box-shadow: none;
+  background-color: transparent;
 }
+#panel .panel-button:hover, #panel .panel-button:active,
+#panel .panel-button:checked, #panel .panel-button:focus {
+  box-shadow: inset 0 0 0 100px rgba(232, 121, 26, 0.22);
+}
+#panel.unlock-screen #panelLeft, #panel.unlock-screen #panelCenter, #panel.unlock-screen #panelRight,
+#panel.login-screen #panelLeft, #panel.login-screen #panelCenter, #panel.login-screen #panelRight,
+#panel:overview #panelLeft, #panel:overview #panelCenter, #panel:overview #panelRight {
+  background-color: transparent;
+  border-color: transparent;
+}
+#panel.unlock-screen .panel-button, #panel.login-screen .panel-button,
+#panel:overview .panel-button, #panel:overview .panel-button.clock-display .clock { color: #ffffff; }
 
 /* Menus, réglages rapides, calendrier, notifications */
-.popup-menu-content,
-.quick-settings,
-.quick-toggle-menu,
-.candidate-popup-content,
-.osd-window,
-.modal-dialog {
-  background-color: #3a2010;
-  color: #fdf3e4;
-  border: 1px solid rgba(242, 158, 70, 0.28);
+.popup-menu-content, .quick-settings, .quick-toggle-menu, .candidate-popup-content, .osd-window, .modal-dialog {
+  background-color: #2a2527;
+  color: #f3eee9;
+  border: 1px solid rgba(255, 255, 255, 0.10);
 }
-.quick-toggle-menu { background-color: #4a2a16; }
-.popup-sub-menu { background-color: #4a2a16; }
-.popup-menu-item:hover, .popup-menu-item:focus, .popup-menu-item:selected { background-color: rgba(242, 138, 30, 0.24); color: #fff6e8; }
-.message,
-.events-button,
-.world-clocks-button,
-.weather-button,
-.notification-banner {
-  background-color: #4a2a16;
-  color: #fdf3e4;
+.popup-menu-content, .quick-settings { border-radius: 20px; }
+.quick-toggle-menu, .popup-sub-menu { background-color: #383235; color: #f3eee9; }
+.popup-menu-item, .popup-menu-item:insensitive { color: #f3eee9; }
+.popup-menu-item:insensitive { color: rgba(243, 238, 233, 0.45); }
+.popup-menu-item:hover, .popup-menu-item:focus, .popup-menu-item:selected {
+  background-color: rgba(232, 121, 26, 0.20);
+  color: #f3eee9;
 }
-.message:hover, .message:focus,
-.events-button:hover, .world-clocks-button:hover, .weather-button:hover { background-color: #5c3820; }
-.quick-toggle,
-.quick-menu-toggle .quick-toggle,
-.quick-menu-toggle .quick-toggle-arrow,
-.quick-settings .icon-button { background-color: #56341d; color: #fdf3e4; }
-.quick-toggle:hover, .quick-menu-toggle .quick-toggle:hover,
-.quick-menu-toggle .quick-toggle-arrow:hover, .quick-settings .icon-button:hover { background-color: #6a4327; }
-.quick-toggle:checked,
-.quick-menu-toggle .quick-toggle:checked,
-.quick-menu-toggle .quick-toggle-arrow:checked {
-  background-color: #e8851c;
+.message, .events-button, .world-clocks-button, .weather-button, .notification-banner {
+  background-color: #383235;
+  color: #f3eee9;
+}
+.message:hover, .message:focus, .events-button:hover, .world-clocks-button:hover, .weather-button:hover { background-color: #463f42; }
+.quick-toggle, .quick-menu-toggle .quick-toggle, .quick-menu-toggle .quick-toggle-arrow, .quick-settings .icon-button {
+  background-color: #383235;
+  color: #f3eee9;
+}
+.quick-toggle:hover, .quick-menu-toggle .quick-toggle:hover, .quick-menu-toggle .quick-toggle-arrow:hover,
+.quick-settings .icon-button:hover { background-color: #463f42; }
+.quick-toggle:checked, .quick-menu-toggle .quick-toggle:checked, .quick-menu-toggle .quick-toggle-arrow:checked {
+  background-color: #c25d0c;
   color: #ffffff;
 }
-.quick-toggle:checked:hover,
-.quick-menu-toggle .quick-toggle:checked:hover { background-color: #f29a35; color: #ffffff; }
-.calendar .calendar-day,
-.calendar .calendar-day-heading,
-.calendar .calendar-month-header .calendar-month-label { background-color: transparent; color: #fdf3e4; }
-.calendar .calendar-day-heading { color: #d9b78f; }
-.calendar .calendar-day.calendar-other-month { color: rgba(253, 243, 228, 0.42); }
-.calendar .calendar-month-header .pager-button,
-.message-list .button,
-.message-list-clear-button,
-.message-list-controls .button,
-.message .message-header .message-close-button,
-.message .message-header .message-expand-button,
-.modal-dialog-linked-button { background-color: #5c3820; color: #fdf3e4; }
-.datemenu-today-button, .datemenu-today-button .day-label, .datemenu-today-button .date-label { color: #fdf3e4; }
-.calendar .calendar-day.calendar-today,
-.calendar .calendar-day.calendar-today:hover { background-color: #e8851c; color: #ffffff; }
-.calendar .calendar-day:hover { background-color: rgba(242, 138, 30, 0.24); }
-.slider { -barlevel-active-background-color: #f0921f; -barlevel-background-color: #6a4327; color: #f0921f; }
-.toggle-switch:checked { background-color: #e8851c; }
+.quick-toggle:checked:hover, .quick-menu-toggle .quick-toggle:checked:hover { background-color: #d2660f; color: #ffffff; }
+.calendar .calendar-day, .calendar .calendar-day-heading,
+.calendar .calendar-month-header .calendar-month-label { background-color: transparent; color: #f3eee9; }
+.calendar .calendar-day-heading { color: #b9afa9; }
+.calendar .calendar-day.calendar-other-month { color: rgba(243, 238, 233, 0.45); }
+.calendar .calendar-month-header .pager-button, .message-list .button, .message-list-clear-button,
+.message-list-controls .button, .message .message-header .message-close-button,
+.message .message-header .message-expand-button, .modal-dialog-linked-button { background-color: #383235; color: #f3eee9; }
+.datemenu-today-button, .datemenu-today-button .day-label, .datemenu-today-button .date-label { color: #f3eee9; }
+.calendar .calendar-day.calendar-today, .calendar .calendar-day.calendar-today:hover { background-color: #c25d0c; color: #ffffff; }
+.calendar .calendar-day:hover { background-color: rgba(232, 121, 26, 0.22); }
+.slider { -barlevel-active-background-color: #e8791a; -barlevel-background-color: #4a4346; color: #e8791a; }
+.toggle-switch:checked { background-color: #c25d0c; }
 
 /* Vue d'ensemble et lanceur d'applications */
-.search-entry:focus { border-color: #e07a1f; }
-.app-well-app:hover .overview-icon,
-.grid-search-result:hover .overview-icon { background-color: rgba(242, 138, 30, 0.18); }
+.search-entry:focus { border-color: #e8791a; }
+.app-well-app:hover .overview-icon, .grid-search-result:hover .overview-icon { background-color: rgba(232, 121, 26, 0.18); }

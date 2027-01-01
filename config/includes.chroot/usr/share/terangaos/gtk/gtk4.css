@@ -1,46 +1,44 @@
-/* TérangaOS — couleurs des applications GNOME, claires (crème) et sombres (brun).
+/* TérangaOS — couleurs des applications GNOME, claires et sombres.
  * Généré par tools/branding/couleurs_fenetres.py : ne pas modifier à la main.
  * Relié depuis ~/.config/gtk-4.0/gtk.css par l'extension terangaos-shell. */
 :root {
-  --accent-color: rgb(from var(--thumbnail-bg-color) calc(259.6818 + r * -0.25758) calc(179.1364 + r * -0.31818) calc(92.4242 + r * -0.32323) / 1);
-  --accent-bg-color: #e07a1f;
+  --accent-color: rgb(from var(--thumbnail-bg-color) calc(263.7121 + r * -0.32828) calc(182.5909 + r * -0.37879) calc(92.4242 + r * -0.32323) / 1);
+  --accent-bg-color: #d2660f;
   --accent-fg-color: #ffffff;
-  --headerbar-bg-color: rgb(from var(--thumbnail-bg-color) calc(50.8182 + r * 0.09091) calc(29.1212 + r * 0.05051) calc(12.9848 + r * 0.03535) / 1);
-  --headerbar-fg-color: #fdf3e4;
-  --headerbar-backdrop-color: rgb(from var(--thumbnail-bg-color) calc(32.7576 + r * 0.23232) calc(17.3636 + r * 0.15152) calc(6.2424 + r * 0.10101) / 1);
-  --headerbar-border-color: #fdf3e4;
-  --headerbar-shade-color: rgba(30,15,5,0.30);
-  --window-bg-color: rgb(from var(--thumbnail-bg-color) calc(-25.0303 + r * 1.07071) calc(-43.0455 + r * 1.10606) calc(-52.7576 + r * 1.10101) / 1);
-  --window-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.4242 + r * -0.98990) calc(290.8636 + r * -1.01515) calc(271.2879 + r * -1.00505) / 1);
-  --view-bg-color: rgb(from var(--thumbnail-bg-color) calc(-36.7727 + r * 1.13636) calc(-51.7879 + r * 1.17172) calc(-59.7879 + r * 1.17172) / 1);
-  --view-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.4242 + r * -0.98990) calc(290.8636 + r * -1.01515) calc(271.2879 + r * -1.00505) / 1);
-  --sidebar-bg-color: rgb(from var(--thumbnail-bg-color) calc(-8.2727 + r * 0.96970) calc(-31.0000 + r * 1.00000) calc(-42.8485 + r * 0.97980) / 1);
-  --sidebar-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.4242 + r * -0.98990) calc(290.8636 + r * -1.01515) calc(271.2879 + r * -1.00505) / 1);
-  --sidebar-backdrop-color: rgb(from var(--thumbnail-bg-color) calc(-15.8636 + r * 1.01515) calc(-36.8788 + r * 1.05051) calc(-48.3030 + r * 1.04040) / 1);
-  --secondary-sidebar-bg-color: rgb(from var(--thumbnail-bg-color) calc(-15.8636 + r * 1.01515) calc(-36.8788 + r * 1.05051) calc(-48.3030 + r * 1.04040) / 1);
-  --secondary-sidebar-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.4242 + r * -0.98990) calc(290.8636 + r * -1.01515) calc(271.2879 + r * -1.00505) / 1);
-  --card-bg-color: rgb(from var(--thumbnail-bg-color) 255 calc(217.8030 + r * 0.12626) calc(168.3030 + r * 0.29293) / calc(-0.1977 + r * 0.00470));
-  --card-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.4242 + r * -0.98990) calc(290.8636 + r * -1.01515) calc(271.2879 + r * -1.00505) / 1);
-  --dialog-bg-color: rgb(from var(--thumbnail-bg-color) calc(-10.8636 + r * 1.01515) calc(-35.3182 + r * 1.07576) calc(-48.8939 + r * 1.08586) / 1);
-  --dialog-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.4242 + r * -0.98990) calc(290.8636 + r * -1.01515) calc(271.2879 + r * -1.00505) / 1);
-  --popover-bg-color: rgb(from var(--thumbnail-bg-color) calc(-1.2879 + r * 1.00505) calc(-30.7576 + r * 1.10101) calc(-50.6364 + r * 1.15152) / 1);
-  --popover-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.4242 + r * -0.98990) calc(290.8636 + r * -1.01515) calc(271.2879 + r * -1.00505) / 1);
-  --overview-bg-color: rgb(from var(--thumbnail-bg-color) calc(-8.2727 + r * 0.96970) calc(-31.0000 + r * 1.00000) calc(-42.8485 + r * 0.97980) / 1);
-  --overview-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.4242 + r * -0.98990) calc(290.8636 + r * -1.01515) calc(271.2879 + r * -1.00505) / 1);
+  --headerbar-bg-color: rgb(from var(--thumbnail-bg-color) calc(-30.9091 + r * 1.12121) calc(-36.0606 + r * 1.14141) calc(-33.4848 + r * 1.13131) / 1);
+  --headerbar-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.7424 + r * -1.06566) calc(299.0303 + r * -1.07071) calc(293.7424 + r * -1.06566) / 1);
+  --headerbar-backdrop-color: rgb(from var(--thumbnail-bg-color) calc(-34.6212 + r * 1.11616) calc(-37.9091 + r * 1.12121) calc(-35.7576 + r * 1.10101) / 1);
+  --headerbar-border-color: rgb(from var(--thumbnail-bg-color) calc(303.7424 + r * -1.06566) calc(299.0303 + r * -1.07071) calc(293.7424 + r * -1.06566) / 1);
+  --headerbar-shade-color: rgb(from var(--thumbnail-bg-color) calc(-9.2121 + r * 0.16162) calc(-7.4848 + r * 0.13131) calc(-6.3333 + r * 0.11111) / calc(0.4348 + r * -0.00131));
+  --window-bg-color: rgb(from var(--thumbnail-bg-color) calc(-29.4697 + r * 1.09596) calc(-34.0455 + r * 1.10606) calc(-30.6061 + r * 1.08081) / 1);
+  --window-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.7424 + r * -1.06566) calc(299.0303 + r * -1.07071) calc(293.7424 + r * -1.06566) / 1);
+  --view-bg-color: rgb(from var(--thumbnail-bg-color) calc(-38.6364 + r * 1.15152) calc(-42.5000 + r * 1.16667) calc(-41.2121 + r * 1.16162) / 1);
+  --view-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.7424 + r * -1.06566) calc(299.0303 + r * -1.07071) calc(293.7424 + r * -1.06566) / 1);
+  --sidebar-bg-color: rgb(from var(--thumbnail-bg-color) calc(-16.1515 + r * 1.02020) calc(-21.7273 + r * 1.03030) calc(-17.7121 + r * 0.99495) / 1);
+  --sidebar-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.7424 + r * -1.06566) calc(299.0303 + r * -1.07071) calc(293.7424 + r * -1.06566) / 1);
+  --sidebar-backdrop-color: rgb(from var(--thumbnail-bg-color) calc(-22.1667 + r * 1.05556) calc(-26.7424 + r * 1.06566) calc(-23.0152 + r * 1.03535) / 1);
+  --secondary-sidebar-bg-color: rgb(from var(--thumbnail-bg-color) calc(-22.1667 + r * 1.05556) calc(-26.7424 + r * 1.06566) calc(-23.0152 + r * 1.03535) / 1);
+  --secondary-sidebar-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.7424 + r * -1.06566) calc(299.0303 + r * -1.07071) calc(293.7424 + r * -1.06566) / 1);
+  --card-bg-color: rgb(from var(--thumbnail-bg-color) 255 255 255 / calc(-0.1977 + r * 0.00470));
+  --card-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.7424 + r * -1.06566) calc(299.0303 + r * -1.07071) calc(293.7424 + r * -1.06566) / 1);
+  --dialog-bg-color: rgb(from var(--thumbnail-bg-color) calc(-17.8788 + r * 1.05051) calc(-23.7424 + r * 1.06566) calc(-20.3030 + r * 1.04040) / 1);
+  --dialog-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.7424 + r * -1.06566) calc(299.0303 + r * -1.07071) calc(293.7424 + r * -1.06566) / 1);
+  --popover-bg-color: rgb(from var(--thumbnail-bg-color) calc(-9.0152 + r * 1.03535) calc(-16.7424 + r * 1.06566) calc(-12.8788 + r * 1.05051) / 1);
+  --popover-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.7424 + r * -1.06566) calc(299.0303 + r * -1.07071) calc(293.7424 + r * -1.06566) / 1);
+  --overview-bg-color: rgb(from var(--thumbnail-bg-color) calc(-16.1515 + r * 1.02020) calc(-21.7273 + r * 1.03030) calc(-17.7121 + r * 0.99495) / 1);
+  --overview-fg-color: rgb(from var(--thumbnail-bg-color) calc(303.7424 + r * -1.06566) calc(299.0303 + r * -1.07071) calc(293.7424 + r * -1.06566) / 1);
 }
 
-/* Barre de titre brune, y compris au-dessus des panneaux latéraux */
-headerbar, .top-bar, toolbarview > .top-bar {
-  background-color: var(--headerbar-bg-color);
-  background-image: none;
-  color: #fdf3e4;
-}
-toolbarview > .top-bar headerbar { background: none; }
-headerbar:backdrop { color: rgba(253, 243, 228, 0.75); }
-/* Élément choisi dans les panneaux latéraux : orange plein */
+/* Barre de titre de la couleur de la fenêtre, et panneau latéral d'un seul tenant */
+headerbar, .top-bar, toolbarview > .top-bar { background-image: none; box-shadow: none; }
+/* Élément choisi dans les panneaux latéraux : orange doux, texte toujours lisible */
 .navigation-sidebar > row:selected,
 .sidebar-pane row:selected,
 placessidebar row:selected {
-  background-color: #e07a1f;
-  color: #ffffff;
+  background-color: alpha(#e8791a, 0.24);
+  color: inherit;
+  font-weight: 600;
 }
+/* Boutons de fenêtre : symboles connus (réduire, agrandir, fermer), fermer en orange */
+windowcontrols > button.close > image { background-color: #d2660f; color: #ffffff; }
+windowcontrols > button.close:hover > image { background-color: #b4560a; }

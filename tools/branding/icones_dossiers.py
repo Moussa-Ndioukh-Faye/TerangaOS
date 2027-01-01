@@ -22,17 +22,17 @@ MOTIFS = {
 }
 DOSSIER = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
 <defs>
-<linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9791c"/><stop offset="1" stop-color="#b85d0d"/></linearGradient>
-<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbbd62"/><stop offset="1" stop-color="#ee9330"/></linearGradient>
+<linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ee9a1a"/><stop offset="1" stop-color="#d57908"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc24d"/><stop offset="1" stop-color="#f9a11b"/></linearGradient>
 </defs>
 <path d="M12 28a8 8 0 0 1 8-8h27a8 8 0 0 1 6 3l7 8h48a8 8 0 0 1 8 8v60H12z" fill="url(#a)"/>
 <rect x="10" y="44" width="108" height="66" rx="9" fill="url(#b)"/>
-<path d="M19 44.700h90" stroke="#ffe0ae" stroke-width="1.500" stroke-linecap="round"/>
+<path d="M19 44.700h90" stroke="#ffe9bf" stroke-width="1.500" stroke-linecap="round"/>
 <g fill="{couleur}" opacity=".88">{motif}</g>
 </svg>
 """
 BUREAU = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbbd62"/><stop offset="1" stop-color="#ee9330"/></linearGradient></defs>
+<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc24d"/><stop offset="1" stop-color="#f9a11b"/></linearGradient></defs>
 <path d="M54 90h20l4 18H50z" fill="#b85d0d"/><rect x="38" y="105" width="52" height="8" rx="4" fill="#8f4508"/>
 <rect x="10" y="18" width="108" height="76" rx="9" fill="#8f4508"/><rect x="17" y="25" width="94" height="62" rx="4" fill="url(#b)"/>
 <path d="M17 74c20-12 34 4 52-6s28-8 42-3v18a4 4 0 0 1-4 4H21a4 4 0 0 1-4-4z" fill="#b85d0d" opacity=".55"/><circle cx="84" cy="46" r="9" fill="#fff0d2"/>

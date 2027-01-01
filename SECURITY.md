@@ -4,6 +4,7 @@
 
 | Version | Correctifs de sécurité |
 | :--- | :--- |
+| 1.6 « Djolof » | Oui |
 | 1.5 « Djolof » | Oui |
 | 1.4 et 1.4.1 « Djolof » | Oui |
 | 1.3 « Djolof » | Oui |

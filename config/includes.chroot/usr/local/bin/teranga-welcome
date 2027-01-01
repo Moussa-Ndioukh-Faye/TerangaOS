@@ -115,25 +115,28 @@ class WelcomeWindow(Adw.ApplicationWindow):
 
         choix = Adw.PreferencesGroup(title=_("Où voulez-vous vos applications ?"),
                                      description=_("Le changement est immédiat, et vous pouvez revenir en arrière ici."))
-        cartes = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, max_children_per_line=2,
-                             column_spacing=14, row_spacing=14, margin_top=6)
+        cartes = Gtk.Box(homogeneous=True, spacing=14, margin_top=6)
+        self.etroit.add_setter(cartes, "orientation", Gtk.Orientation.VERTICAL)
         try:
             actuelle = DISPOSITION.read_text(encoding="utf-8").strip()
         except OSError:
-            actuelle = "gauche"
+            actuelle = "flottant"
         premier = None
-        for valeur, titre in (("gauche", _("Dock à gauche")), ("bas", _("Barre en bas, comme Windows"))):
+        for valeur, titre in (("flottant", _("Dock en bas")), ("bas", _("Barre en bas, comme Windows")),
+                              ("gauche", _("Dock à gauche"))):
             contenu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
             image = Gtk.Picture.new_for_filename(str(BRANDING / f"disposition-{valeur}.png"))
             image.set_can_shrink(True)
-            image.set_size_request(240, 142)
+            image.set_content_fit(Gtk.ContentFit.CONTAIN)
+            contenu.set_size_request(150, -1)
+            image.set_size_request(150, 89)
             contenu.append(image)
             contenu.append(Gtk.Label(label=titre, wrap=True, css_classes=["heading"]))
             bouton = Gtk.ToggleButton(child=contenu, group=premier, active=valeur == actuelle,
                                       css_classes=["flat", "teranga-choix"])
             bouton.connect("toggled", self.changer_disposition, valeur)
             premier = premier or bouton
-            cartes.append(Gtk.FlowBoxChild(child=bouton, focusable=False))
+            cartes.append(bouton)
         choix.add(cartes)
         page.append(choix)
 
