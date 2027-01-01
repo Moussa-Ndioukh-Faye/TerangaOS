@@ -21,7 +21,17 @@
         // Les premières versions étaient en deux morceaux : on compte le premier
         const n = versions.filter((v) => !v.draft).flatMap((v) => v.assets)
           .reduce((s, a) => s + (/-(core|cyber)-amd64\.iso(\.part0)?$/.test(a.name) ? a.download_count : 0), 0);
-        if (n) { total.querySelector("strong").textContent = n.toLocaleString("fr-FR"); total.hidden = false; }
+        const afficher = (nombre, texte) => {
+          total.querySelector("strong").textContent = nombre.toLocaleString("fr-FR");
+          total.querySelector("span").textContent = texte;
+          total.hidden = false;
+        };
+        if (n) {
+          fetch("/api/telechargements-ia")
+            .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+            .then((d) => afficher(Object.values(d.versions).reduce((s, x) => s + x, n), "téléchargements"))
+            .catch(() => afficher(n, "téléchargements de Core et Cyber"));
+        }
       }
       const version = versions.find((v) => !v.draft && v.assets && v.assets.some((a) => /\.iso(\.part\d+)?$/.test(a.name)));
       if (!version) return;

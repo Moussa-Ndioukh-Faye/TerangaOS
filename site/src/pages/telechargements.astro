@@ -4,13 +4,13 @@ import { DEPOT_API, VERSIONS_GITHUB, SOURCEFORGE } from "../data/site.js";
 ---
 <Base
   titre="Nombre de téléchargements"
-  description="Combien de fois les images ISO de TérangaOS ont été téléchargées, version par version, avec les chiffres publics de GitHub."
+  description="Combien de fois les images ISO de TérangaOS ont été téléchargées, version par version, avec les chiffres publics de GitHub et de SourceForge."
   scripts={["/js/telechargements.js"]}
 >
   <header class="entete-page">
     <div class="conteneur">
       <h1>Nombre de téléchargements</h1>
-      <p class="chapeau">Les chiffres publics des ISO de TérangaOS, lus en direct sur GitHub.</p>
+      <p class="chapeau">Les chiffres publics des ISO de TérangaOS, lus sur GitHub et SourceForge.</p>
     </div>
   </header>
   <section class="section" data-compteur-api={DEPOT_API}>
@@ -22,17 +22,18 @@ import { DEPOT_API, VERSIONS_GITHUB, SOURCEFORGE } from "../data/site.js";
           <p><strong data-nombre="total"></strong> au total</p>
           <p><strong data-nombre="core"></strong> pour Core</p>
           <p><strong data-nombre="cyber"></strong> pour Cyber</p>
+          <p><strong data-nombre="ia"></strong> pour IA</p>
         </div>
+        <p class="encadre" data-sans-ia hidden>SourceForge ne répond pas pour le moment : la version IA n'est pas comptée dans ces totaux.</p>
         <h2>Par version</h2>
         <table class="tableau-compteur">
-          <thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Core</th><th scope="col">Cyber</th><th scope="col">Total</th></tr></thead>
+          <thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Core</th><th scope="col">Cyber</th><th scope="col">IA</th><th scope="col">Total</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
-      <h2>La version IA</h2>
-      <p>Elle est hébergée sur SourceForge, qui tient son propre compte : <a href={`${SOURCEFORGE}/stats/timeline`}>voir les téléchargements de la version IA</a>. Ils ne sont pas inclus dans le total ci-dessus.</p>
       <h2>Ce que ces chiffres veulent dire</h2>
       <p>Ils comptent les téléchargements, pas les personnes ni les ordinateurs installés. Une même personne peut télécharger plusieurs fois, et une seule clé USB peut servir à plusieurs ordinateurs.</p>
+      <p>Core et Cyber sont comptés en direct par <a href={VERSIONS_GITHUB}>GitHub</a>. La version IA, trop grande pour GitHub, est comptée par <a href={`${SOURCEFORGE}/stats/timeline`}>SourceForge</a>, avec quelques heures de retard. Un tiret veut dire que cette ISO n'existe pas pour cette version.</p>
     </div>
   </section>
 </Base>

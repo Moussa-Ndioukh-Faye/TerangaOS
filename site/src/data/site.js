@@ -3,6 +3,8 @@ export const VERSION = "1.6";
 export const NOM_CODE = "Djolof";
 // L'ISO IA est construite et envoyée à part (SourceForge) : elle peut suivre plus tard
 export const VERSION_IA = "1.5";
+// Versions de l'ISO IA envoyées sur SourceForge (nombre de téléchargements)
+export const VERSIONS_IA = [VERSION_IA, "1.4.1"];
 export const DATE_VERSION = "2027-01-01";
 export const COURRIEL = "contact@terangaos.com";
 export const DEPOT = "https://github.com/Moussa-Ndioukh-Faye/TerangaOS";
