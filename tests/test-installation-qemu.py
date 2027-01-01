@@ -205,15 +205,20 @@ for nom in ("2-emplacement", "3-clavier", "4-partitions"):
 m.clic(332, 205)  # « Effacer le disque » ; avec un autre système, « Installer à côté »
 time.sleep(3)
 if PARCOURS == "a-cote":
-    m.clic(898, 484 if mode == "uefi" else 475)  # la partition de Windows, à réduire
+    m.clic(898, 538 if mode == "uefi" else 530)  # la partition de Windows, à réduire
     time.sleep(3)
 if PARCOURS == "sans-chargeur":
-    m.clic(776, 609)  # « Emplacement du chargeur de démarrage » : dernier choix
+    m.clic(776, 663)  # « Emplacement du chargeur de démarrage » : dernier choix
     time.sleep(1)
     m.touche("end")
     m.touche("ret")
     time.sleep(2)
 m.capture(f"{mode}-5-effacer")
+if PARCOURS == "sans-chargeur":  # sinon le test passerait sans avoir essayé ce cas
+    choix = m.agent(f"grep -a 'PCM::setBootLoaderInstallPath' {JOURNAL} | tail -n 1")[1].strip()
+    print(f"Chargeur choisi : {choix}", flush=True)
+    if not choix or "/dev/" in choix:
+        raise SystemExit("ÉCHEC : « aucun chargeur » n'a pas été choisi dans l'installateur")
 m.touche("alt-s")
 time.sleep(5)
 if PARCOURS == "retour":  # l'utilisateur hésite : page précédente, puis suivante
