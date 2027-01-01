@@ -20,14 +20,14 @@ const RAPPORT = `${DEPOT}/issues/new?template=03-materiel.yml`;
         </div>
       ) : (
         <Fragment>
-          <div class="defile" tabindex="0" role="region" aria-label="Ordinateurs testés"><table>
+          <section class="defile" tabindex="0" aria-label="Liste des ordinateurs testés"><table>
             <thead><tr><th scope="col">Ordinateur</th><th scope="col">Mémoire</th><th scope="col">Version</th><th scope="col">Démarrage</th><th scope="col">Wi-Fi</th><th scope="col">Son</th><th scope="col">Veille</th><th scope="col">Secure Boot</th></tr></thead>
             <tbody>
               {ORDINATEURS_TESTES.map((o) => (
                 <tr><td>{o.ticket ? <a href={`${DEPOT}/issues/${o.ticket}`}>{o.modele}</a> : <strong>{o.modele}</strong>}{o.par && <small><br />Essai de <a href="/communaute#merci">{o.par}</a></small>}</td>{[o.memoire, o.version, o.demarrage, o.wifi, o.son, o.veille, o.secureBoot].map((x) => <td>{x ?? "Non précisé"}</td>)}</tr>
               ))}
             </tbody>
-          </table></div>
+          </table></section>
           <p>« Non précisé » : la personne n'en a pas parlé. Le vôtre n'est pas dans la liste ? L'essai se fait depuis une clé USB, sans toucher à votre disque.</p>
           <p><a class="bouton" href={RAPPORT}>Ajouter mon ordinateur</a></p>
         </Fragment>
