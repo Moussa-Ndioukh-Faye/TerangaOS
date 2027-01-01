@@ -35,19 +35,23 @@ PY
 }
 
 bureau_ok() {  # bureau_ok <capture.png> [capture_à_différencier.png]
-    # Le bureau TérangaOS (fond Savane, barre et dock bruns) est dominé par des
-    # tons chauds (22 à 27 % mesurés selon les fenêtres et notifications) ;
-    # l'écran de connexion de GDM (1 %) et les consoles sont gris.
+    # Le fond change avec l'heure (baobab le jour, Dakar la nuit) : on reconnaît
+    # le bureau au dock, en bas au milieu, par le drapeau vert, jaune et rouge de
+    # Services. L'écran de connexion et les consoles ne l'ont pas.
     python3 - "$@" <<'PY'
 import sys
 from PIL import Image, ImageChops, ImageStat
 img = Image.open(sys.argv[1]).convert("RGB")
 petit = img.resize((320, 200))
-px = list(petit.getdata())
-chauds = sum(1 for r, g, b in px if r - b > 30) / len(px)
 couleurs = len(petit.getcolors(1 << 16) or [])
-print(f"{sys.argv[1]} : {couleurs} couleurs, {chauds:.0%} de tons chauds")
-if couleurs < 200 or chauds < 0.15:
+l, h = img.size
+dock = list(img.crop((int(l * .3), int(h * .9), int(l * .7), int(h * .99))).getdata())
+part = lambda test: sum(1 for p in dock if test(*p)) / len(dock)
+vert = part(lambda r, g, b: g - r > 60 and g - b > 30)
+jaune = part(lambda r, g, b: r > 220 and g > 170 and b < 110)
+rouge = part(lambda r, g, b: r > 190 and g < 60 and b < 70)
+print(f"{sys.argv[1]} : {couleurs} couleurs, dock vert {vert:.1%}, jaune {jaune:.1%}, rouge {rouge:.1%}")
+if couleurs < 200 or min(vert, jaune, rouge) < 0.003:
     sys.exit("ÉCHEC : le bureau TérangaOS n'est pas affiché (écran de connexion ou console ?)")
 if len(sys.argv) > 2:
     autre = Image.open(sys.argv[2]).convert("RGB").resize(img.size)
