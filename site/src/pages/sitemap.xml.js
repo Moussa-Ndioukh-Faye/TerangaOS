@@ -23,6 +23,7 @@ const PAGES = [
   ["/support", "0.6", "monthly"],
   ["/materiel", "0.6", "weekly"],
   ["/actualites", "0.6", "weekly"],
+  ["/telechargements", "0.4", "weekly"],
   ["/securite", "0.6", "monthly"],
   ["/a-propos", "0.5", "yearly"],
   ["/mentions-legales", "0.2", "yearly"],

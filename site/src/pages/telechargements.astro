@@ -1,0 +1,38 @@
+---
+import Base from "../layouts/Base.astro";
+import { DEPOT_API, VERSIONS_GITHUB, SOURCEFORGE } from "../data/site.js";
+---
+<Base
+  titre="Nombre de téléchargements"
+  description="Combien de fois les images ISO de TérangaOS ont été téléchargées, version par version, avec les chiffres publics de GitHub."
+  scripts={["/js/telechargements.js"]}
+>
+  <header class="entete-page">
+    <div class="conteneur">
+      <h1>Nombre de téléchargements</h1>
+      <p class="chapeau">Les chiffres publics des ISO de TérangaOS, lus en direct sur GitHub.</p>
+    </div>
+  </header>
+  <section class="section" data-compteur-api={DEPOT_API}>
+    <div class="conteneur etroit contenu-texte">
+      <p data-etat role="status">Lecture des chiffres…</p>
+      <noscript><p>Cette page a besoin de JavaScript. Les chiffres de chaque fichier sont aussi sur <a href={VERSIONS_GITHUB}>GitHub</a>.</p></noscript>
+      <div data-resultat hidden>
+        <div class="chiffres compteur">
+          <p><strong data-nombre="total"></strong> au total</p>
+          <p><strong data-nombre="core"></strong> pour Core</p>
+          <p><strong data-nombre="cyber"></strong> pour Cyber</p>
+        </div>
+        <h2>Par version</h2>
+        <table class="tableau-compteur">
+          <thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Core</th><th scope="col">Cyber</th><th scope="col">Total</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <h2>La version IA</h2>
+      <p>Elle est hébergée sur SourceForge, qui tient son propre compte : <a href={`${SOURCEFORGE}/stats/timeline`}>voir les téléchargements de la version IA</a>. Ils ne sont pas inclus dans le total ci-dessus.</p>
+      <h2>Ce que ces chiffres veulent dire</h2>
+      <p>Ils comptent les téléchargements, pas les personnes ni les ordinateurs installés. Une même personne peut télécharger plusieurs fois, et une seule clé USB peut servir à plusieurs ordinateurs.</p>
+    </div>
+  </section>
+</Base>

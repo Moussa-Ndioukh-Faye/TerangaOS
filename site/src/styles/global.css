@@ -414,3 +414,9 @@ summary { list-style-position: inside; }
 .section--sable code { background: rgb(28 20 16 / 7%); }
 .section--sable pre code, .section--nuit pre code { background: none; }
 .section--sable .services code { background: var(--fond-carte); }
+
+/* Nombre de téléchargements */
+.compteur { margin-bottom: 2rem; }
+.total-iso { text-align: center; margin: 1.75rem 0 0; }
+.tableau-compteur td, .compteur strong { font-variant-numeric: tabular-nums; }
+.tableau-compteur th:nth-child(n+3), .tableau-compteur td:nth-child(n+3) { text-align: right; }
