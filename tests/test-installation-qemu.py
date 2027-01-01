@@ -14,8 +14,11 @@ Variables d'environnement :
                           sans-chargeur : aucun disque choisi pour GRUB (BIOS)
                           a-cote : installe à côté de Windows, qui doit rester intact
   DISQUE_WINDOWS=<image>  disque de départ (voir tests/preparer-disque-windows.sh)
+  LENTEUR=<nombre>        multiplie toutes les attentes (émulation sans KVM, par exemple ARM)
   MISE_A_JOUR=<dossier>   met à jour le système installé (voir tests/preparer-mise-a-jour.sh)
-Dépendances : qemu-system-x86, qemu-utils, xorriso, ovmf, python3-pil.
+Une ISO arm64 est testée sur une machine ARM (UEFI seulement).
+Dépendances : qemu-system-x86, qemu-utils, xorriso, ovmf, python3-pil ;
+pour ARM : qemu-system-arm et qemu-efi-aarch64.
 """
 import base64
 import json
@@ -35,6 +38,11 @@ os.makedirs(sortie, exist_ok=True)
 travail = tempfile.mkdtemp()
 disque = f"{travail}/disque.qcow2"
 DISQUE = os.environ.get("DISQUE", "virtio")
+ARM = iso.endswith("-arm64.iso")
+LENTEUR = float(os.environ.get("LENTEUR", "1"))
+if LENTEUR != 1:
+    attendre = time.sleep
+    time.sleep = lambda s: attendre(s * LENTEUR if s >= 1 else s)
 INTERNET = os.environ.get("INTERNET", "non") == "oui"
 PARCOURS = os.environ.get("PARCOURS", "droit")
 CONTROLEUR = {"virtio": ["-device", "virtio-blk-pci,drive=systeme,bootindex=1"],
@@ -58,7 +66,17 @@ class Machine:
             "-audiodev", f"wav,id=son,path={travail}/{nom}.wav",  # ce que l'ordinateur ferait entendre
             "-device", "intel-hda", "-device", "hda-output,audiodev=son",
             "-serial", f"file:{sortie}/console-{nom}.log", *options]
-        if mode == "uefi":
+        if ARM:
+            vars_ = f"{travail}/vars.fd"
+            if not os.path.exists(vars_):
+                shutil.copy("/usr/share/AAVMF/AAVMF_VARS.fd", vars_)
+            commande = [
+                "qemu-system-aarch64", *(kvm if "kvm" in kvm else ["-accel", "tcg,thread=multi", "-cpu", "cortex-a76"]),
+                "-machine", "virt", "-m", "6144", "-smp", "4",
+                "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/AAVMF/AAVMF_CODE.fd",
+                "-drive", f"if=pflash,format=raw,file={vars_}",
+                "-device", "virtio-gpu-pci,xres=1280,yres=800", *commande[commande.index("-display"):], "-device", "usb-kbd"]
+        elif mode == "uefi":
             vars_ = f"{travail}/vars.fd"
             if not os.path.exists(vars_):
                 shutil.copy("/usr/share/OVMF/OVMF_VARS_4M.fd", vars_)
@@ -117,7 +135,7 @@ class Machine:
     def agent(self, commande, delai=60):
         """Exécute une commande dans la machine (agent invité QEMU, droits root)."""
         s = socket.socket(socket.AF_UNIX)
-        s.settimeout(15)
+        s.settimeout(15 * LENTEUR)
         s.connect(self.agent_chemin)
         f = s.makefile("rw")
 
@@ -141,7 +159,7 @@ class Machine:
         return -1, "délai dépassé"
 
     def attendre_agent(self, delai):
-        fin = time.time() + delai
+        fin = time.time() + delai * LENTEUR
         while time.time() < fin:
             try:
                 return self.agent("echo pret")
@@ -174,9 +192,10 @@ JOURNAL = "/root/.cache/calamares/session.log"
 MOT_DE_PASSE = "fleuvebruntortueverte"
 print(f"== Installation complète ({mode}, disque {DISQUE}, {'avec' if INTERNET else 'sans'} Internet, parcours {PARCOURS})", flush=True)
 
-m = Machine("live", [*RESEAU, "-cdrom", iso, "-kernel", f"{travail}/vmlinuz", "-initrd", f"{travail}/initrd.img",
+CLE_USB = ["-drive", f"file={iso},format=raw,if=none,id=iso,readonly=on", "-device", "usb-storage,drive=iso"] if ARM else ["-cdrom", iso]
+m = Machine("live", [*RESEAU, *CLE_USB, "-kernel", f"{travail}/vmlinuz", "-initrd", f"{travail}/initrd.img",
                      "-append", "boot=live components username=teranga hostname=terangaos locales=fr_FR.UTF-8 "
-                                "keyboard-layouts=fr terangaos.test-installateur console=ttyS0,115200"])
+                                "keyboard-layouts=fr terangaos.test-installateur console=" + ("ttyAMA0" if ARM else "ttyS0,115200")])
 m.attendre_agent(240)
 if os.environ.get("HOOKS_A_ESSAYER"):  # mise au point : essaie des hooks sur une ISO déjà construite
     for hook in os.environ["HOOKS_A_ESSAYER"].split():
@@ -247,7 +266,7 @@ if m.agent(f"grep -q 'Starting job' {JOURNAL}")[0]:
     raise SystemExit("ÉCHEC : la copie n'a pas commencé")
 debut = time.time()
 resultat = ""
-while time.time() - debut < 1500 and not resultat:
+while time.time() - debut < 1500 * LENTEUR and not resultat:
     time.sleep(15)
     resultat = m.agent(f"grep -aoE 'completion: (succeeded|failed)' {JOURNAL}")[1].strip()
 time.sleep(5)
