@@ -184,8 +184,12 @@ if os.environ.get("DISQUE_WINDOWS"):
     subprocess.run(["qemu-img", "convert", "-O", "qcow2", os.environ["DISQUE_WINDOWS"], disque], check=True)
 else:
     subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", disque, "25G"], check=True)
-subprocess.run(["xorriso", "-osirrox", "on", "-indev", iso, "-extract", "/live/vmlinuz", f"{travail}/vmlinuz",
-                "-extract", "/live/initrd.img", f"{travail}/initrd.img"], check=True, capture_output=True)
+# Le noyau s'appelle « vmlinuz » ou « vmlinuz-<version> » selon l'architecture
+contenu = subprocess.run(["xorriso", "-indev", iso, "-find", "/live", "-type", "f", "--"], check=True, capture_output=True, text=True).stdout
+for nom in ("vmlinuz", "initrd.img"):
+    chemin = sorted(x.strip().strip("'") for x in contenu.splitlines() if f"/live/{nom}" in x)[0]
+    subprocess.run(["xorriso", "-osirrox", "on", "-indev", iso, "-extract", chemin, f"{travail}/{nom}"],
+                   check=True, capture_output=True)
 RESEAU = ["-nic", "user,model=virtio-net-pci"] if INTERNET else ["-nic", "none"]
 MISE_A_JOUR = os.environ.get("MISE_A_JOUR", "")
 JOURNAL = "/root/.cache/calamares/session.log"
