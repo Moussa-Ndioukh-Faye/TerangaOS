@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Icone from "../components/Icone.astro";
-import { VERSION, DEPOT, VERSIONS_GITHUB, VARIANTES, lienEdition, LIEN_SOMMES } from "../data/site.js";
+import { VERSION, DEPOT, VERSIONS_GITHUB, VARIANTES, lienEdition, LIEN_SOMMES, LIEN_MAC, TAILLE_MAC } from "../data/site.js";
 ---
 <Base
   titre="Télécharger"
@@ -41,6 +41,11 @@ import { VERSION, DEPOT, VERSIONS_GITHUB, VARIANTES, lienEdition, LIEN_SOMMES } 
           </article>
         ))}
       </div>
+      <article class="carte carte--mac" id="mac">
+        <h3>Pour les Mac M1, M2 et suivants (bêta)</h3>
+        <p>Les trois versions ci-dessus sont faites pour les PC. Pour un Mac à puce Apple, prenez celle-ci : elle s'ouvre dans une machine virtuelle, à côté de macOS, sans rien effacer.</p>
+        <p><a class="bouton" href={LIEN_MAC} data-iso="TérangaOS Mac"><Icone nom="telecharger" /> {`Télécharger pour Mac (${TAILLE_MAC})`}</a> <a href="/mac">Lire le guide d'abord</a></p>
+      </article>
       <p class="total-iso" data-total-iso hidden><strong></strong> <span>téléchargements de Core et Cyber</span> · <a href="/telechargements">Voir le détail</a></p>
     </div>
   </section>
@@ -76,7 +81,7 @@ import { VERSION, DEPOT, VERSIONS_GITHUB, VARIANTES, lienEdition, LIEN_SOMMES } 
             <tr><th scope="row">Disque</th><td>25 Go (30 Go pour Cyber, 40 Go pour IA)</td><td>40 Go, SSD</td></tr>
           </tbody>
         </table>
-        <p>Ne fonctionne pas sur les Mac à puce Apple (M1 et suivantes), le Raspberry Pi et les autres ordinateurs à processeur ARM.</p>
+        <p>Sur un Mac à puce Apple (M1 et suivantes), suivez le <a href="/mac">guide pour Mac</a>. Ne fonctionne pas sur le Raspberry Pi.</p>
       </div>
     </div>
   </section>

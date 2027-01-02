@@ -15,6 +15,10 @@ export const SOURCEFORGE = "https://sourceforge.net/projects/terangaos/files";
 export const lienEdition = (v) => v.lien ?? lienIso(v.id);
 // Lien direct vers l'ISO entière (un seul fichier, moins de 2 Gio)
 export const lienIso = (id) => `${DEPOT}/releases/download/v${VERSION}/terangaos-${VERSION}-${id}-amd64.iso`;
+// ISO pour processeurs ARM (Mac à puce Apple, dans une machine virtuelle) : bêta, ajoutée à la 1.6.1
+export const VERSION_MAC = "1.6.1";
+export const LIEN_MAC = `${DEPOT}/releases/download/v${VERSION_MAC}/terangaos-${VERSION_MAC}-core-arm64.iso`;
+export const TAILLE_MAC = "1,9 Go";
 export const LIEN_SOMMES = `${DEPOT}/releases/download/v${VERSION}/SHA256SUMS`;
 export const DEPOT_APT = "https://terangaos.com/apt";
 
@@ -87,6 +91,7 @@ export const NAVIGATION = [
     texte: "Produits",
     liens: [
       { href: "/fonctionnalites", texte: "Ordinateur", detail: "Le bureau complet, pour tous" },
+      { href: "/mac", texte: "Mac M1, M2 et suivants", detail: "Dans une machine virtuelle (bêta)" },
       { href: "/teranga-one", texte: "Téranga One", detail: "Textes, tableaux et présentations" },
       { href: "/telecharger#cyber", texte: "Cybersécurité", detail: "Les outils pour apprendre à protéger" },
       { href: "/telecharger#ia", texte: "Intelligence artificielle", detail: "Des modèles sur votre machine" },
@@ -117,6 +122,7 @@ export const NAVIGATION = [
 
 // Actualités, de la plus récente à la plus ancienne
 export const ACTUALITES = [
+  { date: "2027-01-02", titre: "TérangaOS pour Mac M1, M2 et suivants (bêta)", texte: "Une ISO pour les puces Apple, à ouvrir dans une machine virtuelle, à côté de macOS.", href: "/mac" },
   { date: "2027-01-02", titre: "TérangaOS 1.6.1", texte: "Téranga One pour écrire, calculer et présenter, et un rangement automatique des téléchargements.", href: "/notes-de-version/1.6.1" },
   { date: "2027-01-01", titre: "TérangaOS 1.6", texte: "Un nouveau bureau : dock en bas, modes clair et sombre complets, et des icônes que tout le monde reconnaît.", href: "/notes-de-version/1.6" },
   { date: "2026-12-31", titre: "TérangaOS Serveur 1.0", texte: "Une commande transforme un Debian 13 en serveur, et git push met vos applications en ligne.", href: "/serveur" },

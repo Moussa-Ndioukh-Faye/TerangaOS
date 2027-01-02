@@ -444,3 +444,6 @@ summary { list-style-position: inside; }
 .modeles strong { display: block; margin-top: .8rem; }
 .modeles span { color: var(--texte-doux); font-size: .97rem; }
 @media (max-width: 760px) { .modeles { grid-template-columns: 1fr 1fr; gap: 1.1rem; } }
+
+/* Carte « Mac » sous les trois versions */
+.carte--mac { margin-top: 1.5rem; }

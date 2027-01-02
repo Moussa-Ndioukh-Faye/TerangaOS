@@ -21,9 +21,9 @@
         const ligne = { nom: v.tag_name.replace(/^v/, ""), date: v.published_at };
         v.assets.forEach((a) => {
           // Les premières versions étaient en deux morceaux : on compte le premier
-          const m = /-(core|cyber)-amd64\.iso(\.part0)?$/.exec(a.name);
+          const m = /-(core|cyber)-(?:amd64|arm64)\.iso(\.part0)?$/.exec(a.name);
           if (!m) return;
-          ligne[m[1]] = a.download_count;
+          ligne[m[1]] = (ligne[m[1]] || 0) + a.download_count; // la version Mac compte avec Core
           total[m[1]] += a.download_count;
         });
         if (ia && ligne.nom in ia) {
