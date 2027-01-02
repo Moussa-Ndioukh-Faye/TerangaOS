@@ -26,6 +26,8 @@ htop btop fastfetch glow
 firefox-esr firefox-esr-l10n-fr
 libnotify-bin
 zram-tools
+# Protection contre les blocages quand la RAM est saturée (cible 4 Go + zram)
+earlyoom
 # Mise à l'heure par Internet
 systemd-timesyncd
 python3
