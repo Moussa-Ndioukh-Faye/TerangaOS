@@ -15,4 +15,4 @@ jobs:
           sudo chmod 666 /dev/kvm
           sudo ./tests/benchmark-squashfs.sh --variant core --compressions "zstd" > /tmp/b.log 2>&1
           tail -15 /tmp/b.log
-          grep -ahoE "TERANGA_BENCH (mem|service|boot|app|blame|err)[^\r]*" build/bench-core/*-console.log
+          cat build/bench-core/*-console.log | tr -d "\015" | grep -aE "TERANGA_BENCH (mem|service|boot|app|err)"
