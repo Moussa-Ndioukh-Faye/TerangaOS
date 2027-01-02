@@ -1,0 +1,44 @@
+---
+import Base from "../../layouts/Base.astro";
+---
+<Base titre="Notes de version 1.6.1 « Djolof »" description="TérangaOS 1.6.1 : Téranga One pour écrire, calculer et présenter, le rangement automatique des téléchargements et une meilleure prise en charge du matériel." type="article">
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">Notes de version · 2 janvier 2027</p>
+      <h1>TérangaOS 1.6.1 « Djolof »</h1>
+      <p class="chapeau">Téranga One pour vos documents, et des téléchargements qui se rangent seuls.</p>
+    </div>
+  </header>
+  <div class="section">
+    <article class="conteneur etroit contenu-texte">
+      <img class="capture" src="/images/teranga-one-960.webp" srcset="/images/teranga-one-640.webp 640w, /images/teranga-one-960.webp 960w" sizes="(max-width: 860px) 100vw, 760px" alt="Téranga One : nouveau document, modèles et aide de l'IA" width="960" height="600" decoding="async" />
+      <h2>Téranga One</h2>
+      <ul>
+        <li><strong>Téranga Texte, Tableur et Présentation</strong> ouvrent et enregistrent les fichiers Word, Excel et PowerPoint. Les menus sont en rubans.</li>
+        <li><strong>Six modèles</strong> : CV, lettre administrative, rapport, facture en F CFA, budget du mois et exposé.</li>
+        <li><strong>Aide de l'IA</strong> : écrire, corriger ou résumer un texte, même à partir d'un fichier. Le modèle tourne sur votre ordinateur, sans compte ni clé. Relisez toujours le résultat.</li>
+      </ul>
+      <img class="capture" src="/images/teranga-texte-960.webp" srcset="/images/teranga-texte-640.webp 640w, /images/teranga-texte-960.webp 960w" sizes="(max-width: 860px) 100vw, 760px" alt="Un rapport ouvert dans Téranga Texte, avec les menus en rubans" width="960" height="600" loading="lazy" decoding="async" />
+      <p>Le moteur est LibreOffice, un logiciel libre de The Document Foundation. Il est déjà dans l'édition Core. Dans les autres éditions, et après une mise à jour, Téranga One propose de l'installer. <a href="/teranga-one">Tout sur Téranga One</a>.</p>
+      <h2>Rangement des téléchargements</h2>
+      <ul>
+        <li>Les <strong>nouveaux</strong> fichiers vont dans le bon dossier : cours, factures, papiers administratifs, CV, images, vidéos… Un dossier qui existe déjà est utilisé.</li>
+        <li>Le classement se fait sur l'ordinateur, sans Internet, et apprend de vos corrections.</li>
+        <li>Rien n'est supprimé ni remplacé. Une notification permet d'annuler.</li>
+        <li>Pour le couper, ouvrez l'application <strong>Rangement</strong>.</li>
+      </ul>
+      <h2>Matériel, réseau et mémoire</h2>
+      <p>Trois contributions de <a href="https://github.com/biramth">biramth</a> :</p>
+      <ul>
+        <li>Meilleure prise en charge du matériel : microcode des processeurs, son des portables Intel récents, mises à jour des micrologiciels.</li>
+        <li>Connexions mobiles ou instables mieux gérées.</li>
+        <li>Quand la mémoire est pleine, un onglet ou un programme est fermé au lieu de figer tout l'ordinateur. Pensé pour les PC de 4 Go.</li>
+      </ul>
+      <h2>Mesurer avant d'optimiser</h2>
+      <p><a href="https://github.com/abib17Drame">abib17Drame</a> a écrit un outil qui mesure le démarrage, la mémoire et le réseau, pour comparer deux versions. Il est dans le dépôt du projet : <code>tests/mesurer-performances.sh</code>.</p>
+      <h2>Passer à la 1.6.1</h2>
+      <p>Depuis la 1.5 ou la 1.6, cliquez sur <strong>Mettre à jour</strong> quand l'avertissement s'affiche. Depuis une version plus ancienne, suivez <a href="/documentation#mettre-a-jour">la documentation</a> : pas besoin de réinstaller.</p>
+      <p><a class="bouton" href="/telecharger">Télécharger TérangaOS 1.6.1</a></p>
+    </article>
+  </div>
+</Base>

@@ -1,11 +1,11 @@
 // Données communes du site TérangaOS
-export const VERSION = "1.6";
+export const VERSION = "1.6.1";
 export const NOM_CODE = "Djolof";
 // L'ISO IA est construite et envoyée à part (SourceForge) : elle peut suivre plus tard
 export const VERSION_IA = "1.5";
 // Versions de l'ISO IA envoyées sur SourceForge (nombre de téléchargements)
 export const VERSIONS_IA = [VERSION_IA, "1.4.1"];
-export const DATE_VERSION = "2027-01-01";
+export const DATE_VERSION = "2027-01-02";
 export const COURRIEL = "contact@terangaos.com";
 export const DEPOT = "https://github.com/Moussa-Ndioukh-Faye/TerangaOS";
 export const DEPOT_API = "https://api.github.com/repos/Moussa-Ndioukh-Faye/TerangaOS";
@@ -27,7 +27,7 @@ export const VARIANTES = [
     nom: "TérangaOS Core",
     resume: "Le bureau complet et les outils de développement.",
     pour: "Études, bureautique, programmation",
-    contenu: ["Bureau GNOME 48, dock ou barre en bas", "Geany, DB Browser, Meld, gitg", "Python, Node.js, Git, Docker, C/C++", "Atelier : VSCodium, LibreOffice, IA en un clic"],
+    contenu: ["Bureau GNOME 48, dock ou barre en bas", "Geany, DB Browser, Meld, gitg", "Python, Node.js, Git, Docker, C/C++", "Téranga One : textes, tableaux, présentations", "Atelier : VSCodium, VLC, IA en un clic"],
     taille: "1,8 Go",
     memoire: "4 Go",
     disque: "25 Go",
@@ -87,6 +87,7 @@ export const NAVIGATION = [
     texte: "Produits",
     liens: [
       { href: "/fonctionnalites", texte: "Ordinateur", detail: "Le bureau complet, pour tous" },
+      { href: "/teranga-one", texte: "Téranga One", detail: "Textes, tableaux et présentations" },
       { href: "/telecharger#cyber", texte: "Cybersécurité", detail: "Les outils pour apprendre à protéger" },
       { href: "/telecharger#ia", texte: "Intelligence artificielle", detail: "Des modèles sur votre machine" },
       { href: "/serveur", texte: "Serveur", detail: "Applications, sites et fichiers" },
@@ -116,6 +117,7 @@ export const NAVIGATION = [
 
 // Actualités, de la plus récente à la plus ancienne
 export const ACTUALITES = [
+  { date: "2027-01-02", titre: "TérangaOS 1.6.1", texte: "Téranga One pour écrire, calculer et présenter, et un rangement automatique des téléchargements.", href: "/notes-de-version/1.6.1" },
   { date: "2027-01-01", titre: "TérangaOS 1.6", texte: "Un nouveau bureau : dock en bas, modes clair et sombre complets, et des icônes que tout le monde reconnaît.", href: "/notes-de-version/1.6" },
   { date: "2026-12-31", titre: "TérangaOS Serveur 1.0", texte: "Une commande transforme un Debian 13 en serveur, et git push met vos applications en ligne.", href: "/serveur" },
   { date: "2026-12-31", titre: "TérangaOS 1.5", texte: "La mise à jour se lance depuis le bureau, et six défauts sont corrigés par un premier contributeur extérieur.", href: "/notes-de-version/1.5" },
