@@ -1,82 +1,11 @@
 ﻿#!/bin/bash
-# TérangaOS — Désinstaller une application depuis Nautilus (clic droit > Scripts).
-# Fonctionne sur les fichiers .desktop et sur les exécutables.
+# TérangaOS — clic droit > Scripts > Désinstaller l'application
 set -euo pipefail
-
-notify() {
-    local msg="$1"
-    if command -v notify-send >/dev/null 2>&1; then
-        notify-send "TérangaOS" "$msg" || true
-    fi
-}
-
-die() { notify "$1"; echo "$1" >&2; exit 1; }
-
-confirm() {
-    local prompt="$1"
-    if command -v zenity >/dev/null 2>&1; then
-        zenity --question --title="Désinstaller" --width=420 --text="$prompt"
-    else
-        return 0
-    fi
-}
-
-resolve_pkg_from_desktop() {
-    local desktop="$1"
-    local exec_line bin pkg=""
-    exec_line=$(grep -m1 '^Exec=' "$desktop" 2>/dev/null | sed 's/^Exec=//; s/ .*//; s/"//g')
-    [ -n "$exec_line" ] || return 1
-    bin=$(basename "$exec_line")
-    if command -v "$exec_line" >/dev/null 2>&1; then
-        pkg=$(dpkg -S "$(command -v "$exec_line")" 2>/dev/null | head -n1 | cut -d: -f1 || true)
-    fi
-    if [ -z "$pkg" ] && command -v "$bin" >/dev/null 2>&1; then
-        pkg=$(dpkg -S "$(command -v "$bin")" 2>/dev/null | head -n1 | cut -d: -f1 || true)
-    fi
-    if [ -z "$pkg" ]; then
-        pkg=$(dpkg -S "$desktop" 2>/dev/null | head -n1 | cut -d: -f1 || true)
-    fi
-    [ -n "$pkg" ] || return 1
-    printf '%s\n' "$pkg"
-}
-
-# Nautilus fournit les fichiers sélectionnés via NAUTILUS_SCRIPT_SELECTED_FILE_PATHS
 files="${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}"
-if [ -z "$files" ] && [ $# -gt 0 ]; then
-    files=$(printf '%s\n' "$@")
-fi
-[ -n "$files" ] || die "Aucun fichier sélectionné."
-
+if [ -z "$files" ] && [ $# -gt 0 ]; then files=$(printf '%s\n' "$@"); fi
+[ -n "$files" ] || exit 0
 while IFS= read -r f; do
-    [ -n "$f" ] || continue
-    [ -e "$f" ] || continue
-
-    pkg=""
-    name=$(basename "$f")
-    case "$f" in
-        *.desktop)
-            name=$(grep -m1 '^Name=' "$f" 2>/dev/null | sed 's/^Name=//' || basename "$f" .desktop)
-            pkg=$(resolve_pkg_from_desktop "$f" || true)
-            ;;
-        *)
-            if command -v dpkg >/dev/null 2>&1; then
-                pkg=$(dpkg -S "$f" 2>/dev/null | head -n1 | cut -d: -f1 || true)
-            fi
-            ;;
-    esac
-
-    if [ -z "$pkg" ]; then
-        notify "Impossible de trouver le paquet pour « $name »."
-        continue
-    fi
-
-    if ! confirm "Désinstaller « $name » ?\n\nPaquet : $pkg\n\nCette action supprimera l'application du système."; then
-        continue
-    fi
-
-    if pkexec apt-get remove -y "$pkg"; then
-        notify "« $name » a été désinstallé."
-    else
-        notify "Échec de la désinstallation de « $name »."
-    fi
+  [ -n "$f" ] || continue
+  [ -e "$f" ] || continue
+  /usr/local/bin/teranga-desinstaller "$f" || true
 done <<< "$files"
