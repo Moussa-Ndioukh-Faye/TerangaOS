@@ -20,6 +20,11 @@ pciutils usbutils mokutil
 # Vidéos décodées par la carte graphique (Intel, AMD) : sans ces pilotes, le
 # processeur fait tout et YouTube saccade
 intel-media-va-driver i965-va-driver mesa-va-drivers gstreamer1.0-libav
+# Micrologiciels critiques : microcode processeur et audio des portables récents
+# (SOF = Sound Open Firmware, nécessaire sur beaucoup de PC Intel récents)
+amd64-microcode intel-microcode firmware-sof-signed
+# Mises à jour de micrologiciels (LVFS) pour le matériel compatible
+fwupd
 # Modes « Économie d'énergie » et « Performances » du menu rapide
 power-profiles-daemon
 htop btop fastfetch glow
