@@ -69,6 +69,19 @@ systemd-analyze blame | sed 's/\x1b\[[0-9;]*m//g' | head -n 15 | while IFS= read
     msg "blame|$ligne"
 done
 
+# Mémoire au repos : total, puis part réelle (PSS) de chaque programme (ticket #113)
+memoire() {  # memoire <moment>
+    local d pss
+    msg "mem|$1|total $(awk '/^MemTotal/{t=$2}/^MemAvailable/{a=$2}END{printf "%d Mio utilisés sur %d",(t-a)/1024,t/1024}' /proc/meminfo)"
+    for d in /proc/[0-9]*; do
+        pss=$(awk '/^Pss:/{print $2}' "$d/smaps_rollup" 2>/dev/null) || continue
+        [ -n "$pss" ] && echo "$pss $(tr '\0' ' ' < "$d/cmdline" 2>/dev/null | cut -c1-90)"
+    done | sort -rn | head -n 45 | while read -r pss nom; do msg "mem|$1|$((pss / 1024)) Mio $nom"; done
+}
+sleep 60
+memoire repos
+systemctl list-units --type=service --state=running --no-legend --plain | awk '{print $1}' | while read -r u; do msg "service|$u"; done
+
 # Temps jusqu'à l'apparition d'une nouvelle fenêtre (lancement à froid).
 lancer_app() {  # lancer_app <nom> <commande> [arguments…]
     local nom=$1; shift

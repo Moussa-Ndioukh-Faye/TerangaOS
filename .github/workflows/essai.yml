@@ -1,0 +1,18 @@
+name: Essai
+on: {push: {branches: ['essai/memoire']}}
+permissions: {contents: read}
+jobs:
+  memoire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo timeout 300 rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache || true
+      - shell: bash {0}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf xorriso squashfs-tools python3-pil >/dev/null
+          sudo chmod 666 /dev/kvm
+          sudo ./tests/benchmark-squashfs.sh --variant core --compressions "zstd" > /tmp/b.log 2>&1
+          tail -15 /tmp/b.log
+          grep -ahoE "TERANGA_BENCH (mem|service|boot|app|blame|err)[^\r]*" build/bench-core/*-console.log
