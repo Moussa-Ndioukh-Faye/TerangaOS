@@ -18,6 +18,9 @@ Contributions de [biramth](https://github.com/biramth) (#99, #104, #106) :
 - Mémoire : `earlyoom` évite que l'ordinateur se fige quand la mémoire est pleine ; réglages adaptés à la mémoire compressée.
 - Icône de Meld en double retirée (elle gênait la copie du dépôt sous Windows).
 
+Contribution d'[abib17Drame](https://github.com/abib17Drame) (#107) :
+- `tests/mesurer-performances.sh` : rapport sur le démarrage, la mémoire et le réseau, pour comparer deux versions. Sans donnée privée.
+
 ## [1.6 « Djolof »] — 2027-01-01
 
 ### Ajouté
