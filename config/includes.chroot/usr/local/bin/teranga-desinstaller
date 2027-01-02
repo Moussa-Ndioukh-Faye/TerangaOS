@@ -1,83 +1,113 @@
-﻿#!/bin/bash
-# teranga-desinstaller — désinstalle une application (mode interactif ou fichier/paquet).
+#!/bin/bash
+# teranga-desinstaller — choisir une application et la retirer du système.
+#
+# Usage : teranga-desinstaller            liste des applications
+#         teranga-desinstaller PAQUET     paquet Debian, lanceur .desktop ou application Flatpak
+#
+# Les paquets du bureau et du système sont refusés : apt est simulé avant tout
+# retrait, et la partie lancée en administrateur refait ce contrôle.
 set -euo pipefail
-export LC_ALL=${LC_ALL:-C.UTF-8}
+export TEXTDOMAIN=terangaos
+if command -v gettext >/dev/null 2>&1; then _() { gettext "$1"; }; else _() { printf '%s' "$1"; }; fi
 
-notify() { command -v notify-send >/dev/null 2>&1 && notify-send "TérangaOS" "$1" || true; }
-die() { notify "$1"; echo "$1" >&2; exit 1; }
-confirm() {
-  local prompt="$1"
-  if command -v zenity >/dev/null 2>&1; then
-    zenity --question --title="Désinstaller" --width=460 --text="$prompt"
-  else
-    printf '%s [o/N] ' "$prompt"; read -r r; [ "$r" = "o" ] || [ "$r" = "O" ]
-  fi
-}
-info() {
-  local msg="$1"
-  if command -v zenity >/dev/null 2>&1; then zenity --info --title="Désinstaller" --width=420 --text="$msg"; else echo "$msg"; fi
-}
+# Sans ces paquets, l'ordinateur ne démarre plus ou n'a plus de bureau
+PROTEGES='^(terangaos-.*|gnome-(shell|session.*|settings-daemon|control-center|software.*|keyring)|mutter.*|gdm3|nautilus|network-manager.*|sudo|apt|dpkg|bash|zsh|zenity|flatpak|firewalld|apparmor|earlyoom|plymouth.*|systemd.*|dbus.*|polkitd|pkexec|grub.*|shim.*|linux-image.*|initramfs-tools.*|pipewire.*|wireplumber|xwayland|libc6|libgtk-[34].*|python3)$'
 
-resolve_desktop_pkg() {
-  local desktop="$1" exec_line bin pkg=""
-  exec_line=$(grep -m1 '^Exec=' "$desktop" 2>/dev/null | sed 's/^Exec=//; s/ .*//; s/"//g' || true)
-  [ -n "$exec_line" ] || return 1
-  bin=$(basename "$exec_line")
-  if [ -x "$exec_line" ]; then pkg=$(dpkg -S "$exec_line" 2>/dev/null | head -n1 | cut -d: -f1 || true); fi
-  if [ -z "$pkg" ]; then
-    local p; p=$(command -v "$bin" 2>/dev/null || true)
-    [ -n "$p" ] && pkg=$(dpkg -S "$p" 2>/dev/null | head -n1 | cut -d: -f1 || true)
-  fi
-  [ -n "$pkg" ] || pkg=$(dpkg -S "$desktop" 2>/dev/null | head -n1 | cut -d: -f1 || true)
-  [ -n "$pkg" ] || return 1
-  printf '%s\n' "$pkg"
+graphique() { [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ] && command -v zenity >/dev/null 2>&1; }
+echapper() { sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' <<< "$1"; }
+informer() { if graphique; then zenity --info --title="TérangaOS" --width=420 --text="$(echapper "$1")"; else echo "$1"; fi; }
+refuser() {
+    if graphique; then zenity --error --title="TérangaOS" --width=420 --text="$(echapper "$1")"; fi
+    echo "$1" >&2; exit 1
+}
+confirmer() {
+    if graphique; then
+        zenity --question --title="TérangaOS" --width=460 --default-cancel --text="$(echapper "$1")"
+    else
+        local r; printf '%s [o/N] ' "$1"; read -r r; [[ "$r" = [oO] ]]
+    fi
 }
 
-pick_app() {
-  command -v zenity >/dev/null 2>&1 || die "Zenity est requis pour le mode interactif."
-  local rows=() f name pkg
-  while IFS= read -r -d '' f; do
-    grep -q '^NoDisplay=true' "$f" 2>/dev/null && continue
-    name=$(grep -m1 '^Name\[fr\]=' "$f" 2>/dev/null | sed 's/^Name\[fr\]=//' || true)
-    [ -n "$name" ] || name=$(grep -m1 '^Name=' "$f" 2>/dev/null | sed 's/^Name=//' || basename "$f" .desktop)
-    pkg=$(resolve_desktop_pkg "$f" 2>/dev/null || true)
-    [ -n "$pkg" ] || continue
-    rows+=("$pkg" "$name" "$(basename "$f")")
-  done < <(find /usr/share/applications -maxdepth 1 -type f -name '*.desktop' -print0 2>/dev/null | sort -z)
-  [ ${#rows[@]} -gt 0 ] || die "Aucune application désinstallable trouvée."
-  zenity --list --title="Désinstaller une application" --width=700 --height=520 \
-    --text="Choisissez l'application à désinstaller :" \
-    --column="Paquet" --column="Application" --column="Lanceur" \
-    --print-column=1 -- "${rows[@]}"
+# Paquets qu'apt retirerait avec celui-ci (simulation, sans droits particuliers)
+retires() { LC_ALL=C apt-get -s remove -- "$1" 2>/dev/null | sed -n 's/^Remv \([^ ]*\) .*/\1/p'; }
+
+# Écrit les paquets protégés touchés ; rien si le retrait est sans danger
+touches() {
+    local p
+    while IFS= read -r p; do
+        [ -n "$p" ] || continue
+        if [[ "$p" =~ $PROTEGES ]] || [ "$(dpkg-query -W -f '${Essential}' "$p" 2>/dev/null)" = yes ]; then echo "$p"; fi
+    done <<< "$1"
 }
 
-uninstall_pkg() {
-  local pkg="$1" name="$2"
-  confirm "Désinstaller « $name » ?\n\nPaquet : $pkg\n\nCette action supprimera l'application du système." || exit 0
-  if pkexec apt-get remove -y -- "$pkg"; then
-    notify "« $name » a été désinstallé."
-    info "« $name » a été désinstallé."
-  else
-    die "Échec de la désinstallation de « $name »."
-  fi
-}
-
-if [ $# -lt 1 ]; then
-  pkg=$(pick_app) || exit 0
-  [ -n "$pkg" ] || exit 0
-  uninstall_pkg "$pkg" "$pkg"
-  exit 0
+# --- Partie administrateur (lancée par pkexec) ------------------------------------
+if [ "${1:-}" = --retirer ]; then
+    [ "$(id -u)" -eq 0 ] && [[ "${2:-}" =~ ^[a-z0-9][a-z0-9+.-]+$ ]] || exit 2
+    liste=$(retires "$2")
+    [ -n "$liste" ] && [ -z "$(touches "$liste")" ] || exit 3
+    # Retirer une application livrée avec GNOME retire aussi le paquet « gnome-core ».
+    # On garde alors le reste du bureau, qu'« apt autoremove » croirait inutile.
+    if grep -qx gnome-core <<< "$liste"; then
+        mapfile -t bureau < <(dpkg-query -W -f '${Depends}' gnome-core | tr ',|' '\n\n' | sed 's/(.*//; s/ //g' | sort -u)
+        for p in "${bureau[@]}"; do
+            if [[ "$(dpkg-query -W -f '${Status}' "$p" 2>/dev/null)" = *" installed" ]]; then apt-mark manual "$p" >/dev/null; fi
+        done
+    fi
+    exec env DEBIAN_FRONTEND=noninteractive apt-get remove -y -- "$2"
 fi
 
-target="$1"
-pkg="" name="$(basename "$target")"
-if [ -f "$target" ] && [[ "$target" == *.desktop ]]; then
-  name=$(grep -m1 '^Name=' "$target" 2>/dev/null | sed 's/^Name=//' || basename "$target" .desktop)
-  pkg=$(resolve_desktop_pkg "$target" || true)
-elif [ -e "$target" ]; then
-  pkg=$(dpkg -S "$target" 2>/dev/null | head -n1 | cut -d: -f1 || true)
-else
-  pkg="$target"
+champ() { sed -n "s/^$2=//p" "$1" | head -n 1; }
+nom_de() {
+    local n=""
+    [ "${LANG%%_*}" = fr ] && n=$(champ "$1" 'Name\[fr\]')
+    printf '%s' "${n:-$(champ "$1" Name)}"
+}
+paquet_de() { dpkg -S "$1" 2>/dev/null | head -n 1 | sed 's/: .*//; s/:.*//; s/,.*//' || true; }
+
+choisir() {
+    local f p n lignes=()
+    for f in /usr/share/applications/*.desktop; do
+        grep -q '^NoDisplay=true' "$f" && continue
+        p=$(paquet_de "$f")
+        [ -n "$p" ] && [[ ! "$p" =~ $PROTEGES ]] || continue
+        lignes+=("$p" "$(nom_de "$f")")
+    done
+    if command -v flatpak >/dev/null 2>&1; then
+        while IFS=$'\t' read -r p n; do
+            [ -n "$p" ] && lignes+=("flatpak:$p" "$n")
+        done < <(flatpak list --app --columns=application,name 2>/dev/null)
+    fi
+    [ ${#lignes[@]} -gt 0 ] || refuser "$(_ "Aucune application à désinstaller.")"
+    graphique || refuser "$(_ "Indiquez le nom du paquet à désinstaller.")"
+    zenity --list --title="$(_ "Désinstaller une application")" --width=620 --height=560 \
+        --text="$(_ "Choisissez l'application à retirer. Vos documents sont gardés.")" \
+        --column=id --column="$(_ "Application")" --hide-column=1 --print-column=1 "${lignes[@]}"
+}
+
+cible="${1:-}"
+if [ -z "$cible" ]; then cible=$(choisir) || exit 0; fi
+[ -n "$cible" ] || exit 0
+nom="$cible"
+if [[ "$cible" = *.desktop ]] && [ -f "$cible" ]; then
+    nom=$(nom_de "$cible"); cible=$(paquet_de "$(readlink -f "$cible")")
+    [ -n "$cible" ] || refuser "$(_ "Cette application ne vient pas d'un paquet : elle ne peut pas être retirée ici.")"
 fi
-[ -n "$pkg" ] || die "Impossible de trouver le paquet pour « $name »."
-uninstall_pkg "$pkg" "$name"
+
+if [[ "$cible" = flatpak:* ]]; then
+    id="${cible#flatpak:}"
+    nom=$(flatpak list --app --columns=application,name 2>/dev/null | sed -n "s/^$id\t//p" | head -n 1)
+    confirmer "$(_ "Désinstaller cette application ?") ${nom:-$id}" || exit 0
+    flatpak uninstall -y --noninteractive "$id" || refuser "$(_ "La désinstallation a échoué.")"
+    informer "$(_ "Application désinstallée :") ${nom:-$id}"
+    exit 0
+fi
+
+liste=$(retires "$cible")
+[ -n "$liste" ] || refuser "$(_ "Ce paquet n'est pas installé :") $cible"
+[ -z "$(touches "$liste")" ] || refuser "$(_ "Cette application fait partie du système : elle ne peut pas être retirée.")"
+autres=$(grep -vx -e "$cible" -e gnome-core <<< "$liste" | paste -sd ' ' || true)
+question="$(_ "Désinstaller cette application ?") $nom"
+[ -z "$autres" ] || question+=$'\n\n'"$(_ "Seront aussi retirés :") $autres"
+confirmer "$question" || exit 0
+pkexec "$(readlink -f "$0")" --retirer "$cible" || refuser "$(_ "La désinstallation a échoué.")"
+informer "$(_ "Application désinstallée :") $nom"

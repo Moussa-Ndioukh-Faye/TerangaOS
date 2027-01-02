@@ -1,12 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Désinstaller une application
-Name[fr]=Désinstaller une application
-Comment=Choisir une application à désinstaller
-Comment[fr]=Choisir une application à désinstaller
-Exec=/usr/local/bin/teranga-desinstaller
-Icon=user-trash-symbolic
+Comment=Retirer une application de l'ordinateur
+Exec=teranga-desinstaller
+Icon=user-trash
 Terminal=false
-Categories=Settings;PackageManager;
-Keywords=desinstaller;supprimer;application;paquet;remove;uninstall;
-StartupNotify=true
+Categories=System;Settings;PackageManager;
+Keywords=désinstaller;supprimer;retirer;application;uninstall;remove;
