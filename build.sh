@@ -28,10 +28,11 @@ if [ -n "$SNAPSHOT_DATE" ]; then
     MIRROR="http://snapshot.debian.org/archive/debian/$SNAPSHOT_DATE/"
     SECURITY_MIRROR="http://snapshot.debian.org/archive/debian-security/$SNAPSHOT_DATE/"
 fi
-# Compression du rootfs squashfs (ticket #102, ADR 0011) : zstd décompresse
-# ~10x plus vite qu'xz au démarrage et au lancement des applications, pour
-# ~6 à 10 % d'ISO en plus. Mettre SQUASHFS_COMPRESSION=xz si une variante
-# doit rester au plus près de la limite de 2 Gio des releases GitHub.
+# Compression du rootfs squashfs (ticket #102, ADR 0011). ZSTD est la
+# compression officielle de TérangaOS (toutes variantes) : décompression plus
+# rapide qu'xz au démarrage et au lancement des applications (voir ADR 0011).
+# La limite de taille GitHub ne doit pas faire revenir à xz : les ISO sont
+# hébergées sur SourceForge. SQUASHFS_COMPRESSION_LEVEL est optionnel.
 SQUASHFS_COMPRESSION="${SQUASHFS_COMPRESSION:-zstd}"
 SQUASHFS_COMPRESSION_LEVEL="${SQUASHFS_COMPRESSION_LEVEL:-}"
 # Instrumentation de mesure (tests/benchmark-squashfs.sh) : jamais activée
@@ -423,7 +424,7 @@ Options :
              full  : cyber + ia  [défaut]
 
 Variables : SUITE (trixie), MIRROR, SECURITY_MIRROR, SNAPSHOT_DATE (AAAAMMJJTHHMMSSZ), GPG_KEY, SKIP_PACKAGE_CHECK=1
-            SQUASHFS_COMPRESSION (zstd par défaut ; xz si la taille est critique), SQUASHFS_COMPRESSION_LEVEL
+            SQUASHFS_COMPRESSION (zstd, compression officielle), SQUASHFS_COMPRESSION_LEVEL
 Mesures :   sudo TERANGA_BENCH=1 ./tests/benchmark-squashfs.sh --variant core
 
 Sur Ubuntu : ./build-docker.sh --variant core

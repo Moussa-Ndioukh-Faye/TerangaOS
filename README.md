@@ -87,12 +87,16 @@ pour `ia`), 25 Go de disque (40 Go pour `ia`), BIOS ou UEFI.
 ## Installation
 
 **1. Télécharger** l'édition choisie depuis le
-[site officiel](https://terangaos.com/telecharger), avec son fichier
-`.sha256` depuis les
-[versions](https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases), puis
-vérifier l'image :
+[site officiel](https://terangaos.com/telecharger) (hébergement officiel des ISO
+sur [SourceForge](https://sourceforge.net/projects/terangaos/files/), compression
+ZSTD officielle). Téléchargez aussi le fichier `SHA256SUMS` (ou le
+`<iso>.sha256`) publié à côté de l'ISO, puis vérifiez l'intégrité :
 
 ```bash
+# Vérifier une ISO téléchargée (dans le même dossier que SHA256SUMS)
+sha256sum -c SHA256SUMS --ignore-missing
+
+# Ou vérifier un fichier .sha256 individuel
 sha256sum -c terangaos-1.6.1-core-amd64.iso.sha256
 ```
 

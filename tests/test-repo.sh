@@ -107,7 +107,7 @@ echo "[TEST] Réglages perf réseau/mémoire"
 echo "[TEST] Protection mémoire (OOM)"
 ./tests/test-memory-oom.sh
 
-echo "[TEST] Compression squashfs (benchmark xz/zstd)"
+echo "[TEST] Compression squashfs (ZSTD officiel + benchmark)"
 ./tests/test-squashfs-compression.sh
 
 echo "[TEST] Chargeur de démarrage"

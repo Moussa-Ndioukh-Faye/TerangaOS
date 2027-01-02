@@ -11,15 +11,16 @@ export const DEPOT = "https://github.com/Moussa-Ndioukh-Faye/TerangaOS";
 export const DEPOT_API = "https://api.github.com/repos/Moussa-Ndioukh-Faye/TerangaOS";
 export const VERSIONS_GITHUB = `${DEPOT}/releases`;
 export const SOURCEFORGE = "https://sourceforge.net/projects/terangaos/files";
+// Les ISO officielles sont hébergées sur SourceForge (compression ZSTD).
+export const lienIso = (id, version = VERSION) => `${SOURCEFORGE}/${version}/terangaos-${version}-${id}-amd64.iso/download`;
+export const lienSomme = (id, version = VERSION) => `${SOURCEFORGE}/${version}/terangaos-${version}-${id}-amd64.iso.sha256/download`;
 // Lien de téléchargement d'une édition (voir VARIANTES)
-export const lienEdition = (v) => v.lien ?? lienIso(v.id);
-// Lien direct vers l'ISO entière (un seul fichier, moins de 2 Gio)
-export const lienIso = (id) => `${DEPOT}/releases/download/v${VERSION}/terangaos-${VERSION}-${id}-amd64.iso`;
+export const lienEdition = (v) => v.lien ?? lienIso(v.id, v.version ?? VERSION);
 // ISO pour processeurs ARM (Mac à puce Apple, dans une machine virtuelle) : bêta, ajoutée à la 1.6.1
 export const VERSION_MAC = "1.6.1";
-export const LIEN_MAC = `${DEPOT}/releases/download/v${VERSION_MAC}/terangaos-${VERSION_MAC}-core-arm64.iso`;
+export const LIEN_MAC = `${SOURCEFORGE}/${VERSION_MAC}/terangaos-${VERSION_MAC}-core-arm64.iso/download`;
 export const TAILLE_MAC = "1,9 Go";
-export const LIEN_SOMMES = `${DEPOT}/releases/download/v${VERSION}/SHA256SUMS`;
+export const LIEN_SOMMES = `${SOURCEFORGE}/${VERSION}/SHA256SUMS/download`;
 export const DEPOT_APT = "https://terangaos.com/apt";
 
 export const VARIANTES = [
@@ -65,7 +66,7 @@ export const VARIANTES = [
     memoire: "8 Go",
     disque: "40 Go",
     publiee: true,
-    // Plus de 2 Gio, la limite de GitHub : hébergée sur SourceForge
+    // Hébergée sur SourceForge (hébergement officiel des ISO)
     lien: `${SOURCEFORGE}/${VERSION_IA}/terangaos-${VERSION_IA}-ia-amd64.iso/download`,
     somme: `${SOURCEFORGE}/${VERSION_IA}/terangaos-${VERSION_IA}-ia-amd64.iso.sha256/download`,
   },

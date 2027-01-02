@@ -1,7 +1,9 @@
 name: Publication
 
-# Publie une version de TérangaOS : ISO core et cyber, paquets Debian,
-# sommes SHA256, notes de version, et dépôt APT (GitHub Pages).
+# Publie une version de TérangaOS : ISO (compression ZSTD officielle),
+# sommes SHA256, paquets Debian, notes de version et dépôt APT (GitHub Pages).
+# Les ISO sont hébergées sur SourceForge ; GitHub Release porte les notes,
+# les SHA256SUMS et les paquets.
 #
 # Lancement :
 #   - automatique sur main, quand VERSION, les notes de version ou ce fichier
@@ -108,8 +110,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # La variante full (~7 Go) dépasse la place d'un runner GitHub et la
-        # limite de 2 Gio par fichier : elle se construit en local.
+        # full/ia sont volumineuses (contrainte de runner/durée), construites séparément.
+        # Les ISO sont publiées sur SourceForge (pas de limite GitHub 2 Gio).
         variant: ${{ fromJSON(needs.preparer.outputs.variantes) }}
     steps:
       - uses: actions/checkout@v7
@@ -152,13 +154,8 @@ jobs:
           iso=$(ls build/terangaos-*-"${{ matrix.variant }}"*.iso)
           name=$(basename "$iso")
           (cd build && sha256sum "$name") > "dist/$name.sha256"
-          # Limite GitHub : 2 Gio par fichier. Au-delà, l'ISO est découpé en
-          # morceaux à rassembler avec « cat » (expliqué dans les notes).
-          if [ "$(stat -c %s "$iso")" -lt 2147483648 ]; then
-            mv "$iso" dist/
-          else
-            split -b 1900M -d -a 1 "$iso" "dist/$name.part"
-          fi
+          mv "$iso" dist/
+          echo "ISO prête : $name ($(stat -c %s "dist/$name") octets)"
           ls -la dist
       - uses: actions/upload-artifact@v7
         with:
@@ -177,7 +174,7 @@ jobs:
           if-no-files-found: ignore
 
   publier:
-    name: Version GitHub
+    name: Publication GitHub + SourceForge
     needs: [preparer, paquets, iso]
     # Publie même si une variante a échoué (les autres restent utiles),
     # mais jamais sans paquets ni sans au moins un ISO.
@@ -185,6 +182,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      SF_UTILISATEUR: ${{ vars.SF_UTILISATEUR }}
+      SF_PROJET: ${{ vars.SF_PROJET }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v4
@@ -196,43 +196,95 @@ jobs:
       - name: Sommes de contrôle
         run: |
           cd dist
-          # Un ISO entier ou ses morceaux (.part0, .part1…) au-delà de 2 Gio
-          if ! compgen -G "*.iso" >/dev/null && ! compgen -G "*.iso.part*" >/dev/null; then
+          if ! compgen -G "*.iso" >/dev/null; then
             echo "Aucun ISO construit : rien à publier."; exit 1
           fi
           ls -la
           cat *.sha256 > SHA256SUMS
           sha256sum ./*.deb | sed 's| \./| |' >> SHA256SUMS
+          echo "=== SHA256SUMS ==="
           cat SHA256SUMS
+      - name: Vérifier les sommes SHA256 des ISO
+        run: |
+          cd dist
+          for somme in *.iso.sha256; do
+            sha256sum -c "$somme"
+          done
       - name: Signer les sommes
         env:
           APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
         run: packaging/signer-sommes.sh dist/SHA256SUMS
-      - name: Créer la version
+      - name: Préparer l'accès SourceForge
+        id: sf
+        env:
+          SF_CLE_SSH: ${{ secrets.SF_CLE_SSH }}
+        run: |
+          if [ -z "$SF_CLE_SSH" ] || [ -z "$SF_UTILISATEUR" ] || [ -z "$SF_PROJET" ]; then
+            echo "::notice::SourceForge non configuré (SF_CLE_SSH / SF_UTILISATEUR / SF_PROJET) : transfert ISO ignoré."
+            echo "pret=non" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [[ "$SF_UTILISATEUR" =~ ^[a-z0-9-]+$ && "$SF_PROJET" =~ ^[a-z0-9-]+$ ]] || { echo "Nom d'utilisateur ou de projet SourceForge invalide"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          (umask 077; printf '%s\n' "$SF_CLE_SSH" | tr -d '\r' > ~/.ssh/sourceforge)
+          ssh-keyscan -t ed25519 frs.sourceforge.net > ~/.ssh/known_hosts 2>/dev/null
+          ssh-keygen -lf ~/.ssh/known_hosts | grep -qF "SHA256:209BDmH3jsRyO9UeGPPgLWPSegKmYCBIya0nR/AWWCY" \
+            || { echo "Empreinte SourceForge inattendue : envoi annulé."; exit 1; }
+          echo "pret=oui" >> "$GITHUB_OUTPUT"
+      - name: Transférer les ISO vers SourceForge
+        if: steps.sf.outputs.pret == 'oui'
+        env:
+          VERSION: ${{ needs.preparer.outputs.version }}
+        run: |
+          mkdir -p "envoi/$VERSION"
+          cp dist/*.iso dist/*.iso.sha256 dist/SHA256SUMS "envoi/$VERSION/"
+          [ -f dist/SHA256SUMS.asc ] && cp dist/SHA256SUMS.asc "envoi/$VERSION/" || true
+          cp "docs/notes-de-version/$VERSION.md" "envoi/$VERSION/README.md"
+          cd envoi
+          for essai in 1 2 3; do
+            rsync -rtv --partial --timeout=300 \
+              -e "ssh -i $HOME/.ssh/sourceforge -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+              "$VERSION" "$SF_UTILISATEUR@frs.sourceforge.net:/home/frs/project/$SF_PROJET/" && exit 0
+            echo "Essai $essai interrompu, reprise dans 30 s"
+            sleep 30
+          done
+          exit 1
+      - name: Effacer la clé SourceForge
+        if: always()
+        run: rm -f ~/.ssh/sourceforge
+      - name: Créer la version GitHub (notes + SHA256SUMS)
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.preparer.outputs.version }}
-          # Publication automatique : toujours en pré-version
           CLE_SIGNATURE: ${{ secrets.APT_GPG_PRIVATE_KEY }}
           PRERELEASE: ${{ github.event_name != 'workflow_dispatch' || inputs.prerelease }}
         run: |
-          # Version déjà publiée : on ajoute seulement les ISO qui manquaient.
+          # Les ISO officielles sont hébergées sur SourceForge (pas de limite 2 Gio).
+          # GitHub Release publie les notes, les SHA256SUMS et les paquets .deb.
+          mkdir -p gh
+          cp dist/SHA256SUMS gh/
+          [ -f dist/SHA256SUMS.asc ] && cp dist/SHA256SUMS.asc gh/ || true
+          cp dist/*.deb gh/ 2>/dev/null || true
+          {
+            cat "docs/notes-de-version/$VERSION.md"
+            echo
+            echo "## Téléchargement des ISO"
+            echo
+            echo "Les ISO (compression officielle ZSTD) sont hébergées sur SourceForge :"
+            echo "https://sourceforge.net/projects/${SF_PROJET:-terangaos}/files/${VERSION}/"
+            echo
+            echo "Vérification d'intégrité (SHA256) : voir \`SHA256SUMS\` ci-joint."
+          } > /tmp/notes.md
           if gh release view "v$VERSION" >/dev/null 2>&1; then
-            rm -f dist/*.deb dist/SHA256SUMS dist/SHA256SUMS.asc
-            gh release download "v$VERSION" --pattern SHA256SUMS --dir anciennes
-            cat anciennes/SHA256SUMS dist/*.sha256 | sort -u -k2 > dist/SHA256SUMS
-            APT_GPG_PRIVATE_KEY="$CLE_SIGNATURE" packaging/signer-sommes.sh dist/SHA256SUMS
-            gh release upload "v$VERSION" dist/* --clobber
-            for f in $(gh release view "v$VERSION" --json assets --jq '.assets[].name | select(endswith(".log"))'); do
-              gh release delete-asset "v$VERSION" "$f" --yes
-            done
+            gh release upload "v$VERSION" gh/* --clobber
+            gh release edit "v$VERSION" --notes-file /tmp/notes.md
             exit 0
           fi
           flags=()
           [ "$PRERELEASE" = "true" ] && flags+=(--prerelease)
-          gh release create "v$VERSION" dist/* \
-            --title "TérangaOS $VERSION « Djolof »" \
-            --notes-file "docs/notes-de-version/$VERSION.md" \
+          gh release create "v$VERSION" gh/* \
+            --title "T\u00e9rangaOS $VERSION \u00ab Djolof \u00bb" \
+            --notes-file /tmp/notes.md \
             --target "$GITHUB_SHA" "${flags[@]}"
 
   apt:

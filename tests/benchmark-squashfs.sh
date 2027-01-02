@@ -221,7 +221,7 @@ rapport() {
                 "$comp" "$mio" "$delta" "${build:-NA}" "${boot:-NA}" "${bureau:-NA}" "${firefox:-NA}" "${nautilus:-NA}"
         } >> "$RAPPORT"
         if [ "$taille" -ge "$LIMITE_GITHUB" ]; then
-            echo "::warning::ISO $comp dépasse 2 Gio (limite GitHub de 2 Gio par fichier)"
+            echo "::warning::ISO $comp dépasse 2 Gio : hébergement SourceForge requis (limite GitHub 2 Gio par fichier, pas de changement de compression)"
         fi
     done
 
@@ -239,9 +239,8 @@ rapport() {
         echo "## Décision"
         echo
         echo "Voir [ADR 0011](../docs/decisions/0011-compression-squashfs.md)."
-        echo "Par défaut : \`zstd\` (niveau par défaut de mksquashfs, blocs de 1 Mio)."
-        echo "Si une variante dépasse 2 Gio avec zstd, la reconstruire avec"
-        echo "\`SQUASHFS_COMPRESSION=xz ./build.sh --variant <variante>\`."
+        echo "Compression officielle : \`zstd\` (niveau par défaut de mksquashfs, blocs de 1 Mio), toutes variantes."
+        echo "Si une variante dépasse 2 Gio, l'ISO est hébergée sur SourceForge (pas de repli xz)."
     } >> "$RAPPORT"
     echo "Rapport écrit : $RAPPORT"
 }

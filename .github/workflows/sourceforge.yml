@@ -61,7 +61,7 @@ jobs:
           VERSION=$(tr -d '[:space:]' < VERSION)
           mkdir -p "envoi/$VERSION" && cd "envoi/$VERSION"
           if [ -n "$EXECUTION_IA" ]; then
-            # L'ISO IA dépasse la limite de GitHub (2 Gio par fichier) : elle vient de sa construction
+            # ISO construite par une exécution Actions (hébergement officiel sur SourceForge)
             [[ "$EXECUTION_IA" =~ ^[0-9]+$ ]] || { echo "Numéro d'exécution invalide"; exit 1; }
             gh run download "$EXECUTION_IA" --repo "$GITHUB_REPOSITORY" --name terangaos-ia-iso --dir .
             [ -f "terangaos-$VERSION-ia-amd64.iso" ] || { echo "L'ISO n'est pas une $VERSION"; exit 1; }
