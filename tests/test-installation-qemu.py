@@ -300,6 +300,8 @@ d.ecrire(MOT_DE_PASSE)
 d.touche("ret")
 time.sleep(45)
 d.capture(f"{mode}-bureau")
+if LENTEUR != 1:  # machine émulée : l'écran ne doit pas se mettre en veille pendant le test
+    d.agent("systemd-run --machine=testeur@.host --user --wait gsettings set org.gnome.desktop.session idle-delay 0", 60)
 # Aspect : fenêtres, menu rapide, calendrier, puis écran de verrouillage
 d.touche("esc")
 for nom, application in (("fichiers", "nautilus --new-window"), ("parametres", "gnome-control-center"),
@@ -461,6 +463,8 @@ if PARCOURS == "a-cote":
         "démarrage de Windows gardé": "[ -n \"$(find /boot/efi/EFI/Microsoft -name bootmgfw.efi 2>/dev/null)\" ]" if mode == "uefi"
                                       else "mount -t ntfs-3g -o ro /dev/disk/by-label/Reserve /mnt && [ -f /mnt/bootmgr ]; r=$?; umount /mnt; exit $r",
     }
+if ARM:  # pilotes des cartes graphiques Intel et AMD : sans objet
+    del CONTROLES["pilotes vidéo"]
 if INTERNET:
     CONTROLES["connexion Internet"] = "nmcli networking connectivity check | grep -qx full"
 echecs = [] if fenetre_ok else ["fenêtre agrandie sous le dock"]
