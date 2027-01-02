@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Icone from "../components/Icone.astro";
-import { DEPOT } from "../data/site.js";
+import { CHAINE_WHATSAPP, DEPOT } from "../data/site.js";
 ---
 <Base titre="Communauté et contributions" description="Participez à TérangaOS : signaler un bug, tester sur votre ordinateur, traduire en wolof, améliorer le code ou la documentation.">
   <header class="entete-page">
@@ -11,6 +11,16 @@ import { DEPOT } from "../data/site.js";
       <p class="chapeau">TérangaOS est un projet ouvert. Étudiant, développeur, enseignant ou simple utilisateur : chaque contribution compte, même la plus petite.</p>
     </div>
   </header>
+  <section class="section section--courte" aria-labelledby="titre-chaine" id="whatsapp">
+    <div class="conteneur">
+      <div class="carte">
+        <h2 id="titre-chaine">Suivez la chaîne WhatsApp</h2>
+        <p>Les nouvelles versions, des astuces simples et des tutoriels, directement sur votre téléphone. Les autres abonnés ne voient pas votre numéro.</p>
+        <p><a class="bouton" href={CHAINE_WHATSAPP}>Suivre TérangaOS sur WhatsApp</a></p>
+      </div>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="titre-priorites">
     <div class="conteneur">
       <div class="section__entete">
