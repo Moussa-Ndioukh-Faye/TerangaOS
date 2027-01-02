@@ -391,6 +391,8 @@ CONTROLES = {
     "services sénégalais": f"[ '{services_ouvert}' = active ]",
     "atelier": f"[ '{atelier_ouvert}' = active ]",
     "rangement": f"[ '{rangement_ok}' = oui ]",
+    "réseau BBR": "[ \"$(sysctl -n net.ipv4.tcp_congestion_control)\" = bbr ]",
+    "protection contre le manque de mémoire": "systemctl is-active --quiet earlyoom",
     "minuteur du rangement": "systemctl --machine=testeur@.host --user is-enabled teranga-ranger.timer || systemctl --machine=testeur@.host --user is-active teranga-ranger.timer",
     "téranga one": f"[ '{one_ouvert}' = active ]",
     "barre des tâches en bas": f"[ {barre_ok} = True ]",
