@@ -1,0 +1,31 @@
+---
+import Base from "../../layouts/Base.astro";
+---
+<Base titre="Notes de version 1.6.2 « Djolof »" description="TérangaOS 1.6.2 : un démarrage plus court depuis la clé USB, une façon simple de désinstaller une application et une ISO pour Mac testée à chaque version." type="article">
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">Notes de version · 2 janvier 2027</p>
+      <h1>TérangaOS 1.6.2 « Djolof »</h1>
+      <p class="chapeau">Un démarrage plus court, et une façon simple de désinstaller une application.</p>
+    </div>
+  </header>
+  <div class="section">
+    <article class="conteneur etroit contenu-texte">
+      <h2>Démarrage plus court</h2>
+      <p>Le système refaisait des index à chaque allumage de la clé USB. Ils sont maintenant préparés à l'avance.</p>
+      <h2>Désinstaller une application</h2>
+      <ul>
+        <li>Ouvrez <strong>Désinstaller une application</strong> dans le menu, choisissez, confirmez.</li>
+        <li>Les logiciels Debian et Flathub sont dans la même liste. Vos documents sont gardés.</li>
+        <li>Ce qui fait marcher l'ordinateur ne peut pas être retiré par erreur.</li>
+      </ul>
+      <h2>Mac M1, M2 et suivants (bêta)</h2>
+      <p>L'ISO pour les puces Apple est maintenant construite et testée avec chaque version. Elle s'ouvre dans une machine virtuelle, à côté de macOS : <a href="/mac">lire le guide</a>.</p>
+      <h2>Merci</h2>
+      <p><a href="https://github.com/biramth">biramth</a> a proposé le désinstallateur, une compression plus rapide en option et l'outil qui compare deux ISO.</p>
+      <h2>Passer à la 1.6.2</h2>
+      <p>Depuis la 1.5 ou une version plus récente, cliquez sur <strong>Mettre à jour</strong> quand l'avertissement s'affiche. Depuis une version plus ancienne, suivez <a href="/documentation#mettre-a-jour">la documentation</a> : pas besoin de réinstaller.</p>
+      <p><a class="bouton" href="/telecharger">Télécharger TérangaOS 1.6.2</a></p>
+    </article>
+  </div>
+</Base>

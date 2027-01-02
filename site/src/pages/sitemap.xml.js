@@ -10,6 +10,7 @@ const PAGES = [
   ["/documentation", "0.8", "monthly"],
   ["/depannage", "0.8", "monthly"],
   ["/venir-de-windows", "0.8", "monthly"],
+  ["/notes-de-version/1.6.2", "0.7", "yearly"],
   ["/notes-de-version/1.6.1", "0.7", "yearly"],
   ["/notes-de-version/1.6", "0.5", "yearly"],
   ["/notes-de-version/1.5", "0.5", "yearly"],
