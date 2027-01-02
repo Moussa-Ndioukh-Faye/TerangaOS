@@ -107,6 +107,9 @@ echo "[TEST] Réglages perf réseau/mémoire"
 echo "[TEST] Protection mémoire (OOM)"
 ./tests/test-memory-oom.sh
 
+echo "[TEST] Compression squashfs (benchmark xz/zstd)"
+./tests/test-squashfs-compression.sh
+
 echo "[TEST] Chargeur de démarrage"
 python3 tests/test-chargeur.py
 
