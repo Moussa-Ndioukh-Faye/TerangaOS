@@ -5,6 +5,7 @@ jobs:
   iso:
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    strategy: {fail-fast: false, matrix: {variant: [core, cyber]}}
     steps:
       - uses: actions/checkout@v7
       - name: Libérer de l'espace disque
@@ -14,7 +15,7 @@ jobs:
       - name: Construire l'ISO
         run: |
           export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
-          ./build-docker.sh --variant core
+          ./build-docker.sh --variant ${{ matrix.variant }}
           echo "TAILLE $(( $(stat -c %s build/terangaos-*.iso) / 1048576 )) Mio (limite 2048)"
       - name: Installation complète
         shell: bash {0}
