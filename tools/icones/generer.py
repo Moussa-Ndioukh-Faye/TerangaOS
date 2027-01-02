@@ -42,7 +42,6 @@ SYSTEME = {
     "geany": ("pencil-line", JAUNE),
     "org.gnome.gitg": ("git-commit", ORANGE),
     "org.gnome.Meld": ("git-diff", VERT),
-    "org.gnome.meld": ("git-diff", VERT),
     "sqlitebrowser": ("database", SARCELLE),
 }
 TERANGA = {

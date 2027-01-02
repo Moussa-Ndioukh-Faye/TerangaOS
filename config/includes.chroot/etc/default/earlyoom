@@ -1,0 +1,8 @@
+# TérangaOS — protection contre les blocages par manque de mémoire
+# Cible : 4 Go de RAM minimum, avec zram (swap compressé en RAM).
+# earlyoom agit en espace utilisateur avec des seuils simples (mémoire/swap),
+# sans dépendre d'un réglage fin des cgroups utilisateur.
+# Seuils prudents : alerte/tue quand il reste <5% RAM et <10% swap.
+# Le bureau et le système ne sont jamais fermés ; un onglet du navigateur l'est en premier.
+# -r 0 : pas de ligne dans le journal à chaque minute.
+EARLYOOM_ARGS="-m 5 -s 10 -r 0 --avoid '^(gnome-shell|gnome-session.*|gdm.*|Xwayland|systemd.*|dbus.*|pipewire.*|wireplumber|calamares)$' --prefer '^(Isolated.Web.Co|Web.Content|chrome|chromium)$'"

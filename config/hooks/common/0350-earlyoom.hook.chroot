@@ -1,0 +1,14 @@
+#!/bin/bash
+# TérangaOS — active earlyoom pour éviter les blocages quand la RAM est saturée.
+# Choix (issue perf/mémoire, cible 4 Go + zram) : earlyoom plutôt que
+# systemd-oomd pour une protection active simple, sans dépendre d'une pression
+# PSI/cgroups utilisateur parfaitement configurée sur toutes les sessions.
+set -euo pipefail
+echo "[TERANGA] Hook 0350 : protection mémoire (earlyoom)"
+
+if [ -x /usr/bin/earlyoom ] || [ -x /usr/sbin/earlyoom ]; then
+    systemctl enable earlyoom.service || true
+    echo "[OK] earlyoom activé"
+else
+    echo "[WARN] earlyoom non installé (paquet earlyoom absent du build)"
+fi

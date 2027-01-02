@@ -12,6 +12,15 @@ Toutes les dates sont au format AAAA-MM-JJ.
 - **Rangement** (`teranga-ranger`) : les nouveaux téléchargements vont dans le bon dossier, automatiquement. Classement local qui apprend des corrections ; annulation et arrêt en un clic.
 - Dépôt APT prêt pour les puces ARM (`arm64`).
 
+Contributions de [biramth](https://github.com/biramth) (#99, #104, #106) :
+- Matériel : microcode des processeurs Intel et AMD, son des portables Intel récents, mises à jour des micrologiciels avec `fwupd`. `teranga-check` les vérifie.
+- Réseau : contrôle de débit BBR et découverte de la taille des paquets, utiles sur les connexions mobiles ou instables.
+- Mémoire : `earlyoom` évite que l'ordinateur se fige quand la mémoire est pleine ; réglages adaptés à la mémoire compressée.
+- Icône de Meld en double retirée (elle gênait la copie du dépôt sous Windows).
+
+Contribution d'[abib17Drame](https://github.com/abib17Drame) (#107) :
+- `tests/mesurer-performances.sh` : rapport sur le démarrage, la mémoire et le réseau, pour comparer deux versions. Sans donnée privée.
+
 ## [1.6 « Djolof »] — 2027-01-01
 
 ### Ajouté
