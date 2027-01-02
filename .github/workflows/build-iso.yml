@@ -45,6 +45,7 @@ jobs:
       - name: Syntaxe bash
         run: |
           for f in build.sh build-docker.sh clean.sh packaging/*.sh config/hooks/*/*.hook.chroot config/hooks/*/*.hook.binary \
+                   tests/benchmark-squashfs.sh tests/test-squashfs-compression.sh \
                    $(grep -l '^#!/bin/bash' config/includes.chroot/usr/local/bin/teranga-*); do
             bash -n "$f" && echo "OK $f"
           done
@@ -104,6 +105,7 @@ jobs:
       - name: ShellCheck
         run: |
           shellcheck -S warning build.sh build-docker.sh clean.sh packaging/*.sh site/public/*.sh \
+            tests/benchmark-squashfs.sh tests/test-squashfs-compression.sh \
             config/hooks/*/*.hook.chroot config/hooks/*/*.hook.binary $(grep -l '^#!/bin/bash' config/includes.chroot/usr/local/bin/teranga-*)
 
       - name: Hooks exécutables
@@ -134,14 +136,18 @@ jobs:
           df -h /
 
       - name: Construire l'ISO
+        env:
+          SQUASHFS_COMPRESSION: zstd
         run: ./build-docker.sh --variant "${{ inputs.variant || 'core' }}"
 
-      - name: Taille de l'ISO (limite GitHub de 2 Gio par fichier)
+      - name: Taille de l'ISO
         run: |
           iso=$(ls build/terangaos-*.iso)
           t=$(stat -c %s "$iso")
           echo "$iso : $((t / 1048576)) Mio"
-          [ "$t" -lt 2147483648 ] || echo "::warning::L'ISO dépasse 2 Gio : elle sera publiée en deux parties."
+          if [ "$t" -ge 2147483648 ]; then
+            echo "::notice::L'ISO dépasse 2 Gio : hébergement officiel sur SourceForge (GitHub Releases limite à 2 Gio par fichier)."
+          fi
           sudo mkdir -p /mnt/iso && sudo mount -o loop,ro "$iso" /mnt/iso
           find /mnt/iso -type f -size +5M -printf '%s %P\n' | sort -rn | head -n 20
           sudo umount /mnt/iso

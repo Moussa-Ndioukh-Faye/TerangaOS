@@ -28,6 +28,16 @@ if [ -n "$SNAPSHOT_DATE" ]; then
     MIRROR="http://snapshot.debian.org/archive/debian/$SNAPSHOT_DATE/"
     SECURITY_MIRROR="http://snapshot.debian.org/archive/debian-security/$SNAPSHOT_DATE/"
 fi
+# Compression du rootfs squashfs (ticket #102, ADR 0011). ZSTD est la
+# compression officielle de TérangaOS (toutes variantes) : décompression plus
+# rapide qu'xz au démarrage et au lancement des applications (voir ADR 0011).
+# La limite de taille GitHub ne doit pas faire revenir à xz : les ISO sont
+# hébergées sur SourceForge. SQUASHFS_COMPRESSION_LEVEL est optionnel.
+SQUASHFS_COMPRESSION="${SQUASHFS_COMPRESSION:-zstd}"
+SQUASHFS_COMPRESSION_LEVEL="${SQUASHFS_COMPRESSION_LEVEL:-}"
+# Instrumentation de mesure (tests/benchmark-squashfs.sh) : jamais activée
+# dans les ISO publiques.
+TERANGA_BENCH="${TERANGA_BENCH:-0}"
 # Version unique du projet : fichier VERSION à la racine du dépôt
 VERSION="$(tr -d '[:space:]' < "$TERANGA_DIR/VERSION")"
 CODENAME="Djolof"
@@ -81,6 +91,21 @@ check_variant() {
     esac
 }
 
+check_squashfs_compression() {
+    case "$SQUASHFS_COMPRESSION" in
+        gzip|lzma|lzo|lz4|xz|zstd) ;;
+        *) die "compression squashfs inconnue : '$SQUASHFS_COMPRESSION' (choix : gzip, lzma, lzo, lz4, xz, zstd)" ;;
+    esac
+    if [ -n "$SQUASHFS_COMPRESSION_LEVEL" ]; then
+        [[ "$SQUASHFS_COMPRESSION_LEVEL" =~ ^[0-9]+$ ]] \
+            || die "SQUASHFS_COMPRESSION_LEVEL invalide : '$SQUASHFS_COMPRESSION_LEVEL' (entier attendu)"
+    fi
+    case "$TERANGA_BENCH" in
+        0|1) ;;
+        *) die "TERANGA_BENCH invalide : '$TERANGA_BENCH' (0 ou 1 attendu)" ;;
+    esac
+}
+
 check_host() {
     log "Vérification de la machine hôte..."
 
@@ -112,6 +137,10 @@ check_host() {
     if [ ${#missing[@]} -ne 0 ]; then
         die "outils manquants : ${missing[*]}
   Installez-les : sudo apt install live-build debootstrap xorriso squashfs-tools isolinux syslinux-common grub-efi-amd64-bin grub-pc-bin mtools dosfstools"
+    fi
+    if [ "$SQUASHFS_COMPRESSION" = zstd ] \
+       && ! (mksquashfs -help 2>&1 || true) | grep -qw zstd; then
+        die "mksquashfs ne prend pas en charge zstd : installez squashfs-tools >= 4.4 (Debian 13 : apt install squashfs-tools)"
     fi
 
     local free_gb
@@ -217,6 +246,14 @@ stage_includes_and_hooks() {
             install -m 0755 "$hook" "$hooks/"
         done
     done
+    # Instrumentation de mesure (ticket #102) : uniquement si TERANGA_BENCH=1
+    if [ "$TERANGA_BENCH" = 1 ]; then
+        for hook in config/hooks/bench/*.hook.chroot; do
+            [ -e "$hook" ] || continue
+            install -m 0755 "$hook" "$hooks/"
+        done
+        log "OK : instrumentation de performance incluse (TERANGA_BENCH=1)"
+    fi
 
     # Thème du menu de démarrage de l'ISO (utilisé par 0500-boot-theme.hook.binary)
     local boot="$WORK_DIR/config/terangaos-boot"
@@ -258,6 +295,11 @@ configure_live_build() {
         lb clean --all >/dev/null 2>&1 || true
         rm -rf config/binary config/bootstrap config/chroot config/common config/source
 
+        local compression_options=(--chroot-squashfs-compression-type "$SQUASHFS_COMPRESSION")
+        if [ -n "$SQUASHFS_COMPRESSION_LEVEL" ]; then
+            compression_options+=(--chroot-squashfs-compression-level "$SQUASHFS_COMPRESSION_LEVEL")
+        fi
+
         lb config \
             --mode debian \
             --distribution "$SUITE" \
@@ -271,7 +313,7 @@ configure_live_build() {
             --security true \
             --updates true \
             --binary-images iso-hybrid \
-            --chroot-squashfs-compression-type xz \
+            "${compression_options[@]}" \
             --debian-installer none \
             --apt-recommends false \
             --firmware-chroot true \
@@ -382,6 +424,8 @@ Options :
              full  : cyber + ia  [défaut]
 
 Variables : SUITE (trixie), MIRROR, SECURITY_MIRROR, SNAPSHOT_DATE (AAAAMMJJTHHMMSSZ), GPG_KEY, SKIP_PACKAGE_CHECK=1
+            SQUASHFS_COMPRESSION (zstd, compression officielle), SQUASHFS_COMPRESSION_LEVEL
+Mesures :   sudo TERANGA_BENCH=1 ./tests/benchmark-squashfs.sh --variant core
 
 Sur Ubuntu : ./build-docker.sh --variant core
 EOF
@@ -397,6 +441,8 @@ main() {
             *) cmd="$1"; shift ;;
         esac
     done
+
+    check_squashfs_compression
 
     case "$cmd" in
         all)

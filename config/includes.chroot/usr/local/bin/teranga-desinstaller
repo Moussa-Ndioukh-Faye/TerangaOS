@@ -1,0 +1,83 @@
+﻿#!/bin/bash
+# teranga-desinstaller — désinstalle une application (mode interactif ou fichier/paquet).
+set -euo pipefail
+export LC_ALL=${LC_ALL:-C.UTF-8}
+
+notify() { command -v notify-send >/dev/null 2>&1 && notify-send "TérangaOS" "$1" || true; }
+die() { notify "$1"; echo "$1" >&2; exit 1; }
+confirm() {
+  local prompt="$1"
+  if command -v zenity >/dev/null 2>&1; then
+    zenity --question --title="Désinstaller" --width=460 --text="$prompt"
+  else
+    printf '%s [o/N] ' "$prompt"; read -r r; [ "$r" = "o" ] || [ "$r" = "O" ]
+  fi
+}
+info() {
+  local msg="$1"
+  if command -v zenity >/dev/null 2>&1; then zenity --info --title="Désinstaller" --width=420 --text="$msg"; else echo "$msg"; fi
+}
+
+resolve_desktop_pkg() {
+  local desktop="$1" exec_line bin pkg=""
+  exec_line=$(grep -m1 '^Exec=' "$desktop" 2>/dev/null | sed 's/^Exec=//; s/ .*//; s/"//g' || true)
+  [ -n "$exec_line" ] || return 1
+  bin=$(basename "$exec_line")
+  if [ -x "$exec_line" ]; then pkg=$(dpkg -S "$exec_line" 2>/dev/null | head -n1 | cut -d: -f1 || true); fi
+  if [ -z "$pkg" ]; then
+    local p; p=$(command -v "$bin" 2>/dev/null || true)
+    [ -n "$p" ] && pkg=$(dpkg -S "$p" 2>/dev/null | head -n1 | cut -d: -f1 || true)
+  fi
+  [ -n "$pkg" ] || pkg=$(dpkg -S "$desktop" 2>/dev/null | head -n1 | cut -d: -f1 || true)
+  [ -n "$pkg" ] || return 1
+  printf '%s\n' "$pkg"
+}
+
+pick_app() {
+  command -v zenity >/dev/null 2>&1 || die "Zenity est requis pour le mode interactif."
+  local rows=() f name pkg
+  while IFS= read -r -d '' f; do
+    grep -q '^NoDisplay=true' "$f" 2>/dev/null && continue
+    name=$(grep -m1 '^Name\[fr\]=' "$f" 2>/dev/null | sed 's/^Name\[fr\]=//' || true)
+    [ -n "$name" ] || name=$(grep -m1 '^Name=' "$f" 2>/dev/null | sed 's/^Name=//' || basename "$f" .desktop)
+    pkg=$(resolve_desktop_pkg "$f" 2>/dev/null || true)
+    [ -n "$pkg" ] || continue
+    rows+=("$pkg" "$name" "$(basename "$f")")
+  done < <(find /usr/share/applications -maxdepth 1 -type f -name '*.desktop' -print0 2>/dev/null | sort -z)
+  [ ${#rows[@]} -gt 0 ] || die "Aucune application désinstallable trouvée."
+  zenity --list --title="Désinstaller une application" --width=700 --height=520 \
+    --text="Choisissez l'application à désinstaller :" \
+    --column="Paquet" --column="Application" --column="Lanceur" \
+    --print-column=1 -- "${rows[@]}"
+}
+
+uninstall_pkg() {
+  local pkg="$1" name="$2"
+  confirm "Désinstaller « $name » ?\n\nPaquet : $pkg\n\nCette action supprimera l'application du système." || exit 0
+  if pkexec apt-get remove -y -- "$pkg"; then
+    notify "« $name » a été désinstallé."
+    info "« $name » a été désinstallé."
+  else
+    die "Échec de la désinstallation de « $name »."
+  fi
+}
+
+if [ $# -lt 1 ]; then
+  pkg=$(pick_app) || exit 0
+  [ -n "$pkg" ] || exit 0
+  uninstall_pkg "$pkg" "$pkg"
+  exit 0
+fi
+
+target="$1"
+pkg="" name="$(basename "$target")"
+if [ -f "$target" ] && [[ "$target" == *.desktop ]]; then
+  name=$(grep -m1 '^Name=' "$target" 2>/dev/null | sed 's/^Name=//' || basename "$target" .desktop)
+  pkg=$(resolve_desktop_pkg "$target" || true)
+elif [ -e "$target" ]; then
+  pkg=$(dpkg -S "$target" 2>/dev/null | head -n1 | cut -d: -f1 || true)
+else
+  pkg="$target"
+fi
+[ -n "$pkg" ] || die "Impossible de trouver le paquet pour « $name »."
+uninstall_pkg "$pkg" "$name"
