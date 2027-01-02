@@ -96,8 +96,9 @@ verifier_hote() {
     for outil in mksquashfs xorriso qemu-system-x86_64; do
         command -v "$outil" >/dev/null 2>&1 || die "outil manquant : $outil"
     done
-    if [[ " $COMPRESSIONS " == *" zstd "* ]]; then
-        (mksquashfs -help 2>&1 || true) | grep -qw zstd \
+    # Avec Docker, c'est le mksquashfs du conteneur Debian qui compresse
+    if [ "$BUILD_CMD" = ./build.sh ] && [[ " $COMPRESSIONS " == *" zstd "* ]]; then
+        { mksquashfs -help 2>&1; mksquashfs -help-all 2>&1; } | grep -cw zstd >/dev/null \
             || die "mksquashfs ne prend pas en charge zstd (squashfs-tools >= 4.4)."
     fi
     if [[ " $COMPRESSIONS " == *" xz "* ]] && [[ " $COMPRESSIONS " == *" zstd "* ]]; then
@@ -239,9 +240,8 @@ rapport() {
         echo "## Décision"
         echo
         echo "Voir [ADR 0011](../docs/decisions/0011-compression-squashfs.md)."
-        echo "Par défaut : \`zstd\` (niveau par défaut de mksquashfs, blocs de 1 Mio)."
-        echo "Si une variante dépasse 2 Gio avec zstd, la reconstruire avec"
-        echo "\`SQUASHFS_COMPRESSION=xz ./build.sh --variant <variante>\`."
+        echo "Par défaut : \`xz\`, qui garde chaque ISO sous la limite GitHub de 2 Gio."
+        echo "\`SQUASHFS_COMPRESSION=zstd\` : construction et session d'essai plus rapides."
     } >> "$RAPPORT"
     echo "Rapport écrit : $RAPPORT"
 }

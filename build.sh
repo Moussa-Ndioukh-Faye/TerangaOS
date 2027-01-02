@@ -28,11 +28,11 @@ if [ -n "$SNAPSHOT_DATE" ]; then
     MIRROR="http://snapshot.debian.org/archive/debian/$SNAPSHOT_DATE/"
     SECURITY_MIRROR="http://snapshot.debian.org/archive/debian-security/$SNAPSHOT_DATE/"
 fi
-# Compression du rootfs squashfs (ticket #102, ADR 0011) : zstd décompresse
-# ~10x plus vite qu'xz au démarrage et au lancement des applications, pour
-# ~6 à 10 % d'ISO en plus. Mettre SQUASHFS_COMPRESSION=xz si une variante
-# doit rester au plus près de la limite de 2 Gio des releases GitHub.
-SQUASHFS_COMPRESSION="${SQUASHFS_COMPRESSION:-zstd}"
+# Compression du rootfs squashfs (ticket #102, ADR 0011). xz garde chaque ISO
+# sous la limite GitHub de 2 Gio et économise ~230 Mio par téléchargement.
+# SQUASHFS_COMPRESSION=zstd : construction deux fois plus rapide et session
+# d'essai plus vive (sans effet une fois le système installé).
+SQUASHFS_COMPRESSION="${SQUASHFS_COMPRESSION:-xz}"
 SQUASHFS_COMPRESSION_LEVEL="${SQUASHFS_COMPRESSION_LEVEL:-}"
 # Instrumentation de mesure (tests/benchmark-squashfs.sh) : jamais activée
 # dans les ISO publiques.
@@ -138,7 +138,7 @@ check_host() {
   Installez-les : sudo apt install live-build debootstrap xorriso squashfs-tools isolinux syslinux-common grub-efi-amd64-bin grub-pc-bin mtools dosfstools"
     fi
     if [ "$SQUASHFS_COMPRESSION" = zstd ] \
-       && ! (mksquashfs -help 2>&1 || true) | grep -qw zstd; then
+       && ! { mksquashfs -help 2>&1; mksquashfs -help-all 2>&1; } | grep -cw zstd >/dev/null; then
         die "mksquashfs ne prend pas en charge zstd : installez squashfs-tools >= 4.4 (Debian 13 : apt install squashfs-tools)"
     fi
 
@@ -423,7 +423,7 @@ Options :
              full  : cyber + ia  [défaut]
 
 Variables : SUITE (trixie), MIRROR, SECURITY_MIRROR, SNAPSHOT_DATE (AAAAMMJJTHHMMSSZ), GPG_KEY, SKIP_PACKAGE_CHECK=1
-            SQUASHFS_COMPRESSION (zstd par défaut ; xz si la taille est critique), SQUASHFS_COMPRESSION_LEVEL
+            SQUASHFS_COMPRESSION (xz par défaut ; zstd : construction et session d'essai plus rapides), SQUASHFS_COMPRESSION_LEVEL
 Mesures :   sudo TERANGA_BENCH=1 ./tests/benchmark-squashfs.sh --variant core
 
 Sur Ubuntu : ./build-docker.sh --variant core

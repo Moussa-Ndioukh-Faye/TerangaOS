@@ -1,7 +1,7 @@
-# 0011 — Compression du rootfs squashfs : zstd par défaut
+# 0011 — Compression du rootfs squashfs : xz par défaut, zstd en option
 
 Date : 2027-01-02
-Statut : accepté (décision par défaut, à reconfirmer avec les mesures TerangaOS)
+Statut : accepté
 Ticket : #102
 
 ## Contexte
@@ -21,8 +21,8 @@ GitHub.
 
 | Algorithme | Taille | Décompression | Verdict |
 | :--- | :--- | :--- | :--- |
-| `xz` | meilleure | lente (LZMA2, ~10× plus lente que zstd en lecture aléatoire) | trop coûteux au boot et au lancement des apps |
-| `zstd` | ~6 à 10 % plus grosse que xz | rapide (~10× plus rapide en lecture aléatoire) | **retenu** |
+| `xz` | meilleure | lente (LZMA2) | **retenu** : sous 2 Gio, moins de données à télécharger |
+| `zstd` | +5 à +12 % (mesuré) | rapide | en option : construction et session d'essai plus rapides |
 | `lz4` / `lzo` | nettement plus grosse | très rapide | trop pénalisant pour le débit réseau et les clés USB de 8–16 Go |
 | `gzip` | ~15 % plus grosse que xz | moyenne | sans avantage décisif sur zstd |
 
@@ -58,29 +58,30 @@ Mesure exécutée sur Debian 13 (trixie) dans WSL2 (`6.18.58.1-microsoft-standar
 
 Notes :
 - Le hook de mesure (`TERANGA_BENCH=1`) a bien démarré en session live, mais a échoué à détecter une session X11 GNOME (`wmctrl`/DISPLAY) dans ce run QEMU ; la ligne `Startup finished` du système (PID 1) a été relevée directement depuis la console série.
-- La taille `core` zstd (2 201 Mio) **dépasse la limite GitHub de 2 Gio** (2 147 483 648 o) : pour la publication GitHub de `core`, utiliser `SQUASHFS_COMPRESSION=xz` ou relever la politique de distribution (split/artefact externe). Les variantes plus petites doivent être mesurées ; `full` est à risque.
-- Malgré le dépassement de taille observé sur `core` dans ce run, le gain de build (-48 %) et de boot (-12 % sur le total systemd) confirme la direction. La décision de défaut reste `zstd`, avec repli `xz` obligatoire quand l'ISO dépasse 2 Gio.
+
+### Tailles mesurées sur GitHub Actions (1.6.1, 2027-01-02)
+
+Limite GitHub : 2 048 Mio par fichier.
+
+| Variante | xz | zstd niveau 15 | zstd niveau 22 |
+| :--- | ---: | ---: | ---: |
+| `core` | 1 972 Mio | 2 203 Mio | 2 071 Mio |
+| `cyber` | 2 026 Mio | 2 272 Mio | 2 133 Mio |
 
 ## Décision
 
-- **Défaut de compression dans `build.sh` : `zstd`** (niveau par défaut de
-  mksquashfs, 15 ; blocs de 1 Mio), via
-  `--chroot-squashfs-compression-type "$SQUASHFS_COMPRESSION"`.
-- **Garde-fou taille (règle de publication GitHub)** : chaque ISO publiée doit
-  rester sous 2 Gio (limite GitHub). Si une variante dépasse cette limite avec
-  zstd, la construire/publier avec `SQUASHFS_COMPRESSION=xz` (ou
-  `SQUASHFS_COMPRESSION_LEVEL=19` à tester). Le rapport de benchmark signale le
-  dépassement.
-- **Recommandation par variante (mesure core réelle, 2027-01-02)** :
-  - `core` : la mesure réelle donne 2 201 Mio en zstd (> 2 Gio) contre 1 970 Mio
-    en xz. **Pour les releases GitHub : `xz`** (ou distribuer zstd hors limite
-    2 Gio). **Pour usage local/USB/perf : `zstd`**.
-  - `cyber` / `ia` / `full` : à mesurer avec le même harnais avant publication ;
-    attendu ≥ core, donc **`xz` probable pour les releases GitHub** tant que la
-    limite 2 Gio s'applique.
-- `build-docker.sh` transmet `SQUASHFS_COMPRESSION`,
-  `SQUASHFS_COMPRESSION_LEVEL` et `TERANGA_BENCH` au conteneur, afin que la CI
-  et les contributeurs obtiennent exactement le même comportement.
+- **`xz` reste la compression par défaut** de toutes les variantes : avec zstd,
+  même au niveau 22, `core` et `cyber` dépassent la limite de 2 Gio et il
+  faudrait couper les ISO ou changer d'hébergement.
+- Le gain de zstd ne concerne que la session d'essai sur clé USB : une fois
+  installé, le système ne lit plus l'image squashfs. En face, chaque
+  téléchargement pèserait environ 230 Mio de plus, un coût réel pour les
+  utilisateurs qui paient leurs données au Mo.
+- **`SQUASHFS_COMPRESSION=zstd` reste disponible** (avec
+  `SQUASHFS_COMPRESSION_LEVEL`) : utile pour les essais, la construction étant
+  deux fois plus rapide. `build-docker.sh` et la CI transmettent ces variables.
+- À revoir si l'ISO maigrit assez pour que zstd tienne sous 2 Gio : il manque
+  environ 25 Mio pour `core` au niveau 22.
 
 ## Méthode de mesure reproductible
 
@@ -109,9 +110,6 @@ exploitable.
 
 ## Conséquences
 
-- Build plus rapide et sessions nettement plus réactives, en particulier sur
-  les machines 4 Go et les supports USB lents.
-- ISO ~6 à 10 % plus volumineuse ; à vérifier variante par variante au regard
-  de la limite de 2 Gio.
-- Aucun paquet supplémentaire : `squashfs-tools` 4.6+ de Debian 13 et le noyau
-  Debian 13 gèrent zstd nativement.
+- Aucun changement pour les utilisateurs : même taille, même hébergement.
+- Les contributeurs peuvent construire plus vite avec zstd, et refaire la
+  comparaison à chaque version avec le même protocole.

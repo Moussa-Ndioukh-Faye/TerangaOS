@@ -15,8 +15,8 @@ on:
       compression:
         description: "Compression squashfs du rootfs (ticket #102)"
         type: choice
-        options: [zstd, xz]
-        default: zstd
+        options: [xz, zstd]
+        default: xz
 
 # Droits minimaux : la CI lit le code, elle ne peut rien modifier dans le dépôt.
 permissions:
@@ -142,7 +142,7 @@ jobs:
 
       - name: Construire l'ISO
         env:
-          SQUASHFS_COMPRESSION: ${{ inputs.compression || 'zstd' }}
+          SQUASHFS_COMPRESSION: ${{ inputs.compression || 'xz' }}
         run: ./build-docker.sh --variant "${{ inputs.variant || 'core' }}"
 
       - name: Taille de l'ISO (limite GitHub de 2 Gio par fichier)

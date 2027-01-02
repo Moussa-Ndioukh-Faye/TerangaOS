@@ -5,8 +5,8 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 echo "[TEST] Compression squashfs (ticket #102)"
-grep -Fq 'SQUASHFS_COMPRESSION="${SQUASHFS_COMPRESSION:-zstd}"' build.sh \
-    || { echo "Défaut zstd attendu dans build.sh"; exit 1; }
+grep -Fq 'SQUASHFS_COMPRESSION="${SQUASHFS_COMPRESSION:-xz}"' build.sh \
+    || { echo "Défaut xz attendu dans build.sh"; exit 1; }
 grep -Fq -- '--chroot-squashfs-compression-type "$SQUASHFS_COMPRESSION"' build.sh \
     || { echo "build.sh ne transmet pas SQUASHFS_COMPRESSION à live-build"; exit 1; }
 grep -Fq -- '--chroot-squashfs-compression-level "$SQUASHFS_COMPRESSION_LEVEL"' build.sh \

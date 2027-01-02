@@ -13,14 +13,19 @@ set -e
 
 # Forcer X11 : sous Wayland, wmctrl ne peut pas détecter l'ouverture des
 # fenêtres. Uniquement sur les ISO de mesure.
-if [ -f /etc/gdm3/custom.conf ]; then
-    sed -i 's/^#\?WaylandEnable=.*/WaylandEnable=false/' /etc/gdm3/custom.conf
-    grep -q '^WaylandEnable=' /etc/gdm3/custom.conf \
-        || sed -i '/^\[daemon\]/a WaylandEnable=false' /etc/gdm3/custom.conf
+if [ -f /etc/gdm3/daemon.conf ]; then
+    sed -i 's/^#\?WaylandEnable=.*/WaylandEnable=false/' /etc/gdm3/daemon.conf
+    grep -q '^WaylandEnable=' /etc/gdm3/daemon.conf \
+        || sed -i '/^\[daemon\]/a WaylandEnable=false' /etc/gdm3/daemon.conf
 fi
 
 apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends wmctrl >/dev/null
+# Session GNOME sous X11 : paquet séparé selon la version de Debian
+if [ ! -e /usr/share/xsessions/gnome.desktop ] && [ ! -e /usr/share/xsessions/gnome-xorg.desktop ]; then
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends gnome-session-xsession xserver-xorg >/dev/null \
+        || echo "[WARN] Session X11 absente : fenêtres non mesurées"
+fi
 
 cat > /usr/local/bin/teranga-bench <<'FIN'
 #!/bin/bash

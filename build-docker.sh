@@ -43,7 +43,7 @@ echo "[TERANGA] Conteneur $IMAGE — build.sh $*"
     -e SUITE="$SUITE" \
     -e MIRROR="${MIRROR:-http://deb.debian.org/debian/}" \
     -e SNAPSHOT_DATE="${SNAPSHOT_DATE:-}" \
-    -e SQUASHFS_COMPRESSION="${SQUASHFS_COMPRESSION:-zstd}" \
+    -e SQUASHFS_COMPRESSION="${SQUASHFS_COMPRESSION:-xz}" \
     -e SQUASHFS_COMPRESSION_LEVEL="${SQUASHFS_COMPRESSION_LEVEL:-}" \
     -e TERANGA_BENCH="${TERANGA_BENCH:-0}" \
     -e VARIANT="${VARIANT:-full}" \
