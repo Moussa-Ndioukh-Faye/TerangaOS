@@ -391,6 +391,7 @@ CONTROLES = {
     "services sénégalais": f"[ '{services_ouvert}' = active ]",
     "atelier": f"[ '{atelier_ouvert}' = active ]",
     "rangement": f"[ '{rangement_ok}' = oui ]",
+    "lanceurs de Téranga One": "! command -v libreoffice >/dev/null || grep -q 'Téranga Texte' /usr/local/share/applications/libreoffice-writer.desktop",
     "réseau BBR": "[ \"$(sysctl -n net.ipv4.tcp_congestion_control)\" = bbr ]",
     "protection contre le manque de mémoire": "systemctl is-active --quiet earlyoom",
     "minuteur du rangement": "systemctl --machine=testeur@.host --user is-enabled teranga-ranger.timer || systemctl --machine=testeur@.host --user is-active teranga-ranger.timer",
