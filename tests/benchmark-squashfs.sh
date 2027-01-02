@@ -93,7 +93,8 @@ verifier_hote() {
 }
 
 construire() {  # construire <compression>
-    local comp=$1 cible="$OUT/$VARIANT-$comp.iso" iso debut fin
+    local comp=$1
+    local cible="$OUT/$VARIANT-$comp.iso" iso debut fin
     if [ "$REUSE" = 1 ] && [ -s "$cible" ]; then
         echo "== Réutilisation de $cible"
         return 0
@@ -110,7 +111,8 @@ construire() {  # construire <compression>
 }
 
 mesurer_qemu() {  # mesurer_qemu <compression>
-    local comp=$1 iso="$OUT/$VARIANT-$comp.iso" console="$OUT/$VARIANT-$comp-console.log"
+    local comp=$1
+    local iso="$OUT/$VARIANT-$comp.iso" console="$OUT/$VARIANT-$comp-console.log"
     local accel=(-accel tcg) attente=360 debut maintenant t desktop_ms=""
     [ -s "$iso" ] || die "ISO absente : $iso"
     xorriso -osirrox on -indev "$iso" -extract /live/vmlinuz "$WORK/vmlinuz" \
