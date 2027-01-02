@@ -1,0 +1,46 @@
+---
+import Base from "../layouts/Base.astro";
+import Icone from "../components/Icone.astro";
+import { LIEN_MAC, TAILLE_MAC, VERSION_MAC, LIEN_SOMMES, COURRIEL } from "../data/site.js";
+---
+<Base
+  titre="TérangaOS sur Mac M1, M2 et suivants"
+  description="Utiliser TérangaOS sur un Mac à puce Apple (M1, M2, M3, M4) dans une machine virtuelle gratuite, à côté de macOS. Téléchargement et guide, étape par étape."
+>
+  <header class="entete-page">
+    <div class="conteneur">
+      <p class="surtitre">Version bêta</p>
+      <h1>TérangaOS sur Mac M1, M2 et suivants</h1>
+      <p class="chapeau">TérangaOS s'ouvre dans une fenêtre, à côté de macOS. Rien n'est effacé sur votre Mac.</p>
+      <p><a class="bouton" href={LIEN_MAC} data-iso="TérangaOS Mac"><Icone nom="telecharger" /> {`Télécharger pour Mac (${TAILLE_MAC})`}</a></p>
+    </div>
+  </header>
+  <div class="section">
+    <div class="conteneur etroit">
+      <p class="encadre"><strong>C'est une bêta.</strong> L'installation complète a réussi sur une machine ARM simulée, mais pas encore sur un vrai Mac. Si vous l'essayez, écrivez-nous ce qui marche et ce qui ne marche pas : <a href={`mailto:${COURRIEL}?subject=TérangaOS%20sur%20Mac`}>{COURRIEL}</a>.</p>
+
+      <h2>Quel Mac avez-vous ?</h2>
+      <p>Ouvrez le menu Pomme, puis « À propos de ce Mac ». Si vous lisez <strong>Puce Apple M1, M2, M3 ou M4</strong>, cette page est pour vous. Si vous lisez <strong>Intel</strong>, essayez plutôt la <a href="/telecharger">version pour PC</a> depuis une clé USB.</p>
+
+      <h2>L'installer, étape par étape</h2>
+      <p>Il vous faut 8 Go de mémoire sur le Mac et 30 Go libres.</p>
+      <ol class="etapes">
+        <li><h3>Installez UTM</h3><p>UTM est une application de machine virtuelle. Elle est gratuite sur <a href="https://mac.getutm.app/">mac.getutm.app</a> (la même application est payante dans l'App Store).</p></li>
+        <li><h3>Créez la machine</h3><p>Dans UTM, cliquez sur <strong>+</strong>, puis <strong>Virtualiser</strong>, puis <strong>Linux</strong>. Comme image de démarrage, choisissez le fichier <code>terangaos-{VERSION_MAC}-core-arm64.iso</code>.</p></li>
+        <li><h3>Donnez-lui de quoi travailler</h3><p>4 Go de mémoire (4096 Mo), 2 processeurs ou plus, et 30 Go de disque.</p></li>
+        <li><h3>Démarrez et essayez</h3><p>Lancez la machine et choisissez « Essayer TérangaOS ». Vous pouvez tout tester sans installer.</p></li>
+        <li><h3>Installez-le si vous l'aimez</h3><p>Ouvrez « Installer TérangaOS » et choisissez « Effacer le disque » : il s'agit du disque de la machine virtuelle, pas de celui de votre Mac.</p></li>
+        <li><h3>Retirez l'ISO</h3><p>À la fin, éteignez la machine. Dans UTM, videz le lecteur CD/DVD, puis redémarrez. Sinon, la machine relance l'installateur.</p></li>
+      </ol>
+
+      <h2>À savoir</h2>
+      <ul>
+        <li>C'est l'édition Core : le bureau complet, Téranga One et les outils de programmation.</li>
+        <li>Elle ne remplace pas macOS et ne s'installe pas directement sur le Mac.</li>
+        <li>Quelques logiciels n'existent pas pour les processeurs ARM.</li>
+        <li>Elle ne fonctionne pas sur le Raspberry Pi.</li>
+      </ul>
+      <p>Pour vérifier le fichier, comparez sa somme SHA256 à celle de <a href={LIEN_SOMMES}>SHA256SUMS</a> : dans le Terminal du Mac, <code>shasum -a 256 terangaos-{VERSION_MAC}-core-arm64.iso</code>.</p>
+    </div>
+  </div>
+</Base>

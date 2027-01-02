@@ -20,7 +20,7 @@
       if (total) {
         // Les premières versions étaient en deux morceaux : on compte le premier
         const n = versions.filter((v) => !v.draft).flatMap((v) => v.assets)
-          .reduce((s, a) => s + (/-(core|cyber)-amd64\.iso(\.part0)?$/.test(a.name) ? a.download_count : 0), 0);
+          .reduce((s, a) => s + (/-(core|cyber)-(?:amd64|arm64)\.iso(\.part0)?$/.test(a.name) ? a.download_count : 0), 0);
         const afficher = (nombre, texte) => {
           total.querySelector("strong").textContent = nombre.toLocaleString("fr-FR");
           total.querySelector("span").textContent = texte;
