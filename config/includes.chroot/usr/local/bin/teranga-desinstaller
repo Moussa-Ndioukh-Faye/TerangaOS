@@ -1,0 +1,27 @@
+﻿#!/bin/bash
+# teranga-desinstaller — désinstalle le paquet correspondant à une application.
+set -euo pipefail
+notify() { command -v notify-send >/dev/null 2>&1 && notify-send "TérangaOS" "$1" || true; }
+die() { notify "$1"; echo "$1" >&2; exit 1; }
+confirm() {
+  local prompt="$1"
+  if command -v zenity >/dev/null 2>&1; then zenity --question --title="Désinstaller" --width=420 --text="$prompt"; else return 0; fi
+}
+[ $# -ge 1 ] || die "Usage : teranga-desinstaller <fichier.desktop|executable|paquet>"
+target="$1"
+pkg="" name="$(basename "$target")"
+if [ -f "$target" ] && [[ "$target" == *.desktop ]]; then
+  name=$(grep -m1 '^Name=' "$target" 2>/dev/null | sed 's/^Name=//' || basename "$target" .desktop)
+  exec_line=$(grep -m1 '^Exec=' "$target" 2>/dev/null | sed 's/^Exec=//; s/ .*//; s/"//g')
+  bin=$(basename "${exec_line:-}")
+  if [ -n "${exec_line:-}" ] && command -v "$exec_line" >/dev/null 2>&1; then pkg=$(dpkg -S "$(command -v "$exec_line")" 2>/dev/null | head -n1 | cut -d: -f1 || true); fi
+  if [ -z "$pkg" ] && [ -n "$bin" ] && command -v "$bin" >/dev/null 2>&1; then pkg=$(dpkg -S "$(command -v "$bin")" 2>/dev/null | head -n1 | cut -d: -f1 || true); fi
+  if [ -z "$pkg" ]; then pkg=$(dpkg -S "$target" 2>/dev/null | head -n1 | cut -d: -f1 || true); fi
+elif [ -e "$target" ]; then
+  pkg=$(dpkg -S "$target" 2>/dev/null | head -n1 | cut -d: -f1 || true)
+else
+  pkg="$target"
+fi
+[ -n "$pkg" ] || die "Impossible de trouver le paquet pour « $name »."
+confirm "Désinstaller « $name » ?\n\nPaquet : $pkg" || exit 0
+pkexec apt-get remove -y "$pkg" && notify "« $name » a été désinstallé." || die "Échec de la désinstallation de « $name »."
