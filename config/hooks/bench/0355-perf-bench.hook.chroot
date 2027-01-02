@@ -1,0 +1,121 @@
+#!/bin/bash
+# TérangaOS — instrumentation de mesure pour le ticket #102.
+# Ce hook n'est installé dans l'ISO que si l'ISO est construite avec
+# TERANGA_BENCH=1 ; il ne touche jamais aux ISO publiques.
+#
+# Il ajoute un service qui, au premier démarrage de la session d'essai, mesure :
+#   - systemd-analyze et systemd-analyze blame ;
+#   - le temps jusqu'au bureau GNOME ;
+#   - le lancement à froid de Firefox ESR et de Nautilus (première fenêtre).
+# Les lignes sont écrites sur /dev/console avec le préfixe « TERANGA_BENCH »
+# et récupérées par tests/benchmark-squashfs.sh depuis la console série QEMU.
+set -e
+
+# Forcer X11 : sous Wayland, wmctrl ne peut pas détecter l'ouverture des
+# fenêtres. Uniquement sur les ISO de mesure.
+if [ -f /etc/gdm3/daemon.conf ]; then
+    sed -i 's/^#\?WaylandEnable=.*/WaylandEnable=false/' /etc/gdm3/daemon.conf
+    grep -q '^WaylandEnable=' /etc/gdm3/daemon.conf \
+        || sed -i '/^\[daemon\]/a WaylandEnable=false' /etc/gdm3/daemon.conf
+fi
+
+apt-get update -qq
+DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends wmctrl >/dev/null
+# Session GNOME sous X11 : paquet séparé selon la version de Debian
+if [ ! -e /usr/share/xsessions/gnome.desktop ] && [ ! -e /usr/share/xsessions/gnome-xorg.desktop ]; then
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends gnome-session-xsession xserver-xorg >/dev/null \
+        || echo "[WARN] Session X11 absente : fenêtres non mesurées"
+fi
+
+cat > /usr/local/bin/teranga-bench <<'FIN'
+#!/bin/bash
+# Mesures internes de l'ISO de test (ticket #102), lancées par teranga-bench.service.
+set -u
+export LC_ALL=C
+UTILISATEUR=teranga
+msg() { echo "TERANGA_BENCH $*" > /dev/console; }
+
+# Environnement de la session GNOME de l'utilisateur d'essai, lu depuis
+# /proc/<pid>/environ (DISPLAY, XAUTHORITY, DBUS_SESSION_BUS_ADDRESS…).
+session_env() {
+    tr '\0' '\n' < "/proc/$1/environ" | while IFS='=' read -r cle valeur; do
+        case "$cle" in
+            DISPLAY|XAUTHORITY|XDG_RUNTIME_DIR|DBUS_SESSION_BUS_ADDRESS|XDG_SESSION_TYPE)
+                printf 'export %s=%q\n' "$cle" "$valeur" ;;
+        esac
+    done
+}
+
+# Attendre que GNOME Shell et une fenêtre soient réellement affichés.
+pid_shell=""
+for _ in $(seq 1 120); do
+    pid_shell=$(pgrep -u "$UTILISATEUR" -x gnome-shell | head -n 1 || true)
+    if [ -n "$pid_shell" ]; then
+        eval "$(session_env "$pid_shell")"
+        if runuser -u "$UTILISATEUR" -- env DISPLAY="${DISPLAY:-}" \
+                XAUTHORITY="${XAUTHORITY:-}" wmctrl -l >/dev/null 2>&1; then
+            break
+        fi
+    fi
+    sleep 1
+done
+if [ -z "${DISPLAY:-}" ] || [ -z "${XAUTHORITY:-}" ]; then
+    msg "erreur|session graphique X11 absente"
+    exit 1
+fi
+msg "desktop|$(date +%s%3N)"
+msg "boot|$(systemd-analyze | sed 's/\x1b\[[0-9;]*m//g')"
+systemd-analyze blame | sed 's/\x1b\[[0-9;]*m//g' | head -n 15 | while IFS= read -r ligne; do
+    msg "blame|$ligne"
+done
+
+# Temps jusqu'à l'apparition d'une nouvelle fenêtre (lancement à froid).
+lancer_app() {  # lancer_app <nom> <commande> [arguments…]
+    local nom=$1; shift
+    local avant debut fin essai apres pid
+    avant=$(runuser -u "$UTILISATEUR" -- env DISPLAY="$DISPLAY" \
+        XAUTHORITY="$XAUTHORITY" wmctrl -l 2>/dev/null || true)
+    debut=$(date +%s%3N)
+    timeout 60s runuser -u "$UTILISATEUR" -- env DISPLAY="$DISPLAY" \
+        XAUTHORITY="$XAUTHORITY" XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-}" \
+        DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-}" \
+        "$@" >/dev/null 2>&1 &
+    pid=$!
+    for essai in $(seq 1 300); do
+        apres=$(runuser -u "$UTILISATEUR" -- env DISPLAY="$DISPLAY" \
+            XAUTHORITY="$XAUTHORITY" wmctrl -l 2>/dev/null || true)
+        if [ -n "$apres" ] && [ "$apres" != "$avant" ]; then
+            fin=$(date +%s%3N)
+            msg "app|$nom|$((fin - debut))"
+            break
+        fi
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.1
+    done
+    kill "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+    pkill -TERM -u "$UTILISATEUR" -x "$nom" 2>/dev/null || true
+    sleep 1
+}
+
+lancer_app firefox-esr firefox-esr
+lancer_app nautilus nautilus
+msg "fin"
+FIN
+chmod 0755 /usr/local/bin/teranga-bench
+
+cat > /etc/systemd/system/teranga-bench.service <<'FIN'
+[Unit]
+Description=Mesures de demarrage et de lancement d'applications (ticket #102)
+After=gdm.service
+Wants=gdm.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/teranga-bench
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target
+FIN
+systemctl enable teranga-bench.service

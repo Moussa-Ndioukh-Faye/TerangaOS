@@ -12,6 +12,11 @@ on:
         type: choice
         options: [core, cyber, ia, full]
         default: core
+      compression:
+        description: "Compression squashfs du rootfs (ticket #102)"
+        type: choice
+        options: [xz, zstd]
+        default: xz
 
 # Droits minimaux : la CI lit le code, elle ne peut rien modifier dans le dépôt.
 permissions:
@@ -45,6 +50,7 @@ jobs:
       - name: Syntaxe bash
         run: |
           for f in build.sh build-docker.sh clean.sh packaging/*.sh config/hooks/*/*.hook.chroot config/hooks/*/*.hook.binary \
+                   tests/benchmark-squashfs.sh tests/test-squashfs-compression.sh \
                    $(grep -l '^#!/bin/bash' config/includes.chroot/usr/local/bin/teranga-*); do
             bash -n "$f" && echo "OK $f"
           done
@@ -104,6 +110,7 @@ jobs:
       - name: ShellCheck
         run: |
           shellcheck -S warning build.sh build-docker.sh clean.sh packaging/*.sh site/public/*.sh \
+            tests/benchmark-squashfs.sh tests/test-squashfs-compression.sh \
             config/hooks/*/*.hook.chroot config/hooks/*/*.hook.binary $(grep -l '^#!/bin/bash' config/includes.chroot/usr/local/bin/teranga-*)
 
       - name: Hooks exécutables
@@ -134,6 +141,8 @@ jobs:
           df -h /
 
       - name: Construire l'ISO
+        env:
+          SQUASHFS_COMPRESSION: ${{ inputs.compression || 'xz' }}
         run: ./build-docker.sh --variant "${{ inputs.variant || 'core' }}"
 
       - name: Taille de l'ISO (limite GitHub de 2 Gio par fichier)

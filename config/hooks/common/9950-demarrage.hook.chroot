@@ -1,0 +1,14 @@
+#!/bin/bash
+# TérangaOS — démarrage plus court (ticket #111).
+# Au démarrage, systemd refait des index s'il croit que /usr vient de changer :
+# ldconfig.service prenait 12,7 s à chaque session d'essai (mesure du 2 janvier 2027,
+# tests/benchmark-squashfs.sh). On les prépare ici et on note que tout est à jour.
+set -e
+ldconfig
+journalctl --update-catalog >/dev/null 2>&1 || true
+systemd-hwdb update >/dev/null 2>&1 || true
+for d in /etc /var; do
+    touch "$d/.updated"
+    touch -r /usr "$d/.updated"
+done
+echo "[OK] Index du démarrage prêts"
