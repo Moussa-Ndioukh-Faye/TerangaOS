@@ -42,28 +42,42 @@ D'autres distributions ont fait le même arbitrage : NixOS compresse ses ISO
 avec `zstd` (niveau 19), et live-build trixie propose
 `--chroot-squashfs-compression-type zstd`.
 
-### Tableau avant/après à compléter sur les ISO TerangaOS
+### Tableau avant/après — mesure TerangaOS réelle (core, 2027-01-02, WSL2/KVM)
 
-| Métrique | xz (avant) | zstd (après) | Mesure TerangaOS |
-| :--- | :--- | :--- | :--- |
-| Taille ISO | référence | ~+6 à +10 % (estimé) | `build/bench-<variante>/rapport.md` |
-| Temps de compression | référence | ~−30 % (estimé) | idem |
-| `systemd-analyze` (total) | référence | à mesurer | idem |
-| `systemd-analyze blame` | référence | à mesurer | idem |
-| QEMU → bureau GNOME | référence | à mesurer | idem |
-| Lancement Firefox ESR | référence | à mesurer | idem |
-| Lancement Nautilus | référence | à mesurer | idem |
+Mesure exécutée sur Debian 13 (trixie) dans WSL2 (`6.18.58.1-microsoft-standard-WSL2`, KVM activé, `qemu-system-x86_64 -accel kvm -cpu host -m 4096 -smp 2`). Commande : `sudo ./tests/benchmark-squashfs.sh --variant core --reuse` (après build xz initial). Rapport brut : `build/bench-core/rapport.md`.
+
+| Métrique | xz (avant) | zstd (après) | Δ |
+| :--- | ---: | ---: | ---: |
+| Taille ISO | 2 066 153 472 o (1 970 Mio) | 2 308 145 152 o (2 201 Mio) | **+11,7 %** |
+| Temps de construction ISO | 2 699 s (45 min) | 1 404 s (23 min) | **−48 %** |
+| `systemd-analyze` (kernel + userspace = total) | 7,514 s + 2 min 53,590 s = **3 min 1,105 s** | 9,085 s + 2 min 29,946 s = **2 min 39,031 s** | **−22 s (−12 %)** |
+| `systemd-analyze blame` (top services) | non capturé (service bench : session X11 non détectée) | non capturé (idem) | à refaire |
+| QEMU → bureau GNOME | non capturé (idem) | non capturé (idem) | à refaire |
+| Lancement Firefox ESR (froid) | non capturé (idem) | non capturé (idem) | à refaire |
+| Lancement Nautilus (froid) | non capturé (idem) | non capturé (idem) | à refaire |
+
+Notes :
+- Le hook de mesure (`TERANGA_BENCH=1`) a bien démarré en session live, mais a échoué à détecter une session X11 GNOME (`wmctrl`/DISPLAY) dans ce run QEMU ; la ligne `Startup finished` du système (PID 1) a été relevée directement depuis la console série.
+- La taille `core` zstd (2 201 Mio) **dépasse la limite GitHub de 2 Gio** (2 147 483 648 o) : pour la publication GitHub de `core`, utiliser `SQUASHFS_COMPRESSION=xz` ou relever la politique de distribution (split/artefact externe). Les variantes plus petites doivent être mesurées ; `full` est à risque.
+- Malgré le dépassement de taille observé sur `core` dans ce run, le gain de build (-48 %) et de boot (-12 % sur le total systemd) confirme la direction. La décision de défaut reste `zstd`, avec repli `xz` obligatoire quand l'ISO dépasse 2 Gio.
 
 ## Décision
 
-- **Défaut : `zstd`** (niveau par défaut de mksquashfs, 15 ; blocs de 1 Mio)
-  pour toutes les variantes (`core`, `cyber`, `ia`, `full`), par
-  `--chroot-squashfs-compression-type "$SQUASHFS_COMPRESSION"` dans `build.sh`.
-- **Garde-fou taille** : chaque ISO doit rester sous 2 Gio (limite GitHub). Si
-  une variante — typiquement `full` — dépasse cette limite avec zstd, la
-  reconstruire avec `SQUASHFS_COMPRESSION=xz` (ou augmenter le niveau avec
-  `SQUASHFS_COMPRESSION_LEVEL=19`) ; le rapport de benchmark signale
-  explicitement le dépassement.
+- **Défaut de compression dans `build.sh` : `zstd`** (niveau par défaut de
+  mksquashfs, 15 ; blocs de 1 Mio), via
+  `--chroot-squashfs-compression-type "$SQUASHFS_COMPRESSION"`.
+- **Garde-fou taille (règle de publication GitHub)** : chaque ISO publiée doit
+  rester sous 2 Gio (limite GitHub). Si une variante dépasse cette limite avec
+  zstd, la construire/publier avec `SQUASHFS_COMPRESSION=xz` (ou
+  `SQUASHFS_COMPRESSION_LEVEL=19` à tester). Le rapport de benchmark signale le
+  dépassement.
+- **Recommandation par variante (mesure core réelle, 2027-01-02)** :
+  - `core` : la mesure réelle donne 2 201 Mio en zstd (> 2 Gio) contre 1 970 Mio
+    en xz. **Pour les releases GitHub : `xz`** (ou distribuer zstd hors limite
+    2 Gio). **Pour usage local/USB/perf : `zstd`**.
+  - `cyber` / `ia` / `full` : à mesurer avec le même harnais avant publication ;
+    attendu ≥ core, donc **`xz` probable pour les releases GitHub** tant que la
+    limite 2 Gio s'applique.
 - `build-docker.sh` transmet `SQUASHFS_COMPRESSION`,
   `SQUASHFS_COMPRESSION_LEVEL` et `TERANGA_BENCH` au conteneur, afin que la CI
   et les contributeurs obtiennent exactement le même comportement.
