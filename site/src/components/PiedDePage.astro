@@ -1,5 +1,5 @@
 ---
-import { COURRIEL, DEPOT, VERSIONS_GITHUB } from "../data/site.js";
+import { CHAINE_WHATSAPP, COURRIEL, DEPOT, VERSIONS_GITHUB } from "../data/site.js";
 const { version } = Astro.props;
 const annee = new Date().getFullYear();
 ---
@@ -40,6 +40,7 @@ const annee = new Date().getFullYear();
         <li><a href="/a-propos">À propos</a></li>
         <li><a href="/actualites">Actualités</a></li>
         <li><a href="/communaute">Contribuer</a></li>
+        <li><a href={CHAINE_WHATSAPP}>Chaîne WhatsApp</a></li>
         <li><a href={DEPOT}>Code source (GitHub)</a></li>
         <li><a href="/mentions-legales">Mentions légales</a></li>
         <li><a href="/confidentialite">Confidentialité</a></li>

@@ -7,6 +7,7 @@ export const VERSION_IA = "1.5";
 export const VERSIONS_IA = [VERSION_IA, "1.4.1"];
 export const DATE_VERSION = "2027-01-02";
 export const COURRIEL = "contact@terangaos.com";
+export const CHAINE_WHATSAPP = "https://whatsapp.com/channel/0029VbEbOoE2ZjCjAHuR0y44";
 export const DEPOT = "https://github.com/Moussa-Ndioukh-Faye/TerangaOS";
 export const DEPOT_API = "https://api.github.com/repos/Moussa-Ndioukh-Faye/TerangaOS";
 export const VERSIONS_GITHUB = `${DEPOT}/releases`;
