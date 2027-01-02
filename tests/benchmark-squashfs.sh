@@ -77,18 +77,19 @@ mkdir -p "$OUT" "$(dirname "$RAPPORT")"
 verifier_hote() {
     [ "$(id -u)" -eq 0 ] || die "lancez le benchmark avec sudo (build ISO et QEMU)."
     [ -r /etc/os-release ] || die "/etc/os-release introuvable."
+    local os_id
     # shellcheck disable=SC1091
-    . /etc/os-release
-    case "${ID:-}" in
+    os_id=$(. /etc/os-release; printf '%s' "${ID:-}")
+    case "$os_id" in
         debian)
             command -v lb >/dev/null 2>&1 || die "live-build (lb) manquant : apt install live-build"
             command -v mksquashfs >/dev/null 2>&1 || die "squashfs-tools manquant"
             ;;
         *)
             command -v docker >/dev/null 2>&1 \
-                || die "hôte '${ID:-}' : installez Docker pour build-docker.sh (ou utilisez Debian 13)."
+                || die "hôte '$os_id' : installez Docker pour build-docker.sh (ou utilisez Debian 13)."
             BUILD_CMD="./build-docker.sh"
-            echo "== Hôte ${ID:-} : build ISO via $BUILD_CMD (conteneur Debian)"
+            echo "== Hôte $os_id : build ISO via $BUILD_CMD (conteneur Debian)"
             ;;
     esac
     local outil
