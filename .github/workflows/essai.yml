@@ -1,0 +1,27 @@
+name: Publication ARM
+# Ajoute à la version v1.6.1 l'ISO ARM déjà construite et installée avec succès
+# par l'essai 53236313340 (aucune reconstruction).
+on: {push: {branches: ['essai/publier-arm']}}
+permissions: {contents: write, actions: read}
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/actions/runs/53236313340" --jq .conclusion)" = success
+          gh run download 53236313340 -n iso-arm -D iso
+          ls -la iso
+          cd iso
+          f=terangaos-1.6.1-core-arm64.iso
+          test -f "$f"
+          test "$(stat -c %s "$f")" -lt 2147483648
+          sha256sum "$f" > "$f.sha256"; cat "$f.sha256"
+          gh release download v1.6.1 --pattern SHA256SUMS --dir ../anciennes
+          cat ../anciennes/SHA256SUMS "$f.sha256" | sort -u -k2 > SHA256SUMS
+          cat SHA256SUMS; test "$(wc -l < SHA256SUMS)" = 9
+          gh release upload v1.6.1 "$f" "$f.sha256"
+          gh release upload v1.6.1 SHA256SUMS --clobber
