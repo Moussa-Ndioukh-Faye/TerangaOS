@@ -12,7 +12,7 @@
 # 2. Debian et les logiciels : par apt, après votre accord.
 set -euo pipefail
 
-VERSION=1.6
+VERSION=1.6.1
 SITE="https://terangaos.com"
 BASE="https://github.com/Moussa-Ndioukh-Faye/TerangaOS/releases/download/v$VERSION"
 
