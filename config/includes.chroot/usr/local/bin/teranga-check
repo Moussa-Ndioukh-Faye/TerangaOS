@@ -50,6 +50,14 @@ nom=${e##*/}
     echo "- Bluetooth : $([ -n "$(ls /sys/class/bluetooth 2>/dev/null)" ] && echo détecté || echo 'non détecté')"
     echo "- Webcam : $(ls /dev/video* >/dev/null 2>&1 && echo détectée || echo 'non détectée')"
     echo "- Batterie : $(ls -d /sys/class/power_supply/BAT* >/dev/null 2>&1 && echo oui || echo non)"
+    echo "- Microcode processeur :"
+    if grep -q 'microcode updated' /proc/cpuinfo /sys/devices/system/cpu/cpu0/microcode/version 2>/dev/null; then
+        echo "  - chargé"
+    elif [ -r /sys/devices/system/cpu/cpu0/microcode/version ]; then
+        echo "  - version $(cat /sys/devices/system/cpu/cpu0/microcode/version 2>/dev/null)"
+    else
+        echo "  - information indisponible"
+    fi
     echo "- Micrologiciels manquants :"
     journalctl -kb --no-pager -o cat 2>/dev/null | grep -iE 'firmware.*(failed|not found|error)|failed to load.*firmware' \
         | sort -u | head -n 10 | sed 's/^/  - /' || true
@@ -81,6 +89,9 @@ echo -e "${YELLOW}TérangaOS — $(_ "variante :") $VARIANT${NC}"
 
 echo -e "\n--- $(_ "Interface") ---"
 for b in gnome-shell nautilus kgx gnome-software fastfetch teranga-welcome teranga-guide teranga-services teranga-atelier; do check_bin "$b"; done
+
+echo -e "\n--- $(_ "Matériel et micrologiciels") ---"
+for b in lspci lsusb mokutil fwupdmgr; do check_bin "$b"; done
 
 echo -e "\n--- $(_ "Développement") ---"
 for b in geany meld gitg sqlitebrowser python3 node git docker gcc psql; do check_bin "$b"; done

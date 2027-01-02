@@ -296,6 +296,28 @@ time.sleep(10)
 d.capture(f"{mode}-atelier")
 atelier_ouvert = d.agent("systemd-run --machine=testeur@.host --user --pipe --wait systemctl --user is-active atelier 2>/dev/null", 30)[1].strip()
 d.agent("systemd-run --machine=testeur@.host --user --wait systemctl --user stop atelier", 30)
+# Téranga One, puis un modèle de chaque logiciel s'ils sont installés
+lancer = "systemd-run --machine=testeur@.host --user --setenv=WAYLAND_DISPLAY=wayland-0 --setenv=LANG=fr_SN.UTF-8"
+d.agent(f"{lancer} --unit=one teranga-one", 30)
+time.sleep(10)
+d.capture(f"{mode}-one")
+one_ouvert = d.agent("systemd-run --machine=testeur@.host --user --pipe --wait systemctl --user is-active one 2>/dev/null", 30)[1].strip()
+d.agent("systemd-run --machine=testeur@.host --user --wait systemctl --user stop one", 30)
+# Rangement : un téléchargement récent doit partir dans le bon dossier, un ancien rester en place
+d.agent("""runuser -u testeur -- sh -c 'cd ~; t=$(xdg-user-dir DOWNLOAD); echo x > "$t/ancien.mp4"; sleep 2; teranga-ranger --activer; sleep 2; """
+        """echo "Senelec facture montant total" > "$t/scan.txt"; sed "s/^ATTENTE = 300/ATTENTE = 0/" /usr/bin/teranga-ranger > /tmp/r; timeout 20 python3 /tmp/r --auto'""", 60)
+rangement_ok = d.agent("""runuser -u testeur -- sh -c 'cd ~; t=$(xdg-user-dir DOWNLOAD); [ -e "$t/ancien.mp4" ] && ls "$t/Factures et reçus/scan.txt" >/dev/null && echo oui'""", 30)[1].strip()
+d.agent(f"{lancer} --unit=rangement teranga-ranger", 30)
+time.sleep(8)
+d.capture(f"{mode}-one-rangement")
+d.agent("systemd-run --machine=testeur@.host --user --wait systemctl --user stop rangement", 30)
+if d.agent("command -v libreoffice")[1].strip():
+    for module, modele in (("writer", "rapport.docx"), ("calc", "facture.xlsx"), ("impress", "expose.pptx")):
+        d.agent(f"{lancer} --unit={module} libreoffice --nologo --norestore -n /usr/share/terangaos/modeles/{modele}", 30)
+        time.sleep(30)
+        d.capture(f"{mode}-one-{module}")
+        d.agent("pkill -f soffice.bin", 30)
+        time.sleep(3)
 d.agent("runuser -u testeur -- sh -c 'echo bas > ~/.config/terangaos/disposition'")
 time.sleep(4)
 bas = d.capture(f"{mode}-barre-en-bas")
@@ -368,6 +390,12 @@ CONTROLES = {
     "capture Wireshark permise (cyber)": "! command -v dumpcap >/dev/null || runuser -u testeur -- dumpcap -D >/dev/null 2>&1",
     "services sénégalais": f"[ '{services_ouvert}' = active ]",
     "atelier": f"[ '{atelier_ouvert}' = active ]",
+    "rangement": f"[ '{rangement_ok}' = oui ]",
+    "lanceurs de Téranga One": "! command -v libreoffice >/dev/null || grep -q 'Téranga Texte' /usr/local/share/applications/libreoffice-writer.desktop",
+    "réseau BBR": "[ \"$(sysctl -n net.ipv4.tcp_congestion_control)\" = bbr ]",
+    "protection contre le manque de mémoire": "systemctl is-active --quiet earlyoom",
+    "minuteur du rangement": "systemctl --machine=testeur@.host --user is-enabled teranga-ranger.timer || systemctl --machine=testeur@.host --user is-active teranga-ranger.timer",
+    "téranga one": f"[ '{one_ouvert}' = active ]",
     "barre des tâches en bas": f"[ {barre_ok} = True ]",
     "extension sans erreur": "! journalctl -b _COMM=gnome-shell --no-pager | grep -A3 'JS ERROR' | grep terangaos",
     "fichiers .exe expliqués": "runuser -u testeur -- xdg-mime query default application/vnd.microsoft.portable-executable | grep -qx teranga-exe.desktop",

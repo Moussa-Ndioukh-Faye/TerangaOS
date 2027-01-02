@@ -87,6 +87,24 @@ Aujourd'hui, le thème, l'extension, les applications et les réglages sont copi
 | Tickets « bug » ouverts depuis plus de 30 jours | < 10 | < 5 |
 | Contributeurs ayant au moins une PR fusionnée | 3 | 10 |
 
+### Mesurer les performances
+
+Une optimisation se décide sur des mesures, prises avant et après le changement :
+
+```bash
+./tests/mesurer-performances.sh avant.md            # démarrage, mémoire, réglages, latence
+./tests/mesurer-performances.sh --debit avant.md    # mesure aussi le débit (télécharge 10 Mo)
+```
+
+Le script fonctionne seul : copiez-le sur une session d'essai ou un système installé. Pour comparer deux images :
+
+1. même machine (ou mêmes réglages QEMU), même connexion ;
+2. redémarrer, ouvrir la session, ne rien lancer et attendre 3 minutes ;
+3. mesurer, puis recommencer : au moins 3 démarrages par image, et comparer les valeurs du milieu ;
+4. joindre les rapports au ticket ou à la pull request.
+
+Le rapport ne contient ni nom d'utilisateur ou de machine, ni adresse réseau, ni numéro de série. Relisez-le quand même avant de le publier : les noms des services installés y apparaissent.
+
 ## 4. Définition de « prêt à publier »
 
 Une version n'est publiée que si :

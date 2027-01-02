@@ -67,6 +67,9 @@ done
 echo "[TEST] Widget Réseau"
 if command -v node >/dev/null; then node tests/test-debit.js; else echo "node absent : test ignoré"; fi
 
+echo "[TEST] Mesures de performance"
+tests/test-mesures.sh
+
 echo "[TEST] Lanceurs .desktop"
 for desktop in config/includes.chroot/usr/share/applications/*.desktop; do
     cmd=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$desktop" | head -n 1)
@@ -85,6 +88,7 @@ echo "[TEST] Applications GTK"
 test -x config/includes.chroot/usr/local/bin/teranga-welcome
 python3 tests/test-guide.py
 python3 tests/verifier-services.py
+python3 tests/test-rangement.py
 # Le script de mise à jour doit viser la version proposée sur le site
 grep -q "^VERSION=$(sed -n 's/.*VERSION = "\(.*\)".*/\1/p' site/src/data/site.js | head -1)$" site/public/mettre-a-jour.sh
 # Le script lit ce numéro pour savoir s'il est lui-même à jour
@@ -97,6 +101,11 @@ fi
 
 echo "[TEST] Économie de données"
 ./tests/test-data-saver.sh
+
+echo "[TEST] Réglages perf réseau/mémoire"
+./tests/test-perf-sysctl.sh
+echo "[TEST] Protection mémoire (OOM)"
+./tests/test-memory-oom.sh
 
 echo "[TEST] Chargeur de démarrage"
 python3 tests/test-chargeur.py

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=LibreOffice
+Comment=Remplacé par Téranga One
+Exec=teranga-one %U
+Icon=teranga-one
+NoDisplay=true
+StartupWMClass=libreoffice-startcenter

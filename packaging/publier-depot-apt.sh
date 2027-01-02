@@ -5,7 +5,7 @@
 # Résultat (à publier tel quel sur un serveur web statique) :
 #   <sortie>/pool/main/t/terangaos/*.deb
 #   <sortie>/dists/<suite>/{Release,InRelease,Release.gpg}
-#   <sortie>/dists/<suite>/main/binary-{amd64,all}/Packages{,.gz,.xz}
+#   <sortie>/dists/<suite>/main/binary-{amd64,arm64,all}/Packages{,.gz,.xz}
 #   <sortie>/terangaos-archive-keyring.asc   (clé publique)
 set -euo pipefail
 
@@ -26,7 +26,7 @@ mkdir -p "$OUT/pool/main/t/terangaos"
 cp "$DEBS"/*.deb "$OUT/pool/main/t/terangaos/"
 cd "$OUT"
 
-for arch in amd64 all; do
+for arch in amd64 arm64 all; do
     d="dists/$SUITE/main/binary-$arch"
     mkdir -p "$d"
     apt-ftparchive --arch "$arch" packages pool > "$d/Packages"
@@ -39,7 +39,7 @@ apt-ftparchive \
     -o APT::FTPArchive::Release::Label="TerangaOS" \
     -o APT::FTPArchive::Release::Suite="$SUITE" \
     -o APT::FTPArchive::Release::Codename="$SUITE" \
-    -o APT::FTPArchive::Release::Architectures="amd64 all" \
+    -o APT::FTPArchive::Release::Architectures="amd64 arm64 all" \
     -o APT::FTPArchive::Release::Components="main" \
     -o APT::FTPArchive::Release::Description="Paquets TérangaOS" \
     release "dists/$SUITE" > "dists/$SUITE/Release"

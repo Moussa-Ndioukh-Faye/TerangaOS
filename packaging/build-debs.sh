@@ -59,8 +59,12 @@ DESKTOP_PATHS=(
     etc/sysctl.d
     etc/modprobe.d/terangaos.conf
     etc/terangaos/docs
+    usr/lib/libreoffice/share/registry/terangaos.xcd
     etc/xdg/autostart
     etc/xdg/fastfetch
+    usr/lib/systemd/user/teranga-ranger.service
+    usr/lib/systemd/user/teranga-ranger.timer
+    usr/lib/systemd/user/timers.target.wants/teranga-ranger.timer
     usr/lib/systemd/user/teranga-theme.service
     usr/lib/systemd/user/teranga-theme.timer
     usr/lib/systemd/user/timers.target.wants/teranga-theme.timer
@@ -237,8 +241,14 @@ if [ "$1" = configure ]; then
     if [ -n "$2" ] && [ -f /etc/dpkg/dpkg.cfg.d/terangaos-allegement ]; then
         rm -f /usr/share/gnome-background-properties/debian-*.xml
     fi
+    # Téranga One : nos lanceurs de LibreOffice passent avant ceux de Debian
+    mkdir -p /usr/local/share/applications
+    for f in /usr/share/terangaos/applications/*.desktop; do
+        lien="/usr/local/share/applications/$(basename "$f")"
+        [ -e "$lien" ] || ln -sfn "$f" "$lien"
+    done
     if command -v update-desktop-database >/dev/null 2>&1; then
-        update-desktop-database -q /usr/share/applications || true
+        update-desktop-database -q /usr/share/applications /usr/local/share/applications || true
     fi
     if command -v dconf >/dev/null 2>&1; then
         dconf update || true
@@ -246,7 +256,19 @@ if [ "$1" = configure ]; then
 fi
 exit 0
 EOF
-chmod 0755 "$R/DEBIAN/postinst"
+cat > "$R/DEBIAN/prerm" <<'EOF'
+#!/bin/sh
+set -e
+if [ "$1" = remove ]; then
+    for lien in /usr/local/share/applications/libreoffice-*.desktop; do
+        case "$(readlink "$lien" || true)" in
+            /usr/share/terangaos/applications/*) rm -f "$lien" ;;
+        esac
+    done
+fi
+exit 0
+EOF
+chmod 0755 "$R/DEBIAN/postinst" "$R/DEBIAN/prerm"
 construire "$R" terangaos-desktop
 
 # --- Méta-paquets --------------------------------------------------------

@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""TérangaOS — Rangement : chaque fichier téléchargé va dans le bon dossier.
+
+Le classement se fait sur l'ordinateur, sans Internet. Vos corrections lui apprennent
+vos habitudes. Rien n'est supprimé ni remplacé, et tout peut être annulé.
+Usage : teranga-ranger [dossier]
+        teranga-ranger --auto                       (lancé toutes les 10 minutes)
+        teranga-ranger --activer | --desactiver
+"""
+import configparser
+import gettext
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, "/usr/share/terangaos/python")
+import teranga_rangement as rangement  # noqa: E402
+
+_ = gettext.translation("terangaos", fallback=True).gettext
+
+APP_ID = "org.terangaos.Rangement"
+REGLAGES = Path.home() / ".config/terangaos/rangement.ini"
+ATTENTE = 300  # secondes avant de déplacer un fichier qui vient d'arriver
+
+
+def lire_reglages():
+    """(actif, date d'activation) ; date 0 = jamais annoncé."""
+    ini = configparser.ConfigParser()
+    try:
+        ini.read(REGLAGES, encoding="utf-8")
+        return ini.getboolean("rangement", "automatique", fallback=True), ini.getfloat("rangement", "depuis", fallback=0)
+    except (configparser.Error, ValueError, OSError):
+        return False, 0  # réglage illisible : on ne déplace rien
+
+
+def regler(actif):
+    ini = configparser.ConfigParser()
+    ini["rangement"] = {"automatique": "yes" if actif else "no", "depuis": str(time.time())}
+    REGLAGES.parent.mkdir(parents=True, exist_ok=True)
+    with open(REGLAGES, "w", encoding="utf-8") as fichier:
+        ini.write(fichier)
+
+
+def dossier_xdg(nom, defaut):
+    try:
+        chemin = Path(subprocess.run(["xdg-user-dir", nom], capture_output=True, text=True, check=False).stdout.strip())
+    except OSError:
+        chemin = Path.home()
+    return chemin if chemin.is_dir() and chemin != Path.home() else Path.home() / defaut
+
+
+def lieux(dossier):
+    return rangement.dossiers_existants(dossier, dossier_xdg("DOCUMENTS", "Documents"))
+
+
+def prevenir(titre, texte, annulable=True):
+    """Notification ; rend l'action choisie (« annuler », « couper ») ou ""."""
+    actions = ["--action=couper=" + _("Désactiver")]
+    if annulable:
+        actions.insert(0, "--action=annuler=" + _("Annuler"))
+    try:
+        return subprocess.run(["notify-send", "--app-name=" + _("Rangement"), "--icon=teranga-ranger", "--expire-time=15000",
+                               *actions, titre, texte], capture_output=True, text=True, timeout=120, check=False).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def automatique():
+    actif, depuis = lire_reglages()
+    if not actif:
+        return 0
+    telechargements = dossier_xdg("DOWNLOAD", "Téléchargements")
+    if not telechargements.is_dir():
+        return 0
+    if not depuis:  # première fois : prévenir, et ne toucher qu'aux prochains fichiers
+        regler(True)
+        if prevenir(_("Vos téléchargements se rangent tout seuls"),
+                    _("Seuls les nouveaux fichiers seront rangés, dans le dossier qui convient."), False) == "couper":
+            regler(False)
+        return 0
+    classeur = rangement.Classeur(dossiers=lieux(telechargements))
+    refus = set(rangement.refuses())
+    choix = [(f, rubrique) for f, rubrique, sur, _mots in rangement.proposer(telechargements, classeur, ATTENTE, depuis)
+             if sur and str(f) not in refus]
+    faits, _erreurs = rangement.ranger(choix, dossiers=classeur.dossiers)
+    if faits:
+        if len(faits) == 1:
+            arrivee = Path(faits[0][1])
+            reponse = prevenir(_("Fichier rangé dans « {} »").format(arrivee.parent.name), arrivee.name)
+        else:
+            reponse = prevenir(_("{} fichiers rangés").format(len(faits)),
+                               ", ".join(sorted({Path(apres).parent.name for _avant, apres in faits})))
+        if reponse in ("annuler", "couper"):
+            rangement.annuler()
+        if reponse == "couper":
+            regler(False)
+    return 0
+
+
+def main():
+    arguments = sys.argv[1:]
+    if any(a in ("-h", "--help") for a in arguments):
+        print(__doc__.strip())
+        return 0
+    if "--auto" in arguments:
+        return automatique()
+    if arguments and arguments[0] in ("--activer", "--desactiver"):
+        regler(arguments[0] == "--activer")
+        return 0
+    return fenetre(Path(arguments[0]).absolute() if arguments else dossier_xdg("DOWNLOAD", "Téléchargements"))
+
+
+def fenetre(depart):
+    import gi
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Adw", "1")
+    from gi.repository import Adw, Gio, GLib, Gtk
+
+    LAISSER = _("Ne pas ranger")
+
+    class FenetreRangement(Adw.ApplicationWindow):
+        def __init__(self, app):
+            super().__init__(application=app, title=_("Rangement"))
+            self.set_default_size(820, 680)
+            self.set_size_request(360, 320)
+            self.lignes, self.dossier = [], depart
+
+            reglage = Adw.PreferencesGroup()
+            self.auto = Adw.SwitchRow(title=_("Ranger mes téléchargements automatiquement"), active=lire_reglages()[0],
+                                      subtitle=_("Seulement les nouveaux fichiers. Une notification permet d'annuler."))
+            self.auto.connect("notify::active", lambda *_a: regler(self.auto.get_active()))
+            reglage.add(self.auto)
+
+            self.groupe = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24, margin_top=18, margin_bottom=24,
+                           margin_start=18, margin_end=18)
+            page.append(reglage)
+            page.append(self.groupe)
+
+            self.bouton = Gtk.Button(css_classes=["suggested-action", "pill"], halign=Gtk.Align.CENTER, margin_top=10,
+                                     margin_bottom=10)
+            self.bouton.connect("clicked", self.ranger)
+            self.messages = Adw.ToastOverlay(child=Gtk.ScrolledWindow(
+                child=Adw.Clamp(child=page, maximum_size=900), hscrollbar_policy=Gtk.PolicyType.NEVER))
+            barre = Adw.HeaderBar()
+            choisir = Gtk.Button(icon_name="folder-open-symbolic", tooltip_text=_("Choisir un autre dossier"))
+            choisir.connect("clicked", self.choisir)
+            barre.pack_start(choisir)
+            self.retour = Gtk.Button(icon_name="edit-undo-symbolic", tooltip_text=_("Annuler le dernier rangement"))
+            self.retour.connect("clicked", self.annuler)
+            barre.pack_end(self.retour)
+            vue = Adw.ToolbarView(content=self.messages)
+            vue.add_top_bar(barre)
+            vue.add_bottom_bar(self.bouton)
+            self.set_content(vue)
+            self.chercher()
+
+        def chercher(self):
+            while (ancien := self.groupe.get_first_child()):
+                self.groupe.remove(ancien)
+            self.lignes = []
+            self.retour.set_sensitive(bool(rangement.lire_journal()))
+            try:
+                self.classeur = rangement.Classeur(dossiers=lieux(self.dossier))
+                trouves = rangement.proposer(self.dossier, self.classeur)
+            except OSError:
+                trouves = []
+            if not trouves:
+                self.groupe.append(Adw.StatusPage(icon_name="teranga-ranger", title=_("Tout est rangé"),
+                                                  description=_("Aucun fichier à ranger dans « {} ».").format(self.dossier.name)))
+                self.bouton.set_visible(False)
+                return
+            noms = [LAISSER, *rangement.RUBRIQUES, *[d for d in self.classeur.dossiers if d not in rangement.RUBRIQUES]]
+            liste = Adw.PreferencesGroup(title=self.dossier.name,
+                                         description=_("Corrigez si besoin : la prochaine fois, il saura."))
+            for fichier, rubrique, sur, compte in trouves[:300]:
+                choix = Gtk.DropDown.new_from_strings(noms)
+                choix.set_valign(Gtk.Align.CENTER)
+                choix.set_selected(noms.index(rubrique) if sur else 0)
+                ligne = Adw.ActionRow(title=GLib.markup_escape_text(fichier.name), title_lines=1, tooltip_text=fichier.name)
+                icone = Gio.content_type_get_icon(Gio.content_type_guess(fichier.name, None)[0])
+                ligne.add_prefix(Gtk.Image(gicon=icone, pixel_size=32))
+                ligne.add_suffix(choix)
+                liste.add(ligne)
+                self.lignes.append((fichier, rubrique if sur else None, compte, choix))
+                choix.connect("notify::selected", self.compter)
+            self.noms = noms
+            self.groupe.append(liste)
+            self.compter()
+
+        def compter(self, *_args):
+            n = sum(1 for ligne in self.lignes if ligne[3].get_selected())
+            self.bouton.set_visible(True)
+            self.bouton.set_sensitive(n > 0)
+            self.bouton.set_label(_("Ranger {} fichiers").format(n) if n > 1 else _("Ranger 1 fichier") if n else _("Rien à ranger"))
+
+        def ranger(self, *_args):
+            choix = []
+            for fichier, propose, compte, menu in self.lignes:
+                if menu.get_selected():
+                    rubrique = self.noms[menu.get_selected()]
+                    choix.append((fichier, rubrique))
+                    if compte and rubrique != propose:
+                        self.classeur.apprendre(compte, rubrique)
+            faits, erreurs = rangement.ranger(choix, dossiers=self.classeur.dossiers)
+            texte = _("{} fichiers rangés").format(len(faits)) if len(faits) > 1 else _("{} fichier rangé").format(len(faits))
+            message = Adw.Toast(title=erreurs[0] if erreurs else texte, button_label=_("Annuler") if faits else None)
+            message.connect("button-clicked", self.annuler)
+            self.messages.add_toast(message)
+            self.chercher()
+
+        def annuler(self, *_args):
+            n = rangement.annuler()
+            self.messages.add_toast(Adw.Toast(title=_("{} fichiers remis à leur place").format(n)))
+            self.chercher()
+
+        def choisir(self, *_args):
+            def choisi(dialogue, resultat):
+                try:
+                    self.dossier = Path(dialogue.select_folder_finish(resultat).get_path())
+                except (GLib.Error, TypeError):
+                    return
+                self.chercher()
+            Gtk.FileDialog(title=_("Dossier à ranger"), initial_folder=Gio.File.new_for_path(str(self.dossier))).select_folder(
+                self, None, choisi)
+
+    GLib.set_prgname(APP_ID)
+    app = Adw.Application(application_id=APP_ID)
+    app.connect("activate", lambda a: (a.props.active_window or FenetreRangement(a)).present())
+    return app.run([sys.argv[0]])
+
+
+if __name__ == "__main__":
+    sys.exit(main())
