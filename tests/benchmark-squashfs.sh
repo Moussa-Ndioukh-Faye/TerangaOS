@@ -16,8 +16,10 @@
 #   --output FILE                  rapport Markdown (défaut : build/bench-<variant>.md)
 #   --reuse                        réutilise les ISO déjà présentes dans build/bench-<variant>/
 #
-# Prérequis : Debian 13 (trixie) sur ext4, live-build, squashfs-tools avec zstd,
-#             qemu-system-x86, xorriso, python3, KVM conseillé.
+# Prérequis : QEMU (qemu-system-x86), xorriso, squashfs-tools avec zstd, KVM
+#             conseillé. Sur Debian 13 (trixie) le build tourne directement avec
+#             build.sh ; sur Ubuntu (ou tout hôte avec Docker) il passe par
+#             build-docker.sh, sans changer le protocole de mesure.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -26,6 +28,7 @@ VARIANT=core
 COMPRESSIONS="xz zstd"
 RAPPORT=""
 REUSE=0
+BUILD_CMD="./build.sh"
 LIMITE_GITHUB=2147483648
 VERSION="$(tr -d '[:space:]' < VERSION)"
 OUT=""
@@ -72,13 +75,24 @@ RAPPORT="${RAPPORT:-$OUT/rapport.md}"
 mkdir -p "$OUT" "$(dirname "$RAPPORT")"
 
 verifier_hote() {
-    [ "$(id -u)" -eq 0 ] || die "lancez le benchmark avec sudo (live-build et QEMU)."
-    [ -r /etc/os-release ] || die "ce benchmark est prévu pour Debian 13 (trixie)."
+    [ "$(id -u)" -eq 0 ] || die "lancez le benchmark avec sudo (build ISO et QEMU)."
+    [ -r /etc/os-release ] || die "/etc/os-release introuvable."
     # shellcheck disable=SC1091
     . /etc/os-release
-    [ "${ID:-}" = debian ] || die "hôte '${ID:-}' : utilisez une machine Debian 13 (trixie)."
+    case "${ID:-}" in
+        debian)
+            command -v lb >/dev/null 2>&1 || die "live-build (lb) manquant : apt install live-build"
+            command -v mksquashfs >/dev/null 2>&1 || die "squashfs-tools manquant"
+            ;;
+        *)
+            command -v docker >/dev/null 2>&1 \
+                || die "hôte '${ID:-}' : installez Docker pour build-docker.sh (ou utilisez Debian 13)."
+            BUILD_CMD="./build-docker.sh"
+            echo "== Hôte ${ID:-} : build ISO via $BUILD_CMD (conteneur Debian)"
+            ;;
+    esac
     local outil
-    for outil in lb mksquashfs xorriso qemu-system-x86_64 python3; do
+    for outil in mksquashfs xorriso qemu-system-x86_64; do
         command -v "$outil" >/dev/null 2>&1 || die "outil manquant : $outil"
     done
     if [[ " $COMPRESSIONS " == *" zstd "* ]]; then
@@ -101,7 +115,7 @@ construire() {  # construire <compression>
     fi
     echo "== Construction de l'ISO $VARIANT avec squashfs/$comp"
     debut=$(date +%s)
-    SQUASHFS_COMPRESSION="$comp" TERANGA_BENCH=1 ./build.sh --variant "$VARIANT"
+    SQUASHFS_COMPRESSION="$comp" TERANGA_BENCH=1 "$BUILD_CMD" --variant "$VARIANT"
     fin=$(date +%s)
     iso="build/terangaos-$VERSION-$VARIANT-amd64.iso"
     [ -s "$iso" ] || die "ISO produite introuvable : $iso"

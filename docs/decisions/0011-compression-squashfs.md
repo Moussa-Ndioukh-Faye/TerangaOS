@@ -76,6 +76,12 @@ Sur Debian 13 (trixie) avec ext4, qemu-system-x86 et KVM :
 sudo ./tests/benchmark-squashfs.sh --variant core
 ```
 
+Sur Ubuntu (ou tout hôte Linux avec Docker et QEMU), le script construit les
+ISO via `build-docker.sh` et lance la mesure QEMU sur l'hôte. Le workflow
+`.github/workflows/benchmark-squashfs.yml` exécute exactement ce protocole sur
+le runner KVM de GitHub Actions (onglet Actions → Benchmark squashfs → Run
+workflow).
+
 Le script construit les deux ISO avec `TERANGA_BENCH=1` (hook
 `config/hooks/bench/0355-perf-bench.hook.chroot`, absent des ISO publiques),
 démarre chacune dans QEMU, collecte `systemd-analyze`,

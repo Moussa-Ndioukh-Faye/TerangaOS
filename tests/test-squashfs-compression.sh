@@ -44,6 +44,11 @@ done
 grep -Fq '0011-compression-squashfs.md' docs/decisions/README.md \
     || { echo "ADR 0011 absent de l'index"; exit 1; }
 
+workflow=.github/workflows/benchmark-squashfs.yml
+test -s "$workflow" || { echo "Workflow de benchmark absent : $workflow"; exit 1; }
+grep -Fq 'tests/benchmark-squashfs.sh' "$workflow" \
+    || { echo "Le workflow n'appelle pas tests/benchmark-squashfs.sh"; exit 1; }
+
 for f in build.sh build-docker.sh "$bench" "$hook"; do
     bash -n "$f" || { echo "Syntaxe bash invalide : $f"; exit 1; }
 done
