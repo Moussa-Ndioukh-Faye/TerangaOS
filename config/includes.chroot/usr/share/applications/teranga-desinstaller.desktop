@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Désinstaller une application
+Comment=Retirer une application de l'ordinateur
+Exec=teranga-desinstaller
+Icon=user-trash
+Terminal=false
+Categories=System;Settings;PackageManager;
+Keywords=désinstaller;supprimer;retirer;application;uninstall;remove;

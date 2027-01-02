@@ -14,6 +14,8 @@ cd "$TERANGA_DIR"
 
 # --- Paramètres (modifiables par variables d'environnement) ------------------
 VARIANT="${VARIANT:-full}"
+# Puce visée : amd64 (PC) ou arm64 (Mac Apple en machine virtuelle, PC ARM)
+ARCH="${ARCH:-$(dpkg --print-architecture 2>/dev/null || echo amd64)}"
 SUITE="${SUITE:-trixie}"
 MIRROR="${MIRROR:-http://deb.debian.org/debian/}"
 SECURITY_MIRROR="${SECURITY_MIRROR:-http://security.debian.org/debian-security/}"
@@ -28,6 +30,15 @@ if [ -n "$SNAPSHOT_DATE" ]; then
     MIRROR="http://snapshot.debian.org/archive/debian/$SNAPSHOT_DATE/"
     SECURITY_MIRROR="http://snapshot.debian.org/archive/debian-security/$SNAPSHOT_DATE/"
 fi
+# Compression du rootfs squashfs (ticket #102, ADR 0011). xz garde chaque ISO
+# sous la limite GitHub de 2 Gio et économise ~230 Mio par téléchargement.
+# SQUASHFS_COMPRESSION=zstd : construction deux fois plus rapide et session
+# d'essai plus vive (sans effet une fois le système installé).
+SQUASHFS_COMPRESSION="${SQUASHFS_COMPRESSION:-xz}"
+SQUASHFS_COMPRESSION_LEVEL="${SQUASHFS_COMPRESSION_LEVEL:-}"
+# Instrumentation de mesure (tests/benchmark-squashfs.sh) : jamais activée
+# dans les ISO publiques.
+TERANGA_BENCH="${TERANGA_BENCH:-0}"
 # Version unique du projet : fichier VERSION à la racine du dépôt
 VERSION="$(tr -d '[:space:]' < "$TERANGA_DIR/VERSION")"
 CODENAME="Djolof"
@@ -74,6 +85,15 @@ check_root() {
     [ "$(id -u)" -eq 0 ] || die "lancez le build avec sudo (live-build a besoin des droits root)."
 }
 
+check_arch() {
+    case "$ARCH" in
+        amd64|arm64) ;;
+        *) die "puce non prise en charge : '$ARCH' (choix : amd64, arm64)" ;;
+    esac
+    [ "$ARCH" = "$(dpkg --print-architecture)" ] \
+        || die "pour une ISO $ARCH, construisez sur une machine $ARCH (ici : $(dpkg --print-architecture))."
+}
+
 check_variant() {
     case "$VARIANT" in
         core|cyber|ia|full) ;;
@@ -81,8 +101,24 @@ check_variant() {
     esac
 }
 
+check_squashfs_compression() {
+    case "$SQUASHFS_COMPRESSION" in
+        gzip|lzma|lzo|lz4|xz|zstd) ;;
+        *) die "compression squashfs inconnue : '$SQUASHFS_COMPRESSION' (choix : gzip, lzma, lzo, lz4, xz, zstd)" ;;
+    esac
+    if [ -n "$SQUASHFS_COMPRESSION_LEVEL" ]; then
+        [[ "$SQUASHFS_COMPRESSION_LEVEL" =~ ^[0-9]+$ ]] \
+            || die "SQUASHFS_COMPRESSION_LEVEL invalide : '$SQUASHFS_COMPRESSION_LEVEL' (entier attendu)"
+    fi
+    case "$TERANGA_BENCH" in
+        0|1) ;;
+        *) die "TERANGA_BENCH invalide : '$TERANGA_BENCH' (0 ou 1 attendu)" ;;
+    esac
+}
+
 check_host() {
     log "Vérification de la machine hôte..."
+    check_arch
 
     # live-build d'Ubuntu (3.0~a57) ne sait pas construire une Debian récente
     local host_id="" host_codename=""
@@ -112,6 +148,10 @@ check_host() {
     if [ ${#missing[@]} -ne 0 ]; then
         die "outils manquants : ${missing[*]}
   Installez-les : sudo apt install live-build debootstrap xorriso squashfs-tools isolinux syslinux-common grub-efi-amd64-bin grub-pc-bin mtools dosfstools"
+    fi
+    if [ "$SQUASHFS_COMPRESSION" = zstd ] \
+       && ! { mksquashfs -help 2>&1; mksquashfs -help-all 2>&1 || true; } | grep -cw zstd >/dev/null; then
+        die "mksquashfs ne prend pas en charge zstd : installez squashfs-tools >= 4.4 (Debian 13 : apt install squashfs-tools)"
     fi
 
     local free_gb
@@ -157,6 +197,14 @@ can_check_packages() {
         && [ "${SKIP_PACKAGE_CHECK:-0}" != 1 ]
 }
 
+# Les listes sont écrites pour les PC (amd64). Pour une puce ARM : chargeur de
+# démarrage arm64, et pas de démarrage BIOS, qui n'existe que sur les PC.
+paquets_puce() {
+    if [ "$ARCH" = amd64 ]; then cat; else
+        sed -E "s/\bgrub-pc(-bin)?\b//g; s/\bgrub-efi-amd64\b/grub-efi-$ARCH/g"
+    fi
+}
+
 stage_package_lists() {
     log "Listes de paquets (variante $VARIANT)..."
     local dest="$WORK_DIR/config/package-lists"
@@ -173,7 +221,7 @@ stage_package_lists() {
         local src="config/package-lists/$list.list.chroot"
         [ -f "$src" ] || die "liste introuvable : $src"
         : > "$dest/$list.list.chroot"
-        for pkg in $(sed -e 's/#.*//' "$src"); do
+        for pkg in $(sed -e 's/#.*//' "$src" | paquets_puce); do
             if [ "$check" -eq 1 ] && ! package_available "$pkg"; then
                 missing+=("$pkg")
                 continue
@@ -184,7 +232,9 @@ stage_package_lists() {
 
     # Listes « binary » : paquets copiés dans le dépôt de l'ISO (pool/), pour
     # que l'installateur puisse installer le chargeur de démarrage hors ligne.
-    cp config/package-lists/*.list.binary "$dest/" 2>/dev/null || true
+    for list in config/package-lists/*.list.binary; do
+        sed -e 's/#.*//' "$list" | paquets_puce > "$dest/$(basename "$list")"
+    done
 
     if [ ${#missing[@]} -ne 0 ]; then
         warn "paquets absents de Debian $SUITE, ignorés : ${missing[*]}"
@@ -217,6 +267,14 @@ stage_includes_and_hooks() {
             install -m 0755 "$hook" "$hooks/"
         done
     done
+    # Instrumentation de mesure (ticket #102) : uniquement si TERANGA_BENCH=1
+    if [ "$TERANGA_BENCH" = 1 ]; then
+        for hook in config/hooks/bench/*.hook.chroot; do
+            [ -e "$hook" ] || continue
+            install -m 0755 "$hook" "$hooks/"
+        done
+        log "OK : instrumentation de performance incluse (TERANGA_BENCH=1)"
+    fi
 
     # Thème du menu de démarrage de l'ISO (utilisé par 0500-boot-theme.hook.binary)
     local boot="$WORK_DIR/config/terangaos-boot"
@@ -250,7 +308,7 @@ stage_terangaos_packages() {
 }
 
 configure_live_build() {
-    log "Configuration de live-build ($SUITE, amd64)..."
+    log "Configuration de live-build ($SUITE, $ARCH)..."
     mkdir -p "$WORK_DIR"
     (
         cd "$WORK_DIR"
@@ -258,10 +316,15 @@ configure_live_build() {
         lb clean --all >/dev/null 2>&1 || true
         rm -rf config/binary config/bootstrap config/chroot config/common config/source
 
+        local compression_options=(--chroot-squashfs-compression-type "$SQUASHFS_COMPRESSION")
+        if [ -n "$SQUASHFS_COMPRESSION_LEVEL" ]; then
+            compression_options+=(--chroot-squashfs-compression-level "$SQUASHFS_COMPRESSION_LEVEL")
+        fi
+
         lb config \
             --mode debian \
             --distribution "$SUITE" \
-            --architecture amd64 \
+            --architecture "$ARCH" \
             --archive-areas "main contrib non-free non-free-firmware" \
             --mirror-bootstrap "$MIRROR" \
             --mirror-chroot "$MIRROR" \
@@ -271,7 +334,7 @@ configure_live_build() {
             --security true \
             --updates true \
             --binary-images iso-hybrid \
-            --chroot-squashfs-compression-type xz \
+            "${compression_options[@]}" \
             --debian-installer none \
             --apt-recommends false \
             --firmware-chroot true \
@@ -328,7 +391,7 @@ finalize() {
     iso=$(find "$WORK_DIR" -maxdepth 1 -name '*.iso' -print -quit)
     [ -n "$iso" ] || die "aucune ISO produite, voir $LOG_FILE"
 
-    local final="$BUILD_ROOT/terangaos-$VERSION-$VARIANT-amd64.iso"
+    local final="$BUILD_ROOT/terangaos-$VERSION-$VARIANT-$ARCH.iso"
     mv -f "$iso" "$final"
     (cd "$BUILD_ROOT" && sha256sum "$(basename "$final")" > "$(basename "$final").sha256")
 
@@ -382,6 +445,8 @@ Options :
              full  : cyber + ia  [défaut]
 
 Variables : SUITE (trixie), MIRROR, SECURITY_MIRROR, SNAPSHOT_DATE (AAAAMMJJTHHMMSSZ), GPG_KEY, SKIP_PACKAGE_CHECK=1
+            SQUASHFS_COMPRESSION (xz par défaut ; zstd : construction et session d'essai plus rapides), SQUASHFS_COMPRESSION_LEVEL
+Mesures :   sudo TERANGA_BENCH=1 ./tests/benchmark-squashfs.sh --variant core
 
 Sur Ubuntu : ./build-docker.sh --variant core
 EOF
@@ -397,6 +462,8 @@ main() {
             *) cmd="$1"; shift ;;
         esac
     done
+
+    check_squashfs_compression
 
     case "$cmd" in
         all)
