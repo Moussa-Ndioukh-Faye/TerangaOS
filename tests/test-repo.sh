@@ -99,6 +99,11 @@ fi
 echo "[TEST] Économie de données"
 ./tests/test-data-saver.sh
 
+echo "[TEST] Réglages perf réseau/mémoire"
+./tests/test-perf-sysctl.sh
+echo "[TEST] Protection mémoire (OOM)"
+./tests/test-memory-oom.sh
+
 echo "[TEST] Chargeur de démarrage"
 python3 tests/test-chargeur.py
 
