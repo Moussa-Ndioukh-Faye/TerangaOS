@@ -422,6 +422,8 @@ CONTROLES = {
     "minuteur du rangement": "systemctl --machine=testeur@.host --user is-enabled teranga-ranger.timer || systemctl --machine=testeur@.host --user is-active teranga-ranger.timer",
     "téranga one": f"[ '{one_ouvert}' = active ]",
     "barre des tâches en bas": f"[ {barre_ok} = True ]",
+    "désinstallateur : système protégé": "! env -u DISPLAY teranga-desinstaller gdm3 </dev/null",
+    "index du démarrage déjà prêts": "[ \"$(systemctl show -p ConditionResult --value ldconfig.service)\" = no ]",
     "extension sans erreur": "! journalctl -b _COMM=gnome-shell --no-pager | grep -A3 'JS ERROR' | grep terangaos",
     "fichiers .exe expliqués": "runuser -u testeur -- xdg-mime query default application/vnd.microsoft.portable-executable | grep -qx teranga-exe.desktop",
     "aucun fond d'écran Debian proposé": "[ \"$(ls /usr/share/gnome-background-properties)\" = terangaos.xml ]",

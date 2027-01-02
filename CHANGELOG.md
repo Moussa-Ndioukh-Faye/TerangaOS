@@ -4,6 +4,17 @@ Toutes les dates sont au format AAAA-MM-JJ.
 
 ## [Non publié]
 
+## [1.6.2 « Djolof »] — 2027-01-02
+
+### Ajouté
+- **Désinstaller une application** (`teranga-desinstaller`) : une liste simple, pour les paquets Debian et Flatpak. Les paquets du bureau et du système sont refusés. Idée et première version de [biramth](https://github.com/biramth) (#110).
+- ISO pour les puces ARM (`arm64`), dont les Mac M1, M2 et suivants dans une machine virtuelle : construite, installée et vérifiée à chaque publication.
+- Compression zstd en option (`SQUASHFS_COMPRESSION=zstd`) : ISO construite plus vite pour les essais. xz reste la compression des ISO publiées. Travail de [biramth](https://github.com/biramth) (#102, #110).
+- `tests/benchmark-squashfs.sh` : compare deux ISO (taille, démarrage, ouverture de Firefox et de Fichiers), par [biramth](https://github.com/biramth).
+
+### Modifié
+- Démarrage plus court : les index du système sont préparés à la construction, au lieu d'être refaits à l'allumage (#111).
+
 ## [1.6.1 « Djolof »] — 2027-01-02
 
 ### Ajouté

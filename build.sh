@@ -150,7 +150,7 @@ check_host() {
   Installez-les : sudo apt install live-build debootstrap xorriso squashfs-tools isolinux syslinux-common grub-efi-amd64-bin grub-pc-bin mtools dosfstools"
     fi
     if [ "$SQUASHFS_COMPRESSION" = zstd ] \
-       && ! { mksquashfs -help 2>&1; mksquashfs -help-all 2>&1; } | grep -cw zstd >/dev/null; then
+       && ! { mksquashfs -help 2>&1; mksquashfs -help-all 2>&1 || true; } | grep -cw zstd >/dev/null; then
         die "mksquashfs ne prend pas en charge zstd : installez squashfs-tools >= 4.4 (Debian 13 : apt install squashfs-tools)"
     fi
 
