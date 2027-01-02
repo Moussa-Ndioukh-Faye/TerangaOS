@@ -3,6 +3,7 @@ const PAGES = [
   ["/", "1.0", "weekly"],
   ["/telecharger", "0.9", "weekly"],
   ["/systeme-exploitation-senegalais", "0.9", "monthly"],
+  ["/teranga-one", "0.9", "monthly"],
   ["/serveur", "0.9", "monthly"],
   ["/fonctionnalites", "0.8", "monthly"],
   ["/documentation", "0.8", "monthly"],

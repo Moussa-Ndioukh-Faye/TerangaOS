@@ -1,0 +1,106 @@
+---
+import Base from "../layouts/Base.astro";
+import { VERSION, DEPOT } from "../data/site.js";
+
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Téranga One",
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "TérangaOS",
+  license: "https://www.gnu.org/licenses/gpl-3.0.html",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "XOF" },
+};
+const applis = [
+  { id: "texte", nom: "Téranga Texte", resume: "Lettres, rapports, mémoires et CV.", points: ["Styles, sommaire, en-têtes et numéros de page", "Suivi des modifications et commentaires", "Correcteur d'orthographe en français", "Export en PDF"], alt: "Un rapport ouvert dans Téranga Texte, avec les menus en rubans" },
+  { id: "tableur", nom: "Téranga Tableur", resume: "Budgets, factures, notes et inventaires.", points: ["Formules, filtres et tris", "Graphiques", "Tableaux croisés dynamiques", "Montants en francs CFA"], alt: "Une facture en francs CFA ouverte dans Téranga Tableur" },
+  { id: "presentation", nom: "Téranga Présentation", resume: "Exposés, soutenances et projets.", points: ["Diapositives, images et transitions", "Notes et écran du présentateur", "Impression de la version papier", "Export en PDF"], alt: "Un exposé ouvert dans Téranga Présentation" },
+];
+const modeles = [
+  { fichier: "cv.docx", nom: "CV", detail: "Une page, prête à remplir" },
+  { fichier: "lettre.docx", nom: "Lettre administrative", detail: "Demande ou motivation" },
+  { fichier: "rapport.docx", nom: "Rapport", detail: "Page de garde et plan" },
+  { fichier: "facture.xlsx", nom: "Facture", detail: "En F CFA, TVA calculée" },
+  { fichier: "budget.xlsx", nom: "Budget du mois", detail: "Dépenses et reste à vivre" },
+  { fichier: "expose.pptx", nom: "Exposé", detail: "Cinq diapositives" },
+];
+---
+<Base titre="Téranga One : textes, tableaux et présentations" description="Téranga One, la suite bureautique de TérangaOS : ouvrez vos fichiers Word, Excel et PowerPoint, partez d'un modèle en F CFA et faites-vous aider par une IA qui reste sur votre ordinateur. Gratuit, sans compte." jsonld={jsonld}>
+  <section class="section section--nuit serveur-tete" aria-labelledby="titre">
+    <div class="conteneur alterne">
+      <div>
+        <h1 id="titre">Téranga One</h1>
+        <p class="chapeau">Écrire, calculer, présenter. Vos fichiers Word, Excel et PowerPoint s'ouvrent et s'enregistrent au même format. Gratuit, sans compte et sans Internet.</p>
+        <a class="bouton bouton--clair" href="/telecharger">Télécharger TérangaOS {VERSION}</a>
+      </div>
+      <img class="capture" src="/images/teranga-one-960.webp" srcset="/images/teranga-one-640.webp 640w, /images/teranga-one-960.webp 960w" sizes="(max-width: 860px) 100vw, 560px" alt="Accueil de Téranga One : nouveau document, modèles et aide de l'IA" width="960" height="600" fetchpriority="high" decoding="async" />
+    </div>
+  </section>
+
+  <section class="section" aria-label="Les trois applications">
+    <div class="conteneur">
+      {applis.map((a, n) => (
+        <div class={`alterne${n % 2 ? " alterne--inverse" : ""}`} id={a.id}>
+          <div>
+            <div class="appli"><img src={`/images/icone-teranga-${a.id}.webp`} alt="" width="128" height="128" loading="lazy" decoding="async" /><h2>{a.nom}</h2></div>
+            <p class="chapeau">{a.resume}</p>
+            <ul class="liste-coches">{a.points.map((p) => <li>{p}</li>)}</ul>
+          </div>
+          <img class="capture" src={`/images/teranga-${a.id}-960.webp`} srcset={`/images/teranga-${a.id}-640.webp 640w, /images/teranga-${a.id}-960.webp 960w`} sizes="(max-width: 860px) 100vw, 560px" alt={a.alt} width="960" height="600" loading="lazy" decoding="async" />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--sable" id="modeles" aria-labelledby="titre-modeles">
+    <div class="conteneur">
+      <h2 id="titre-modeles" class="grand-titre">Des modèles faits pour ici</h2>
+      <p>Ils sont dans Téranga One. Vous pouvez aussi les télécharger, même si vous utilisez Windows : ils s'ouvrent dans Word, Excel et PowerPoint.</p>
+      <ul class="modeles">
+        {modeles.map((m) => (
+          <li><a href={`/modeles/${m.fichier}`} download><img src={`/images/modele-${m.fichier.split(".")[0]}.webp`} alt="" width="480" height="560" loading="lazy" decoding="async" /><strong>{m.nom}</strong><span>{m.detail} (.{m.fichier.split(".")[1]})</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="ia" aria-labelledby="titre-ia">
+    <div class="conteneur">
+      <div class="appli"><img src="/images/icone-teranga-aide.webp" alt="" width="128" height="128" loading="lazy" decoding="async" /><h2 id="titre-ia">Une IA qui vous aide, et qui reste chez vous</h2></div>
+      <p class="chapeau">Le modèle tourne sur votre ordinateur. Vos textes ne partent pas sur Internet.</p>
+      <div class="preuves preuves--suite">
+        <div><h3>Écrire</h3><p>Dites ce que vous voulez et à qui c'est destiné : une lettre, un message, un plan.</p></div>
+        <div><h3>Corriger</h3><p>Collez votre texte : l'orthographe et la grammaire sont reprises, votre ton est gardé.</p></div>
+        <div><h3>Résumer</h3><p>L'essentiel d'un document Word, Excel, PowerPoint ou PDF, en quelques phrases.</p></div>
+      </div>
+      <p>Il faut installer Alpaca depuis l'Atelier, puis télécharger un modèle une seule fois : environ 400 Mo, ou 1 Go si votre ordinateur a plus de mémoire. Ni compte, ni clé. Un petit modèle se trompe parfois : relisez toujours.</p>
+    </div>
+  </section>
+
+  <section class="section section--sable" id="rangement" aria-labelledby="titre-rangement">
+    <div class="conteneur alterne">
+      <div>
+        <div class="appli"><img src="/images/icone-teranga-ranger.webp" alt="" width="128" height="128" loading="lazy" decoding="async" /><h2 id="titre-rangement">Et vos fichiers se rangent seuls</h2></div>
+        <p>Un fichier arrive de WhatsApp ou du navigateur ? L'application Rangement lit son contenu et le met dans le bon dossier : cours, factures, papiers administratifs, photos…</p>
+        <ul class="liste-coches">
+          <li>Vos dossiers existants sont utilisés</li>
+          <li>Il apprend de vos corrections, sans Internet</li>
+          <li>Rien n'est supprimé, tout s'annule, et il se coupe en un clic</li>
+        </ul>
+      </div>
+      <img class="capture" src="/images/teranga-rangement-960.webp" srcset="/images/teranga-rangement-640.webp 640w, /images/teranga-rangement-960.webp 960w" sizes="(max-width: 860px) 100vw, 560px" alt="Application Rangement : bouton pour activer le rangement automatique, et fichiers à classer" width="960" height="600" loading="lazy" decoding="async" />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-questions">
+    <div class="conteneur etroit contenu-texte">
+      <h2 id="titre-questions">Questions fréquentes</h2>
+      <details><summary>Comment l'obtenir ?</summary><div><p>Téranga One est déjà dans <a href="/telecharger">TérangaOS Core {VERSION}</a>. Dans les éditions Cyber et IA, et après une mise à jour, il propose d'installer ses logiciels en un clic.</p></div></details>
+      <details><summary>Mes fichiers Word garderont-ils leur mise en page ?</summary><div><p>Oui dans la plupart des cas. Un document très complexe peut bouger un peu, et les macros d'Excel ne marchent pas toutes. Gardez une copie de l'original avant de modifier un fichier important.</p></div></details>
+      <details><summary>Est-ce que ça marche sous Windows ou sur Mac ?</summary><div><p>Pas encore : Téranga One fait partie de TérangaOS. Les modèles de cette page, eux, s'ouvrent partout.</p></div></details>
+      <details><summary>Qui a fait les logiciels ?</summary><div><p>Le moteur est <a href="https://fr.libreoffice.org/">LibreOffice</a>, un logiciel libre de The Document Foundation. TérangaOS y ajoute l'accueil, les modèles, l'aide de l'IA, le rangement et les réglages. Notre code est <a href={DEPOT}>public sur GitHub</a>.</p></div></details>
+      <p><a class="bouton" href="/telecharger">Télécharger TérangaOS {VERSION}</a></p>
+      <p><small>Word, Excel et PowerPoint sont des marques de Microsoft. LibreOffice est une marque de The Document Foundation. TérangaOS n'est affilié à aucune des deux.</small></p>
+    </div>
+  </section>
+</Base>

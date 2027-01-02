@@ -87,6 +87,7 @@ export const NAVIGATION = [
     texte: "Produits",
     liens: [
       { href: "/fonctionnalites", texte: "Ordinateur", detail: "Le bureau complet, pour tous" },
+      { href: "/teranga-one", texte: "Téranga One", detail: "Textes, tableaux et présentations" },
       { href: "/telecharger#cyber", texte: "Cybersécurité", detail: "Les outils pour apprendre à protéger" },
       { href: "/telecharger#ia", texte: "Intelligence artificielle", detail: "Des modèles sur votre machine" },
       { href: "/serveur", texte: "Serveur", detail: "Applications, sites et fichiers" },
